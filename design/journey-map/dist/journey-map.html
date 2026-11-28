@@ -640,6 +640,9 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
    rows, which a squeeze would draw soft, nor the years, whose layer would lift the rows onto one). */
 .marker-layer > svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 html:not(.rm) .tl-bg { will-change: opacity; }
+/* Part 17i: the timeline's ticks and rows fade and squash on their own layers, so a card opening or closing at either end
+   of a glide no longer repaints the whole track on every frame. */
+html:not(.rm) .tl-ticks { will-change: opacity; } html:not(.rm) .tl-rows { will-change: opacity, transform; }
 
 /* COMB-Q: carved detail is readable only as the camera approaches the serpent. */
 .jo-body .jd, .jo-head .jd { opacity: var(--jo-detail, 0); }

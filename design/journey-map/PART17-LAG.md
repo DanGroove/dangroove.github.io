@@ -554,7 +554,9 @@ look:
 
 ### Fix
 
-- map.css: `.go-fill` and `.marker-layer > svg` have will-change: transform.
+- map.css: `.go-fill` and `.marker-layer > svg` have will-change: transform; the timeline's `.tl-ticks` (opacity) and
+  `.tl-rows` (opacity, transform) have layers of their own too, so the fade and squash while a card opens or closes at
+  either end of a glide no longer repaint the whole track on every frame (61 tiles a glide).
 - main.mjs: a marker's translate is on whole device pixels (moving and at rest), so its one raster is never resampled.
 - cards.mjs: moving, a stone keeps the size it was last laid out at and its button's transform scales it to the camera's
   size (`translate(-50%,-50%) scale(k)`); it is laid out again only when k leaves 0.6 to 1.15 (at whole device pixels)
@@ -563,11 +565,13 @@ look:
 
 ### Checks
 
-- Tiles in the HMC to Mohawk glide: 2,952 to 1,779 (the bar 238 to 0, the markers about 800 to 0, the stones 149 to 25,
-  all in Mohawk's stone as it arrives and its card opens). The rest is the names layer's label fades, the trail being
+- Tiles in the HMC to Mohawk glide: 2,952 to 1,713 (the bar 238 to 0, the markers about 800 to 0, the stones 149 to 25,
+  all in Mohawk's stone as it arrives and its card opens; the timeline track 61 to 0). The rest is the names layer's label fades, the trail being
   drawn and the big layers' redraws at rest.
 - Real-input pixel compare against f33bc92 (cards, glide, X and compass at 412 on a 2.625 screen; glide at 1920): at
   rest only the markers differ, by their sub-pixel position (they moved at most half a device pixel to sit on whole
   ones), and the phone's bottom bar's top row and right column of device pixels (its half-covered edges, up to 20/255;
   the bar is split into layers now). In a glide the stones are the held raster scaled, the same size and look.
-- Budgets +0.50 KB (232.10 KB runtime, 348.56 KB map, 595.26 KB joined).
+- The timeline's layers: identical at rest; while a card opens or closes the squashed rows are the compositor's scaled
+  raster, so their block edges anti-alias a little differently (up to 57/255 on edge pixels), the same size and place.
+- Budgets +0.56 KB (232.16 KB runtime, 348.64 KB map, 595.33 KB joined).
