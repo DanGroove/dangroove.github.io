@@ -5087,6 +5087,17 @@ const findIdleTime = el => { const layer=findIdleLayer(el); return layer ? layer
 const findIdleDelta = el => findIdleLayer(el)?.dt ?? FD.dt;
 const findIdleVisible = el => findIdleLayer(el)?.visible ?? true;
 const IDLE_MARGIN=128,IDLE_REST_PLACES=6;
+// Part 17h (lag spikes, 2026-11-28): a shown idle layer whose every shape sits at opacity 0 draws nothing, yet it was placed
+// and given new GPU tiles at each of a press's zoom steps (phone pass 5: the trail outside the trip, the horn's rings and
+// glints, the well's ripples, the ash's leaves, the serpent's hidden file name and the beacon's unlit glow; the trail
+// alone made about 30 images a press, in sizes nothing else uses). Such a layer is hidden while empty; its clock, its
+// owner's writes and its on-screen state run as before. Listed owners give their shapes opacity by attribute or inline
+// style only (no stylesheet opacity rule, transition or animation reaches them). The trail is judged by its group alone:
+// this loop writes its pieces only while the layer is drawn.
+const IDLE_EMPTY='#trail-pieces,#hn-rings,.wl-rip,.ash-effects,.jf-name,.bc-glow',IDLE_SHAPES='path,circle,rect,ellipse,line,polyline,polygon,text,image,use';
+const idleZero=e=>{const s=e.style?.opacity,v=s!==''&&s!=null?s:e.getAttribute('opacity');return v!==null&&v!==''&&+v<=1e-6;};
+const idleBlank=e=>!e.hasAttribute('class')&&e.getAttribute('stroke')==='none'&&(e.getAttribute('fill')==='none'||+(e.getAttribute('fill-opacity')??1)<=1e-6);
+const idleEmptyTest=node=>node.id==='trail-pieces'?()=>idleZero(node):node.matches?.(IDLE_EMPTY)?()=>{if(idleZero(node))return true;for(const s of node.matches(IDLE_SHAPES)?[node]:node.querySelectorAll(IDLE_SHAPES)){if(s.closest('defs'))continue;let hid=idleBlank(s);for(let e=s;!hid&&e&&e!==node;e=e.parentElement)hid=idleZero(e);if(!hid)return false;}return true;}:null;
 // Part 17b: only this loop writes these, so unchanged values skip findStyle's read-back.
 const idleStyle=(q,key,value)=>{const text=String(value),w=q.writes||(q.writes={});if(w[key]===text)return;w[key]=text;findStyle(q.el,key,value);};
 function findIdleFrame(st,advance=true) {
@@ -5095,7 +5106,9 @@ function findIdleFrame(st,advance=true) {
     // The particle layer has no actor: it is active while any particle is live or it is still shown, or it stayed hidden
     // at rest once its first burst ended (2026-11-27 review: sparks, drops and feathers showed only while the camera moved).
     const actor=q.actor,active=q.bits?q.visible||FD.bits.some(b=>b.live):actor&&(actor.playing||actor.drag||actor.busy||actor.hearing||FD.sheetOwner===actor||['flight','hear','landing','reel','chase','eating','waking','trace','opening','sheet','closing','sliding','reply','pebble','sounding','echo','pull','lifting','rising','rattling','bouncing'].includes(actor.stage)||q.owner==='wayfinder'&&FD.focusId===q.owner);
-    if(q.placed&&!st.smallMoved&&!q.waiting){
+    if(q.emptyTest===undefined)q.emptyTest=idleEmptyTest(q.node);
+    const empty=!!q.emptyTest&&q.emptyTest(),emptied=empty!==!!q.empty;q.empty=empty;
+    if(q.placed&&!st.smallMoved&&!q.waiting&&!emptied){
       if(advance){const run=q.visible&&!moving;q.dt=q.loop&&run&&q.running?FD.dt:0;q.time+=q.dt;q.running=run;continue;}
       if(!q.loop&&!active||!q.visible&&!active)continue;
     }
@@ -5128,12 +5141,12 @@ function findIdleFrame(st,advance=true) {
     q.visible=visible;
     if(advance){const run=visible&&!moving;q.dt=run&&q.running?FD.dt:0;q.time+=q.dt;q.running=run;}
     const shown=String(visible);if(q.shown!==shown){q.shown=shown;if(q.el.dataset.idleVisible!==shown)q.el.dataset.idleVisible=shown;}
-    idleStyle(q,'visibility',visible?'inherit':'hidden');idleStyle(q,'opacity',visible?(q.opacity??''):0);
+    const drawn=visible&&!empty;idleStyle(q,'visibility',drawn?'inherit':'hidden');idleStyle(q,'opacity',drawn?(q.opacity??''):0);
     // An idle CSS stroke animation has the same visibility/movement clock.
     // Part 17d: the idle CSS stroke animations are kept in FD.idleAnims while they run or wait (findIdleAnim), so a move's
     // start and end no longer call getAnimations on every idle layer, which forced a style and layout pass (30 ms in the cloud).
     const run=visible&&!moving;if(q.animationRun!==run){q.animationRun=run;if(FD.idleAnims)for(const a of FD.idleAnims)if(a.id==='jm-idle'&&(a.playState==='running'||a.playState==='paused')&&q.node.contains(a.effect?.target)){if(run)a.play();else a.pause();}}
-    if(!visible)continue;
+    if(!drawn)continue;
 
 
     // Part 17: hold against the unsnapped box (the snapped one outgrew the drawing by a fraction of a pixel, so 33 layers

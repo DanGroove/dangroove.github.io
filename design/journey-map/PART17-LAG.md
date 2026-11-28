@@ -454,3 +454,55 @@ PC (no new phone run):
 - Pass in the cloud: finds (trip.mjs pin re-recorded), explore, steps, check, comb-r-compass, comb-s-raster,
   comb-s-idle, comb-t-words, comb-t-legend, comb-t-ash, comb-t-beacon and comb-t-spatial.
 - Budgets +2.36 KB (230.53 KB runtime, 346.96 KB map, 593.62 KB joined).
+
+## Part 17h: layers that draw nothing are hidden (cloud, 28 Nov 2026)
+
+Still for Dan's steer to remove the spikes first. Done by Claude in the cloud, keeping the picture the same.
+
+### What the phone showed (17f, 17g and three measuring variants of 17g, 17:53 to 18:02 UTC, six presses a page)
+
+| Page | Frames over 50 ms | Over 25 ms | Worst frame | New GPU images a press (print, screen) |
+|---|---|---|---|---|
+| 17f | 5 | 43 | 166.5 ms | 619, 561 |
+| 17g | 5 | 37 | 166.5 ms (a 170 ms raster flush 142 ms after one tap) | 517, 539 |
+| 17g with the old path clip | 2 | 41 | 66.6 ms | 568, 536 |
+| 17g with the two screen-sized idle layers placed every frame | 4 | 45 | 66.6 ms | 573, 535 |
+| 17g without the idle layers | 2 | 31 | 99.7 ms | 178, 262 |
+
+The third run of every page was noisy. 17g's first screen-sized image is 1080 px wide in every press (the veil's box is
+watched from the first frame), and no page ran out of tile memory. Early raster flushes (50 to 175 ms after the tap)
+came in 2 of 6 presses on 17f, 1 on 17g, 2 with the screen-sized layers placed every frame and none without the idle
+layers; the old path clip was no worse, so they are not the clip.
+
+Read from the saved traces on the PC (no new phone run), mean per press, 17g against 17g without the idle layers:
+
+- New GPU images 528 against 220 (147 against 88 ms of GPU time): 544 x 544 tiles 278.5 against 97.8, screen-sized
+  about 6 in both, and about 243 against 116 of other sizes. Most land 200 to 500 ms after the tap.
+- Raster tasks 1,118 to 1,384 against 654 to 920 a press, and after 800 ms 17g still runs 36 to 74 tasks per 100 ms.
+- The screen-sized images (1080 and 1079 px wide, the four 2D canvases) are made just as often without the idle
+  layers, so they are not idle layers.
+
+In the cloud, the idle layers shown during a press included several that draw nothing: every shape in them sits at
+opacity 0. The trail outside the trip (whose width changes with each piece it holds, so its tiles came in sizes nothing
+else uses), the horn's rings and glints, the well's ripples, the ash's leaves, the serpent's hidden file name and the
+beacon's unlit glow were still placed and given new tiles at each zoom step. The trail alone made about 30 images a
+press.
+
+### Fix
+
+- **An idle layer that draws nothing is hidden while it is empty** (findkit.mjs, `IDLE_EMPTY`). Its clock, its owner's
+  writes and its on-screen state run as before, so it shows again in the frame its first shape gets an opacity above
+  zero. Only listed layers are judged: their owners set opacity by attribute or inline style alone, with no stylesheet
+  rule, transition or animation reaching them. The trail is judged by its group alone, since its pieces are written
+  only while the layer is drawn.
+
+### Checks
+
+- Real clicks against 17g, fixed clock (cards, a glide, the X, the compass press and release, then every find pressed in
+  explore and read 150 ms to 3 s after): at 416 x 912 on a 2.625 screen every frame matches but one card frame, which
+  differs by the same 2,553 pixels as in 17g against 17f (a difference between the first and second page of a run, not
+  the build). At 412 at 1x the only differences are label, caption and button fades caught a moment apart (up to
+  16/255; they run on the real clock, not the fixed one).
+- Tiles, a print press at 412 on a 2.625 screen with the phone's 544 px tiles: 951 against 992. The horn's rings and
+  the trail outside the trip no longer raster in a press (28 and 10 tiles in 17g).
+- Budgets +0.71 KB (231.24 KB runtime, 347.70 KB map, 594.40 KB joined).
