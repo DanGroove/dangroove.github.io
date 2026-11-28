@@ -512,3 +512,23 @@ press.
 - Pass in the cloud: finds, explore, steps, check, comb-r-compass, comb-s-raster, comb-s-idle, comb-t-words,
   comb-t-legend, comb-t-ash, comb-t-beacon and comb-t-spatial.
 - Budgets +0.71 KB (231.24 KB runtime, 347.70 KB map, 594.40 KB joined).
+
+### On the phone (17g, 17h and three measuring variants of 17h, 20:10 to 20:19 UTC, six presses a page)
+
+| Page | Frames over 50 ms | Over 25 ms | Worst frame | New GPU images a press (544 tiles) | Raster tasks a press |
+|---|---|---|---|---|---|
+| 17g | 2 | 36 | 50.1 ms | 556 (297) | 1,251 to 1,362 |
+| 17h | 0 | 22 | 50 ms | 299 (101) | 1,295 to 1,363 |
+| 17h with the idle loops stopped | 3 | 34 | 99.9 ms | 338 (138) | 798 to 1,028 |
+| 17h without the screen-sized idle layers while active | 0 | 23 | 50 ms | 270 (99) | 1,224 to 1,292 |
+| 17h without the stars, deep-sky and nova canvases | 1 | 33 | 83.3 ms | 305 (106) | 1,172 to 1,364 |
+
+- 17h's new GPU images take 90 ms of GPU time a press against 169 (the 544 tiles 20 against 81). The trace's gaps over
+  25 ms led by the GPU went from 20 to 9 in six presses; no GPU flush over 25 ms starts in the first 200 ms of a 17h
+  press. No page ran out of tile memory.
+- Stopping the idle loops cuts about 300 raster tasks a press but made frames flash on the film in every press (the
+  loops' clocks are part of how their layers are shown), so it is no guide. Hiding the screen-sized idle layers or the
+  three canvases does not help, so neither is the next spike.
+- The film caught one flash that keeps coming back: a few cells at x 0.77 to 0.85, y 0.36 to 0.39 of the screen in a
+  print press, each time beside a 100 to 133 ms frame (17g print 2 here, 17h without the screen-sized layers print 1,
+  and two 17g variants in phone pass 5). The film also had a 101 ms frame in 17h print 1 and a 135 ms one in screen 3.
