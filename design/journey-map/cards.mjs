@@ -110,6 +110,7 @@ export function cardsOverride(st, dt, moving) {
   CD.last = st; return changed;
 }
 
+const STONE_HOLD = [.6, 1.15];
 export function cardsFrame(st, look = [0, 0], pointer = [0.5, 0.5]) {
   const op = smooth(.5, 1, st.handoffT) * (1 - smooth(0, .4, st.blastT) * (1 - (st.exploreK || 0)));
   const stonePx = Math.max(MARK.min, Math.min(MARK.max, MARK.k * st.cam.s));
@@ -135,11 +136,17 @@ export function cardsFrame(st, look = [0, 0], pointer = [0.5, 0.5]) {
     cardsStyle(c.travellerRing, 'width', ringRadius*2+'px'); cardsStyle(c.travellerRing, 'height', ringRadius*2+'px');
     const ringCircle=c.travellerRing.firstElementChild; for(const [key,value] of Object.entries({cx:ringRadius,cy:ringRadius,r:ringRadius-MARK.ringWidth/2,'stroke-width':MARK.ringWidth})) if(ringCircle.getAttribute(key)!==String(value))ringCircle.setAttribute(key,value);
     cardsStyle(c.travellerRing, 'opacity', ringAlpha); cardsStyle(c.travellerRing, 'visibility', ringAlpha > 0 ? 'visible' : 'hidden');
-    cardsStyle(c.btn, 'transform', 'translate(-50%,-50%)');
+    // Part 17i: moving, the stone keeps the size it was last laid out at (its layer's raster) and its transform scales it to
+    // the camera's size; it is laid out again only when that scale leaves STONE_HOLD (then at whole device pixels) and at
+    // rest (exact). Each device pixel the stone grew or shrank in a move rastered it again (about one stone every other frame).
+    const moving = st.gliding || st.exploreMoving;
+    if (!moving || !c.heldPx || stonePx / c.heldPx < STONE_HOLD[0] || stonePx / c.heldPx > STONE_HOLD[1]) c.heldPx = markPx;
+    const held = c.heldPx, hold = stonePx / held;
+    cardsStyle(c.btn, 'transform', moving && hold !== 1 ? `translate(-50%,-50%) scale(${+hold.toFixed(4)})` : 'translate(-50%,-50%)');
     // The visible disk owns its box; invisible squares covered nearby finds in landscape.
-    const hitPx = VIEW.h <= 440 && VIEW.w > 640 ? markPx : Math.max(COMB.target, markPx);
+    const hitPx = VIEW.h <= 440 && VIEW.w > 640 ? held : Math.max(COMB.target, held);
     cardsStyle(c.btn, 'width', hitPx + 'px'); cardsStyle(c.btn, 'height', hitPx + 'px');
-    const stone = c.btn.firstElementChild; if (stone) { cardsStyle(stone, 'width', markPx + 'px'); cardsStyle(stone, 'height', markPx + 'px'); }
+    const stone = c.btn.firstElementChild; if (stone) { cardsStyle(stone, 'width', held + 'px'); cardsStyle(stone, 'height', held + 'px'); }
     const lit = CD.craft ? CD.craft[i] : false;
     cardsStyle(c.el, 'opacity', op * (CD.craft && !lit ? .55 : 1));
     // The face answers at the shield on its first frame; words wait for reading room.

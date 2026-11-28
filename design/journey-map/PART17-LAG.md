@@ -536,3 +536,38 @@ press.
   print 3 film frame of 100 ms was the same, not its 170 ms flush. In the press windows only the idle-loops variant and
   phone pass 5's no-idle variant flash or hold a frame that long. So 17g and 17h have no flash and no frame over 50 ms
   in any press: 17h has no spikes left in the compass presses, only its 22 frames over 25 ms.
+
+## Part 17i: a glide stops redrawing the bar, the markers and the stones on every frame (cloud, 28 Nov 2026)
+
+With no spikes left in the compass presses, the glides came next (the phone's 166 ms frame in the HMC to Mohawk row on
+17c is the last spike measured outside a press). The cloud's tile count for that glide (Next from HMC Connections, 412 on
+a 2.625 screen, 5 s from the click) showed three things rastered on every frame of the move that do not change how they
+look:
+
+- the bottom bar (#go): the Next button's fill grows with the move by scaleX, but the fill had no layer of its own, so
+  the whole bar was painted again on every frame (238 tiles a glide);
+- the numbered find markers: each marker svg is moved by a CSS translate in the marker layer, and its content layer was
+  rastered again on every frame (about 800 tiles; "paints 1" each, so a raster at each new position, not a repaint);
+  snapping the translate to device pixels alone did not stop it, a layer of its own (will-change: transform) did;
+- the stop stones: since part 17b they are laid out at whole device pixels while moving, so each pixel a stone grew or
+  shrank rastered it again (149 tiles in this glide, 72 in a press).
+
+### Fix
+
+- map.css: `.go-fill` and `.marker-layer > svg` have will-change: transform.
+- main.mjs: a marker's translate is on whole device pixels (moving and at rest), so its one raster is never resampled.
+- cards.mjs: moving, a stone keeps the size it was last laid out at and its button's transform scales it to the camera's
+  size (`translate(-50%,-50%) scale(k)`); it is laid out again only when k leaves 0.6 to 1.15 (at whole device pixels)
+  and at rest (exact). The traveller ring keeps part 17b's snapping. While a stone is scaled its hit area scales with it
+  (at least 0.6 of the 44 px target); at rest it is 44 px again.
+
+### Checks
+
+- Tiles in the HMC to Mohawk glide: 2,952 to 1,779 (the bar 238 to 0, the markers about 800 to 0, the stones 149 to 25,
+  all in Mohawk's stone as it arrives and its card opens). The rest is the names layer's label fades, the trail being
+  drawn and the big layers' redraws at rest.
+- Real-input pixel compare against f33bc92 (cards, glide, X and compass at 412 on a 2.625 screen; glide at 1920): at
+  rest only the markers differ, by their sub-pixel position (they moved at most half a device pixel to sit on whole
+  ones), and the phone's bottom bar's top row and right column of device pixels (its half-covered edges, up to 20/255;
+  the bar is split into layers now). In a glide the stones are the held raster scaled, the same size and look.
+- Budgets +0.50 KB (232.10 KB runtime, 348.56 KB map, 595.26 KB joined).

@@ -176,7 +176,10 @@ function mainPlaceChestHit(st) {
 }
 function mainPlaceMarkers(st) {
   mainPlaceChestHit(st);
-  mainMarkers.forEach(m => { const p = toScreen(st, m.at), transform = `translate(${p[0] - MAIN_MARK_R}px,${p[1] - MAIN_MARK_R}px)`; if (m.transform !== transform) { m.transform = transform; m.place.style.transform = transform; } });
+  // Part 17i: each marker svg is its own layer (map.css), moved without being rastered again (five markers were rastered
+  // on every frame of a glide); it sits on whole device pixels, so its one raster is never resampled.
+  const dpr = globalThis.devicePixelRatio || 1, snap = v => Math.round(v * dpr) / dpr;
+  mainMarkers.forEach(m => { const p = toScreen(st, m.at), transform = `translate(${snap(p[0] - MAIN_MARK_R)}px,${snap(p[1] - MAIN_MARK_R)}px)`; if (m.transform !== transform) { m.transform = transform; m.place.style.transform = transform; } });
   const opacity = String(smooth(.5, 1, st.handoffT) * Number(MAP_STACK.style.opacity || 1)); if (mainMarkerLayer.style.opacity !== opacity) mainMarkerLayer.style.opacity = opacity;
   const visible=Number(opacity)>0&&MAP_STACK.style.visibility!=='hidden'?'visible':'hidden'; if (mainMarkerLayer.style.visibility!==visible) mainMarkerLayer.style.visibility=visible;
 }
