@@ -529,6 +529,10 @@ press.
 - Stopping the idle loops cuts about 300 raster tasks a press but made frames flash on the film in every press (the
   loops' clocks are part of how their layers are shown), so it is no guide. Hiding the screen-sized idle layers or the
   three canvases does not help, so neither is the next spike.
-- The film caught one flash that keeps coming back: a few cells at x 0.77 to 0.85, y 0.36 to 0.39 of the screen in a
-  print press, each time beside a 100 to 133 ms frame (17g print 2 here, 17h without the screen-sized layers print 1,
-  and two 17g variants in phone pass 5). The film also had a 101 ms frame in 17h print 1 and a 135 ms one in screen 3.
+- The film caught one flash that keeps coming back (a few cells at x 0.77 to 0.85, y 0.36 to 0.39 of the screen) and
+  long film frames of 100 to 135 ms (17h print 1 and screen 3, 17g print 2). Placed by wall clock against the trace and
+  row files, every one of them comes after the trace has ended, at least 4.5 s after the press: it is the test's own
+  work between rows (the trace saved, the row written, the next row's page loading), not the map. Phone pass 5's 17g
+  print 3 film frame of 100 ms was the same, not its 170 ms flush. In the press windows only the idle-loops variant and
+  phone pass 5's no-idle variant flash or hold a frame that long. So 17g and 17h have no flash and no frame over 50 ms
+  in any press: 17h has no spikes left in the compass presses, only its 22 frames over 25 ms.
