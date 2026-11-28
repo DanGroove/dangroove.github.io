@@ -505,4 +505,10 @@ press.
   16/255; they run on the real clock, not the fixed one).
 - Tiles, a print press at 412 on a 2.625 screen with the phone's 544 px tiles: 951 against 992. The horn's rings and
   the trail outside the trip no longer raster in a press (28 and 10 tiles in 17g).
+- 17g run against itself the same way shows the same differences at 412 (the horn's second press, 14,656 pixels up to
+  8/255, exactly as against 17h), so they come from the run, not the build. At 1920 the finds part stayed on the closing
+  screen (the run does not open explore at that size), so desktop finds were not compared; the rest of the 1920 run
+  matches within the same fades.
+- Pass in the cloud: finds, explore, steps, check, comb-r-compass, comb-s-raster, comb-s-idle, comb-t-words,
+  comb-t-legend, comb-t-ash, comb-t-beacon and comb-t-spatial.
 - Budgets +0.71 KB (231.24 KB runtime, 347.70 KB map, 594.40 KB joined).
