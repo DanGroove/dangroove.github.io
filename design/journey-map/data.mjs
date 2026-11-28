@@ -208,7 +208,7 @@ export const HAMMER = {
 export const FIND_COPY = {
   crafts: ['PRINT', 'VIDEO', 'MOTION', 'SCREEN'],
   wayfinderRunes: 'print video motion screen',
-  wayTally: '{craft}: {n} of {t} stops', wayAll: 'All four: {names}', hoardTally: 'Hoard {n} of {t}',
+  wayAll: 'All four: {names}', hoardTally: 'Hoard {n} of {t}',
   hoardHints: ['Dig three times, then open it.', 'Dig twice more.', 'Dig once more.', 'Open it.', 'Press it to see the piece again.'],
   huginn: 'Huginn, thought', muninn: 'Muninn, memory', ravenFrom: 'Brought back from {name}',
   reelToCome: { t: 'Reel to come', todo: 1 }, reelLabel: 'Memory reel, piece to come', rubHint: 'Rub to reveal', rubDo: 'Rub it for me',
@@ -501,7 +501,7 @@ export const FIND_PLAY = {
   },
   star: { time: 0.75, arc: 46, bump: 0.3, size: 14, peak: 1.3 },
   kit: { margin: 40, rad: 70, shipBerth: [40, 11, 0], starZ: 7, dt: 0.05, popup: { anchorGap: 12, anchorMax: 16, scale: 0.6, over: 1.08, time: 0.22, edge: 8, tail: [10, 6], width: 240, radius: 10, pad: [10, 14], font: 13, line: 1.4, kicker: 9.5, gap: 4 }, slot: { font: 11, weight: 500, border: 1, pad: 6 }, target: 17, sheet: { from: 0.06, edge: 24, grow: 0.35, offset: 20 }, deg: 180, turn: 360 },
-  way: { stiff: 90, damp: 9, near: 70, line: 0.45, gap: 0.1, short: 9, ping: 0.5, runes: 0.6, spin: 0.8, timelineDim: 0.35, lineWidth: 1, wide: [300, 480, 250, 0],
+  way: { stiff: 90, damp: 9, dragLag: 0.035, near: 70, line: 0.45, gap: 0.1, short: 9, ping: 0.5, runes: 0.6, spin: 0.8, timelineDim: 0.35, lineWidth: 1, wide: [300, 480, 250, 0],
     drift: [0.8, 4, 0.31, 2], dim: 0.55, armWidth: 2.2, pulse: [1.12, 0.25], dash: [2, 4], alpha: 0.6, solidAlpha: 0.9, pingR: [6, 14], pingAlpha: 0.7, tally: [22, 5.2, 1, 10.5, 9], ring: [4, 9, 1.6], allSpeed: 40, hub: 6,
     // The craft words sit wordGap screen px off the ring (radius wordRing) at every zoom (16: Dan's pick on preview 22, 9 sat too close); wordCap is the caps' height per font size.
     wordRing: 42, wordGap: 16, wordCap: 0.7, veilZoom: .1, veilCore: .6, veilPad: 5,
@@ -565,9 +565,9 @@ export const FIND_PLAY = {
     doneHint: 'Every place has dropped its leaf.', leaves: [
       { from:[262,326], at:[258,378], angle:14, body:'#EAA41E', rib:'#330172', time:1.4 },
       { from:[350,322], at:[350,377], angle:-12, body:'#0D7247', rib:'#FFFFFF', time:1.5 },
-      { from:[248,334], at:[232,383], angle:-18, body:'#FB9632', rib:'#991030', time:1.6 },
+      { from:[248,334], at:[232,383], angle:-18, body:'#991030', rib:'#FB9632', time:1.6 }, // Mohawk: red with an orange stem, so it is not taken for Laurier's (Dan, 2026-11-28)
       { from:[368,330], at:[374,383], angle:20, body:'#0D7247', rib:'#FFFFFF', time:1.7 },
-      { from:[340,336], at:[352,398], angle:-26, body:'#F7F3E2', rib:'#242021', time:1.8 },
+      { from:[340,336], at:[352,398], angle:-26, body:'#F7F3E2', rib:'#E85155', time:1.8 }, // Interkom: its reddish pink stem (Dan, 2026-11-28)
       { from:[306,338], at:[300,390], angle:8, body:'#FF4C00', rib:'#D8D1CA', time:1.6 } ] },
   ship: { near: 34, rad: 38, scale: 0.55, anchor: [0, -34], rock: [2.2, 1.3, 0.8, 1.9], breathe: [0.04, 1.7],
     pull: [-18, 14, 0.35, 0.5], rail: [0, -5], surge: 3, pulls: 3, window: 4, pennantTime: 0.4, ripple: [6, 2.5],

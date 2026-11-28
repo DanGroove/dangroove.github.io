@@ -121,20 +121,24 @@ export function findWay(svg) {
     document.documentElement.classList.toggle('jm-way', i >= 0);
     if (JOURNEY.focus === o.id) { const view=i<0?findView(o.id):wayResultView(mask); TRIP_EL.focusAim={id:o.id,view,serial:(TRIP_EL.focusAim?.serial||0)+1}; stepsFocus(o.id,view); }
     if (FD.say) FD.say.textContent = i < 0 ? f.label : findFormat(COMB.waySay, { craft: FIND_COPY.crafts[i] || FIND_COPY.wayAll.split(':')[0], names: STOPS.filter((s,j) => mask?.[j]).map(s => s.short).join(', ') });
-    tally.textContent = i < 0 ? '' : i === CRAFTS.length ? findFormat(FIND_COPY.wayAll, { names: STOPS.filter((s, j) => mask[j]).map(s => s.short + ', ' + s.dates).join('; ') }) : findFormat(FIND_COPY.wayTally, { craft: FIND_COPY.crafts[i], n: mask.filter(Boolean).length, t: STOPS.length });
+    // Dan, 2026-11-28: the compass no longer shows a tally ("PRINT: 6 of 6 stops", "All four: ..."); its text stays empty and
+    // the status line above still reads the result out.
     if (FD.hint) FD.hint.textContent = i < 0 ? FIND_COPY.hints.wayfinder : FIND_COPY.wayPickedHint;
     o.retract = o.lines.map(l => l.v); o.lineTs = FD.now; o.linePhase = 'retract'; if (FD.rm || o.retract.every(v => v === 0)) { startLines(); if (FD.rm) o.lines.forEach(l => l.v = l.lit ? 1 : 0); }
   };
-  const pick = e => {
+  // Dan, 2026-11-28: a press swings the needle to its word on the needle's spring instead of jumping there. Only a drag
+  // (past the slop) leads the needle, which then follows the finger closely (dragLag) without a jump of its own.
+  const pick = (e, lead = false) => {
     if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY) || e.clientX === 0 && e.clientY === 0) return;
     const p = toMap([e.clientX, e.clientY]), dx = p[0] - f.x, dy = p[1] - f.y;
-    if (Math.hypot(dx, dy) < FIND_PLAY.way.hub) { set(o.craft >= 0 ? -1 : o.unlocked ? CRAFTS.length : -1); return; }
-    const angle = Math.atan2(dx, -dy) * FIND_PLAY.kit.deg / Math.PI; o.angle = angle; o.speed = 0;
+    if (Math.hypot(dx, dy) < FIND_PLAY.way.hub) { if (!lead) set(o.craft >= 0 ? -1 : o.unlocked ? CRAFTS.length : -1); return; }
+    const angle = Math.atan2(dx, -dy) * FIND_PLAY.kit.deg / Math.PI; if (lead) o.dragAngle = angle;
     set(Math.round((angle % FIND_PLAY.kit.turn + FIND_PLAY.kit.turn) % FIND_PLAY.kit.turn / (FIND_PLAY.kit.turn / CRAFTS.length)) % CRAFTS.length);
   };
-  findPointer(el, e => { o.drag = true; el.setPointerCapture(e.pointerId); pick(e); el._dragged = true; }, { drag: true, tap: pick, cancel: () => o.drag = false });
-  el.addEventListener('pointermove', e => { if (o.drag) pick(e); });
-  el.addEventListener('pointerup', () => o.drag = false); el.addEventListener('pointercancel', () => o.drag = false);
+  const release = () => { o.drag = false; o.press = null; o.dragAngle = null; };
+  findPointer(el, e => { o.press = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); pick(e); el._dragged = true; }, { drag: true, tap: e => pick(e), cancel: release });
+  el.addEventListener('pointermove', e => { if (!o.press) return; if (!o.drag && Math.hypot(e.clientX - o.press[0], e.clientY - o.press[1]) > EXPLORE.slop) o.drag = true; if (o.drag) pick(e, true); });
+  el.addEventListener('pointerup', release); el.addEventListener('pointercancel', release);
   el.addEventListener('click', e => { if (el._dragged) el._dragged = false; else pick(e); });
   el.addEventListener('keydown', e => {
     const count = CRAFTS.length + (o.unlocked ? 1 : 0);
@@ -156,7 +160,9 @@ export function findWay(svg) {
     const hearing = t - o.hearTs < W.spin;
     if (hearing && !FD.rm) { o.angle = o.hearAngle + FIND_PLAY.kit.turn * ease((t - o.hearTs) / W.spin); o.speed = 0; }
     else if (o.craft === CRAFTS.length && !FD.rm) { o.angle += W.allSpeed * dt; o.speed = W.allSpeed; }
-    else if (!o.drag) { const diff = findAngleDelta(o.angle, target); if (FD.rm) o.angle = target; else { o.speed += (W.stiff * diff - W.damp * o.speed) * dt; o.angle += o.speed * dt; if(Math.abs(findAngleDelta(o.angle,target))<.05&&Math.abs(o.speed)<.5){o.angle+=findAngleDelta(o.angle,target);o.speed=0;} } }
+    else if (o.drag && o.dragAngle != null) { const diff = findAngleDelta(o.angle, o.dragAngle); o.angle += FD.rm ? diff : diff * (1 - Math.exp(-dt / W.dragLag)); o.speed = 0; }
+    // A settled needle's angle is folded into -180..180 (swings can wind past a turn), so unpicked it rests at zero.
+    else if (!o.drag) { const diff = findAngleDelta(o.angle, target); if (FD.rm) o.angle = target; else { o.speed += (W.stiff * diff - W.damp * o.speed) * dt; o.angle += o.speed * dt; if(Math.abs(findAngleDelta(o.angle,target))<.05&&Math.abs(o.speed)<.5){o.angle=findAngleDelta(0,o.angle+findAngleDelta(o.angle,target));o.speed=0;} } }
     attr(needle, 'transform', `rotate(${+(Math.round(o.angle/.05)*.05).toFixed(2)})`);
     const pulse = FD.rm ? 0 : Math.sin(Math.PI * clamp01((t - (o.pickTs ?? -Infinity)) / W.pulse[1]));
     arms.forEach((arm, i) => attr(arm, 'transform', `rotate(${i * FIND_PLAY.kit.turn / CRAFTS.length}) scale(${1 + (W.pulse[0] - 1) * pulse * (o.craft === i || o.craft === CRAFTS.length ? 1 : 0)})`));
