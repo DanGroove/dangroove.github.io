@@ -115,7 +115,7 @@ export function cardsFrame(st, look = [0, 0], pointer = [0.5, 0.5]) {
   const op = smooth(.5, 1, st.handoffT) * (1 - smooth(0, .4, st.blastT) * (1 - (st.exploreK || 0)));
   const stonePx = Math.max(MARK.min, Math.min(MARK.max, MARK.k * st.cam.s));
   // Part 17b: moving, the stone and ring snap to whole device pixels (redrawn when one is crossed); exact at rest.
-  const dpr = globalThis.devicePixelRatio || 1, markPx = st.gliding || st.exploreMoving ? Math.round(stonePx * dpr) / dpr : stonePx;
+  const moving = st.gliding || st.exploreMoving, dpr = globalThis.devicePixelRatio || 1, markPx = moving ? Math.round(stonePx * dpr) / dpr : stonePx;
   CD.list.forEach((c, i) => {
     const close = c.el.querySelector('.c-close');
     if (JOURNEY.moving && c.face.contains(document.activeElement)) document.querySelector(JOURNEY.direction === 'back' ? '.go-back' : '.go-next')?.focus({ preventScroll: true });
@@ -133,13 +133,17 @@ export function cardsFrame(st, look = [0, 0], pointer = [0.5, 0.5]) {
     const radius = markPx * (MARK.radius + MARK.rim/2) / MARK.box, ringRadius = radius + MARK.ringGap + MARK.ringWidth;
     const traveller = st.trav && toScreen(st, st.trav), distance = traveller ? Math.hypot(traveller[0]-p[0], traveller[1]-py) : Infinity;
     const ringAlpha = CD.steps && !CD.rm && st.handoffT >= 1 && !st.exploring && !st.exploreK && st.kind !== 'end' ? (1-smooth(.2,.7,st.rushT))*(1-smooth(.8*radius,1.2*radius,distance)) : 0;
-    cardsStyle(c.travellerRing, 'width', ringRadius*2+'px'); cardsStyle(c.travellerRing, 'height', ringRadius*2+'px');
-    const ringCircle=c.travellerRing.firstElementChild; for(const [key,value] of Object.entries({cx:ringRadius,cy:ringRadius,r:ringRadius-MARK.ringWidth/2,'stroke-width':MARK.ringWidth})) if(ringCircle.getAttribute(key)!==String(value))ringCircle.setAttribute(key,value);
+    // Part 17i: the ring is held and scaled like the stone below (its own layer, map.css); it was drawn again on most frames
+    // of a move it showed in (Set out: every other frame).
+    if (!moving || !c.ringHeld || ringRadius / c.ringHeld < STONE_HOLD[0] || ringRadius / c.ringHeld > STONE_HOLD[1]) c.ringHeld = ringRadius;
+    const ringHeld = c.ringHeld, ringK = ringRadius / ringHeld;
+    cardsStyle(c.travellerRing, 'transform', moving && ringK !== 1 ? `translate(-50%,-50%) scale(${+ringK.toFixed(4)})` : '');
+    cardsStyle(c.travellerRing, 'width', ringHeld*2+'px'); cardsStyle(c.travellerRing, 'height', ringHeld*2+'px');
+    const ringCircle=c.travellerRing.firstElementChild; for(const [key,value] of Object.entries({cx:ringHeld,cy:ringHeld,r:ringHeld-MARK.ringWidth/2,'stroke-width':MARK.ringWidth})) if(ringCircle.getAttribute(key)!==String(value))ringCircle.setAttribute(key,value);
     cardsStyle(c.travellerRing, 'opacity', ringAlpha); cardsStyle(c.travellerRing, 'visibility', ringAlpha > 0 ? 'visible' : 'hidden');
     // Part 17i: moving, the stone keeps the size it was last laid out at (its layer's raster) and its transform scales it to
     // the camera's size; it is laid out again only when that scale leaves STONE_HOLD (then at whole device pixels) and at
     // rest (exact). Each device pixel the stone grew or shrank in a move rastered it again (about one stone every other frame).
-    const moving = st.gliding || st.exploreMoving;
     if (!moving || !c.heldPx || stonePx / c.heldPx < STONE_HOLD[0] || stonePx / c.heldPx > STONE_HOLD[1]) c.heldPx = markPx;
     const held = c.heldPx, hold = stonePx / held;
     cardsStyle(c.btn, 'transform', moving && hold !== 1 ? `translate(-50%,-50%) scale(${+hold.toFixed(4)})` : 'translate(-50%,-50%)');

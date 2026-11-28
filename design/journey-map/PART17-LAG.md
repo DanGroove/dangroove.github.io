@@ -560,8 +560,9 @@ look:
 - main.mjs: a marker's translate is on whole device pixels (moving and at rest), so its one raster is never resampled.
 - cards.mjs: moving, a stone keeps the size it was last laid out at and its button's transform scales it to the camera's
   size (`translate(-50%,-50%) scale(k)`); it is laid out again only when k leaves 0.6 to 1.15 (at whole device pixels)
-  and at rest (exact). The traveller ring keeps part 17b's snapping. While a stone is scaled its hit area scales with it
-  (at least 0.6 of the 44 px target); at rest it is 44 px again.
+  and at rest (exact). While a stone is scaled its hit area scales with it (at least 0.6 of the 44 px target); at rest
+  it is 44 px again. The red traveller ring around a stone is held and scaled the same way, on a layer of its own
+  (will-change: transform, opacity): in Set out it was drawn again on every other frame (212 tiles).
 
 ### Checks
 
@@ -572,6 +573,8 @@ look:
   rest only the markers differ, by their sub-pixel position (they moved at most half a device pixel to sit on whole
   ones), and the phone's bottom bar's top row and right column of device pixels (its half-covered edges, up to 20/255;
   the bar is split into layers now). In a glide the stones are the held raster scaled, the same size and look.
+- Set out (Next from the map, 7 s): 3,142 tiles to 1,626. The compass press: 1,292 to 1,258 (the stones).
+- The ring at rest differs only on its edge pixels (it is drawn from its layer's raster now, like the stone).
 - The timeline's layers: identical at rest; while a card opens or closes the squashed rows are the compositor's scaled
   raster, so their block edges anti-alias a little differently (up to 57/255 on edge pixels), the same size and place.
-- Budgets +0.56 KB (232.16 KB runtime, 348.64 KB map, 595.33 KB joined).
+- Budgets +0.74 KB (232.34 KB runtime, 348.81 KB map, 595.51 KB joined).
