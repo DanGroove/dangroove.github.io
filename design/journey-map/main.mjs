@@ -72,6 +72,13 @@ const $ = id => document.getElementById(id);
     svg.id = 'map-' + id; svg.setAttribute('class', 'map'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('pointer-events', 'none');
     cam.id = 'cam-' + id; inner.id = 'map-' + id + '-cover'; cam.appendChild(inner); svg.appendChild(cam); stack.appendChild(svg);
   }
+  // Part 17k (lag): each map layer has a 1 px rect off the screen's corner at alpha .001, which tripRasters flips to have a
+  // layer drawn at a glide's destination while it moved drawn again at its true scale at rest, without moving anything.
+  for (const svg of [$('map'), $('map-live'), $('map-finds'), $('map-anim')]) {
+    const poke = document.createElementNS(NS, 'rect');
+    Object.entries({ class: 'raster-poke', x: -10, y: -10, width: 1, height: 1, fill: C.black, 'fill-opacity': .001, 'aria-hidden': 'true', 'pointer-events': 'none' }).forEach(([k, v]) => poke.setAttribute(k, v));
+    svg.appendChild(poke);
+  }
   // Part 17f (lag spikes, 2026-11-28): the compass lines are no longer an svg of their own above the veil: tripVeil draws them
   // in the veil's canvas from #wf-lines, which stays in the veil's defs as their model.
 }

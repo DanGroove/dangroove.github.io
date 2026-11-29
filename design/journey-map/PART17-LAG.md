@@ -610,3 +610,52 @@ What a pinch still redrew after 17i (lr4 pinch, 412 x 915 on a 2.625 screen, the
 Left in a pinch: map-live 2,335 tiles (the names counter-scaled on every frame, about 14 label writes a frame), the
 compass words 4 x 148 (their fade on the clock), and the rebases (finds 199 tiles over 14 frames, base 124 over 11, map
 168 over 11). These come with the label design (names that keep their size while the map zooms).
+
+## Part 17k: glides draw each layer fewer times (cloud, 29 Nov 2026)
+
+What a glide between stops redrew (p56/destlog.cjs, 412 x 915 on a 2.625 screen, the layers' raster cameras logged per
+frame): most glides between stops zoom out and back in (HMC to Mohawk 2.22 to 1.49 to 2.22; Laurier 2.22 to 1.56 to
+2.22). On the way out each layer was drawn at the shown camera, so a drawing lasted only k 1 to .87, and on the way in it
+was drawn ahead toward the end scale around the zoom's anchor, never at the end camera itself, so every layer was drawn
+once more at rest. HMC to Mohawk drew each of map, live, finds and anim five times (three out, one in, one at rest),
+Laurier four.
+
+### Fix (trip.mjs, tripRasters; main.mjs)
+
+- When a journey glide starts, the lowest scale on its path is worked out once (33 samples of glideEval).
+- A layer due while the glide zooms out is drawn below the shown camera (shown at up to k 1.15 at first, like the end of
+  a zoom-in's drawing), but no lower than the scale that puts the turn at k .905, so one drawing spans the turn. With no
+  turn ahead (a glide that only zooms out), the floor is the end scale.
+- A layer due while the zoom heads for the glide's end, with the end camera within k .87 to 1.15, is drawn at the end
+  camera itself and held there. Only glides use this (r.toGlideEnd), not finds' focus moves or explore.
+- The base layer keeps its own rules (its box must cover the screen).
+- A Chrome detail found on the way (desktop, 1920 x 950 at 1x): a layer drawn while it was shown scaled keeps the raster
+  scale Chrome chose as it was drawn, and nothing at rest changes it. Held at the end camera, map-live's words came out
+  at rest a touch soft (YGGDRASIL's edges 7/255 off, HMC's ghost title 14/255; svg#map's fine lines 12/255), as glyphs
+  drawn at about .92 of their size and scaled up. Any change in the layer at rest, however small and wherever it is, has
+  Chrome draw the whole layer again at its true scale (re-creating the layer did too; a sub-pixel nudge of its camera did
+  not). So main.mjs gives each of the four layers a 1 px rect off the screen's corner at alpha .001 (.raster-poke), and a
+  layer drawn at the end while moving (r.stale) has its rect's alpha flipped at rest, one layer a frame, only in a frame
+  with nothing else to draw. The glide counts as moving until then, as it did while the old rest redraws ran, so the rest
+  begins on the same frame as before. The phone (412 at 2.625) drew these layers sharp already: there the flip costs
+  nothing (tiles unchanged).
+
+### Checks
+
+- The camera path is unchanged (every frame of the Laurier glide equal to the last bit).
+- Full-layer redraws per glide while moving (destlog, phone): Laurier 12 to 8, HMC to Mohawk 16 to 12, Set out 25 to 25.
+  At rest: Laurier 5 redraws to 1 and 4 flips, HMC 5 to 5, Set out 5 to 4 and 1 flip.
+- Tiles on the phone (lr5, 5 s after Next, 7 s for Set out; bursts per 100 ms): Laurier 1,671 to 1,566, its largest
+  burst 109 to 73 (spans over 70 tiles 2 to 1); HMC to Mohawk 1,717 to 1,755, spans over 45 tiles 16 to 12 (over 70: 4
+  and 4); Set out 1,625 to 1,624, largest 164 to 148. A drawing that lasts longer is moved further, so the screen's edges bring in more new tiles between
+  redraws; what drops is the whole-layer bursts.
+- Desktop at rest (1920 x 950, Laurier to HMC, 6 and 12 s after the click): pixel-identical to 17j (0 pixels differ),
+  and both match HMC loaded directly in YGGDRASIL's box. Without the flip, 150 pixels there were off by up to 7/255.
+- Real-input pixel compare against 17j (p55/interact2.cjs): at 1920 the Laurier glide is identical at 100 and 400 ms
+  and at 4 and 6 s; at 412 on a 2.625 screen (glide, cards, X, compass, explore) every picture at rest is identical
+  (the X scene's '24 label edge, 5/255, differs between runs of one build too). In moves the layers are drawn at other
+  cameras, so their edges differ (up to 131/255), the same size and place: the glides, the X's arrival and a card's
+  close at 400 ms. 50 ms after a compass word, fades are a step apart ("a stop", the bar, the shield art; up to 28/255),
+  as they were between 17i and 17j there.
+- The 12 cloud tests pass (the trip.mjs source pin re-recorded in finds-test). Budgets +0.91 KB (233.52 KB runtime,
+  349.97 KB map, 596.68 KB joined).

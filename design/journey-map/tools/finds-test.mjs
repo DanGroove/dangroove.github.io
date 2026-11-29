@@ -62,7 +62,10 @@ const sourceDigest = name => digest(readFileSync(new URL('../' + name, import.me
 // slots; at rest it matches the svg veil within 3/255 on every pixel (1920 and 412) when the old slot order is kept.
 // Part 17f (lag spikes), 2026-11-28: the compass lines are drawn in the veil's canvas and leave the raster slots; at rest
 // they match their svg within 3/255 at 1920 and within 5/255 at 416 x 912 on a 2.625 screen when the old slot order is kept.
-assert.equal(sourceDigest('trip.mjs'), 1786321172, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack
+// Part 17k (lag), 2026-11-29: a journey glide's due layer is drawn at the glide's end camera within its band and held, one
+// due while the glide zooms out is drawn low enough to span its turn, and a layer drawn at the end while moving gets a 1 px
+// invisible change at rest (Chrome kept the scale it was drawn at); the camera of every frame of the glides is unchanged.
+assert.equal(sourceDigest('trip.mjs'), 3866907310, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack
 // COMB-B re-records only drawing/view data and explore label placement. Protected depth stays pinned.
 // Dan's notes, 2026-11-28: the compass tally's copy (wayTally) is gone, the needle's drag lead (FIND_PLAY.way.dragLag) is new,
 // Mohawk's leaf is red with an orange stem and Interkom's leaf stem is its reddish pink (FIND_PLAY.ash.leaves).
