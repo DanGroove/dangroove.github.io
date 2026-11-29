@@ -578,3 +578,35 @@ look:
 - The timeline's layers: identical at rest; while a card opens or closes the squashed rows are the compositor's scaled
   raster, so their block edges anti-alias a little differently (up to 57/255 on edge pixels), the same size and place.
 - Budgets +0.74 KB (232.34 KB runtime, 348.81 KB map, 595.51 KB joined).
+
+## Part 17j: an explore pinch stops redrawing the map's own layer (cloud, 29 Nov 2026)
+
+What a pinch still redrew after 17i (lr4 pinch, 412 x 915 on a 2.625 screen, the probe's eight ctrl+wheel pinches:
+4,646 tiles): svg#map rastered 696 tiles over 265 frames. The legend's words are counter-scaled on every frame of a pinch
+(the label loop), and tripLegendLayout then places the legend's four symbols beside them; the symbols lived in svg#map
+(b-rest-detail), so every frame of a pinch repainted svg#map's whole picture.
+
+### Fix
+
+- main.mjs: the L5 filter also moves `.legend-symbol` into #live-detail (svg#map-live), beside the legend's words, which
+  redraw there anyway. They keep the same fades (#live-detail fades like b-rest-detail, and `#live-rest text` dims in
+  focus like `#b-rest text`).
+- A Chrome detail found on the way: the compositor lines a layer's raster up with the screen's pixels (its raster
+  translation) only when the layer holds text. The legend marker's "1" was svg#map's only text. Without it, svg#map's
+  layer origin (-406, -79 CSS px in explore, a fraction of a device pixel at 2.625) left its art (the tree, the frame,
+  the knots, the skyline) resampled and a touch softer at rest: every explore picture differed, up to 119/255.
+  Repainting or re-creating the layer did not help; any text did. So main.mjs puts a one-character text (".") under the
+  legend's band, in the band's colour and hidden by it, and svg#map keeps its text.
+
+### Checks
+
+- Pinch tiles 4,646 to 4,120 (-11%); svg#map 696 tiles over 265 frames to 168 over 11 (its rebases).
+- Real-input pixel compare against 17i at 412 on a 2.625 screen (cards, glide, X, compass, explore pinch in and out):
+  at rest identical except the '24 label's edge in the phone's bottom bar in the X scene (max 35/255; the same box differs by up to 36/255 between two runs of 17i itself, so it is noise). In moves
+  only the legend's symbols differ, on their edges (drawn in map-live's raster now, at its camera), the same size and
+  place.
+- The 12 cloud tests pass. Budgets +0.27 KB (232.61 KB runtime, 349.08 KB map, 595.77 KB joined).
+
+Left in a pinch: map-live 2,335 tiles (the names counter-scaled on every frame, about 14 label writes a frame), the
+compass words 4 x 148 (their fade on the clock), and the rebases (finds 199 tiles over 14 frames, base 124 over 11, map
+168 over 11). These come with the label design (names that keep their size while the map zooms).

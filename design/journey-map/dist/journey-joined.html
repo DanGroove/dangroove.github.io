@@ -9427,7 +9427,12 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','clic
 {
   const NS = 'http://www.w3.org/2000/svg', rest = document.createElementNS(NS, 'g'), detail = document.createElementNS(NS, 'g');
   rest.id = 'live-rest'; detail.id = 'live-detail'; rest.appendChild(detail);
-  detail.append(...[...$('b-rest-detail').children].filter(el => el.matches('.map-tier2, .map-tier1, .map-subs')));
+  // Part 17j: the legend's symbols join its words, which a pinch resizes every frame (svg#map then redrew). Chrome lines a
+  // layer's raster up with the screen's pixels only if it holds text, and the legend's "1" was svg#map's only text: a dot
+  // under the legend's band (hidden by it) keeps the map's art as crisp at rest.
+  const band = $('b-rest-detail').querySelector('.legend-symbol')?.previousElementSibling?.previousElementSibling, dot = document.createElementNS(NS, 'text');
+  Object.entries({ class: 'px-text', x: 300, y: 866, 'font-size': 4, fill: band?.getAttribute('fill') || C.ink, 'aria-hidden': 'true' }).forEach(([k, v]) => dot.setAttribute(k, v)); dot.textContent = '.'; band?.before(dot);
+  detail.append(...[...$('b-rest-detail').children].filter(el => el.matches('.map-tier2, .legend-symbol, .map-tier1, .map-subs')));
   $('cam-live').append(rest, $('trail-done'), $('trail-pieces'));
   $('cam-finds').append($('finds'), $('fxg')); $('cam-finds').setAttribute('pointer-events', 'visiblePainted');
 }
