@@ -4667,6 +4667,8 @@ function tripApply(st, focus = null) {
   // mini-map
   const mo = smooth(.5, 1, st.pushT) * (1 - smooth(0, .4, st.rushT));
   tripWrite(E.mini, 'opacity', mo); tripWrite(E.mini, 'visibility', mo > .01 ? 'visible' : 'hidden');
+  // 17r: the minimap's moving strips and traveller keep their own paint on dense screens.
+  if((globalThis.devicePixelRatio||1)>=2&&E.mmTrav)for(const el of [...E.mmEdges,E.mmTrav])tripWrite(el,'willChange',moving&&mo>.01&&lastCam&&st.P>lastCam.P?'transform':'');
   if (mo > .01) {
     // Four strips tile the view rect's 1 px stroke without overlapping (top and bottom take the corners) and add their
     // light (plus-lighter in an isolated group), so a pixel two strips share gets the stroke's coverage; M is the svg's
@@ -4674,7 +4676,7 @@ function tripApply(st, focus = null) {
     const M = E.mmMeet || tripMiniMeet(), x = M.ox + M.k * +n2(-c.tx / c.s), y = M.oy + M.k * +n2(-c.ty / c.s), w = M.k * +n2(VIEW.w / c.s), h = M.k * +n2(VIEW.h / c.s), [top, bottom, left, right] = E.mmEdges;
     tripWrite(top, 'transform', `translate(${x - .5}px,${y - .5}px) scale(${w + 1},1)`); tripWrite(bottom, 'transform', `translate(${x - .5}px,${y + h - .5}px) scale(${w + 1},1)`);
     tripWrite(left, 'transform', `translate(${x - .5}px,${y + .5}px) scale(1,${h - 1})`); tripWrite(right, 'transform', `translate(${x + w - .5}px,${y + .5}px) scale(1,${h - 1})`);
-    const tp = pointAt(st.u); tripWrite(E.mmTrav, 'transform', `translate(${M.k * +n2(tp[0])}px,${M.k * +n2(tp[1])}px)`);
+    const tp = pointAt(st.u), dpr=globalThis.devicePixelRatio||1, snap=v=>E.mmTrav.style.willChange?Math.round(v*dpr)/dpr:v; tripWrite(E.mmTrav, 'transform', `translate(${snap(M.k * +n2(tp[0]))}px,${snap(M.k * +n2(tp[1]))}px)`);
   }
   return raster.pending || (free && (r.scale !== c.s || E.labels.some(label => label.k !== label.target)||E.subFading)) || !!E.edgeFading || !!E.clockFading || !!E.baseRaster?.held;
 }
