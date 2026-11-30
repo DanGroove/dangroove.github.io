@@ -4348,11 +4348,18 @@ function tripRasters(E,r,st,focus,layers,veil,moving,camMoved,lastCam) {
     }
     const due=!p||!covers||(moving?k<lo*(shrinking?lead:1)||k>hi/(growing?lead:1):!equal(c,p));
     if(!due)continue;
-    const q={kind:id,svg,cam,score:!p||!covers?Infinity:Math.max(lo/k,k/hi)};
+    const q={kind:id,svg,cam,k,lo,hi,score:!p||!covers?Infinity:Math.max(lo/k,k/hi)};
     requests.push(q);
     if(!p||!covers||moving&&(k<lo/slack||k>hi*slack))forced.push({...q,reason:!p?'initial':!covers?'base coverage':'slack'});
   }
-  const chosen=forced.length?null:requests.sort((a,b)=>b.score-a.score)[0]||null;
+  // Part 17m: clouds score above layers queued early, so they won the shared slot until the layers were forced, two in one
+  // frame (explore's opening; a pinch up to five). While zooming, each due layer gets the latest frame it would be forced in
+  // at this frame's speed or earlier, one a frame, working back from the last (map first on a tie); one whose frame is this
+  // one takes the slot.
+  const left=q=>r.layerCams[q.kind]?Math.ceil(Math.log(shrinking?q.k*slack/q.lo:q.hi*slack/q.k)/Math.log(change)):0;
+  let slot=Infinity,tight=null;
+  if(moving&&change>1.0001)for(const x of requests.filter(q=>q.kind!=='sky').map((q,i)=>({q,i,d:left(q)})).sort((a,b)=>b.d-a.d||b.i-a.i)){slot=Math.min(x.d,slot-1);if(slot<=0)tight=x.q;}
+  const chosen=forced.length?null:tight||requests.sort((a,b)=>b.score-a.score)[0]||null;
   const jobs=forced.length?forced:chosen&&chosen.kind!=='sky'?[chosen]:[];
   r.stale||={};
   for(const q of jobs){const p=ahead(q.kind);r.layerCams[q.kind]=p;tripWrite(q.cam,'transform',matrix(p),true);r.stale[q.kind]=!!dest&&equal(p,dest);}

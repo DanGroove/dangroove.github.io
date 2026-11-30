@@ -717,3 +717,54 @@ frame.
   17l's, so 233.57 KB runtime, 350.02 KB map and 596.73 KB joined (233.6, 350.1, 596.8).
 - Lesson: check a desktop at 60 Hz as well as 240 (p56/st60all.sh re-creates every layer after every journey move); the
   same move draws at other frames at each rate.
+
+## Part 17m: a zoom draws one map layer a frame, not several at once (cloud, 30 Nov 2026)
+
+Each frame has one shared slot for redrawing a map layer or a cloud (part 15). A map layer due early (its lead) scores
+below 1 (max(lo/k, k/hi)) and a cloud out of its band above 1, so while the camera zoomed the clouds took the slot until
+the layers were forced, and layers drawn together, at the same k, were then forced together. Logged per virtual frame
+(p57/slotlog.cjs for moves, p57/slotlog2.cjs for lr5's eight ctrl+wheel pinches in explore; layers drawn and forced,
+clouds drawn):
+
+- The explore opening on the phone (412 x 915 at 2.625): 2 frames drew two layers (finds and anim), 5 forced frames.
+- Explore pinches: on the phone 9 frames drew two or more layers, up to all five; at 1920 x 950, 34 frames, up to five.
+- Back from the first stop: 1 forced frame on the phone, 6 at 1920, each a single layer. Glides between stops: none.
+
+### Fix (trip.mjs, tripRasters)
+
+- While the camera zooms, each due layer is given the latest frame it can be drawn in: the frame it would be forced in at
+  this frame's zoom speed, or earlier, one layer a frame, working back from the latest (on a tie map first, then the base,
+  the names, finds and anim, the old order). A layer whose frame is this one takes the slot ahead of the clouds; otherwise
+  the slot goes as before, to the highest score. Each layer is still drawn as late as it can be.
+- Tried first: giving the slot to the first layer in line as soon as any layer was within its place in line plus one frame
+  of being forced. The layers then bunched into a run and were drawn early: the opening drew 1 more layer on the phone and
+  4 more at 1920. Rounding each layer's frame down instead of up still drew 2 more at 1920. Planning each one's latest
+  frame, rounded up, keeps the drawings at the old count.
+
+### Checks
+
+- Opening, phone: 20 drawings as before, no frame with two (2 before); 1920: frame for frame as in 17l.
+- Pinches: on the phone 4 frames with two layers (9 before, up to five), at 1920 14 frames, at most three (34, up to five);
+  drawings 64 to 63 and 178 to 183; forced frames 22 to 16 and 57 to 86 (a forced frame now holds one layer).
+- Every glide between stops (Set out, Laurier, HMC to Mohawk) and both Back moves: frame for frame as in 17l.
+- Opening tiles on the phone (p56/lr6.cjs, 9 s from Next at the last stop): 3,740 to 3,790, the largest 100 ms burst 139
+  to 137, bursts over 70 tiles 9 and 9, over 100 1 and 1. Pinch tiles are measured next (lr6 needed a fix for moves that
+  start with a wheel).
+- Real-input pictures against 17l (p55/interact2.cjs; opening, pinches in and out, both Back moves, a visit). At 1920:
+  identical at every moment except one frame mid-pinch each way (9,473 and 49,417 pixels) and a visit at 1 s (2 pixels).
+  On the phone: identical at every rest; only mid-move frames differ (the opening from 0.1 to 1.7 s, the pinches, a visit
+  at 1 s), where layers are now drawn in other frames.
+- The 12 cloud tests pass (finds-test's trip.mjs pin re-recorded, 869620923). Budgets: +0.32 KB, so 233.89 KB runtime,
+  350.34 KB map and 597.04 KB joined; raised to 234.0, 350.4 and 597.1 with a dated note in check.mjs.
+
+### What is left in fast pinches
+
+The fastest pinch zooms about 10 % a frame, so a layer drawn at the shown camera lasts about 3.5 frames in explore's band
+(k .8 to 1.25, forced past 1.375), and five layers cannot each have a frame of their own: map and the base were still
+drawn together every fourth frame there. Drawing ahead of the camera in explore made parts of svg#map drop out for a
+frame on the phone (COMB-S, phone-p25v). Cloud raster times per drawing on the phone (Back from the first stop, lr6): the
+base about 22 ms, svg#map 9, finds 4.5, anim 0.2, so which layers share a frame matters more than how many. A candidate
+(tried in the cloud, not kept yet): the finds' animations (anim, 0.2 ms) take no frame of their own while moving and are
+drawn with whichever layer is, which leaves four layers for those 3.5 frames.
+
+From here the coding goes to Codex cloud (Dan, 29 Nov 2026), started from @codex comments on the map's draft pull request.
