@@ -3949,6 +3949,9 @@ function tripApply(st, focus = null) {
   tripWrite(E.coastG, 'opacity', 1);
   const dr = coastDrawn(h);
   E.coasts.forEach((p, i) => { if (dr >= 1) { tripWrite(p, 'strokeDasharray', 'none'); return; } const L = E.coastLen[i] * c.s; tripWrite(p, 'strokeDasharray', `${L.toFixed(1)} ${L.toFixed(1)}`); tripWrite(p, 'strokeDashoffset', (L * (1 - dr)).toFixed(1)); });
+  // Part 17p: hide the unused full trail only while pieces own it.
+  const hideTrail=FRAME_PERF.trailPieces&&free&&!VIEW.phone;
+  if(hideTrail||E.done.style.display)tripWrite(E.done,'display',hideTrail?'none':'');
   // solid trail behind the traveller (dash in screen units because the stroke does not scale)
   if (!FRAME_PERF.trailPieces) {
     const L = TRAIL_LEN * paint.s; tripWrite(E.done, 'strokeDasharray', L.toFixed(1)+' '+L.toFixed(1)); tripWrite(E.done, 'strokeDashoffset', (st.exploreK ? 0 : (TRAIL_LEN-st.u)*paint.s).toFixed(1));
@@ -3972,7 +3975,8 @@ function tripApply(st, focus = null) {
   tripWrite(fadeEl, 'opacity', opacity); tripWrite(fadeEl, 'visibility', opacity === 0 ? 'hidden' : 'visible');
   tripWrite(E.svg, 'willChange', r.promo ? 'transform, opacity' : fade > 0 && fade < 1 ? 'opacity' : '');
   tripWrite(E.svg, 'overflow', free || glideHold ? 'visible' : '');
-  for (const [svg] of layers) { tripWrite(svg, 'willChange', E.svg.style.willChange); tripWrite(svg, 'overflow', E.svg.style.overflow); }
+  // Part 17p: keep empty animation ancestors out of SVG painting.
+  for (const [svg,cam] of layers) { if(svg.id==='map-anim'&&(free&&!VIEW.phone||svg.style.display))tripWrite(svg,'display',free&&!VIEW.phone&&(E.animBlank||= !cam.querySelector('path,circle,ellipse,line,polyline,polygon,text,image,use,rect:not([id$="-cover"])'))?'none':''); tripWrite(svg, 'willChange', E.svg.style.willChange); tripWrite(svg, 'overflow', E.svg.style.overflow); }
   // The stack's own will-change only for a fade: over three layers it costs a full-screen surface each frame.
   if (stack) tripWrite(stack, 'willChange', !r.promo && fade > 0 && fade < 1 ? 'opacity' : '');
   if (veil) { tripWrite(veil, 'overflow', E.svg.style.overflow); tripWrite(veil, 'willChange', E.svg.style.willChange || (veil.style.visibility === 'visible' ? 'opacity' : '')); }

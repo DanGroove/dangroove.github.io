@@ -1046,3 +1046,117 @@ the exact rest and 1x metrics. No PC/phone fps or visual signoff is claimed.
 Protocol note: browser probes were serial and had timeouts. One early static budget check overlapped the first
 geometry-only trial, and early node --check preflights lacked explicit timeouts. Final reported raster runs did not
 overlap another browser probe. No git, network, installs, agents or filesystem cleanup commands were used.
+
+
+## Part 17p: in desktop explore the unused trail and the emptied animation layer are hidden (Codex in the cloud, reviewed by Claude, 30 Nov 2026)
+
+**Review (Claude): part kept.** Codex withdrew trial D, and its guarded retry E, on four 60 Hz re-creation cells and four
+largest-window comparisons. Run again here, both were run-to-run noise. st60all's cells take one of a few fixed states per
+move, and the unchanged page visits them too: on ec5e6d0, Next to Mohawk gave map 107/17 and finds 109/17 in one of two
+runs and Back from Laurier map 40/54 and finds 31/32 in one of four; byte-padded copies of ec5e6d0 gave both as well; and a
+fresh ec5e6d0 sweep gave Set out 157/9, Next from HMC1 865/9, Back from HMC1 1,824/8, Back from HMC2 names 2,308/23, Next
+from Interkom names 1,291/12, Next to Lennard 124/55 and Back from the end 123/55, cells that PART17P's three reference
+runs showed at or near 0. So one run cannot rank two builds, and 17n's "better in 5 moves" above was this noise too. The
+largest windows of journey moves vary the same way on ec5e6d0: Back from Laurier at 1920 gave 112 and 79 tiles in two
+runs, Next from HMC1 132 and 137, the phone's Next from HMC1 51 and 46.
+
+D's main saving, though, comes from not redrawing the base's rest detail while zooming. With will-change: transform on
+g#b-rest-detail Chrome keeps the detail's first raster scale, so in a zoom-in the map's fine line drawings (Yggdrasil's
+roots, the houses, the signposts) show magnified and pixelated (explore-in-after300: 20,666 pixels over 3, up to 161/255,
+against ec5e6d0 at the same virtual frame) and snap sharp at rest. That part is left out. What is kept (W) is the rest of
+D as E guarded it: in desktop explore the solid trail path#trail-done, unused while trail pieces draw the trail, and
+svg#map-anim, empty once the idle layers took its ink, are hidden (display none). Nothing is written outside desktop
+explore, so the phone and the journey moves run the same code as before.
+
+W against ec5e6d0, desktop pinches at 1920 x 950 at 1x (two runs of W, three of ec5e6d0): largest 17 ms window 380, 382
+and 401 to 296 and 318 tiles; total tiles 12,793 to 12,827 to 12,177 and 12,230; windows over 80 49 to 53 to 45 and 45;
+over 120 26 to 29 to 25 and 29 (within the noise). interact2 with real clicks, keys and wheel (opening, explore, Back) on
+both builds in one session: 31 of 32 pictures identical and visit-1000 (mid-move) 2 pixels at 4/255, so W looks as before
+at every captured frame, in moves too. st60all on W: every cell within the states ec5e6d0 shows. 12 of 12 tests pass.
+Source pin 1993851837; budgets 234.4, 350.9 and 597.6 KB, +0.8 KB in all (234.35, 350.80 and 597.48 KB).
+
+One premise of PART17P did not hold here: at 1920 x 950 at 2x, Dan's density, the same pinches measured 6,591 tiles,
+a largest window of 105, none over 120 and half the raster ms of 1x, and map-live rastered as one layer, not twelve. Why
+is not known (the map sets no raster cap), and a GPU may tile differently, so Dan's PC has to confirm it. Where the text
+below says no optimization is retained or the runtime restored, that was Codex's state before this review.
+
+
+No runtime optimization is retained. Trial D reduced desktop pinch work, but failed four of the 75 sharpness cells
+under PART17P's specified two-candidate/three-reference rule. The guarded E retry still failed Mohawk Next.
+Restored the original runtime, source pin and budgets and rebuilt both packed pages. Final required suite: 12 of 12 exits 0.
+
+S is the scratchpad in PART17P; O is S/codex/r17p. Counts are software RasterTask tiles and summed raster ms,
+not hardware fps. Peaks and threshold counts use the supplied 17 ms virtual-clock buckets. PERFRAME outputs,
+ten largest windows with all their layers, and window/frame splits remain in O/baseline and O/final.
+
+D changed only tripApply in trip.mjs among runtime sources: b-rest-detail got a temporary transform hint during
+desktop input below DPR 2, removed at rest; the unused solid trail was hidden when trailPieces owned the trail;
+and the animation SVG was hidden after a cached check found only its cover and empty ancestor groups. Existing
+slot reservations, label easing and camera rules were preserved. tripRasters stayed byte-identical.
+The path.l owner under b-rest-detail is in svg#map, not map-live. Its extra chunks and the tier-2/label chunks
+report Overlap; the SVG roots report their existing will-change hints. DOM layer owners identify composited
+chunks, rather than proving every tile belongs to that shape's own ink.
+
+Fresh reference -> rejected D (1920 x 950):
+
+| Case | Tiles | Peak 17 ms | >80 | >120 | Raster ms | Largest source frame | Peak layers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Desktop pinches, 1x | 12835 -> 11715 | 377 -> 286 | 46 -> 44 | 31 -> 23 | 4210 -> 3645 | 337 -> 271 | 116 -> 120 |
+| Desktop pinches, 2x | 6591 -> 6555 | 105 -> 104 | 9 -> 9 | 0 -> 0 | 2121 -> 2003 | 105 -> 104 | 112 -> 111 |
+| Desktop pinches, 240 Hz | 22424 -> 20842 | 346 -> 284 | 106 -> 100 | 56 -> 51 | 7013 -> 6755 | 176 -> 172 | 116 -> 120 |
+| Opening, 240 Hz | 15561 -> 15528 | 261 -> 252 | 34 -> 32 | 26 -> 26 | 3727 -> 3388 | 159 -> 150 | 121 -> 119 |
+| Set out, 240 Hz | 11531 -> 11531 | 236 -> 236 | 14 -> 14 | 5 -> 5 | 2000 -> 2021 | 100 -> 100 | 117 -> 117 |
+
+The halving target was not reached. The twelve-case comparison below uses the supplied 17n/final-base references;
+the fresh 1x reference above also shows the run-to-run bucket variation. Phone is 412 x 915 at DPR 2.625;
+desktop is 1920 x 950 at DPR 1 unless stated otherwise. No move exceeded +3 percent total tiles. The largest-window bar exceeded the saved
+references in: phone next-hmc1, desktop next-hmc1, desktop back-laurier, desktop back-end. These raw differences are not signed off as harmless noise.
+
+| Size / move | Tiles | Peak 17 ms | >80 | >120 |
+| --- | ---: | ---: | ---: | ---: |
+| phone pinch | 3982 -> 3971 | 62 -> 62 | 0 -> 0 | 0 -> 0 |
+| phone next-end | 3408 -> 3397 | 68 -> 68 | 0 -> 0 | 0 -> 0 |
+| phone next-map | 1646 -> 1646 | 47 -> 47 | 0 -> 0 | 0 -> 0 |
+| phone next-hmc1 | 1757 -> 1754 | 46 -> 51 | 0 -> 0 | 0 -> 0 |
+| phone back-laurier | 2814 -> 2808 | 36 -> 28 | 0 -> 0 | 0 -> 0 |
+| phone back-end | 1102 -> 1094 | 58 -> 58 | 0 -> 0 | 0 -> 0 |
+| desktop pinch | 12874 -> 11715 | 371 -> 286 | 50 -> 44 | 29 -> 23 |
+| desktop next-end | 4368 -> 4337 | 102 -> 94 | 2 -> 2 | 0 -> 0 |
+| desktop next-map | 4275 -> 4275 | 126 -> 122 | 3 -> 4 | 1 -> 1 |
+| desktop next-hmc1 | 3683 -> 3677 | 110 -> 113 | 4 -> 4 | 0 -> 0 |
+| desktop back-laurier | 4398 -> 4394 | 96 -> 115 | 1 -> 2 | 0 -> 0 |
+| desktop back-end | 1410 -> 1411 | 94 -> 96 | 1 -> 1 | 0 -> 0 |
+
+Bars and checks on the rejected candidate:
+
+- Rest: all 28 required images have zero pixels over 3. Phone maximum 2, desktop maximum 3. The copied supplied
+  interact scene/input/clock code used ec5e6d0 reference captures and matching 32-picture inventories, followed by cmpdir.
+- Sharpness: FAIL, four cells. Mohawk Next map is 107/17 versus 2/7 in all three references; finds is 109/17
+  versus 0/0. Interkom Back map and finds are both 108/17 versus 0/0. Both D runs repeat these values.
+  E suppresses new empty style writes outside explore: Interkom becomes 0/0, but Mohawk remains 107/17 and 109/17.
+  No cause was isolated for the remaining re-creation delta, and the gate was not relaxed.
+- Words: all six cases, 2,668 frames and 249,782 element/frame comparisons; maximum box 0.346375 px, size 0.184354 percent, opacity 0.000000. Failures: 0. The comparator's 15 synthetic boundary/missing-word checks pass.
+- Raster rules/bookings: 12/12 committed-camera/job records match after normalizing the supplied loggers' frame labels; 0 ahead/no-turn camera violations in pinch, opening and Back from Laurier.
+- Layers: Clock-aligned maximum additions: 60 Hz 5, 240 Hz 5. The added-layer limit of eight holds in these paired pinch records; focus-run peaks are in the table.
+- Candidate required suite: 12 of 12 exits 0. Final restored required suite: 12 of 12 exits 0. Functional assertions
+  were unchanged. D's temporary trip pin was 4188749452; the original 4035369436 is restored.
+- D's temporary budgets were 234.5/350.9/597.6 KB, +0.9 KB in all; actual gzip 234.41/350.85/597.53 KB.
+  Original budgets 234.2/350.6/597.3 KB are restored; final actual gzip is 234.14/350.59/597.28 KB.
+
+Other measured ideas left out: a direct 16 ms planner gave 13,512 tiles / 350 peak against 12,835 / 377,
+but word boxes differed by 17.905 px and size by 23.484 percent, also exceeding the +3 percent total bar.
+Root/camera isolation and opacity tweaks did not establish useful savings. A nonzero cover raised tiles to
+13,874. Global tier promotion added 12 layers; broader group promotion added 23. Permanent detail promotion
+left 12,781 rest pixels over 3 (maximum 116); removing the hint at rest fixed those pictures. Individual trial
+outputs and the combined table are in O/css-trials. The early empty-SVG child-count check missed empty ancestors;
+the final check looks for drawable elements. E and D are preserved as review artifacts, not the working runtime.
+
+[Detailed window/frame tables](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/r17p/final/all-table.md), [candidate source](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/r17p/candidate-d/source/trip.mjs), and [sharpness comparison](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/r17p/sharp-comparison.json).
+
+Restoration audit: {"allSevenSourcesMatch": true, "restoredProbeMatchesEc5e6d0": true}.
+The candidate source, packed pages, patch, screenshots and test outputs are retained in O. A small static source
+audit ran without a separate timeout during one preliminary preflight; that preliminary 1x result was excluded
+and remeasured serially.
+Browser probes and required tests otherwise ran one at a time with timeouts. Initial explicit full-Chromium
+controls are preserved separately; comparisons use the supplied default Playwright launch. No git, network,
+installs, agents or explicit filesystem cleanup was used. The optimization and halving target remain open.
