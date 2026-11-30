@@ -767,4 +767,4 @@ base about 22 ms, svg#map 9, finds 4.5, anim 0.2, so which layers share a frame 
 (tried in the cloud, not kept yet): the finds' animations (anim, 0.2 ms) take no frame of their own while moving and are
 drawn with whichever layer is, which leaves four layers for those 3.5 frames.
 
-From here the coding goes to Codex cloud (Dan, 29 Nov 2026), started from @codex comments on the map's draft pull request.
+From here the coding goes to Codex, run in the cloud machine itself (Dan, 29 Nov 2026).
