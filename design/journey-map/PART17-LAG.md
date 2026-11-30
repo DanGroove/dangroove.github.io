@@ -1318,3 +1318,102 @@ cells, 0 unmatched) and tests26 (12 of 12, run at 16:03 on the final source) sta
 (the found-count fade, up to 32/255) is a fade caught at another phase: nothing on the phone draws differently.
 
 L goes to part 17s with the band as the hard rule and free frames as a preference (PART17S.md).
+
+
+## Part 17s
+
+No runtime change is retained. Every candidate failed at least one hard acceptance gate, so all map and hero code was restored. Both dist pages were regenerated with `node tools/pack.mjs && node tools/pack-joined.mjs` and are byte-identical to S/load17/m17r.html and j17r.html. The load drops remain unfixed. This is a measurement/report result, not a browser or phone signoff.
+
+S is the scratchpad in PART17S.md; O is S/codex/r17s. All probes/tests were serial, with timeouts, using Linux Chromium and SwiftShader. No git, install, network, agent or explicit cleanup was used. The only retained project edits from this work are this append, the append-only trial history in hero-copy/CHANGES.md and the dated no-increase note in tools/check.mjs. No source pin, existing check assertion or pixel tolerance changed.
+
+The GPU burst was traced before changing the hero. The long CrGpuMain tasks are CommandBufferService:PutChanged, dominated by TraceGLAPI::glReadPixelsRobustANGLE waiting for queued rendering/presentation. Their batches also contain glBlitFramebuffer, glDrawArrays and glClear; those commands have small recorded self durations. GL stamps and service shader counts distinguish the loader context (two shaders) from the hero context (ten). The initial diagnostic had loader batches of 227.5 and 249.7 ms at +6.715/+6.970 s, followed by a distinct hero warm/first-draw batch of 159.7 ms at +7.614 s. Building texture uploads were not in this interval. The application does not call its inspection readPixels path during boot; this readback is in Chromium's software presentation path. Removing warm in a diagnostic still left loader batches of 140-230 ms. Raw evidence: gpu-before-diagnostic.*, gpu-commands-before.*, gpu-command-attribution.txt, diagnostic-no-warm.*.
+
+The other large drops are the map's synchronous construction, SVG insertion and style/layout; the hero's handTime/page/actionPoint sampling, cold renderer program setup and pose metadata; and the atlas upload/warm continuations. The map profile includes grove/shore work, depth clouds, cards, finds, timeline/footer construction and the initial measurements. stepsBuild's scrollTo and footer/name range measurements force layout. No fix to those costs is retained.
+
+What was tried and left out:
+
+- Map C-I: generators sliced coast/grove construction, SVG insertion, cloud/card/find building, initial measurement and the first frame. Join placed the hero synchronously before the first yield. Early inputs, skip-loader, reduced motion and a deadline could force completion. Most JS pieces became shorter, but module compilation/evaluation and whole-map style work still produced tasks over 50 ms at CPU 4x.
+- Map K: inert pack-time JSON for evaluated static tables, deduplicated assets, precomputed crossing distances, lazy compilation of the large generator, early root properties and an opacity mask. Rendering/measurement tasks still reached about 51-56 ms. Actual gzip was 235.21 / 354.56 / 604.62 KB (runtime / map / joined), beyond the permitted total budget increase. These pack helpers and modules remain only in O/map-prototype, map-prototype.patch and load-k.*.
+- GPU J: 128-row CPU canvas crops uploaded with texSubImage2D, four accessible mip levels, and covered 1 x 1 samples of each star/floor/page path with nonblocking fences. All 24 real atlas page/mip buffers were byte-identical. Offscreen/scissor samples did not reliably prime fragment paths; a loader edge-distance shader trial was slower. J passed its 324 hero picture pairs, but the wider trace still had entrance rendering tasks up to 213.55 ms against 335.93 ms before, above half. It also delayed real boot readiness. Upload, warm and shader experiments were restored out.
+- CPU L/M: the exact straight-route shortcut, per-pose metadata yields, deferred renderer setup and KHR_parallel_shader_compile polling. Recorded hero state frames matched. Native image/font scheduling changed width/height declaration order in serialized card styles. A card initialization trial restored the phone order, then the desktop capture exposed the same mismatch. The raw-DOM bar failed. All renderer/metadata deferral and card initialization were restored out; no normalized-DOM comparison substitutes for that gate.
+- N: only handTime's exact straight-route formula returned before the 1000-step loop whose result the old code overwrote. It passed the complete hero picture/state matrix, but failed the joined-phone map rest picture and the combined performance targets below. It was also restored out.
+
+The final O/hero-load.patch is empty and applies as a no-op to the fresh unmodified source copy O/hero-restored. The rejected one-function source diff is O/hero-load-trial-n.patch; the larger CPU diff is hero-load-cpu-trial.patch. Trial N was tested on O/hero-retained-n with its patch applied against S/hero-src. The original hero source was only read/copied. JOIN edits are preserved exactly.
+
+Final candidate N measurements, not the delivered runtime: 411 x 750, DPR 2.625, CPU 4x, three interleaved 17r/N pairs. Each recording is 18 s; the following counts/maxima use tasks starting in navigation through 8 s, at full duration. CPU profiling was kept separate from these final load traces.
+
+| Task metric | 17r runs 1 / 2 / 3 | Rejected N runs 1 / 2 / 3 |
+| --- | --- | --- |
+| Main tasks >50 ms | 13 / 13 / 12 | 15 / 14 / 14 |
+| GPU tasks >50 ms | 3 / 2 / 4 | 2 / 4 / 4 |
+| Longest map main task, ms | 771.45 / 885.67 / 773.05 | 701.48 / 807.03 / 818.61 |
+| Longest hero main task during loader, ms | 467.42 / 552.70 / 469.62 | 385.28 / 461.56 / 485.37 |
+| Longest GPU task in first 8 s, ms | 279.25 / 404.88 / 218.22 | 421.70 / 245.35 / 304.60 |
+| GPU max in extended entry record, ms | 279.25 / 404.88 / 227.04 | 421.70 / 245.35 / 304.60 |
+
+N has more main long tasks in each pair; its pooled hero maximum is lower, but run 3 is higher. Map tasks remain far above 50 ms. The GPU maximum is 421.70 ms against 404.88 ms before, not half. No performance acceptance is claimed.
+
+The actual loader end is after the requested 8 s list window. Extended entry records run from atlas readiness through the first loop state, or the 18 s recording limit. The loop was not reached within 18 s for before runs 1/2 and N runs 2/3; those extended windows are censored, not full entrance measurements. All six have no page errors and complete the map before the loader ends:
+
+| Build/run | Map complete, wall ms | Loader end, wall ms |
+| --- | ---: | ---: |
+| before 1 | 1145.5 | 8635.5 |
+| after 1 | 1022.6 | 8657.8 |
+| before 2 | 1249.6 | 8784.4 |
+| after 2 | 1211.7 | 8891.5 |
+| before 3 | 1117.8 | 8522.5 |
+| after 3 | 1182.8 | 8887.3 |
+
+Every main/GPU task over 50 ms in the required first 8 s is listed with [map], [hero] or [loader] attribution in O/trial-n-all-long-tasks.md. Raw records are final-before-1/2/3.json and final-after-1/2/3.json; their `file` fields identify the reference or rejected j17sn.html. The historical `final-` filenames do not identify the delivered build. Per-record .tasks.txt and .full-tasks.txt preserve the 8 s and extended lists. Module line ranges identify script work; the dominant GL context identifies presentation readbacks. Nested SVG DocumentLoader events during map construction do not override the map module's ownership. Phase/diagnostic profile attribution is noted where no script frame exists.
+
+The earlier J table is separate diagnostic evidence. It used CPU profiling as well as tracing, which pushed entry beyond 8 s; it is not compared directly with N's tracing-only protocol:
+
+| Rejected J, first 8 s | Before 1 / 2 / 3 | J 1 / 2 / 3 |
+| --- | --- | --- |
+| Main tasks >50 ms | 16 / 15 / 15 | 12 / 11 / 11 |
+| Longest hero main task, ms | 645.07 / 534.32 / 727.84 | 193.86 / 117.02 / 79.85 |
+| Longest GPU task, ms | 205.00 / 335.93 / 249.31 | 111.46 / 86.85 / 88.08 |
+
+J's apparent first-8-second gain did not pass the wider entrance bar. Its raw measure-*.json, .entrance-tasks.txt, atlas-final/result.json and visual-j-* captures remain in O.
+
+Bar results for the rejected N candidate and restored delivery:
+
+- Hero pictures/state: N passed all 324 picture pairs (81 per case, navigation through 8 s every 100 ms), max channel delta 0, 0 pixels over 3, no page errors. One browser session covered both joined and own pages at 411 x 750 / 2.625 and 1920 x 950 / 2. State was captured every 60 Hz frame through 10 s, 601 frames per build/case, with no differences. Boot milestones were fonts 0 ms, atlas 100 ms, frame 200 ms. Loader/entrance frames, equal before and N:
+
+| Case | Loader ends / entrance starts | Entrance ends |
+| --- | ---: | ---: |
+| Joined phone | 292 | 568 |
+| Joined desktop | 299 | 575 |
+| Own phone | 296 | 572 |
+| Own desktop | 299 | 575 |
+
+- Hero own checks: all 27 executed command exit codes match between the unchanged copy and patched N copy. Fourteen exit 0, including entrance-checks, l16-checks and loader-checks (the loader module's assertions are exercised by entrance-checks). Ten commands, including required browser-check, cannot import the missing design/journey-hero/tools/serve.mjs. round8-checks lacks public/holding/title.js. l13-browser-checks times out at 180 s in both copies; l14-browser-checks has the same navigation timeout. l12-preserve-checks and round17-pixel-checks were not run because they invoke git, which the task forbids. No check was edited; O/hero-browser-env.mjs only adapts the Windows browser executable to installed Linux Chromium. Full baseline/N statuses: hero-checks-summary.txt and hero-n-checks-summary.txt.
+- Standalone map: the delivered artifact and N's standalone are byte-identical to 17r. The four-size, four-beat paired matrix in map-final-phone/tall/desktop1/desktop2 has identical serialized stage DOM, root classes/properties, canvas sizes and all 16 pictures (0 pixels over 3, max 0). This is the identical artifact, not a claim that a changed standalone was validated.
+- Joined map: N has identical serialized state in the 12 completed beat comparisons. At 411 x 750 the map picture has 1123 pixels over 3, max 25, confined to timeline year labels (CSS bounding box about x20-276, y675-692). hmc1/end/explore there and all four beats at 412 x 915 / 2.625 and 1920 x 950 / 1 have 0 pixels over 3, max 0. The 1920 x 950 / 2 pair and N edge sweep were stopped after the failed gate. A fresh 17r-against-itself first-map control using the same protocol has identical DOM and 0 differing pixels. The raster difference's cause was not isolated; it is not normalized, cropped out or excused as a pass. Evidence: joined-map-n-*, map-reference-control and comparison.json files. This failure is why even N is left out.
+- Fewer/shorter tasks: unmet, as the N table shows. J/L/M/K are not substituted for a passing final implementation. Delivered runtime is the unchanged reference, so no reduced load cost is claimed.
+- Edges: earlier virtual reference records cover ?t, emulated reduced motion, resize/key at frame 9 (+150 ms), Start at its first allowed frame, scroll and the forced 15 s missing-hero-handle fallback, with no reference page errors and complete maps. N's new edge matrix was not completed after the pixel failure. Fresh native reference/restored checks scheduled key/resize at 150 ms and activated Start immediately after the first callback that reports loading false: six cases, no page errors, model/DOM built when handlers ran, completed canvas sizing afterwards, and Start acted. The reference's size-complete predicate was still false at its early key/resize observations; those are not claimed as proof of completed initial measurement at 150 ms. Both key events remained held at P=0. Records: native-restored.json/.out, edges-final, edges-fast-final and fallback-final. Tests use fixed/scheduled actions and structural/pixel assertions, not elapsed-time measurements.
+- Required tests26: rerun after restoring the runtime, all 12 exit 0. S/p56/t26/summary.txt and O/tests26-summary.txt are the restored build's results. node tools/check.mjs passes; original budgets 234.6 / 351.1 / 597.8 KB, actual 234.57 / 351.03 / 597.72 KB, total increase 0. No find source pin needed re-recording.
+
+The occasional phone timer at +2.73 s was not uniquely matched. In cloud traces the long anonymous TimerFire tasks are hero boot continuations around atlas uploads and warm/initial drawing; for example reference run 1 has an 89.73 ms hero continuation at +5852 ms, including 54.12 ms in ImplementationBase::WaitForCmd. That does not prove it is the phone's one-off 88 ms callback. No timer-specific fix or standalone-first-frame fix is retained.
+
+The final audit in O/restored-source-audit.json confirms all 24 map modules and all hero .mjs files match the starting copies, and both packed pages match the supplied 17r references byte for byte. Candidate patches/builds, tables, PNGs, raw traces, failed/partial probes and checks are preserved in O. The requested map startup cap, GPU half-peak and overall load-drop fix remain unmet under these acceptance gates.
+
+**Review (Claude): nothing kept, and three of my bars were wrong for this work.** The runtime is 17r's byte for byte (both
+dist pages compare equal to S/load17/m17r.html and j17r.html; tests26 12 of 12 exit 0 on the restored build). I took out
+the trial history appended to hero-copy/CHANGES.md and the no-change note in tools/check.mjs, since neither the copy nor
+the budgets changed; the trials are recorded above. The trials were good, and my bars threw them out:
+- The task bar was in the wrong units. The map's evaluation takes 600 to 740 ms here at 4x and 35 to 157 ms on Dan's
+  phone, so 50 ms here is a few ms there. Trials E, H2 and I (the map's start-up in slices, with the hero's set-up
+  spread) had no start-up task over 83, 75 and 97 ms at 4x (load-e.txt, load-h2.txt, load-i.txt), against 17r's 771 to
+  886 ms (map) and 467 to 553 ms (hero). What stayed over 50 ms was each module's compile and top-level evaluation.
+- The raw-DOM bar caught only the order of width and height declarations in the cards' inline styles; values and
+  pixels matched.
+- The GPU bar cannot be judged in the cloud: the long GPU tasks here are Chromium's software presentation reading frames
+  back (glReadPixelsRobustANGLE in the loader's context), which a phone with a GPU does not do. The phone's burst needs a
+  trace on the phone with the GPU categories.
+N's one failure is worth following: on the joined phone page the map picture differed only in the timeline's year
+labels (1,123 pixels over 3, max 25) while 17r matched itself, so a change in load timing alone moved them. Something in
+the timeline's layout likely depends on what has loaded when it measures (fonts first). Any load fix will meet it, so
+the next part finds it first. Next: part 17s-b brings back the slices and the hero's spread set-up with bars in phone
+terms, compares the DOM by values, and fixes the timeline's dependence on load timing; the GPU burst waits for a phone
+trace.
