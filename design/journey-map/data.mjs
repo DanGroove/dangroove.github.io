@@ -87,7 +87,7 @@ export const COPY = {
     { t: 'HERE BE REVISIONS', x: 477, y: 118 },
   ],
   notes: [
-    { t: 'the diploma climb', x: 238, y: 356, s: 6.5 },
+    { t: 'the learning curve', trail: [112, 97], offset: 4.2, s: 6.5 },
     { t: 'the mist of 2020', x: 104, y: 464, s: 6.5 },
     { t: 'left intentionally blank', x: 258, y: 554, s: 5.6, a: 'middle', dim: 1 },
     { t: 'the crossing of uncertainty', x: 470, y: 613, s: 6.3 },

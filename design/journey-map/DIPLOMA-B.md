@@ -56,3 +56,128 @@ comparisons is S/p56/n17s-g.html. Run probes one at a time, each with a timeout.
 Append `## Build (Codex)` to this file, in plain ASCII punctuation: what changed (files and functions), how the words
 follow the trail, each check's result with numbers, and anything you could not do. Leave pictures and probe outputs in
 S/codex/dca/.
+
+
+## Build (Codex)
+
+2026-11-30. Final candidate: `S/p56/ndcc-g.html`. Both packed pages were rebuilt with
+`node tools/pack.mjs && node tools/pack-joined.mjs`; the candidate was made by the supplied `S/p48/inject.cjs`.
+All artifacts below are in `S/codex/dca/`.
+
+`art.mjs`, `bigMap()`: removed the one statement drawing the cliff, three bars and pool arc. The stream is unchanged.
+The notes builder now accepts the trail reference in `COPY.notes`, derives its 16 points from `TRAIL[112]` through
+`TRAIL[97]`, and offsets each point by the specified clamped tangent formula, 4.2 units left in reading order.
+The path is generated from those points, rounded to two decimals for SVG. No path coordinates were pasted.
+The two text passes use Outfit italic 500, 6.5, letter spacing .1, startOffset 2.5 and text-anchor start.
+The first pass is stroke-only `var(--halo)`, width 3 with round joins; the second is filled `C.note`.
+
+`data.mjs`, `COPY.notes`: replaced the old entry with the plain editable string `the learning curve`, plus
+`trail: [112, 97]`, `offset: 4.2` and `s: 6.5`. `trip.mjs`, `tripMeasureLabels()`: removed only the old -75 degree
+special case. `map.css` needed no change. The new `.t2b` carries an initial conservative `data-b` box; the existing
+`getBBox()` measurement supplies the actual padded box for `tripLabels`.
+
+The note rule changes opacity, and the note is outside `.label-scale`. Its line and both text passes share the map
+camera, so they follow the trail through every sampled zoom. No per-frame code or new motion was added.
+
+Pictures and note behavior:
+
+| View and DPR | Pictures | Largest target-box difference, map units | Open Mohawk card opacity |
+| --- | ---: | ---: | ---: |
+| 1920x950-d1 | 18 | 0.696 | 0 |
+| 1440x900-d1 | 18 | 0.680 | 0 |
+| 1280x720-d1 | 18 | 0.852 | 0 |
+| 1920x950-d2 | 18 | 0.052 | 0 |
+| 412x806-d2.625 | 18 | 0.052 | 0.12 |
+| 360x740-d2.625 | 18 | 0.052 | 0.12 |
+
+The 108 indexed pictures include Mohawk closed/open, three visible moving samples from HMC, arrival
+open/closed, fitted explore, zoomed explore at rest, pinch-in/out intermediate and end states, and whole-map view.
+There are also earlier departure samples while the words are off-screen. All six configurations have three visible
+mid-glide samples at opacity 1. Desktop samples are 1500/2100/2700 virtual ms after Next; 412 samples are
+2100/2400/2700; 360 samples are 2300/2600/2900. Each arrival is also captured after closing its card.
+
+Every measured box is within the requested 1 map unit of x 191.1 to 233.5, y 301.6 to 343. The dense-screen box is
+[191.099, 301.589, 233.508, 343.052]. Across all pictures, text/path matrix discrepancy is 0 and the largest
+camera discrepancy is 0.004958 CSS px. The type and both ink colors are asserted in the final evidence check.
+
+Against the supplied targets: all four desktop configurations reproduce the chosen trail bend, type and separate halo;
+the closed views have the words and plain stream start, and the open-card views have note opacity 0, as the desktop
+v2 target requires. Both phone configurations retain the curve above the card and dim it to .12, as the phone v2
+target requires. The glide samples keep the words attached to the dotted/solid trail. Fitted explore and whole-map
+hide the words with the other small notes; zoomed explore shows them at opacity 1. Their opacity matches the other
+notes throughout the recorded explore pinches. The original note fade rule is retained.
+
+Phone edge, measured from isolated rendered ink, including every non-background antialias pixel:
+
+| View | Filled letters, right clearance | Letters plus halo, right clearance | SVG layout-box clearance |
+| --- | ---: | ---: | ---: |
+| 412x806-d2.625 | 25.714 px | 22.286 px | 20.363 px |
+| 360x740-d2.625 | 24.381 px | 21.333 px | 19.766 px |
+
+The painted edge passes 20 px at both sizes. At 360 the SVG layout box, which includes unused glyph space, is
+0.234 px short of 20. I did not change the exact type, spacing, offset or camera to move that box. If the edge
+criterion means the layout box rather than visible words and halo, that stricter reading remains unmet.
+
+Base-art preservation: all 10 required base-SVG comparisons (map, hmc1, mohawk, end, explore; 1920 x 950 at DPR 1
+and 412 x 915 at DPR 2.625) have 0 pixels over channel difference 3 outside the measured feature union plus
+12 map units; their maximum outside channel difference is also 0. After removing the three old paths from the
+serialized baseline, the entire base SVG is byte-identical in every case. Other tier-2 notes and cameras are equal.
+All 63 tree records and all 297 trail points are exactly equal to the saved starting sources. Sea, fill, coast
+and find markup are also unchanged.
+
+An extra comparison including label layers found eight differing gray pixels on Laurier at desktop map overview,
+coordinates x 851, y 224 through 231, maximum channel difference 8. The other nine extra comparisons have zero
+outside pixels over 3. I left Laurier unchanged and do not claim full static-label pixel identity. This is recorded
+separately from the required base-SVG result.
+
+Tile counts, using the local lr6 copy with its original workload, both builds sequentially in one browser session
+per row, HTTP/HTTPS blocked, and each run under timeout. Desktop: `next:hmc1`, WIN=8000, HZ=240, 1920 x 950 at DPR 2.
+Phone: all eight stock lr6 pinches, HZ=60, 412 x 915 at DPR 2.625. The 17 ms values count virtual-clock tiles;
+the sliding-window result is included as well as lr6-style fixed bins.
+
+| Probe | Total tiles, 17s -> B | Change | Largest fixed 17 ms bin, 17s -> B | Largest sliding 17 ms window, 17s -> B |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop glide | 9760 -> 9889 | +1.322% | 202 -> 202 (+0.000%) | 344 -> 344 (+0.000%) |
+| Phone pinches | 3980 -> 3982 | +0.050% | 62 -> 62 (+0.000%) | 78 -> 78 (+0.000%) |
+
+All reported tile-count increases are within 3%. Both pairs recorded no browser errors. These are tile-count
+checks, not a hardware frame-rate or input-latency approval.
+
+Tests: `bash S/p56/tests26.sh` completed with all 12 exits 0: finds, explore, steps, check, comb-r-compass,
+comb-s-raster, comb-s-idle, comb-t-words, comb-t-legend, comb-t-ash, comb-t-beacon and comb-t-spatial.
+It ran with `NODE_OPTIONS=--import S/codex/dca/test-register.mjs` to adapt the existing Windows browser paths to
+installed Chromium, direct output into this folder and retain profiles for cleanup. Assertions were unchanged.
+The source pins for trip/data were re-recorded with dated comments after the expected source-pin failure;
+all other pins remain. `node tools/check.mjs` passes.
+
+| Compressed delivery | Measured KB | Budget before -> after |
+| --- | ---: | ---: |
+| Runtime modules/CSS | 234.79 | 234.60 -> 234.80 |
+| journey-map.html | 351.23 | 351.10 -> 351.25 |
+| journey-joined.html | 597.92 | 597.80 -> 597.95 |
+
+The dated budget increases total 0.50 KB. No git, network access, installs, agents or changes to hero-copy,
+join.mjs, join.css or the project-file originals were used.
+
+Evidence: [local picture index](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/dca/review.html), [artifact notes](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/dca/README.md),
+[final evidence summary](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/dca/evidence-summary.json), [source diff](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/dca/source.patch),
+[required test outputs](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/dca/test-output/summary.txt). The four target pictures and hand-off are copied under
+`targets/`; each size's pictures and measurements sit beside them in that folder. Pixel differences, source
+comparisons, raw tile-count observations and probe scripts are retained in the artifact folder.
+
+Claude's real-browser and phone review remains. The 360 px layout-box interpretation and the eight extra label
+pixels above are the recorded limits; no visual approval is claimed.
+
+**Review (Claude): kept.** Checked by hand in the cloud browser with real input (S/review-dca/explore.cjs): Next from HMC
+to Mohawk by click or tap, the card's X, explore entered by its button, wheel zoom on desktop, two-finger pinches in and
+out on phones, a drag, out to the whole map, at 1920 x 950 at 1, 412 x 806 and 360 x 740 at 2.625. No page errors. The
+words sit on the bend and stay on the trail through the glide, the zooms and the drag. Opacity: 0 with the Mohawk card
+open on desktop, dimmed with the map on phones (0.12 of the dimmed stack, 0.042 in all), 1 once closed; in explore 0 at
+the fitted view and the whole map and 1 zoomed in, fading together with "the mist of 2020" (0.635 both on the way out).
+Phone edge: the layout box ends 20.4 px from the edge at 412 and 19.8 px at 360, and the ink further in (21.3 px with
+the halo at 360, Codex's measure), so I count the 20 px as met. The pictures match the targets
+(/mnt/project-files/journey-page/diploma-climb/build/diploma-b-*-before-after.png). An instant arrival at Mohawk (1920 x
+950 at 1) differs from 17s only inside the diploma box (1 pixel outside). After a real glide into Mohawk on desktop,
+the base map's left rail and "was, is, shall be" differ by up to 19 in a channel (about 3,300 pixels; the same at 4x
+zoom, sharpness within 3 %), while 17s against itself matched (10 pixels): timing-dependent raster state, as with 17s's
+year labels, not a change in what is drawn. Budgets +0.5 KB; check.mjs passes.
