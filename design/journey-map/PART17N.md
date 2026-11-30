@@ -30,8 +30,8 @@ S/p56/lr6.cjs with SPARSE=17, summed by S/p57/lrframe.py per frame and S/p57/lrs
 - Why map-live is redrawn so often (S/p57/livemut.cjs, the opening's first 2 s on the phone, acf3942, 115 frames): it
   changed in 111 frames; svg#map, map-finds and map-anim changed in 0, 2 and 1. By frames: the legend's symbols and words
   (style, that is opacity) 86 to 96, the find markers' groups g.mk (style) 96, the map title (style) 96; transforms of
-  g.label-scale, the legend items and g.mk in 70 (the explore label-scale ease, `settle` and `eased` near the end of
-  tripRender in trip.mjs, and tripLegendLayout); tier-2 words g.t2b 37 and stop names g.label-anchor 30 (their fades).
+  g.label-scale, the legend items and g.mk in 70 (the explore label-scale ease, `settle` and `eased` in tripApply
+  in trip.mjs, and tripLegendLayout); tier-2 words g.t2b 37 and stop names g.label-anchor 30 (their fades).
   Chrome composites whole `<svg>` and HTML elements only, not elements inside an svg, so every one of these changes
   re-rasters part of map-live in that frame.
 
