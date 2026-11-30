@@ -943,3 +943,106 @@ sharpness discrepancy and a separate treatment of the live words remain for foll
 preserved for Claude's review.
 
 The n17f trial is retained only as a review artifact: [candidate source](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/r17n/rejected-base/trip.mjs), [reference frame/layer tables](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/r17n/baseline-live/table.md), and [candidate frame/layer tables](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/r17n/final-base/table.md). The working runtime and packed pages are the starting versions.
+
+
+## Part 17o: names-layer split measured and withdrawn (Codex, 30 Nov 2026)
+
+No runtime optimization is retained. The final L trial reduced map-live's phone work, but increased the largest phone
+raster buckets and failed the supplied 60 Hz sharpness gate. Following PART17O's all-bars rule, restored all five
+runtime files and both test files from the initial copies, then ran both pack commands. The restored probe is byte for
+byte S/p56/n17f-g.html, the supplied ec5e6d0 page. The final required suite has all 12 exits 0.
+
+S is the scratchpad in PART17O; O is S/codex/r17o. These are software Chromium raster tiles and summed RasterTask ms,
+not hardware fps. Peaks and >80/>120 counts below are tiles in the supplied 17 ms virtual-clock buckets. Phone is
+412 x 915 at 2.625; desktop is 1920 x 950 at 1. Phone before traces were recorded in this run. Desktop before raster
+traces are the supplied ec5e6d0 results in S/codex/r17n/final-base; their source and measurement provenance is retained.
+
+The candidate is preserved in O/candidate-l (source, runnable packed pages, hashes and changes.patch), and the injected
+review page is S/p56/n17ol-g.html. The workspace and dist pages contain the restored starting implementation.
+
+Measured the requested baseline pinch mutations first, using copied livemut counting with slotlog2's eight inputs.
+Among 374 virtual frames, phone label-scale and legend-placement transforms changed in 323, title styles in 155,
+label-anchor styles in 108 and tier-2 styles in 166. Desktop counts were 311, 308, 85, 0 and 140 respectively.
+Root SVG style changes were counted separately as compositor camera moves, not content paints. Raw per-frame records
+are baseline-mutations-phone-pinch.txt and baseline-mutations-desktop-pinch.txt.
+
+The trial changed trip.mjs: tripApply, tripLabels and new tripLiveBuild, tripLiveFrame and tripLiveRestore helpers.
+Seven stop names got SVG rasters with CSS position, size and opacity; title, legend and subline shared an eighth SVG.
+The original epsilon targets and easing continued in memory. Affine transforms reproduced their displayed state while
+native drawings were held between live-camera commits. The shared tier-2 explore fade moved to map-live's root opacity,
+except during focus, preserving the existing special word fades. Ancestor styles, the original invisible cover and rest
+raster-pokes were retained or mirrored. Enter/leave restored the original nodes and styles.
+
+Early all-size trials changed hinted desktop glyph boxes by up to 1.230 px and 11.316 percent size. Final L activated
+only for VIEW.phone and DPR >= 2, where geometricPrecision text keeps the metrics linear; desktop rendering stayed on
+the original writer. New clone CSS existed only during that activation. The four-cycle lifecycle check passed at both
+sizes: eight extra SVGs on the HiDPI phone, zero on desktop, original homes restored and no additional duplicate IDs.
+
+| Case | map-live tiles / ms | Total tiles / ms | Peak tiles | >80 | >120 |
+| --- | --- | --- | --- | --- | --- |
+| Phone pinches | 2,246/1174.7 -> 126/75.4 | 3,974/1472 -> 3,013/860 | 62 -> 76 | 0 -> 0 | 0 -> 0 |
+| Phone opening | 697/269.4 -> 91/30.0 | 3,404/732 -> 3,371/578 | 68 -> 78 | 0 -> 0 | 0 -> 0 |
+| Desktop pinches | 2,135/705.9 -> 2,137/743.4 | 12,874/3606 -> 12,890/3863 | 371 -> 380 | 50 -> 51 | 29 -> 30 |
+| Desktop opening | 605/271.7 -> 603/282.3 | 4,368/1046 -> 4,370/1133 | 102 -> 102 | 2 -> 2 | 0 -> 0 |
+
+Counting all replacement SVGs is essential: phone pinch named work was 2,246/1174.7 -> 1,280/545.1 tiles/ms; opening
+697/269.4 -> 657/150.8. Thus raw map-live was cut well over half, while the opening's whole replacement stack was not.
+The new words SVG alone still rastered 1,049 pinch tiles and 530 opening tiles. No whole-stack halving is claimed.
+
+The largest phone pinch bucket stayed at virtual +3383: its old map-live contribution of 16 tiles became 13 live,
+6 words and 11 name tiles, raising the bucket 62 -> 76. Opening's +68 bucket rose 68 -> 78. Coupling the new native
+name drawings to the live camera left larger bursts despite lower totals. This misses the requested peak bar.
+Full per-layer data and ten largest buckets for each trace are in final-stats.json and final-table.md.
+
+Peak composited layers: phone pinches 112 -> 120; phone opening 116 -> 124; desktop pinches 116 -> 116; desktop opening 121 -> 121. Recorded phone peaks add exactly eight; desktop adds none. Lifecycle and layer-tree
+outputs remain in O. These counts do not override the failed raster and sharpness gates.
+
+The supplied st60all.sh completed all 15 moves for the eager H, lazy J, local-CSS K and phone-only L trials. L failed
+10 of 75 cells against the supplied sta-n17f results. Entries below are pixels over 3 / maximum channel difference;
+all remaining cells meet the stated +50 pixels and +5 maximum tolerances. Back from end retains the known live-layer
+5,450/72 delta.
+
+| Move | map, before -> candidate | finds, before -> candidate |
+| --- | --- | --- |
+| laurier back | 0/0 -> 40/54 | 0/0 -> 31/32 |
+| mohawk next | 2/7 -> 107/17 | 0/0 -> 109/17 |
+| interkom next | 0/0 -> 49/18 | 0/0 -> 49/18 |
+| interkom back | 0/0 -> 108/17 | 0/0 -> 108/17 |
+| end next | 0/3 -> 32/32 | 0/0 -> 18/32 |
+
+Unchanged-reference repeats also produced map/finds 108/17 at interkom back and 124/55 and 87/55 at lennard next,
+against provided zero cells. Other controls did not match the candidate. These controls do not clear the candidate or
+relax the gate. Raw images, all 75-cell comparisons and reference-sharp-comparison.json are retained for review.
+
+Other checks and limits:
+
+- Rest pictures: all 28 required late comparisons have zero pixels over 3; maxima are 2 on phone and 3 on desktop.
+  Used the supplied interact2 scene/input/clock code and cmpdir, with the supplied n17f b captures as the before images.
+  Phone K uses the same active writer retained in L; desktop L uses the original writer. All 32 names per size match.
+- Words: all six scoped cases pass, 2,668 frames and 249,782 element/frame comparisons.
+  Max box difference 0.3463745 px, size 0.1843540 percent, opacity
+  0.004854; fill/stroke differences zero. Phone K and desktop L were checked against the supplied
+  ec5e6d0 recordings. A fresh original phone recording matches those cached frames exactly. The comparator's 15 synthetic
+  boundary/missing-word checks pass.
+- Raster rules: the shared five-camera scheduler is unchanged apart from comments. Four core explore slot logs have
+  274 recorded committed-camera job rows at shown/drawn ratio 1, with no ahead commit. The no-turn floor
+  logic is unchanged. The shared raster/coverage suite passed on J and on the final restored implementation.
+- Tests: the earlier J trial passed all 12 required tests. L was rejected before a full browser-suite rerun; its lifecycle,
+  scoped word and rest checks are recorded above. After restoration, finds, explore, steps, check, comb-r-compass,
+  comb-s-raster, comb-s-idle, comb-t-words, comb-t-legend, comb-t-ash, comb-t-beacon and comb-t-spatial all exit 0 in
+  S/p56/t26/summary.txt and O/restored-tests26/summary.txt. No functional assertion was changed.
+- Temporary L budgets were 234.5, 350.95 and 597.65 KB, +1.0 KB in all; actual gzip was 234.48, 350.91 and 597.58 KB.
+  The temporary trip pin was 91369177. Original pin 4035369436 and budgets 234.2, 350.6 and 597.3 are restored.
+
+Other ideas left out: a cover-free words SVG differed on 18 rest pixels (max 56), fixed by the original cover; pairing
+HMC names brought back continuous small-layer paints (F opening 3,402 tiles); reusing the emptied animation layer and
+culling offscreen ink reduced opening totals to 3,204 (G), but exceeded allowed byte budgets. Eager activation and global
+clone CSS also failed sharpness checks. Their pages, source and measurements remain in O.
+
+No separate wheel/drag raster matrix or complete six-move raster matrix was run after rejection. The next uncompleted
+work is reducing the legend/title paints and separating native name rebases from already busy buckets while preserving
+the exact rest and 1x metrics. No PC/phone fps or visual signoff is claimed.
+
+Protocol note: browser probes were serial and had timeouts. One early static budget check overlapped the first
+geometry-only trial, and early node --check preflights lacked explicit timeouts. Final reported raster runs did not
+overlap another browser probe. No git, network, installs, agents or filesystem cleanup commands were used.
