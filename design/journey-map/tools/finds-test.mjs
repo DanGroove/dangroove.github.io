@@ -70,7 +70,8 @@ const sourceDigest = name => digest(readFileSync(new URL('../' + name, import.me
 // again, as before 17k (on a 60 Hz desktop its layers came to rest a touch soft in 17k).
 // Part 17m (lag), 2026-11-30: while the camera zooms, each due map layer takes the shared raster slot in the latest frame
 // it can be drawn in, one a frame, instead of losing it to the clouds until several are forced into one frame.
-assert.equal(sourceDigest('trip.mjs'), 869620923, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack
+// Part 17n, 2026-11-30: base raster reuse preserves word-easing bookings and checks actual coverage.
+assert.equal(sourceDigest('trip.mjs'), 4035369436, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack
 // COMB-B re-records only drawing/view data and explore label placement. Protected depth stays pinned.
 // Dan's notes, 2026-11-28: the compass tally's copy (wayTally) is gone, the needle's drag lead (FIND_PLAY.way.dragLag) is new,
 // Mohawk's leaf is red with an orange stem and Interkom's leaf stem is its reddish pink (FIND_PLAY.ash.leaves).

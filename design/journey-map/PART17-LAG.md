@@ -768,3 +768,178 @@ base about 22 ms, svg#map 9, finds 4.5, anim 0.2, so which layers share a frame 
 drawn with whichever layer is, which leaves four layers for those 3.5 frames.
 
 From here the coding goes to Codex, run in the cloud machine itself (Dan, 29 Nov 2026).
+
+## Part 17n: an explore pinch draws the base layer less often (Codex in the cloud, reviewed by Claude, 30 Nov 2026)
+
+**Review (Claude): kept.** Codex wrote and measured this part in the cloud and withdrew its change only because PART17N's
+60 Hz bar said the re-creation check must change nothing. That bar was Claude's slip: 17l's own run of p56/st60all.sh
+(build l8) and acf3942's (m6, run again for this review) already show small re-creation deltas in several moves, none of
+them soft (the flag is over 2,000 pixels and over 40/255; only Back from the end's names, 5,450 pixels up to 72/255, as
+before). Against acf3942 the change is worse in none of the 15 moves, the same in 10 and better in 5: Set out (map
+256/12 to 157/9, finds 99/12 to 0), Back from HMC2 (map and finds 181/36 to 0/1 and 0), Next from Interkom (map and finds
+49/18 to 0), the explore opening (map 32/32 and finds 18/32 to 0/3 and 0) and Back from the end (map 123/55 and finds
+87/55 to 0). Mid-move pictures at the frames that differ (desktop pinch in, the explore out at 300 ms) look equally sharp
+side by side. So trip.mjs, the source pin 4035369436 and the budgets 234.2, 350.6 and 597.3 KB are kept as Codex built and
+tested them (12 of 12 tests passed on it; the rebuilt dist pages are byte for byte the ones tested). Where the text below
+says the candidate was withdrawn or the runtime restored, that was Codex's state before this review.
+
+Measured the provided acf3942 page, S/p56/m6-g.html, before changing runtime code. S is the scratchpad named in PART17N;
+O below is S/codex/r17n. All browser probes and tests ran sequentially with timeouts, without agents, git, installs or
+network access. These are software Chromium raster tasks, not PC fps. The supplied lr6/lrframe method assigns tasks to
+17 ms virtual-clock buckets; the largest bucket and its counts are reported as the requested frame measure. Total tiles
+come from the whole trace, including tasks outside those buckets.
+
+### The change: trip.mjs, tripRasters and tripApply
+
+- tripRasters keeps the previous base slot bookings in r.basePlan, separately from its actual raster camera. This preserves
+  the other map layers' and clouds' bookings, which determine the label writer's size easing. A booked base redraw is
+  skipped only while explore is moving and its existing raster still covers the viewport and has scale room.
+- On the phone a shrinking base uses its existing deeper hold band; on desktop the .8 threshold avoids the larger edge-tile
+  bursts seen with the deeper band. On the way back in a still-valid raster can be reused. In the phone's worst pinch
+  bucket the old booking forced map and base together although the actual base raster was still near native scale; the
+  retained version removes that base drawing from the bucket.
+- baseCovers factors the old coverage calculation. Actual coverage and hard scale limits are checked every frame and can
+  force a base drawing independently of its booking. New base drawings use the shown camera. Rest commits use a free slot;
+  a base commit prevents a simultaneous raster-poke. Actual layerCams, baseRaster and job/forced logs describe actual draws.
+- Skipping stops when explore reports its motion finished. Both the actual camera and booking must finish at the shown
+  camera. tripApply clears the new booking cache on resize. The label, legend, marker and fade writers are unchanged.
+
+The candidate changed only trip.mjs among the five allowed runtime files. Its temporary trip source pin was 4035369436;
+its temporary budgets were 234.2, 350.6 and 597.3 KB, +0.6 KB in all. Candidate gzip was 234.14, 350.59 and 597.28 KB.
+After the sharpness failure I preserved it in O/rejected-base, restored all runtime files and both test files exactly,
+and rebuilt the original dist pages with the guarded pack commands. Both packed-page hashes match the initial files.
+No runtime optimization, pin change or budget increase is retained. The original 17m budgets remain 234.0, 350.4 and
+597.1 KB. The retained deliverables are this appended report and the new scratch artifacts. The unlisted build-write deviation is described below.
+
+### Measurements, initial reference -> rejected n17f candidate
+
+Each raster case used lr6, SPARSE=17, BUCKETS=700 and WIN=8000. Each has its matching slotlog2 pinch or slotlog journey
+record. Full frame/layer outputs, the original lrframe/lrsum summaries, and each run's ten largest buckets with all their
+layers are in O/baseline-live and O/final-base. The detailed tables are table.md in those folders.
+
+| Size / move | Total tiles | Largest frame | Frames >80 | Frames >120 |
+| --- | ---: | ---: | ---: | ---: |
+| Phone, eight pinches | 4,048 -> 3,982 | 69 -> 62 | 0 -> 0 | 0 -> 0 |
+| Phone, explore opening | 3,422 -> 3,408 | 68 -> 68 | 0 -> 0 | 0 -> 0 |
+| Phone, Set out | 1,640 -> 1,646 | 48 -> 47 | 0 -> 0 | 0 -> 0 |
+| Phone, HMC to Mohawk | 1,758 -> 1,757 | 52 -> 46 | 0 -> 0 | 0 -> 0 |
+| Phone, Back from Laurier | 2,808 -> 2,814 | 31 -> 36 | 0 -> 0 | 0 -> 0 |
+| Phone, Back from end | 1,094 -> 1,102 | 58 -> 58 | 0 -> 0 | 0 -> 0 |
+| Desktop, eight pinches | 13,192 -> 12,874 | 384 -> 371 | 50 -> 50 | 32 -> 29 |
+| Desktop, explore opening | 4,390 -> 4,368 | 104 -> 102 | 2 -> 2 | 0 -> 0 |
+| Desktop, Set out | 4,276 -> 4,275 | 137 -> 126 | 6 -> 3 | 1 -> 1 |
+| Desktop, HMC to Mohawk | 3,678 -> 3,683 | 132 -> 110 | 4 -> 4 | 1 -> 0 |
+| Desktop, Back from Laurier | 4,396 -> 4,398 | 83 -> 96 | 1 -> 1 | 0 -> 0 |
+| Desktop, Back from end | 1,418 -> 1,410 | 106 -> 94 | 1 -> 1 | 0 -> 0 |
+
+Phone is 412 x 915 at 2.625; desktop is 1920 x 950 at 1. Across the matrix, tiles are 46,120 -> 45,717, buckets over 80
+64 -> 61, and over 120 34 -> 30. Both pinches and openings reduce totals; their largest buckets are lower or equal.
+Set out, HMC to Mohawk and both Back moves have identical slot records in each size. Their raw total differences (-8 to
++8 tiles) and bucket changes are retained above, not claimed as savings from this fix.
+
+Base work in the phone pinch is 125 -> 46 tiles and 190.9 -> 61.2 raster ms; desktop 1,680 -> 1,385 tiles and
+1,779.2 -> 1,301.4 ms. Actual base camera commits: phone pinches 12 -> 5 and opening 4 -> 2; desktop 37 -> 32 and
+5 -> 4. Other map layers' drawing counts are unchanged. Reference repeats in O/reference-repeat gave phone 4,052 tiles /
+77 peak, and desktop 13,160 / 385 / 30 over 120, demonstrating the bucket variation on an unchanged page. The initial
+reference remains the before column. No main-thread or hardware-fps improvement is claimed from these raster numbers.
+
+### Tried and left out
+
+- n17b, base padding two screens -> one: all twelve raster and slot cases ran. Phone pinch grew to 4,070 tiles / 75 peak;
+  HMC to Mohawk to 1,783 / 72; desktop Back from end to 1,426 / 122, adding an over-120 bucket. The desktop base's own
+  pinch tiles grew 1,680 -> 1,720. Finds also failed the data.mjs source pin, which this part does not permit re-recording.
+  Reverted data.mjs completely.
+- n17c, deeper shrinking hold in both sizes: phone 4,014 / 77 peak, desktop 12,756 / 401 / 25 over 120. It saved more
+  base drawings, but brought more edge tiles into the desktop's largest bucket. Its desktop pinch word preflight passed
+  within 0.3083 px, 0.1844 percent size and zero opacity difference. The larger peaks made it a weaker choice.
+- n17d, conservative hold in both sizes with rising reuse: desktop 12,855 / 393 / 28 over 120; phone 4,061 / 64 with
+  unchanged map-layer totals. This led to using the deeper hold only on the phone in n17f.
+- n17e, clipping map-stack to the viewport: desktop 12,813 / 379 / 27 over 120, phone 4,057 / 77. This did not establish
+  a useful reduction beyond repeat variation. Reverted map.css completely. No word-layer split or word easing change
+  was kept.
+
+Each trial has all twelve raster outputs, slot records, saved build output and its table of ten largest buckets in O.
+The rejected candidate page is S/p56/n17f-g.html, made with the original p48/inject.cjs. O/rejected-base also preserves its
+packed pages, source and twelve passing test logs. The restored n17g probe matches the provided m6 reference byte for byte.
+
+### Bars and tests
+
+- Word bar: all six cases pass, 2,668 virtual frames and 249,782 element/frame comparisons. Maximum box difference
+  0.309632 px, maximum size difference 0.118591 percent; opacity, fill-opacity and stroke-opacity differences zero.
+
+- Rest pictures: all 28 required comparisons have zero pixels differing by more than 3. Maximum rest differences are
+  2/255 on the phone and 3/255 on desktop. Both sizes include the opening, pinches, both Back moves and the visit.
+  The desktop driver was interrupted while approaching its initial timeout; all 32 completed reference pictures were
+  retained and a copied driver ran the unchanged candidate scene/input/clock function with a 900 s timeout. It checked
+  that all 32 picture names match before the original cmpdir comparison. Mid-move differences are saved for review.
+
+- 60 Hz sharpness: FAIL, so the optimization was withdrawn. All 15 moves and 75 layer recreations completed. Beyond the
+  known Back-from-end names delta (5,450 pixels, max 72), seven cells exceeded the allowed zero-delta result:
+
+| Move | Layer | Pixels over 3 | Maximum difference |
+| --- | --- | ---: | ---: |
+| Set out | map | 157 | 9 |
+| HMC to Mohawk | map | 865 | 9 |
+| Back from HMC | map | 1,824 | 8 |
+| Next from Mohawk | map | 2 | 7 |
+| Back from Mohawk | map | 1 | 4 |
+| Back from HMC2 | map-live | 2,308 | 23 |
+| Next from Interkom | map-live | 1,291 | 12 |
+
+The restored reference was also checked at Set out, Back from HMC2 and Next from Interkom, with the same 60 Hz
+staletest2 method. Its n17g probe is byte-identical to m6. Reference results (pixels over 3 / maximum):
+
+| Reference move | map-live | map | map-finds | map-anim | map-base |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| map next | 0 / 0 | 256 / 12 | 99 / 12 | 0 / 0 | 0 / 0 |
+| hmc2 back | 2308 / 23 | 181 / 36 | 181 / 36 | 0 / 0 | 0 / 0 |
+| interkom next | 1291 / 12 | 49 / 18 | 49 / 18 | 0 / 0 | 0 / 0 |
+
+The reference also has nonzero deltas in these controls, so the data do not isolate all seven candidate deltas as
+new regressions. The specified clean sharpness gate was not established in this environment. Under the brief's
+all-bars rule I restored the original runtime and left the candidate out. No sharpness tolerance was relaxed.
+
+- Raster rules: candidate slot records show drawings at the shown camera throughout explore pinches/opening and
+  no-turn Back from Laurier. The shared raster/coverage cloud test passes. Set out, HMC to Mohawk and both Back moves
+  retain their original slot records in both sizes. These passes did not override the sharpness failure.
+
+- Cloud tests: all twelve candidate exits were 0, saved in O/rejected-base/tests26/summary.txt. After restoring the
+  original runtime, pins, budgets and packed pages, the supplied tests26.sh was run again; all twelve final exits
+  are 0 in S/p56/t26/summary.txt. Functional assertions were unchanged. The scratch cloud loader was preloaded before
+  the original runner's loader to select Linux Chromium, redirect artifacts into O/test-runs, and retain profiles.
+  A static adapter check verified the artifact root and removal of filesystem cleanup before launching the suite.
+
+| Test | Candidate exit | Restored exit |
+| --- | ---: | ---: |
+| finds | 0 | 0 |
+| explore | 0 | 0 |
+| steps | 0 | 0 |
+| check | 0 | 0 |
+| comb-r-compass | 0 | 0 |
+| comb-s-raster | 0 | 0 |
+| comb-s-idle | 0 | 0 |
+| comb-t-words | 0 | 0 |
+| comb-t-legend | 0 | 0 |
+| comb-t-ash | 0 | 0 |
+| comb-t-beacon | 0 | 0 |
+| comb-t-spatial | 0 | 0 |
+
+The word probe is O/words17n.cjs: livemut's 60 Hz virtual clock and slotlog2's eight inputs, with a fresh inventory every
+frame so replacement tspans are included. It compares every recorded box edge, width/height and opacity multiplied
+through all ancestors, plus fill/stroke opacity and shown state. Its fifteen synthetic boundary/missing-word cases pass;
+the supplied earlier comparator's fourteen cases pass too. These tests measure no wall-clock timings.
+
+### Build side effect and remaining work
+
+The first four trial builds ran the required pack commands before I noticed that pack-joined also rewrites the unlisted
+joined.html development page. That was a deviation from the write list. I did not manually edit that file or the build
+tools. The candidate and restoration builds subsequently ran the same commands with O/pack-guard.mjs preloaded, which omits that development-page write and logs
+the two allowed dist writes. The development page's bytes were unchanged across the guarded final build. Its generating
+inputs were unchanged during this task, but no independent pre-task hash was captured.
+
+Map-live's per-frame word repaints remain: 2,246 phone pinch tiles in the reference and the candidate. The candidate
+reduced base work; Codex left it out under the sharpness bar as written, and Claude's review above kept it. The
+sharpness discrepancy and a separate treatment of the live words remain for follow-up; all candidate artifacts are
+preserved for Claude's review.
+
+The n17f trial is retained only as a review artifact: [candidate source](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/r17n/rejected-base/trip.mjs), [reference frame/layer tables](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/r17n/baseline-live/table.md), and [candidate frame/layer tables](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/r17n/final-base/table.md). The working runtime and packed pages are the starting versions.

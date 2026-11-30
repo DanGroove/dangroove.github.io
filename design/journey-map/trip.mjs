@@ -720,6 +720,7 @@ function tripRasters(E,r,st,focus,layers,veil,moving,camMoved,lastCam) {
   const records=[['map',E.svg,E.cam],['base',E.base,E.camBase],...layers.map(([svg,cam])=>[svg.id.slice(4),svg,cam])].filter(([,svg,cam])=>svg&&cam);
   r.layerCams ||= {};
   const slack=FRAME_PERF.slack, free=!!st.exploring||st.exploreK>0;
+  const baseCovers=p=>{const k=c.s/p.s,box=VIEW.baseBox||NO_BOX,sx=Math.max(0,box.ox-1),sy=Math.max(0,box.oy-1),tx=c.tx-p.tx*k,ty=c.ty-p.ty*k;return -tx/k>=-sx&&(VIEW.w-tx)/k<=VIEW.w+sx&&-ty/k>=-sy&&(VIEW.h-ty)/k<=VIEW.h+sy;};
   const change=lastCam?Math.max(c.s/lastCam.s,lastCam.s/c.s):1;
   // Queue the cohort before its common deadline, on the side the zoom heads for only (part 17: on both, a fast zoom made a
   // layer drawn at k = 1 due again at once).
@@ -746,38 +747,40 @@ function tripRasters(E,r,st,focus,layers,veil,moving,camMoved,lastCam) {
   st.gliding=moving;
   const requests=(VIEW.skyPlan?.(st)||[]).map(q=>({...q,kind:'sky'})),forced=[];
   for(const[id,svg,cam]of records){
-    const p=r.layerCams[id],k=p?c.s/p.s:1;
+    const p=(id==='base'?r.basePlan:null)||r.layerCams[id],k=p?c.s/p.s:1;
     if(atDest(id)&&equal(p,dest))continue;
     const lo=free?FRAME_PERF.exploreMin:id==='base'?FRAME_PERF.baseMin:FRAME_PERF.scaleMin;
     const hi=free?FRAME_PERF.exploreMax:id==='base'?FRAME_PERF.baseMax:FRAME_PERF.scaleMax;
-    let covers=true;
-    if(id==='base'&&p){
-      const box=VIEW.baseBox||NO_BOX,sx=Math.max(0,box.ox-1),sy=Math.max(0,box.oy-1);
-      const tx=c.tx-p.tx*k,ty=c.ty-p.ty*k;
-      covers=-tx/k>=-sx&&(VIEW.w-tx)/k<=VIEW.w+sx&&-ty/k>=-sy&&(VIEW.h-ty)/k<=VIEW.h+sy;
-    }
+    const covers=id!=='base'||!p||baseCovers(p);
     const due=!p||!covers||(moving?k<lo*(shrinking?lead:1)||k>hi/(growing?lead:1):!equal(c,p));
     if(!due)continue;
     const q={kind:id,svg,cam,k,lo,hi,score:!p||!covers?Infinity:Math.max(lo/k,k/hi)};
     requests.push(q);
     if(!p||!covers||moving&&(k<lo/slack||k>hi*slack))forced.push({...q,reason:!p?'initial':!covers?'base coverage':'slack'});
   }
-  // Part 17m: clouds score above layers queued early, so they won the shared slot until the layers were forced, two in one
-  // frame (explore's opening; a pinch up to five). While zooming, each due layer gets the latest frame it would be forced in
-  // at this frame's speed or earlier, one a frame, working back from the last (map first on a tie); one whose frame is this
-  // one takes the slot.
+  // Part 17m: book each due layer's latest forced frame (map first on a tie); a booking due now takes the slot ahead
+  // of clouds, which otherwise starved early map requests.
   const left=q=>r.layerCams[q.kind]?Math.ceil(Math.log(shrinking?q.k*slack/q.lo:q.hi*slack/q.k)/Math.log(change)):0;
   let slot=Infinity,tight=null;
   if(moving&&change>1.0001)for(const x of requests.filter(q=>q.kind!=='sky').map((q,i)=>({q,i,d:left(q)})).sort((a,b)=>b.d-a.d||b.i-a.i)){slot=Math.min(x.d,slot-1);if(slot<=0)tight=x.q;}
   const chosen=forced.length?null:tight||requests.sort((a,b)=>b.score-a.score)[0]||null;
-  const jobs=forced.length?forced:chosen&&chosen.kind!=='sky'?[chosen]:[];
+  const planned=forced.length?forced.slice():chosen&&chosen.kind!=='sky'?[chosen]:[],jobs=[];
   r.stale||={};
-  for(const q of jobs){const p=ahead(q.kind);r.layerCams[q.kind]=p;tripWrite(q.cam,'transform',matrix(p),true);r.stale[q.kind]=!!dest&&equal(p,dest);}
+  // Part 17n: preserve word-easing bookings; reuse a valid base only while explore is still moving.
+  for(const q of planned){const p=ahead(q.kind),b=r.layerCams.base;
+    if(q.kind==='base'){r.basePlan=p;if(equal(p,b)||free&&st.exploreMoving&&b&&baseCovers(b)&&(shrinking&&c.s/b.s>(VIEW.phone?FRAME_PERF.baseMin/FRAME_PERF.exploreMin*slack:FRAME_PERF.exploreMin)||growing&&c.s/b.s<FRAME_PERF.exploreMax/slack))continue;}
+    jobs.push(q);r.layerCams[q.kind]=p;tripWrite(q.cam,'transform',matrix(p),true);r.stale[q.kind]=!!dest&&equal(p,dest);
+  }
+  const b=r.layerCams.base,k=b?c.s/b.s:1,urgent=b&&(!baseCovers(b)||moving&&(k<FRAME_PERF.baseMin/slack||k>(free?FRAME_PERF.exploreMax:FRAME_PERF.baseMax)*slack));
+  if(b&&!jobs.some(q=>q.kind==='base')&&(urgent||!moving&&!equal(b,c)&&!planned.length&&!chosen)){
+    const q={kind:'base',reason:baseCovers(b)?'slack':'base coverage'};jobs.push(q);if(urgent)forced.push(q);
+    r.layerCams.base={...c};tripWrite(E.camBase,'transform',matrix(c),true);
+  }
   // Part 17k: a layer drawn at the destination while it moved keeps the raster scale Chrome chose as it was drawn, so at rest
   // on a 1x screen its words and fine lines showed softer (glyphs drawn at about .92 of their size and scaled up, 7/255 at
   // their edges); any change in the layer at rest has it drawn again at its true scale. Its .raster-poke (1 px off the screen,
   // alpha .001) flips its alpha, one layer a frame and only in a frame with nothing else to draw. A phone drew it sharp.
-  const poke=!moving&&!forced.length&&!chosen&&records.find(([id])=>r.stale[id]&&equal(r.layerCams[id],c));
+  const poke=!moving&&!jobs.length&&!forced.length&&!chosen&&records.find(([id])=>r.stale[id]&&equal(r.layerCams[id],c));
   if(poke){const el=poke[1].querySelector?.(':scope > .raster-poke');el?.setAttribute('fill-opacity',el.getAttribute('fill-opacity')==='0.001'?'0.0011':'0.001');r.stale[poke[0]]=false;}
   st.rasterPoke=poke?poke[0]:null;
   r.base=r.layerCams.map||{...c};
@@ -786,12 +789,13 @@ function tripRasters(E,r,st,focus,layers,veil,moving,camMoved,lastCam) {
     tripWrite(svg,'transform',equal(c,p)?'none':'matrix('+k+',0,0,'+k+','+(c.tx-p.tx*k)+','+(c.ty-p.ty*k)+')');
   }
   if(E.base){const B=E.baseRaster??={};B.camera=r.layerCams.base;B.last={...c,P:st.P,focus:focus?.k||0};B.held=!equal(c,B.camera);B.w=VIEW.w;B.h=VIEW.h;B.box=VIEW.baseBox||NO_BOX;}
-  const pending=!moving&&records.some(([id])=>!equal(r.layerCams[id],c)||r.stale[id]);
-  st.rasterForced=forced.map(q=>q.kind);st.rasterReasons=forced.map(q=>({layer:q.kind,reason:q.reason}));
+  const pending=!moving&&(records.some(([id])=>!equal(r.layerCams[id],c)||r.stale[id])||!!E.base&&!equal(r.basePlan,c));
+  const drawnForced=forced.filter(q=>jobs.some(j=>j.kind===q.kind));
+  st.rasterForced=drawnForced.map(q=>q.kind);st.rasterReasons=drawnForced.map(q=>({layer:q.kind,reason:q.reason}));
   st.rasterLayers=jobs.map(q=>q.kind);st.rasterLayer=st.rasterLayers[0]||null;
   st.rasterRebased=jobs.some(q=>q.kind==='finds');
   st.rasterS=(r.layerCams.finds||r.base).s;
-  st.rasterBudget={used:!!jobs.length,sky:chosen?.kind==='sky'?chosen.object:null,baseForced:forced.some(q=>q.kind==='base')};
+  st.rasterBudget={used:!!planned.length,sky:chosen?.kind==='sky'?chosen.object:null,baseForced:drawnForced.some(q=>q.kind==='base')};
   E.rasterFrame=st.rasterBudget;
   if(focus&&focus.k<(r.focusK??0))r.focusRelease=true;
   else if(focus&&focus.k>(r.focusK??0))r.focusRelease=false;
@@ -981,7 +985,7 @@ export function tripApply(st, focus = null) {
   const layers = E.layers ??= ['live', 'finds', 'anim'].map(id => [document.getElementById('map-' + id), document.getElementById('cam-' + id)]).filter(([svg, cam]) => svg && cam), stack = E.stack ??= document.getElementById('map-stack');
   const free = !!st.exploring || st.exploreK > 0;
   const r = E.raster ??= { base: null, moving: false, scale: c.s, elapsed: FRAME_PERF.labelSettle, w: VIEW.w, h: VIEW.h };
-  if (r.w !== VIEW.w || r.h !== VIEW.h) { r.base = null; r.layerCams = null; r.focusRun = null; r.moving = false; r.scale = c.s; r.elapsed = FRAME_PERF.labelSettle; r.w = VIEW.w; r.h = VIEW.h; }
+  if (r.w !== VIEW.w || r.h !== VIEW.h) { r.base = null; r.layerCams = null; r.basePlan = null; r.focusRun = null; r.moving = false; r.scale = c.s; r.elapsed = FRAME_PERF.labelSettle; r.w = VIEW.w; r.h = VIEW.h; }
   const lastCam=r.lastCam,camMoved=!!lastCam&&['s','tx','ty'].some(k=>lastCam[k]!==c[k]);
   r.lastCam={...c,P:st.P,focus:focus?.k||0};
   const glideHold=FRAME_PERF.glideHold&&!free&&!st.reduced&&st.handoffT>=1;
