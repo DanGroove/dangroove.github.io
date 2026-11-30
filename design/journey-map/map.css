@@ -699,3 +699,7 @@ html:not(.rm) .st-btn { contain: layout paint; overflow-clip-margin: 4px; }
 
 .hmc1-screen-hit { position:absolute; left:0; top:0; width:38px; height:23px; z-index:1; transform-origin:0 0; will-change:transform; opacity:0; cursor:pointer; contain:layout style paint; }
 .hmc1-screen-hit[hidden] { display:none; }
+
+/* Part 17q, 2026-11-30: the opening fades these on their own backings. The footer's fade otherwise repaints the full
+   overlap layer Chrome attributes to the empty timeline tip. */
+.jm-explore:not(.rm) .ft-in, .jm-explore:not(.rm) .tl-base { will-change: opacity; }

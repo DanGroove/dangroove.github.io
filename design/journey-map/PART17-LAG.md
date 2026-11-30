@@ -1160,3 +1160,67 @@ and remeasured serially.
 Browser probes and required tests otherwise ran one at a time with timeouts. Initial explicit full-Chromium
 controls are preserved separately; comparisons use the supplied default Playwright launch. No git, network,
 installs, agents or explicit filesystem cleanup was used. The optimization and halving target remain open.
+
+
+## Part 17q: the opening footer fade keeps its paint (Codex, 2026-11-30)
+
+The retained change is map.css only: in explore, .ft-in and .tl-base have will-change: opacity. No JavaScript function changed. footerFrame still writes the footer fade and tlFrame still writes the base fade at their original values. tripRasters, its 17m bookings and 17l no-turn rule are byte-identical to the starting build. All seven allowed JavaScript modules match the initial copies.
+
+Chrome attributed the expensive shared Overlap layer to the empty div.tl-tip. Giving the tip a backing only moved the same 2,714 tiles / 118 source frames to footer#ft. The actual write was footerFrame setting .ft-in opacity through st.exploreFooter. Its own backing reduces that to 23 tiles in one paint in the first full 240 Hz run. The base-only isolation removed its separate 472-tile / 118-frame cost. No tooltip hint is retained.
+
+At 1920 x 950, DPR 2, each row is an 8,000 ms opening. Software Chromium RasterTask counts and summed raster ms, not hardware fps. Peaks and threshold counts are the supplied SPARSE=17 virtual-clock buckets. The copied lr6 probe adds layer records and omits the redundant 6,000 ms idle wait after the original 3,000 ms settle on journey rows, identically for both builds. The first original 240 Hz run timed out at 270 seconds; incomplete diagnostics are excluded.
+
+| Hz / run | Tiles before -> after | Peak 17 ms | >80 | >120 | Raster ms | Peak layers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 / 1 | 4307 -> 3584 | 145 -> 118 | 1 -> 1 | 1 -> 0 | 1213 -> 895 | 116 -> 117 |
+| 60 / 2 | 4287 -> 3557 | 145 -> 118 | 1 -> 1 | 1 -> 0 | 1135 -> 888 | 116 -> 117 |
+| 240 / 1 | 15608 -> 12463 | 247 -> 139 | 36 -> 8 | 17 -> 2 | 3787 -> 2760 | 116 -> 117 |
+
+Full records and ten largest buckets per run: /tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/r17q/raster-table.md. The first 240 Hz pair's map-live work is unchanged at 2,980 tiles / 426 frames. Its five busy idle layers also retain their tile/frame counts. The new peak remains the neighbouring map-layer bookings; those were not retimed.
+
+Bars and limits:
+
+- Rest d1: 14 pictures, 0 pixels over 3, maximum 3/255. Five largest mid-move crop pairs are saved with the captures.
+- Rest d2: 14 pictures, 0 pixels over 3, maximum 0/255. Five largest mid-move crop pairs are saved with the captures.
+- Rest phone: 14 pictures, 0 pixels over 3, maximum 2/255. Five largest mid-move crop pairs are saved with the captures.
+- The original full 2x picture invocation timed out after 32 fresh reference and 17 candidate pictures. Missing candidate Back-from-end and opening/visit scenes were recovered from the same scene/input/clock/capture functions and paired with that fresh reference. Capture sources are recorded in rest-d2-complete/capture-sources.json. A single uninterrupted full 2x invocation was not completed.
+- Mid-move inspection: Viewed all five selected crop pairs per size, including contact sheets. Desktop opening-100/opening-400 differences lie on the fading footer text/rule raster edges; the selected map-line/label crops show no visible displacement or magnification. The phone visit-1000 delta is confined to the found-count pill fade (2274 pixels, max 16); a self-control run was not made to isolate that phase difference. Native crop pairs and the three contact sheets are retained. This is not a visual signoff.
+- Opening words: 3 sizes, 450 frames and 48300 element/frame comparisons. Max box 0.000000 px, size 0.000000 percent, opacity 0.000000; 0 failures. The unchanged words17o comparator also covers footer/timeline containers here. These records cover the first 2,500 ms at 60 Hz. The full nine-case, 8-second word matrix, including eight pinches and Set out, was not run.
+- 60 Hz sharpness: 150 candidate cells checked after two full sweeps of each build, 0 unmatched, missing 0. Mohawk Back 101/16 map and 102/16 finds matches both supplied sta-n17pref1 and sta-n17pref2 controls. Known Back-from-end names 5450/72 remains a reference state. No tolerance was changed.
+- Layers, paired 60 Hz opening records: d1 max +1 (119 -> 120 peak), d2 max +1 (116 -> 117 peak), phone max +2 (116 -> 118 peak). Full 240 Hz opening: at most +1 at matching virtual frames (116 -> 117 peak). Other moves were not exhaustively traced.
+- Raster rules: no map camera, scheduler or label writer changed; the required shared raster/coverage and idle suites pass.
+- Required tests26.sh: all 12 exit 0. Functional assertions and source pins are unchanged. The copied Linux loader only redirects browser/artifact paths into this folder and omits filesystem profile deletion.
+- Budgets: runtime 234.44 KB, standalone 350.90 KB, joined 597.59 KB gzip. Only the runtime limit rises, 234.4 -> 234.5 KB, +0.10 KB across all budgets, with a dated note. Both packed pages were generated by the required pack commands.
+
+Left out: a second fresh 240 Hz reference, the full five-move raster matrix at both rates, 1x/phone raster totals and phone pinches were not completed within the 110-minute limit. No claim is made for their performance. A scratch adaptation of 17o L was not packed or activated: before size reduction it raises runtime 234.44 -> 236.25 KB, already beyond the permitted aggregate budget increase. Name isolation and native redraw scheduling remain open. The raven body/head, serpent file, beacon flame and longship rock writes were identified; no idle, compass-word, minimap or trail change is retained. See remaining-notes.md.
+
+Browser probes and tests ran one at a time with timeouts. No git, installs, network use, agents or explicit filesystem cleanup. Browser review remains with Claude; these measurements are not a visual signoff.
+
+240 Hz candidate repeat: 12463 tiles, 2605 raster ms, peak 139, windows over 80/120 8/2. The second fresh reference was not run.
+
+**Review (Claude): part kept.** Checked by hand on the same machine, one probe at a time, against fe219cd's page
+(S/p56/n17pk-g.html) and 17q's (n17qa-g.html); files in S/review17q/.
+
+- 1920 x 950 at 2x, 240 Hz pinches: 16,963 / 195 / 82 / 12 before, 16,968 / 195 / 82 / 12 after (tiles / largest 17 ms
+  window / over 80 / over 120); every layer's tiles the same (map-live 11,497 in both); one layer more listed (186).
+- 1920 x 950 at 1x, 60 Hz opening: 4,327 / 128 / 1 / 1 to 3,602 / 67 / 0 / 0, raster 1,219 to 936 ms: div.tl-tip's 644
+  tiles in 28 frames and div.tl-base's 112 are gone, and div.ft-in is drawn once (23 tiles). Layers listed 147 both.
+- 1920 x 950 at 1x, 60 Hz pinches: 17q 12,166 / 324, 12,181 / 342 and 12,190 / 334; fe219cd in the same session
+  12,214 / 335 and 12,240 / 330 (17p's two runs, hours earlier: 296 and 318). Every layer's tiles equal within noise; the
+  largest window is always the same draws at 3706 ms (path.l, map-finds, map) and only how they split between buckets
+  varies, so a single largest window says little.
+- 412 x 915 at 2.625, 60 Hz opening: 3,402 / 68 / 0 / 0 to 3,221 / 62 / 0 / 0 (div.tl-base's 187 tiles in 29 frames
+  gone; every other layer's tiles equal); layers listed 133 to 136. Pinches: 3,970 / 62 and 3,975 / 62 before, 3,978 /
+  64 and 3,966 / 62 after, every layer's tiles equal.
+- 2x pictures in one uninterrupted interact2 session (24 minutes): all 30 pictures other than opening-100 and
+  opening-400 have 0 pixels over 3 (max 0). Those two (5,349 px, max 86; 784 px, max 24) and the 1x ones (29,956 px, max
+  89; 17,101 px, max 21) sit on the edges of the fading footer's letters: zoomed three times side by side, the name,
+  "Got an idea that needs carrying to the final cut?", the subline and the links have the same size, place and
+  sharpness; only the sub-pixel phase of some edges differs. Phone visit-1000's count pill (max 16) looks the same.
+  Nothing missing, moved, magnified or blurred.
+- 60 Hz sharpness: Codex's two sweeps give, for the opening (end next), 32/32 + 18/32 and 0/3, both states fe219cd's
+  own runs show (S/review17p/st60-*.txt).
+- Why the footer: in the opening the explore world (.ft-in's ancestor) scales under will-change: transform while
+  footerFrame fades .ft-in from 1 to 0; without its own layer that fade repainted the shared layer Chrome names
+  div.tl-tip every frame. In explore .ft-in then sits at opacity 0 on its own layer, which costs nothing further: the
+  pinches' tiles are unchanged.
