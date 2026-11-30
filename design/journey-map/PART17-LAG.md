@@ -659,3 +659,61 @@ Laurier four.
   as they were between 17i and 17j there.
 - The 12 cloud tests pass (the trip.mjs source pin re-recorded in finds-test). Budgets +0.91 KB (233.52 KB runtime,
   349.97 KB map, 596.68 KB joined).
+
+## Part 17l: Back from the first stop comes to rest sharp again on a 60 Hz desktop (cloud, 29 Nov 2026)
+
+This part started as the explore opening (Next at the last stop), the move part 17k left alone. Logged per frame
+(p56/destlog2.cjs, 412 x 915 on a 2.625 screen): the camera zooms out from the last stop to explore's view (1.65 to 0.68),
+and each layer was drawn at the shown camera, so a drawing lasted only k 1 to .8 (explore's band). The four map layers and
+the base were drawn 15 times while moving and 5 more at rest (1920 at 60 Hz: 18 and 5). The sky's clouds take the same
+frame slot and score above layers queued early, so twice a layer waited until it was forced and two were drawn in one
+frame.
+
+### Tried and not kept: spanning the opening's zoom-out
+
+- As in a glide's zoom-out in 17k, a due layer was drawn below the shown camera (shown at up to k 1.25), no lower than
+  explore's end scale, and landed on explore's view. On the phone the opening drew 9 layers while moving instead of 15,
+  with no double-forced frames (2 before); at 1920, 12 instead of 18.
+- On a desktop (1920 x 950 at 1x) the layers then came to rest a touch soft, at 60 and at 240 Hz: re-creating svg#map at
+  rest changed its tree and skyline by up to 122/255 over about 20,000 pixels.
+- Chrome finding (p56/rscale4.cjs, isolated, at rest on the map beat at 1920): a will-change layer whose content changes
+  while it is shown larger than it was drawn (k above 1) keeps that finer raster, and at rest Chrome scales it down, so it
+  looks soft. Its redraw at rest and 17k's 1 px change do not bring it back (k 1.005 to 1.25: 17,000 to 23,000 pixels off,
+  up to 113/255; k .92 and .98: none off). A later drawing made while the layer is shown smaller does (the way in after a
+  turn), and so do re-creating the layer or one change over the whole layer at rest. A change over the screen's area only
+  does not, and a rect over everything kept in the layer (l9) left the rests softer still.
+- If this is tried again: words are moved only when their place changes by more than 0.5 % (LABELS.epsilon), so a floor
+  even 0.1 % off the end scale left them 0.1 % off at rest. The floor has to be the end scale itself.
+
+### The slip in 17k, and the fix (trip.mjs, tripRasters)
+
+- 17k landed Back from the first stop's layers on the overview while they were shown at k 1.07 to 1.14 (a zoom-out with no
+  turn). 17k's pictures were taken on a 240 Hz desktop, where that move draws them at other frames, and it rested sharp
+  there. On a 60 Hz desktop it rested a touch soft: re-creating each layer at rest changed the names by up to 200/255
+  (6,805 pixels), svg#map by up to 100/255 (16,519) and the finds by up to 121/255 (4,021). 17j: 0, 40 and 31 pixels.
+- Now only a zoom-in lands a layer on a glide's end camera while it moves (the layer is shown smaller than drawn), and only
+  a zoom-out that turns back in is drawn below the camera (its way in draws the layer again, shown smaller). A zoom-out
+  with no turn is drawn at the shown camera, as in 17j. The opening stays as in 17k.
+- What it costs: Back from the first stop draws its layers as 17j did. On the phone, 19 drawings while moving and 3 at
+  rest plus 2 1 px changes become 34 and 5; at 1920, 22 and 1 plus 4 become 39 and 5. Phone tiles (p56/lr6.cjs, 7 s
+  after Back): 2,401 to 2,498, the largest 100 ms burst 123 to 114, bursts over 70 tiles 4 and 4, over 100 3 to 2.
+
+### Checks
+
+- Every journey move at rest on a 60 Hz desktop (p56/st60all.sh: each layer re-created at rest, pictures compared): none
+  changes, Back from the first stop included, except Back from the end, where re-creating the names layer changes 5,450
+  pixels by up to 72/255, exactly as in 17j and 17k. That predates this part and is a candidate for later (there the
+  names layer is held while the camera zooms in to k 1.08 and back, not redrawn).
+- Back from the first stop at rest at 240 Hz (1920): the names unchanged, svg#map and the finds 33 and 31 pixels at up to
+  32/255 (17j at 60 Hz: 40 and 31). On the phone: unchanged.
+- The Next glides (Laurier, HMC to Mohawk, Set out) and the opening log the same drawings as in 17k, frame for frame
+  (phone).
+- Real-input pictures (p55/interact2.cjs). At 1920 against 17k: the opening, explore (pinches in and out), Back from the
+  end and a visit identical at every moment; Back from the first stop differs only mid-move (1.5 s) and is identical at
+  rest. At 1920 against 17j: Back from the first stop and from the end identical at every moment. On the phone against
+  17k: the opening, explore and the visit identical; Back from the first stop differs mid-move and a little at rest (509
+  pixels up to 78/255 at 7 s). On the phone against 17j: both Back moves identical at every moment.
+- The 12 cloud tests pass (finds-test's trip.mjs pin re-recorded). Budgets unchanged: the 17k comment was shortened with
+  17l's, so 233.57 KB runtime, 350.02 KB map and 596.73 KB joined (233.6, 350.1, 596.8).
+- Lesson: check a desktop at 60 Hz as well as 240 (p56/st60all.sh re-creates every layer after every journey move); the
+  same move draws at other frames at each rate.

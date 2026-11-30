@@ -728,13 +728,14 @@ function tripRasters(E,r,st,focus,layers,veil,moving,camMoved,lastCam) {
   // Part 17: zoom-in journey glides draw ahead toward the end scale again (as Preview 29), so a redraw lasts k .87 to 1.15:
   // at the shown camera Set out redrew each layer 12 times, not 6, and fell to 140 fps. Explore stays true scale (p25v).
   const endS=moving&&growing&&!free&&!focus&&!st.reduced&&FRAME_PERF.glideHold&&st.handoffT>=1&&r.wasMoving?r.destination?.s||0:0;
-  // Part 17k: in a journey glide a due layer heading for the glide's end within its band is drawn at the end camera itself,
-  // so the end has nothing left to draw at rest; while a glide zooms out before it turns back in, a due layer is drawn below
-  // the camera (shown up to 1.15 at first), low enough that one drawing spans the turn (HMC to Mohawk drew each layer five
-  // times: three on the way out, one on the way in and one at rest).
+  // Part 17k, corrected in 17l: in a journey glide a due layer zooming in toward the end within its band is drawn at the end
+  // camera itself, so the end has nothing left to draw at rest, and one due while the glide zooms out before turning back in
+  // is drawn below the camera, low enough that one drawing spans the turn. A zoom-out with no turn is drawn at the shown
+  // camera: Chrome keeps the finer raster of a layer drawn while shown larger than drawn, through its redraw at rest, unless
+  // a later drawing shown smaller replaces it (Back from the first stop rested soft on a 60 Hz desktop, PART17-LAG.md).
   const dest=moving&&!free&&!focus&&!st.reduced&&FRAME_PERF.glideHold&&st.handoffT>=1&&r.wasMoving&&r.toGlideEnd?r.destination:null;
-  const atDest=id=>!!dest&&id!=='base'&&(growing?c.s<dest.s:shrinking&&c.s>dest.s)&&c.s/dest.s>=FRAME_PERF.scaleMin&&c.s/dest.s<=FRAME_PERF.scaleMax;
-  const turnS=!dest||!shrinking?0:r.glideMinS<dest.s*.999?r.glideMinS/(FRAME_PERF.scaleMin*1.04):dest.s;
+  const atDest=id=>!!dest&&id!=='base'&&growing&&c.s<dest.s&&c.s/dest.s>=FRAME_PERF.scaleMin;
+  const turnS=dest&&shrinking&&r.glideMinS<dest.s*.999?r.glideMinS/(FRAME_PERF.scaleMin*1.04):0;
   const ahead=id=>{
     if(atDest(id))return {...dest};
     const a=endS>c.s?Math.min(id==='base'?FRAME_PERF.baseAhead:.9999/FRAME_PERF.scaleMin,endS/c.s):turnS&&id!=='base'?Math.min(1/(FRAME_PERF.scaleMin*1.04),Math.max(1.0001/FRAME_PERF.scaleMax,turnS/c.s)):1;
