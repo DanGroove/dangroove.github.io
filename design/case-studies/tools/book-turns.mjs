@@ -27,7 +27,8 @@ async function capture(p,s,name,action,from,to){
  await p.waitForSelector(s+'.turning',{timeout:2500});await wait(p,340);
  const faces=await p.locator(s+' .w-turn').evaluate(el=>[...el.querySelectorAll('.w-turn-face')].map(face=>{
   const root=el.closest('.w-flip'),im=root.querySelectorAll('.w-pg img')[Number(face.dataset.page)],cs=getComputedStyle(face),strip=face.parentElement,iw=parseFloat(cs.backgroundSize),ih=parseFloat(cs.backgroundSize.split(' ')[1]),left=parseFloat(cs.backgroundPositionX),bleed=parseFloat(cs.width)-parseFloat(getComputedStyle(strip).width),pageWidth=root.querySelector('.w-flip-view').getBoundingClientRect().width/2,count=el.querySelectorAll('.w-turn-strip').length;
-  return {src:im.getAttribute('src'),side:face.dataset.half,page:Number(face.dataset.page),slice:Number(strip.dataset.slice),back:face.classList.contains('w-turn-back'),count,width:parseFloat(cs.width),height:parseFloat(cs.height),imageWidth:iw,imageHeight:ih,left,naturalWidth:im.naturalWidth,naturalHeight:im.naturalHeight,sourceX:(-left-parseFloat(cs.left))/iw*im.naturalWidth,sourceWidth:(pageWidth/count)/iw*im.naturalWidth,bleed};
+  const back=face.classList.contains('w-turn-back'),a=-parseFloat(cs.left),b=bleed-a;
+  return {src:im.getAttribute('src'),side:face.dataset.half,page:Number(face.dataset.page),slice:Number(strip.dataset.slice),back,count,width:parseFloat(cs.width),height:parseFloat(cs.height),imageWidth:iw,imageHeight:ih,left,naturalWidth:im.naturalWidth,naturalHeight:im.naturalHeight,sourceX:(-left+(back?b:a))/iw*im.naturalWidth,sourceWidth:(pageWidth/count)/iw*im.naturalWidth,bleed};
  }));
  await wait(p,650);await cdp.send('Page.stopScreencast');await cdp.detach();
  const audit=await p.evaluate(()=>window.bookAudit),turn=audit.turns.at(-1),samples=[];

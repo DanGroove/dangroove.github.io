@@ -47,13 +47,16 @@ img[data-im].in { opacity: 1; }
 /* ---- a booklet: resting sheets keep their boxes; chained strips bend the turning leaf ---- */
 .w-flip { --bar: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .w-flip-view { position: relative; aspect-ratio: var(--ar); touch-action: pan-y; }
-.w-pg { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; opacity: 0; visibility: hidden; }
+.w-pg { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; opacity: 0; visibility: hidden; will-change: opacity; }
 .w-pg.cur { opacity: 1; visibility: visible; }
 .w-flip.turning .w-pg { visibility: hidden; }
+.w-flip.turning .w-pg.turn-end { visibility: visible; }
 .w-sheet { position: relative; display: block; flex: none; width: var(--sw); aspect-ratio: var(--par); padding: 0; border: 0; border-radius: 2px; overflow: hidden; background: var(--land); cursor: zoom-in; box-shadow: 0 14px 40px var(--tone-8); }
 .w-sheet img { width: 100%; height: 100%; object-fit: cover; }
 .w-pg.spread .w-sheet::after { content: ""; position: absolute; top: 0; bottom: 0; left: 48.5%; width: 3%; background: linear-gradient(90deg, transparent, var(--tone-18), transparent); opacity: .35; pointer-events: none; }
 .w-turn { position: absolute; inset: 0; pointer-events: none; }
+.w-turn-shadow { position: absolute; inset: 0; border-radius: 2px; box-shadow: 0 14px 40px var(--tone-8); transform-origin: left top; }
+.w-turn-gutter { position: absolute; top: 0; height: 100%; background: linear-gradient(90deg, transparent, var(--tone-18), transparent); opacity: .35; pointer-events: none; }
 .w-turn-book { position: absolute; inset: 0; transform-style: preserve-3d; }
 .w-turn-under { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; }
 .w-turn-under.left { left: 0; } .w-turn-under.right { left: 50%; }
