@@ -390,7 +390,10 @@ const DATA = {
             "at": 2,
             "src": "spa-anim"
           }
-        ]
+        ],
+        "face": {
+          "img": "spa-page-1"
+        }
       }
     },
     {
