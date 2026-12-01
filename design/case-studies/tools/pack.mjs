@@ -3,40 +3,56 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 export const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-export function readData(){const box={};vm.runInNewContext(fs.readFileSync(path.join(ROOT,'data.js'),'utf8')+';this.data=DATA;',box);return box.data;}
+export function readData(file=path.join(ROOT,'data.js')){const box={};vm.runInNewContext(fs.readFileSync(file,'utf8')+';this.data=DATA;',box);return box.data;}
 export function dimensions(b,ext){
-  if(ext==='png')return [b.readUInt32BE(16),b.readUInt32BE(20)];
-  if(ext==='gif')return [b.readUInt16LE(6),b.readUInt16LE(8)];
-  if(ext==='webp'){
-    const type=b.toString('ascii',12,16);
-    if(type==='VP8X')return [b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1];
-    if(type==='VP8L'){const n=b.readUInt32LE(21);return [(n&16383)+1,((n>>>14)&16383)+1];}
-    return [b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383];
+ if(ext==='webp'){
+  const type=b.toString('ascii',12,16);
+  if(type==='VP8X')return [b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1];
+  if(type==='VP8L'){const n=b.readUInt32LE(21);return [(n&16383)+1,((n>>>14)&16383)+1];}
+  return [b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383];
+ }
+ throw Error('Unsupported picture type: '+ext);
+}
+export function mediaKeys(data){
+ const pictures=new Set(),clips=new Set();
+ function walk(v,key='',parent={}){
+  if(!v)return;
+  if(Array.isArray(v)){
+   if(key==='pages'&&Array.isArray(v[0]))v.forEach(p=>pictures.add(p[1]));
+   else v.forEach(x=>walk(x,'',parent));
+  }else if(typeof v==='object')for(const [k,x]of Object.entries(v))walk(x,k,v);
+  else if(typeof v==='string'){
+   if(['cover','img','poster'].includes(key)||parent.kind==='wipe'&&['a','b'].includes(key))pictures.add(v);
+   if(key==='src')clips.add(v);
   }
-  if(ext==='jpg'||ext==='jpeg'){
-    let p=2;while(p<b.length){if(b[p++]!==255)continue;const m=b[p++],len=b.readUInt16BE(p);if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(m))return [b.readUInt16BE(p+5),b.readUInt16BE(p+3)];p+=len;}
-  }
-  throw Error('Unsupported raster dimensions: '+ext);
+ }
+ walk(data.CASES);return {pictures:[...pictures].sort(),clips:[...clips].sort()};
 }
 export function pack(args=process.argv.slice(2)){
-  const data=readData(),pictures={},source=fs.readFileSync(path.join(ROOT,'data.js'),'utf8');
-  let folder;for(let i=0;i<args.length;i++){if(args[i]==='--pictures')folder=args[++i];else if(args[i]!=='--review')throw Error('Unknown argument: '+args[i]);}
-  if(folder)for(const name of fs.readdirSync(folder).sort()){
-    const ext=path.extname(name).slice(1).toLowerCase(),key=path.basename(name,path.extname(name));
-    if(!['svg','png','webp','jpg','jpeg','gif'].includes(ext))continue;
-    const b=fs.readFileSync(path.join(folder,name));
-    if(ext==='svg'){let svg=b.toString('utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/g,'');const view=svg.match(/viewBox=["']([^"']+)/)?.[1].trim().split(/[ ,]+/).map(Number);pictures[key]={svg,width:view?.[2]||1,height:view?.[3]||1};}
-    else {const [width,height]=dimensions(b,ext);pictures[key]={width,height,src:`data:image/${ext==='jpg'?'jpeg':ext};base64,${b.toString('base64')}`};}
-  }
-  const font=fs.readFileSync(path.join(ROOT,'../../public/holding/fonts/outfit-latin-wght-normal.woff2')).toString('base64');
-  const css=['base.css','widgets.css','a.css','h.css'].map(f=>fs.readFileSync(path.join(ROOT,'css',f),'utf8')).join('\n');
-  const scripts=fs.readdirSync(path.join(ROOT,'src')).filter(f=>f.endsWith('.js')).sort().map(f=>fs.readFileSync(path.join(ROOT,'src',f),'utf8')).join('\n');
-  const tokens=':root{'+Object.entries(data.tokens).map(([k,v])=>`--${k}:${v};`).join('')+'}';
-  const shell=fs.readFileSync(path.join(ROOT,'shell.html'),'utf8');
-  const render=review=>shell.replace('{{TITLE}}',()=>data.ui.title).replace('{{FONT}}',()=>font).replace('{{TOKENS}}',()=>tokens).replace('{{CSS}}',()=>css).replace('{{JS}}',()=>`(()=>{\n'use strict';\nconst PACKED_REVIEW=${review};\nconst PICTURES=${JSON.stringify(pictures).replace(/<\/script/gi,'<\\/script')};\n${source}\n${scripts}\n})();`);
-  const body=render(true),full='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>'+render(args.includes('--review'))+'</body></html>';
-  fs.mkdirSync(path.join(ROOT,'dist'),{recursive:true});
-  for(const [f,s] of [['case-studies.html',full],['preview-body.html',body]]){fs.writeFileSync(path.join(ROOT,'dist',f),s);console.log(`${f}: ${Buffer.byteLength(s)} bytes`);}
-  console.log(`${Object.keys(pictures).length} pictures; font ${Buffer.from(font,'base64').length} bytes; CSS ${Buffer.byteLength(css)} bytes; scripts ${Buffer.byteLength(source+scripts)} bytes`);
+ let folder,output=path.join(ROOT,'dist'),dataFile=path.join(ROOT,'data.js'),review=false;
+ for(let i=0;i<args.length;i++){
+  const a=args[i];if(a==='--media')folder=args[++i];else if(a==='--out')output=path.resolve(args[++i]);else if(a==='--data')dataFile=path.resolve(args[++i]);else if(a==='--review')review=true;else throw Error('Unknown argument: '+a);
+ }
+ if(!folder)throw Error('Supply --media <folder>; the real project media must be available.');
+ const data=readData(dataFile),keys=mediaKeys(data),pictures={},files=[...keys.pictures.map(k=>k+'.webp'),...keys.clips.map(k=>k+'.mp4')];
+ const missing=files.filter(f=>!fs.existsSync(path.join(folder,f)));
+ if(missing.length)throw Error('Missing media keys in '+folder+': '+missing.join(', '));
+ const dest=path.join(output,'media');
+ if(fs.existsSync(dest)){
+  const extra=fs.readdirSync(dest).filter(f=>!files.includes(f));
+  if(extra.length)throw Error('Unreferenced files already in output media; no files were removed: '+extra.join(', '));
+ }
+ for(const k of keys.pictures){const [width,height]=dimensions(fs.readFileSync(path.join(folder,k+'.webp')),'webp');pictures[k]={width,height,src:'media/'+k+'.webp'};}
+ const font=fs.readFileSync(path.join(ROOT,'../../public/holding/fonts/outfit-latin-wght-normal.woff2')).toString('base64');
+ const css=['base.css','widgets.css','a.css','h.css'].map(f=>fs.readFileSync(path.join(ROOT,'css',f),'utf8')).join('\n');
+ const scripts=fs.readdirSync(path.join(ROOT,'src')).filter(f=>f.endsWith('.js')).sort().map(f=>fs.readFileSync(path.join(ROOT,'src',f),'utf8')).join('\n');
+ const source=fs.readFileSync(dataFile,'utf8'),tokens=':root{'+Object.entries(data.tokens).map(([k,v])=>`--${k}:${v};`).join('')+'}',shell=fs.readFileSync(path.join(ROOT,'shell.html'),'utf8');
+ const render=review=>shell.replace('{{TITLE}}',()=>data.ui.title).replace('{{FONT}}',()=>font).replace('{{TOKENS}}',()=>tokens).replace('{{CSS}}',()=>css).replace('{{JS}}',()=>`(()=>{\n'use strict';\nconst PACKED_REVIEW=${review};\nconst PICTURES=${JSON.stringify(pictures)};\n${source}\n${scripts}\n})();`);
+ const body=render(true),full='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>'+render(review)+'</body></html>';
+ fs.mkdirSync(dest,{recursive:true});
+ for(const f of files)fs.copyFileSync(path.join(folder,f),path.join(dest,f));
+ for(const [f,s]of [['case-studies.html',full],['preview-body.html',body]]){fs.writeFileSync(path.join(output,f),s);console.log(`${f}: ${Buffer.byteLength(s)} bytes`);}
+ console.log(`${keys.pictures.length} pictures; ${keys.clips.length} clips; media ${files.reduce((n,f)=>n+fs.statSync(path.join(dest,f)).size,0)} bytes; font ${Buffer.from(font,'base64').length} bytes`);
+ return {output,keys};
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))pack();
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){try{pack();}catch(e){console.error(e.message);process.exitCode=1;}}

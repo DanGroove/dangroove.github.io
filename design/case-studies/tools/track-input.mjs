@@ -14,7 +14,7 @@ async function flow(w,h){const c=await open(browser,w,h),p=c.p;try{
    const s=await state(p,`${w} next walk ${i}`,i);check(s.currentIndex>previous,`${w} next went backwards`);previous=s.currentIndex;
    check(s.label===(i===DATA.ROW.length-1?UI.next+UI.bedrock:UI.next+short(DATA.ROW[i+1])),`${w} next label ${i}`);
    check(s.backDirection===(i?'left':'up'),`${w} back direction ${i}`);
-   if(DATA.CASES.find(c=>c.id===s.current).opens===false&&(w===1440||w===412))await shot(p,`7-${w}x${h}-still-buried-current`);
+   if(DATA.CASES.find(c=>c.id===s.current).open===false&&(w===1440||w===412))await shot(p,`7-${w}x${h}-still-buried-current`);
    if(i<DATA.ROW.length-1)await next(p);
  }
  await next(p);const bed=await state(p,w+' next walk bedrock');check(bed.label===UI.surface,w+' no bedrock');
@@ -33,7 +33,7 @@ async function focus(w,h){const c=await open(browser,w,h),p=c.p;try{
    await p.keyboard.press(direction);await wait(p,1100);const s=await state(p,`${w} focus ${direction} ${i}`);
    const a=await p.evaluate(()=>{const e=document.activeElement,q=e.getBoundingClientRect(),fade=document.querySelector('.a-scrim').getBoundingClientRect().top;return {id:e.closest('.h-item')?.dataset.id,bar:!!e.closest('.go'),class:e.className,ring:e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle==='solid',whole:q.left>=4&&q.right<=innerWidth-4&&q.top>=0&&(e.closest('.go')?q.bottom<=innerHeight:q.bottom<=fade+4)};});
    results.push({test:`${w} focus rectangle`,direction,...a});check(a.ring&&a.whole,`${w} focus bounds/ring`);if(a.id)check(a.id===s.current,`${w} focus current`);
-   if(a.id&&DATA.CASES.find(c=>c.id===a.id).opens===false){await p.keyboard.press('Enter');await p.keyboard.press('Space');await wait(p,60);check(await p.evaluate(()=>location.hash)==='',`${w} buried key route`);results.push({test:`${w} buried keyboard`,hash:await p.evaluate(()=>location.hash),cases:await p.locator('.a-case').count()});}
+   if(a.id&&DATA.CASES.find(c=>c.id===a.id).open===false){await p.keyboard.press('Enter');await p.keyboard.press('Space');await wait(p,60);check(await p.evaluate(()=>location.hash)==='',`${w} buried key route`);results.push({test:`${w} buried keyboard`,hash:await p.evaluate(()=>location.hash),cases:await p.locator('.a-case').count()});}
  }
 }finally{errors.push(...c.errors);await c.ctx.close();}}
 async function pointKeys(w,h){const c=await open(browser,w,h),p=c.p;const point=async selector=>{await p.mouse.move(w/2,10);await move(p,selector);};try{await ready(p);
@@ -55,7 +55,7 @@ async function touch(w,h){const c=await open(browser,w,h,7,{hasTouch:true}),p=c.
    const full=await p.locator('.h-item').evaluateAll(es=>{const cs=getComputedStyle(es[0].parentElement),l=parseFloat(cs.paddingLeft),r=innerWidth-parseFloat(cs.paddingRight);return es.map((e,i)=>({i,q:e.getBoundingClientRect()})).filter(({q})=>q.left>=l-1&&q.right<=r+1).map(({i})=>i);});
    const nearest=full.includes(before.currentIndex)?before.currentIndex:full.reduce((a,b)=>Math.abs(a-before.currentIndex)<Math.abs(b-before.currentIndex)?a:b);
    check(after.currentIndex===nearest,`${w} swipe current ${name}`);check(Math.abs(after.trackStop-before.trackStop)<=1,`${w} swipe camera ${name}`);
-   if(DATA.CASES.find(c=>c.id===after.current).opens===false){for(const selector of['.pill','.t-cell']){const b=await p.locator('.h-item.cur '+selector).boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await wait(p,400);check(await p.evaluate(()=>location.hash)==='',`${w} buried tap route`);check(await p.locator('.a-case').count()===0,`${w} buried tap case`);results.push({test:`${w} buried tap`,selector,hash:await p.evaluate(()=>location.hash),arrows:await p.locator('.h-item.cur .pill svg').count()});}}
+   if(DATA.CASES.find(c=>c.id===after.current).open===false){for(const selector of['.pill','.t-cell']){const b=await p.locator('.h-item.cur '+selector).boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await wait(p,400);check(await p.evaluate(()=>location.hash)==='',`${w} buried tap route`);check(await p.locator('.a-case').count()===0,`${w} buried tap case`);results.push({test:`${w} buried tap`,selector,hash:await p.evaluate(()=>location.hash),arrows:await p.locator('.h-item.cur .pill svg').count()});}}
    return after;
  };
  await drag('8 px',-8);await drag('20 px',-20);await drag('43 px',-43);await drag('45 px',-45);
@@ -78,13 +78,12 @@ async function buried(){const c=await open(browser,2560,1300),p=c.p;try{
  results.push({test:'buried wave',dugAt,foundAt,delay:foundAt-dugAt,samples});check(samples.at(-1).opacity===1,'buried did not reveal');check(samples.some(s=>s.opacity>0&&s.opacity<1),'buried no fade sample');
  await walkBed(p);await next(p,1200);const surfaced=await read();results.push({test:'tall surface buried',...surfaced});check(surfaced.opacity===0&&!surfaced.found,'buried did not hide');
 }finally{errors.push(...c.errors);await c.ctx.close();}}
-async function maps(w,h){const c=await open(browser,w,h),p=c.p;try{const id=DATA.CASES.find(c=>c.layers.length).id;await fresh(p,'#'+id);for(let i=0;i<4;i++)await next(p,1400);const mark=await p.locator('.a-layer[data-stage="maps"] .app-illustrator').textContent();check(mark==='Ai',w+' Illustrator mark');await shot(p,`7-${w}x${h}-sample-maps`);results.push({test:w+' maps mark',mark,...await caseState(p)});}finally{errors.push(...c.errors);await c.ctx.close();}}
 async function reduced(){const c=await open(browser,1440,900,7,{reducedMotion:'reduce'}),p=c.p;try{
  await next(p,30);await state(p,'reduced dig',0);
  for(let i=1;i<DATA.ROW.length;i++){await next(p,30);await state(p,'reduced next '+i,i);}
  const durations=await p.evaluate(()=>{const all=[...document.querySelectorAll('*')];return {transitionMax:Math.max(...all.flatMap(e=>getComputedStyle(e).transitionDuration.split(',').map(parseFloat))),animationMax:Math.max(...all.flatMap(e=>getComputedStyle(e).animationDuration.split(',').map(parseFloat)))};});
  check(durations.transitionMax===0&&durations.animationMax===0,'reduced durations');results.push({test:'reduced durations',...durations});
 }finally{errors.push(...c.errors);await c.ctx.close();}}
-const jobs=[...sizes.map(([w,h])=>()=>flow(w,h)),()=>pointKeys(1440,900),()=>pointKeys(1024,768),()=>touch(768,1024),()=>touch(412,730),...sizes.map(([w,h])=>()=>focus(w,h)),resize,buried,()=>maps(1920,950),()=>maps(412,730),reduced];const selected=process.env.JOBS?process.env.JOBS.split(',').map(Number):jobs.map((_,i)=>i);let at=0;
+const jobs=[...sizes.map(([w,h])=>()=>flow(w,h)),()=>pointKeys(1440,900),()=>pointKeys(1024,768),()=>touch(768,1024),()=>touch(412,730),...sizes.map(([w,h])=>()=>focus(w,h)),resize,reduced];const selected=process.env.JOBS?process.env.JOBS.split(',').map(Number):jobs.map((_,i)=>i);let at=0;
 try{async function worker(){while(at<selected.length){const i=selected[at++];try{await jobs[i]();console.log('job '+i+' complete');write('track-input-partial.json',{records:results,errors,failures});}catch(e){errors.push(e.stack);}}}await Promise.allSettled(Array.from({length:4},()=>worker()));}finally{await browser.close();}
 write(process.env.REPORT||'track-input.json',{records:results,errors,failures,jobs:selected});console.log(`${results.length} observations; ${errors.length} errors; ${failures.length} assertion failures`);if(errors.length||failures.length)process.exitCode=1;

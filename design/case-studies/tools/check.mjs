@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {ROOT,readData} from './pack.mjs';
-const data=readData(),errors=[],counts={cases:data.CASES.length,row:data.ROW.length,sourceFiles:0,mediaFiles:0,colourLiterals:0,packedForbidden:0,notOpening:data.CASES.filter(c=>c.opens===false).length};
+import {ROOT,readData,mediaKeys} from './pack.mjs';
+const data=readData(),errors=[],counts={cases:data.CASES.length,row:data.ROW.length,sourceFiles:0,mediaFiles:0,colourLiterals:0,packedForbidden:0,notOpening:data.CASES.filter(c=>c.open===false).length};
 const assert=(ok,msg)=>{if(!ok)errors.push(msg);};
 const ids=data.CASES.map(c=>c.id);assert(new Set(ids).size===ids.length,'Duplicate case ids');
 for(const id of data.ROW)assert(ids.includes(id),'Unknown row id '+id);
-for(const c of data.CASES){for(const field of ['id','title','client','years','crafts','line','cover','role','tools','formats','took','brief','layers','final','opens'])assert(c[field]!==undefined,`${c.id}: missing ${field}`);assert(data.CLIENTS[c.client],`${c.id}: client`);assert(c.crafts.length===4,`${c.id}: crafts`);assert(Array.isArray(c.layers),`${c.id}: layers`);if(c.opens===false){assert(c.layers.length===0,`${c.id}: closed case has layers`);assert(!c.address&&c.final===null,`${c.id}: closed case has a study or address`);}else assert(Array.isArray(c.final?.items),`${c.id}: final items`);}
+for(const c of data.CASES){for(const field of ['id','title','client','when','crafts','line','cover','role','tools','formats','layers','final'])assert(c[field]!==undefined,`${c.id}: missing ${field}`);assert(data.CLIENTS[c.client],`${c.id}: client`);assert(c.crafts.length===4,`${c.id}: crafts`);assert(Array.isArray(c.layers),`${c.id}: layers`);if(c.open===false){assert(c.layers.length===0,`${c.id}: closed case has layers`);assert(!c.address&&!c.final,`${c.id}: closed case has a study or address`);}else assert(Array.isArray(c.final?.items),`${c.id}: final items`);}
 function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(d=>d.isDirectory()?(d.name==='dist'?[]:walk(path.join(dir,d.name))):[path.join(dir,d.name)]);}
 // Named CSS colours, including those that are also element names, are only checked in colour declarations.
 const names=new Set('aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' '));
@@ -37,4 +37,7 @@ if(fs.existsSync(packed)){
  assert(!/(?:https?:\/\/|www\.)/i.test(s),'Packed web address');
  assert(!/\b\d{3}[-. ]\d{3}[-. ]\d{4}\b/.test(s),'Packed phone');
 }
+const keys=mediaKeys(data), expected=[...keys.pictures.map(k=>k+'.webp'),...keys.clips.map(k=>k+'.mp4')].sort(), dir=path.join(ROOT,'dist/media');
+const actual=fs.existsSync(dir)?fs.readdirSync(dir).sort():[];counts.pictures=keys.pictures.length;counts.clips=keys.clips.length;counts.distMedia=actual.length;
+assert(JSON.stringify(expected)===JSON.stringify(actual),'Packed media inventory differs from data');
 console.log(JSON.stringify({counts,errors},null,2));if(errors.length)process.exitCode=1;

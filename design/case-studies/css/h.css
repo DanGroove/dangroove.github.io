@@ -38,7 +38,7 @@
 .h-star > div { transform: translateY(var(--py, 36px)); transition: transform var(--tv, .3s) var(--io) var(--dy, 0s); }
 .h-star svg { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; overflow: visible; }
 .h-star path { fill: var(--red); stroke: var(--deep); stroke-width: 3; paint-order: stroke; stroke-linejoin: round; }
-.h-index.jump :is(.h-cam, .h-star, .h-star > div, .h-dugv, .h-dugh, .h-item), .h-index.jump .h-path::after { transition: none !important; }
+.h-index.jump :is(.h-cam, .h-star, .h-star > div, .h-dugv, .h-dugh, .h-item), .h-index.jump .h-path::after, .h-index.jump .h-item *, .h-index.jump .t-cell::before, .h-index.jump .t-cell::after { transition: none !important; }
 
 /* a chest and what came out of it */
 .h-items { list-style: none; margin: 0; padding: 0; }
@@ -108,3 +108,5 @@
 .h-item.is-buried .pill { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 1px var(--mid); cursor: default; }
 .h-item.is-buried .t-cell { cursor: default; }
 @media (max-width: 719px) { .t-cell { --pit-ar: 1.9; } }
+
+.h-index.still .a-burst { display: none; }

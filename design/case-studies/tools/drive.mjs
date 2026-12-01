@@ -6,14 +6,16 @@ const require=createRequire(import.meta.url);
 export const {chromium}=require('playwright');
 export const DATA=readData(),UI=DATA.ui;
 export const OUT=process.env.OUT || '/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out';
-export const PHASE=process.env.PHASE||'1c';
-export const URL='file://'+path.join(ROOT,'dist/case-studies.html');
-export const rows={3:['39-spadina','notable-buildings','hmc-annual-report'],4:['39-spadina','notable-buildings','hmc-annual-report','oneburlington'],5:['1-king-street-west','39-spadina','notable-buildings','hmc-annual-report','oneburlington'],6:['1-king-street-west','39-spadina','notable-buildings','hmc-annual-report','oneburlington','39-spadina'],7:DATA.ROW,8:[...DATA.ROW,DATA.ROW[0]]};
+export const PHASE=process.env.PHASE||'2';
+export const URL=process.env.BASE||'file://'+path.join(ROOT,'dist/case-studies.html');
+export const rows={3:['spadina','buildings','hmc-report'],4:['spadina','buildings','hmc-report','oneburlington'],5:['spadina','buildings','move','hmc-report','oneburlington'],6:['spadina','buildings','move','hmc-report','oneburlington','spadina'],7:DATA.ROW,8:[...DATA.ROW,DATA.ROW[0]]};
 export const query=n=>'?review'+(n===7?'':'&row='+rows[n].join(','));
 export async function open(browser,w,h,n=7,options={}){
  const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:w<720,isMobile:w<720,deviceScaleFactor:1,...options}),p=await ctx.newPage(),errors=[],requests=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});p.on('request',r=>requests.push(r.url()));
- await ctx.route('**/*',r=>/^(file:|data:)/.test(r.request().url())?r.continue():r.abort());
+ p.on('requestfailed',r=>errors.push('Request failed '+r.url()+' '+r.failure()?.errorText));
+ p.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+' '+r.url());});
+ await ctx.route('**/*',r=>r.request().url().startsWith(URL.slice(0,URL.lastIndexOf('/')+1))||/^(data:|blob:)/.test(r.request().url())?r.continue():(errors.push('Outside request '+r.request().url()),r.abort()));
  await p.goto(URL+query(n));await p.waitForTimeout(400);return {ctx,p,errors,requests};
 }
 export const wait=(p,ms=1150)=>p.waitForTimeout(ms);

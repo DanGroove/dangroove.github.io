@@ -12,7 +12,7 @@ function route() {
   if(location.hash&&!canOpen(id)){location.replace('#');dig.show('');return;}
   dig.show(id);
 }
-document.addEventListener('keydown', e => { if(!e.target.closest('input, textarea, select')) dig.key(e); });
+document.addEventListener('keydown', e => { if(!e.defaultPrevented&&!e.target.closest('input, textarea, select')) dig.key(e); });
 let resizeFrame = 0;
 addEventListener('resize', () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(() => dig.resize()); });
 addEventListener('hashchange', route);

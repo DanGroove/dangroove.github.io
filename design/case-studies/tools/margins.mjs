@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {chromium,open,next,label,wait,rowState,settleRow,OUT,URL,DATA,UI,write} from './drive.mjs';
 const browser=await chromium.launch(),records=[],errors=[];let ink=null;
-fs.mkdirSync(path.join(OUT,'margins-1c'),{recursive:true});
+fs.mkdirSync(path.join(OUT,'margins-2'),{recursive:true});
 async function ready(p){await next(p,3200);if(await label(p)===UI.keep)await next(p);await settleRow(p);}
 async function geometry(p){return p.evaluate(()=>{
  const ix=document.querySelector('.h-index'),cam=ix.querySelector('.h-cam'),items=[...ix.querySelectorAll('.h-item')],cs=getComputedStyle(ix.querySelector('.h-items')),pad=parseFloat(cs.paddingLeft),r=e=>e.getBoundingClientRect(),box=r(cam),before=getComputedStyle(cam,'::before');
@@ -22,9 +22,9 @@ try{await Promise.allSettled([[1440,900],[1024,768],[768,1024],[412,730]].map(as
    await settleRow(p);const state=await rowState(p),meta=await geometry(p),first=state.trackStop;
    let base=cache.get(first);
    if(!base){const ids=[...DATA.ROW.slice(first),...DATA.ROW.slice(0,first)];await ref.goto('about:blank');await ref.goto(URL+'?review&row='+ids.join(','));await wait(ref,450);await ready(ref);
-     const name=`${w}x${h}-camera-${first}-control.png`;await ref.screenshot({path:path.join(OUT,'margins-1c',name)});base={file:name,geometry:await geometry(ref)};cache.set(first,base);
+     const name=`${w}x${h}-camera-${first}-control.png`;await ref.screenshot({path:path.join(OUT,'margins-2',name)});base={file:name,geometry:await geometry(ref)};cache.set(first,base);
    }
-   const name=`${w}x${h}-chest-${i}.png`;await p.screenshot({path:path.join(OUT,'margins-1c',name)});
+   const name=`${w}x${h}-chest-${i}.png`;await p.screenshot({path:path.join(OUT,'margins-2',name)});
    records.push({w,h,current:i,state,file:name,geometry:meta,control:base});write('margins-partial.json',{records,errors,ink});
    if(i<DATA.ROW.length-1)await next(p);
  }

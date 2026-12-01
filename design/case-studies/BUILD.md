@@ -1,102 +1,152 @@
-# Case studies prototype: part 1c build record
+# Case studies prototype: part 2 build record
 
-Part 1c measurements replace the part 1b row tables. The part 1b record (the full file list, the case study, replay and fly tables, and the part 1 fixes) is kept in [BUILD-1b.md](BUILD-1b.md). The four fixes below were implemented in the existing prototype. These are measurements, not a hand-review verdict.
+[Part 1b record](/home/user/dangroove.github.io/design/case-studies/BUILD-1b.md) and [part 1c record](/home/user/dangroove.github.io/design/case-studies/BUILD-1c.md). The part 1c record was copied before this report replaced BUILD.md.
+
+Seven real projects and 20 process layers now use the hand-off data and pieces. The row retains the part 1c navigation. These are build measurements for a person to review. The content remains a draft.
 
 ## Files
 
-| Changed file | What it holds / change |
+| File(s) written | Contents |
 | --- | --- |
-| data.js | Restores the Illustrator mark as the single string Ai. The seven-project data and draft flags are retained. |
-| src/30-dig.js | Separates current chest from camera stop; Next/Back, arrows, pointing, focus and swipes; surface and resize state; delayed buried reveal; button without an arrow. |
-| css/h.css | Fades whole earlier columns with camera motion and fades the buried placeholder only while dug in. |
-| tools/check.mjs | Case-sensitive uppercase word rule, other names case-insensitive, optional --packed fixture input. |
-| tools/drive.mjs | Current/camera/visibility readers, settled-frame wait, phase output folders. |
-| tools/matrix.mjs | All 3-8 chest row stops at the 11 sizes; review screenshots for this part. |
-| tools/history.mjs | Part 1b history set extended to 1440x900. |
-| tools/checker-fixtures.mjs (new) | Checks the tile string, uppercase fixture and mixed-case forbidden-name fixtures. |
-| tools/track-input.mjs (new) | Directed track input, focus, opening/return, swipes, resize, buried reveal, maps shots and reduced motion. |
-| tools/margins.mjs (new) | Captures each chest stop and a control row with the same first visible card. |
-| tools/margin-pixels.py (new) | Left-margin pixel comparison using installed Pillow. |
-| BUILD.md | This report and the updated tables. |
+| data.js | The exact project records from the design data, ROW, client tokens, all app marks, page vocabulary, colours and existing layout values. |
+| src/00-core.js; src/10-content.js | Shared drawings, clip icons and time format; row variants, draft/title helpers, app tiles and relative media with pixel dimensions. |
+| src/20-widgets.js | Kind registry and the hand-off widgets, look closer, one page sound switch and frame-aware final cut. |
+| src/30-dig.js; src/90-main.js | Preserved trench; new case structure, measurement, replay, hash routing, return flight, focus and resize. |
+| css/base.css; css/a.css; css/widgets.css; css/h.css | Token-based common rules, case bands/shapes, widgets/veil, preserved row plus immediate cold return. |
+| tools/pack.mjs; tools/check.mjs; tools/import-data.mjs | Relative media packer/inventory, static checks, and repeatable data import. |
+| tools/drive.mjs; tools/matrix.mjs; tools/history.mjs; tools/track-input.mjs | Updated ids, row audit/input and address/history measurements. |
+| tools/margins.mjs; tools/margin-pixels.py; tools/compare.mjs | Margin image comparison and measurements against the new reference. |
+| tools/serve.mjs; tools/audit.mjs; tools/regress.mjs | Range/no-range local server, 21-size case audit, bounded input batches with per-run checkpoints. |
+| tools/clips.mjs; tools/variants.mjs; tools/shots.mjs | All clip playback, buried/eighth/unknown/missing fixtures and requested review pictures. |
+| tools/steps/_h.js; t-zoom.js; t-clips.js; t-long.js; t-misc.js; t-row.js; p-row.js; p-case.js; t-ltv.js; p-ltv.js; x-focus.js; x-resize.js; x-wide.js; x-tiles.js | Adapted hand-off input steps. Selectors click by coordinates, focus uses Tab, route changes use controls, and touches use browser input. |
+| BUILD-1c.md; BUILD.md | Archived record and this report. |
+| dist/case-studies.html; dist/preview-body.html; dist/media/* | Ignored packed pages and the 67 supplied client media files. |
 
-Existing shell.html, .gitignore, src/00-core.js, src/10-content.js, src/20-widgets.js, src/90-main.js, css/base.css, css/a.css, css/widgets.css and the other part 1b tools remain in place. dist/ is ignored. Packed outputs and screenshots contain the supplied client pictures; no picture file was added to source.
+shell.html and .gitignore are retained. The older edge.mjs, cases.mjs, input.mjs, missing.mjs and pixels.py are retained files from part 1; their old scenario assumptions were superseded by the part 2 runners above. They were syntax checked, not used as part 2 scenario tests.
 
-## Pack, open and test
+## Pack, open and repeat the checks
 
 From the repository root:
 
 ```sh
 RUN=/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1
-mkdir -p "$RUN/out/shots-1c"
-node design/case-studies/tools/pack.mjs --pictures "$RUN/pictures"
+node design/case-studies/tools/pack.mjs --media "$RUN/ref2/media"
 node design/case-studies/tools/check.mjs
 node design/case-studies/tools/checker-fixtures.mjs
 node design/case-studies/tools/matrix.mjs
+node design/case-studies/tools/audit.mjs
 node design/case-studies/tools/track-input.mjs
 node design/case-studies/tools/history.mjs
 node design/case-studies/tools/margins.mjs
 python design/case-studies/tools/margin-pixels.py
+node design/case-studies/tools/variants.mjs "$RUN/ref2/media"
+node design/case-studies/tools/clips.mjs
+WINDOWS=1440x900 MOTION=normal REPORT=regress-1440-normal.json node design/case-studies/tools/regress.mjs
+node design/case-studies/tools/shots.mjs
 ```
 
-Run `node --check` on data.js, src/*.js and tools/*.mjs. The two Python tools were parsed, and the margin tool was run. The page uses plain HTML, CSS and classic scripts; the browser tools use the installed Playwright and Chromium. OUT can override the output directory. PHASE defaults to 1c; logs use 1c- and review images use shots-1c/.
+Repeat the bounded regress command for 412x730, 1920x950 and 768x1024 and for MOTION=reduce. Each combination has 13 steps (the nine runs plus four x checks). STEPS can select steps; WORKERS defaults to 4. Results are also saved individually in RUN/out/runs-2/. The no-range clip server is built into clips.mjs; serve.mjs also accepts NORANGE=1 when run separately. Run node --check on data.js, src/*.js, tools/*.mjs and tools/steps/*.js.
 
-Open dist/case-studies.html from disk; ?review enables draft underlines. --review enables them in the full packed page too. preview-body.html has no outer document tags and always enables review. All browser runs used a pack with --pictures and the supplied folder. JOBS=4,5 REPORT=point-input.json can run selected track-input jobs; jobs 0-3 are the four next/return flows, 4-5 pointing/arrows, 6-7 touch, 8-11 focus, 12 resize, 13 buried, 14-15 maps and 16 reduced motion.
+Open dist/case-studies.html with dist/media/ beside it, from disk or the local server. ?review adds draft underlines. --review sets review on in the whole page; the body fragment always has review on. The font remains in the page. --data and --out are fixture options used only with files under RUN/out/. Packing stops before writing when a media key is missing. Unreferenced media already in an output folder also stops packing with its names; the packer does not delete files.
 
-## Part 1c fixes
+## Data and later hand-offs
 
-| Fix | Implementation and observed result |
+The project objects are byte-for-byte equivalent JSON values to CASES in the design data: 7 projects, 20 layers, identical field names, order, words, numbers and draft flags. The source import check reported identical: true. Non-ASCII characters are escaped in JavaScript. Client chip colours are moved to tokens. Script vocabulary is in DATA.ui.
+
+| Data field | Use |
 | --- | --- |
-| Current chest and camera are independent | Next and Right use current+1; Back and Left use current-1. The camera takes the nearest stop that shows that chest whole. The bar names the following chest, and its in-row Back arrow is left whenever current > 0. One-screen stepping is retained. |
-| Track pointing and focus | Only a whole visible column takes a pointer selection. Actual pointer movement is used, so a stationary pointer does not undo a key press or resize. Focus selects the button's chest and reveals it. Track focus brings the row underground when necessary. The 380 ms return guard is retained. |
-| Swipe selection | A swipe changes the camera by one stop. It keeps the current chest if that chest still shows whole; otherwise it selects the nearest whole chest. The 10 px follow, 44 px commit threshold and 30 percent end resistance remain. |
-| Return and resize | The opened/current chest is retained underground and the nearest camera stop is used. At the surface a track is reset to chest 0, including the resize-before-pointer-measurement case. |
-| Earlier-column slivers | Every column before the camera's first visible column gets opacity 0 and fades over the camera move. The class covers the whole column and leaves the trail and dug line outside it. Opacity does not remove keyboard stops. |
-| Buried placeholder | The empty pit remains on landing. The placeholder fades at its turn in the dig wave, and hides on surfacing. A generation counter rejects reveal timers from a previous dig. The lid remains closed and no burst is built. |
-| Buried button | It contains only the data-driven Still buried text, with 0 arrows, aria-disabled=true and its existing outlined style. |
-| Illustrator mark and word rule | Ai is restored with the existing colour tokens. Only the uppercase word AI is banned case-sensitively; the other forbidden names retain case-insensitive word matching. Hit counts are retained. |
+| id / short / client / when / crafts / cover / coverAr / open | Address, row and client chip. open defaults to true; false keeps the still-buried state. |
+| role / tools / formats / withWhom / brief | Facts and the optional With line. Empty facts are omitted. Only Move has a supplied brief sentence. |
+| final: {text, items} | Items keep k, img, ar, h, cover and alt; cover:1 marks the flight image. |
+| layers, newest first | id, name, app, tool, when, title, text, part, kind, wide, nar, narp, nart and each widget's fields. Unrecognised fields remain in data and are ignored by rendering. |
 
-The part 1b maps-fit, booklet-stop, focus-clearance, lazy case, hash routing, missing-picture and row-state fixes were retained. No new evidence kind or project layer was built.
+For a later design version, run tools/import-data.mjs --source <new-10-data.js>. It replaces CASES, ROW, CLIENTS and CRAFTS while preserving tokens, UI words and layout values, and converts client colours to tokens. --check compares project values without writing. Update DATA.ui if script labels change; supply newly named media, pack, then run the audits. A new widget kind needs one EVIDENCE entry. The unknown-kind fixture rendered Piece to come. The empty-layer fixture omitted the contents list/replay and recorded Dig down, Next: Bedrock, Back to the surface at all three fixture sizes.
+
+| Project/address | Layers | Kinds |
+| --- | --- | --- |
+| spadina | 4 | pic, flip, clip, wipe |
+| buildings | 4 | set, clip, set, clip |
+| move | 2 | clip, pic |
+| lennietv | 2 | clip, clip |
+| hmc-website | 3 | long, pic, pic |
+| hmc-report | 1 | flip |
+| oneburlington | 4 | set, clip, wipe, pic |
+
+## Kinds and rules taken from the hand-off
+
+| Kind/rule | Implementation |
+| --- | --- |
+| pic | One picture; grows as the same element. |
+| wipe | Captions under the image; 3-97 percent limits, 5 percent keys, 6 px sideways touch guard, first hint and replay sweep. |
+| flip | Pages/spreads and captions from data; pager, arrows and 36 px swipe; grows the same sheet with fade between pages; replay turns two pages. |
+| clip | preload=none and no src until pressed; one playing clip; page sound switch; silent replay; visibility/layer/leave pause; phone/paper frames; responsive multi-clip tiles; whole-file retry and load-error label. |
+| set | Data-driven grid and captions; one roving Tab stop; arrows, Home and End; enlarged tile navigation. |
+| long | Transformed page image in a browser frame; tabs, rail, thumb, mouse drag, reading button and keys. Wheel/touch on the page scroll the case. Reduced motion advances one screen. |
+| final | Real relative heights, page/phone/browser frames, bottom alignment, cover marker and frame-aware flight. |
+| look closer | One veil, same elements, 0.5 s transforms, size limits, controls, focus loop, Escape/veil/X/repeat/scroll/resize close, 44 px swipe, hidden stepper/fade and blocked background scrolling. |
+| case bands | Date, app tile, tool, words, My part and all four shapes; maximum pit height 62 percent, compression floor as in the design, measured stops. |
+| replay | Deepest layer to surface; per-kind holds (clip 5200, long 3900, booklet 2900, other moves 2100, still 1100 ms); previous clip pauses; reduced motion cuts and adds 1000 ms per hold. |
+| addresses | Empty hash is the row; case ids open directly; unknown/closed fall back. Next chest wraps and skips closed cases. Escape closes a grown piece before leaving the case. |
+| row | Part 1c current/camera distinction, whole-card pointing, keys/focus, swipes, left-column fade, stops, resize, dig wave and buried state retained. |
+
+Lessons 11-19 are represented by the fixed video grid track, container-query clip tiles, shrinking crafts, reserved caption room, focus moving with a clip, synchronous reduced-motion tween handles, immediate lowering, a per-layer reduced-motion replay, and no-range playback tests.
+
+## Integration changes and measured misses
+
+| Change from the preview or first integration | Reason / measurement |
+| --- | --- |
+| Build row and no preview bar | Part 2 requires the 1c row. There is no About, toast, layout switch or pinned preview strip. Header stand-ins remain inert. |
+| Data/UI/tokens and registry | All content and paint remain data-driven; device and widget markup use the new hand-off. The sample data, sketch/maps/phone-screen/tablet-screen kinds and their styles were removed. |
+| Row picture ratio | Pixel ratio added to the image element. The initial integration left intrinsic-height row images outside the pit; the final 66-configuration audit has 0 completed-stop flags. |
+| Focus while grown and Escape | Focus clearance is suspended under the veil, whose stepper is hidden. A prevented widget key does not also trigger the page Escape handler. |
+| Focus between enlarged phone clips | The old bar's focus is captured before it is moved into a hidden tile home; focus is then sent to the new bar. Both phone x-focus rechecks show focus inside the veil. |
+| Cold return settles the row | The hand-off jump/still rules settle images/lids without a dig animation before flight. Six cold-link flights were measured; previously all six skipped the flight. |
+| 375x600 Move animation stop | At the 240 px minimum pit, the nominal stop put words at -9.61 px. The actual clear space above the bar is used when the whole layer fits there: words 8.39 px, pit bottom 533.64 px, bar top 536 px; scroll 1506 -> 1488. |
+| Settled audit observations | The probe now waits for the reached row and its reveal transform to settle. Four initial large-window probes caught the growth transition. Their rechecks have 0 misses. |
+| Input driver adaptations | Direct focus, hash writes and scroll assignments in the design steps were replaced with real Tab, controls, wheel/stepper and coordinates. A phone second-card click first reveals that card. Veil taps use a point outside the piece. The phone focus test distinguishes the actual clip-bar button from the frame with the same Play label. |
+| Bounded input batches | The combined long run ended with exit 143 before finishing. Eight bounded batches and a targeted 16-job focus recheck save a JSON record per job. Initial driver records and logs remain in RUN/out/. |
+
+| Initial case audit miss | Window / stage | Observed flags |
+| --- | --- | --- |
+| hmc-website | 2560x1300 / pages | PIECE-OUT 156.00,252.95; TEXT-OUT  113.48..116.31; TEXT-OUT  116.41..119.82; TEXT-OUT  119.92..123.45; TEXT-OUT pill ghost sm w-long-go 64.00..71.23; TEXT-OUT w-note w-long-pos 121.28..124.00 |
+| spadina | 3840x2000 / web | PIECE-OUT -274.83,1.75 |
+| hmc-website | 3840x2000 / pages | PIECE-OUT -1105.73,10.11 |
+| hmc-website | 3840x2000 / styles | PIECE-OUT -862.33,8.61 |
+| move | 375x600 / anim | TOP-CUT -9.61 |
+
+Initial audit: [2-case-audit-initial.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-case-audit-initial.json). Final audit: [2-case-audit.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-case-audit.json). The two targeted size rechecks are named in the final audit record.
 
 ## Check totals
 
-| Check | Recorded number |
+| Check | Number |
 | --- | --- |
-| JavaScript syntax checks / errors | 19 / 0 |
-| Python tools parsed / errors | 2 / 0 |
-| Static errors / source media / colour literals / forbidden packed hits | 0 / 0 / 0 / 0 |
+| Node syntax scripts / errors | 40 / 0 |
+| Static errors / colour literals / source media / forbidden packed hits | 0 / 0 / 0 / 0 |
 | Word fixtures / mismatches | 9 / 0 |
-| Row configurations / stops | 66 / 454 |
-| Completed row fit flags | 0 |
-| Intermediate Keep digging captures with button-over-fade flags | 25 |
-| Input observations / final assertion failures | 482 / 0 |
-| Focus rectangles / clipped / missing rings | 84 / 0 / 0 |
-| History observations / return pairs | 293 / 108 |
-| Margin pairs / compared pixels / pixels over 2 | 28 / 605761 / 0 |
-| Earlier columns with nonzero settled opacity | 0 |
-| Console/page errors | 0 |
-| Review screenshots | 42 |
+| Referenced pictures / clips / files in dist/media | 57 / 10 / 67 |
+| Default row configurations / stops | 66 / 454 |
+| Buried-row configurations / stops | 11 / 97 |
+| Case configurations / stops / final geometric misses | 147 / 714 / 0 |
+| Row input observations / assertion failures | 461 / 0 |
+| Focus rectangles / clipped / absent rings | 84 / 0 / 0 |
+| History observations / open-return pairs / assertion failures | 173 / 126 / 0 |
+| Adapted input runs / log-derived behavior assertions / flags | 104 / 576 / 0 |
+| Clip playbacks / lazy-src observations / playback assertion failures | 80 / 40 / 0 |
+| Variant observations / assertion failures | 37 / 0 |
+| Margin pairs / compared pixels / pixels over tolerance 2 | 28 / 608225 / 0 |
+| Browser MP4 request cancellations in final input + clip records | 50 |
+| Other browser/console/request errors in final input + clip records | 0 |
+| Review screenshots | 94 |
 
-| Word fixture | Expected hits | Observed hits | Process exit |
-| --- | --- | --- | --- |
-| Ai | 0 | 0 | 0 |
-| AI | 1 | 1 | 1 |
-| cLAUDE | 1 | 1 | 1 |
-| cODEX | 1 | 1 | 1 |
-| oPENAI | 1 | 1 | 1 |
-| gPT | 1 | 1 | 1 |
-| cHATGPT | 1 | 1 | 1 |
-| fABLE | 1 | 1 | 1 |
-| oPUS | 1 | 1 | 1 |
-
-The uppercase and forbidden-name fixture exits are expected failures of the checker. The full packed page reports 0 hits. Details: [1c-checker-fixtures.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-checker-fixtures.json), [1c-static.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-static.json) and [1c-syntax.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-syntax.json).
+The uppercase AI fixture produces 1 forbidden-word hit and exit 1; the Ai tile fixture produces 0 and exit 0. Seven mixed-case name fixtures each produce 1 hit. Static and fixture records: [2-static.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-static.json), [2-checker-fixtures.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-checker-fixtures.json).
 
 ## Row tables
 
-Total stops include landing and bedrock. On a track the chest-stop count is now the chest count; the camera can stay at the same stop for several chest selections. A Keep digging stop remains where needed. Clearance is fade top minus the lowest visible button bottom, after any Keep digging press.
+Total stops include landing and bedrock. Chest stops count current-chest selections; camera stops count distinct camera positions. Clearance is fade top minus the lowest visible button bottom after any Keep digging press.
 
 ### 4 chests
 
-| Window | Layout | Total stops | Chest stops | Camera stops | Keep | Dig / full row scroll | Button clearance px | Crafts |
+| Window | Layout | Stops | Chest | Camera | Keep | Dig / full scroll | Button clearance px | Crafts |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1920x950 | one screen | 3 | 1 | 1 | no | 471 / 471 | 16.87 | yes |
 | 1440x900 | one screen | 3 | 1 | 1 | no | 442 / 442 | 16.7 | yes |
@@ -112,21 +162,21 @@ Total stops include landing and bedrock. On a track the chest-stop count is now 
 
 ### 7 chests
 
-| Window | Layout | Total stops | Chest stops | Camera stops | Keep | Dig / full row scroll | Button clearance px | Crafts |
+| Window | Layout | Stops | Chest | Camera | Keep | Dig / full scroll | Button clearance px | Crafts |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1920x950 | one screen | 3 | 1 | 1 | no | 471 / 471 | 45.58 | yes |
+| 1920x950 | one screen | 3 | 1 | 1 | no | 471 / 471 | 21.78 | yes |
 | 1440x900 | track, 4 up | 9 | 7 | 4 | no | 442 / 442 | 15.7 | yes |
 | 1440x780 | track, 4 up | 10 | 7 | 4 | yes | 372 / 504 | 15.81 | yes |
 | 1366x650 | track, 4 up | 10 | 7 | 4 | yes | 340 / 457 | 15.83 | no |
-| 1280x720 | track, 4 up | 10 | 7 | 4 | yes | 340 / 457 | 16.33 | no |
+| 1280x720 | track, 4 up | 10 | 7 | 4 | yes | 340 / 480 | 15.53 | no |
 | 1024x768 | track, 3 up | 9 | 7 | 5 | no | 365 / 365 | 15.39 | no |
 | 1000x850 | track, 3 up | 9 | 7 | 5 | no | 413 / 413 | 47.17 | no |
 | 768x1024 | track, 2 up | 9 | 7 | 6 | no | 514 / 514 | 151.58 | yes |
-| 412x730 | track, 1 up | 9 | 7 | 7 | no | 351 / 351 | 53.91 | no |
+| 412x730 | track, 1 up | 9 | 7 | 7 | no | 351 / 351 | 31.52 | no |
 | 390x844 | track, 1 up | 9 | 7 | 7 | no | 418 / 418 | 157.97 | no |
 | 375x600 | track, 1 up | 10 | 7 | 7 | yes | 348 / 443 | 16.39 | no |
 
-| Count | Configurations | Total stops | Final row flags |
+| Count | Configurations | Stops | Completed fit flags |
 | --- | --- | --- | --- |
 | 3 | 11 | 45 | 0 |
 | 4 | 11 | 50 | 0 |
@@ -135,7 +185,15 @@ Total stops include landing and bedrock. On a track the chest-stop count is now 
 | 7 | 11 | 97 | 0 |
 | 8 | 11 | 114 | 0 |
 
-There are 0 failed completed stops for every count. Intermediate Keep digging captures can show content below the fade before the next vertical press; those flags remain in the raw log and are not treated as completed-row measurements. Landing and bedrock are outside the row-fit condition. The 1366x650 19 px allowance was not needed. Every stop, including label, scroll, fade top, button bottom, picture bottom, chest top, current chest, crafts and star errors, is in [1c-row-stops.txt](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-row-stops.txt) and [1c-row-matrix.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-row-matrix.json).
+| Changed 7-chest measurement from 1c | Part 1c | Part 2 | Reason |
+| --- | --- | --- | --- |
+| 1920x950 button clearance px | 45.58 | 21.78 | New row copy wraps to one more 23.8 px line. |
+| 1280x720 full row scroll / clearance px | 457 / 16.33 | 480 / 15.53 | New copy wrapping needs the extra Keep digging scroll; cap rounding changes clearance. |
+| 412x730 button clearance px | 53.91 | 31.52 | New copy wraps to one more 22.4 px line. |
+
+The four-chest table is unchanged. Other seven-chest measurements shown in the table are unchanged. The wrap explanation is inferred from the copy update and the exact row line-height increments; the row measurement code was retained.
+
+Every completed row stop has 0 flags. The intermediate Keep digging captures before the vertical correction are retained below. This is the brief table's Keep digging, then fits state; landing/bedrock are outside the row-fit probe. The 19 px exception was not needed after Keep digging. Labels, scroll, fade, button/picture bottom, chest top, crafts and current id for every stop are in [2-row-stops.txt](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-row-stops.txt).
 
 | Count | Keep digging window | Button bottom minus fade top px |
 | --- | --- | --- |
@@ -148,141 +206,158 @@ There are 0 failed completed stops for every count. Intermediate Keep digging ca
 | 4 | 1280x720 | 108.17 |
 | 4 | 1024x768 | 24.91 |
 | 4 | 375x600 | 78.61 |
-| 5 | 1440x780 | 82.69 |
-| 5 | 1366x650 | 102.17 |
+| 5 | 1440x780 | 106.48 |
+| 5 | 1366x650 | 118.97 |
 | 5 | 1280x720 | 95.97 |
 | 5 | 375x600 | 78.61 |
 | 6 | 1440x780 | 116.19 |
 | 6 | 1366x650 | 101.17 |
-| 6 | 1280x720 | 100.67 |
+| 6 | 1280x720 | 124.47 |
 | 6 | 375x600 | 78.61 |
 | 7 | 1440x780 | 116.19 |
 | 7 | 1366x650 | 101.17 |
-| 7 | 1280x720 | 100.67 |
+| 7 | 1280x720 | 124.47 |
 | 7 | 375x600 | 78.61 |
 | 8 | 1440x780 | 116.19 |
 | 8 | 1366x650 | 101.17 |
-| 8 | 1280x720 | 100.67 |
+| 8 | 1280x720 | 124.47 |
 | 8 | 375x600 | 78.61 |
 
-The 25 intermediate button-over-fade captures are listed above so they are visible alongside the 0 flags after the Keep digging press. This follows the brief table wording, Keep digging, then fits.
+The eight-chest matrix uses a repeated Spadina with its own generated id/address; a separate packed fixture copies Spadina under eighth. The buried fixture was also walked at all eleven row sizes. Fixture data and media live under RUN/out/variants-2/, and observations are in [2-variants.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-variants.json) and [2-buried-row-matrix.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-buried-row-matrix.json).
 
-## Star, navigation, focus and touch
+## Star, input, margins and history
 
 | Star measurement | Number |
 | --- | --- |
-| Logged dug-state entries, including repeated before snapshots | 1142 |
-| Chest-to-star gap min / max | 47.96 / 48.04 |
-| Maximum dug-line end error px | 0.04 |
+| Dug-state snapshots, including nested repeated before/after states | 1145 |
+| Chest-to-star gap minimum / maximum px | 47.96 / 48.04 |
+| Maximum line-end error px | 0.04 |
 | Maximum trail-height error px | 0 |
-| Flags over the 1 px rule | 0 |
+| Errors beyond the 1 px rule | 0 |
 
-Next walks at 1440x900, 1024x768, 768x1024 and 412x730 selected chest indices 0,1,2,3,4,5,6 and then bedrock. There were 0 reverse selections and 0 label mismatches. Short names came from data, including LennieTV as a row stop.
+Next walked current indices 0,1,2,3,4,5,6 and then bedrock at all four track-input sizes. Camera sequences were 0,0,0,0,1,2,3 at 1440; 0,0,0,1,2,3,4 at 1024; 0,0,1,2,3,4,5 at 768; and 0,1,2,3,4,5,6 at 412. Third-chest picture/button x All/Back x four widths returned to index 2 and Next selected 3 in all 16 trials. Pointing, peeks, both arrow directions, Tab/reverse Tab, swipe thresholds/resistance, vertical scroll and the later-chest/surface resizes are in [2-track-input.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-track-input.json).
 
-| Width | Current sequence | Camera sequence | Last chest label |
+| Window | Margin pairs | Pixels | Exactly different | Over 2 | Earlier columns with nonzero opacity |
+| --- | --- | --- | --- | --- | --- |
+| 1440x900 | 7 | 263148 | 3 | 0 | 0 |
+| 1024x768 | 7 | 132995 | 4 | 0 | 0 |
+| 768x1024 | 7 | 160654 | 5 | 0 | 0 |
+| 412x730 | 7 | 51428 | 0 | 0 | 0 |
+
+The margin method is the part 1c method: a control row starts with the same first whole card; soil alpha is masked with a 2 px expansion, trail/root decoration boxes are excluded, and at most one mixed fractional column boundary is excluded. RGB tolerance is 2. Geometry, mask and exact counts remain in [2-margins.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-margins.json) and [2-margin-pixels.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-margin-pixels.json).
+
+| History measurement | Number |
+| --- | --- |
+| Widths | 1920x950, 1440x900, 412x730 |
+| Opening projects | 7 |
+| Button/picture x Back/All/Escape returns | 126 |
+| Maximum row scroll delta px | 0 |
+| Cold-link home flights observed | 6 |
+| Next chest chain | 7 -> first, all 3 widths |
+| Escape with/without grown piece | First closes, next returns; all 3 widths |
+| Unknown address | Empty hash and surface row; all 3 widths |
+
+Hashes, current chests, camera positions and flight rectangles are in [2-history.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-history.json). The six cold returns all have a flight transform and return dug at the linked chest.
+
+## Opened case audit and interaction runs
+
+The case probe follows the design audit: piece inside fit; text/pit above the visible stepper and not cut at the window; no page overflow or clipped widget text. The row probe uses the fade boundary. The case pit/background can enter the fade while remaining above the actual stepper, as in the hand-off measurement code.
+
+| Window | Cases | Stops | Final misses |
 | --- | --- | --- | --- |
-| 1440 | 0,1,2,3,4,5,6 | 0,0,0,0,1,2,3 | Next: Bedrock |
-| 1024 | 0,1,2,3,4,5,6 | 0,0,0,1,2,3,4 | Next: Bedrock |
-| 768 | 0,1,2,3,4,5,6 | 0,0,1,2,3,4,5 | Next: Bedrock |
-| 412 | 0,1,2,3,4,5,6 | 0,1,2,3,4,5,6 | Next: Bedrock |
+| 1440x900 | 7 | 34 | 0 |
+| 412x730 | 7 | 34 | 0 |
+| 2560x1300 | 7 | 34 | 0 |
+| 1920x950 | 7 | 34 | 0 |
+| 1366x650 | 7 | 34 | 0 |
+| 1280x720 | 7 | 34 | 0 |
+| 1440x780 | 7 | 34 | 0 |
+| 1024x768 | 7 | 34 | 0 |
+| 1000x850 | 7 | 34 | 0 |
+| 1100x700 | 7 | 34 | 0 |
+| 1200x800 | 7 | 34 | 0 |
+| 768x1024 | 7 | 34 | 0 |
+| 820x1180 | 7 | 34 | 0 |
+| 390x844 | 7 | 34 | 0 |
+| 384x760 | 7 | 34 | 0 |
+| 375x667 | 7 | 34 | 0 |
+| 412x800 | 7 | 34 | 0 |
+| 360x720 | 7 | 34 | 0 |
+| 3840x2000 | 7 | 34 | 0 |
+| 375x600 | 7 | 34 | 0 |
+| 360x640 | 7 | 34 | 0 |
 
-| Return-after-third measurement | Number |
-| --- | --- |
-| Picture/button x All/browser Back x 4 widths | 16 |
-| Returned current index 2 | 16 |
-| Next selected current index 3 | 16 |
-| Changed row scroll on return | 0 |
-
-Pointing was checked for all whole cards at each desktop camera position, and edge peeks were checked for 0 selection changes. Both arrow directions traversed the full row. Each of the 56 focused chest buttons became current; the other 28 focus rectangles cover bedrock and Next-bar buttons. Content controls were checked against the fade; Next-bar controls against the viewport. All 84 rings were present.
-
-| Resize observation | Current | Camera stop | Scroll | Next label |
+| Size / motion | Nine runs | Four x checks | Script exceptions | MP4 cancellations |
 | --- | --- | --- | --- | --- |
-| resize later before | oneburlington | 0 | 471 | Next: Bedrock |
-| resize later after | oneburlington | 3 | 442 | Next: Bedrock |
-| resize later left | hmc-annual-report | 3 | 442 | Next: OneBurlington |
-| resize later right | oneburlington | 3 | 442 | Next: Bedrock |
-| surface pointer before | hmc-website | 0 | 0 | Dig here |
-| surface pointer after | 39-spadina | 0 | 0 | Dig here |
-| surface resize dig | 39-spadina | 0 | 442 | Next: Notable Building Series |
-| surface resize first arrow | notable-buildings | 0 | 442 | Next: Make the Move |
+| 1440x900 / normal | 9 | 4 | 0 | 7 |
+| 1440x900 / reduce | 9 | 4 | 0 | 3 |
+| 412x730 / normal | 9 | 4 | 0 | 6 |
+| 412x730 / reduce | 9 | 4 | 0 | 3 |
+| 1920x950 / normal | 9 | 4 | 0 | 5 |
+| 1920x950 / reduce | 9 | 4 | 0 | 3 |
+| 768x1024 / normal | 9 | 4 | 0 | 5 |
+| 768x1024 / reduce | 9 | 4 | 0 | 3 |
 
-At 768x1800, where a track button can already be visible on landing, two Tab presses selected indices 0 and 1 underground at scroll 964. This keeps the surface-first rule while allowing keyboard focus to select a chest.
+Every adapted step ran at every size in both motion modes. The 576 log-derived assertions cover zoom closure/scroll blocking, clip pause/sound, set navigation, compare values, replay completion/interruption, wrapping/history, long-page controls, enlarged-clip focus, resize closure and video-track sizing. Raw logs and values: [2-regress.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-regress.json) and [2-behavior-checks.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-behavior-checks.json).
 
-| Touch width | 8 px drag | 20 px drag | Camera after 43 px | Camera after 45 px | -100 px end drag | +100 px start drag |
-| --- | --- | --- | --- | --- | --- | --- |
-| 768 | 0 (unset) | -20.0px | 0 | 1 | -30.0px | 30.0px |
-| 412 | 0 (unset) | -20.0px | 0 | 1 | -30.0px | 30.0px |
+## Media requests and server behavior
 
-Swipes went both ways past the still buried chest. All swipe camera changes were at most one stop; the current chest was retained whenever still whole, otherwise the nearest whole chest was selected. Button and pit taps on the still buried chest created 0 case scrollers and changed 0 hashes. Vertical drags scrolled the page, and a subsequent tap opened #39-spadina. Reduced motion traversed all seven chests with computed transition duration 0 s and animation duration 0 s.
-
-Input details and recheck provenance: [1c-track-input.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-track-input.json). The initial two pointing assertions tried to point at unchanged coordinates after an arrow command. Corrected tests move out of the row and back. The initial record is retained in [1c-track-input-before-point-adjustment.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-track-input-before-point-adjustment.json); the 111-observation pointing recheck has 0 errors and 0 failures. Focus, resize and reduced-motion refreshes are linked from the final input record.
-
-## Left-margin pixel check
-
-Each of the 28 chest stops is compared with a control row whose first card is the same first visible card. The control uses the supported row query and the same seven records, rotated. This preserves the current card's own image shadow and all shared grid heights. The comparison covers the fully-left margin from chest top to button bottom.
-
-The moving soil texture is masked using the actual seeded SVG alpha mask, expanded by 2 px for raster sampling. Trail/dug-line and root decoration boxes are excluded because they continue through the margin. A pixel that overlaps a fractional first-column boundary is excluded, at most one pixel column. All remaining channels are compared with a tolerance of 2.
-
-| Window | Pairs | Pixels compared | Exactly different | Pixels over 2 | Max channel delta | Mixed boundary columns excluded |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1440x900 | 7 | 263148 | 3 | 0 | 1 | 0-0 |
-| 1024x768 | 7 | 132995 | 4 | 0 | 2 | 0-1 |
-| 768x1024 | 7 | 160654 | 5 | 0 | 1 | 0-0 |
-| 412x730 | 7 | 48964 | 0 | 0 | 0 | 0-0 |
-
-There were 0 earlier columns with nonzero settled opacity. The nominal-padding comparison initially counted 12 mixed-boundary pixels at 1024x768; they belonged to the first visible card after subpixel camera rounding. That record is retained in [1c-margin-pixels-before-boundary.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-margin-pixels-before-boundary.json). Final counts are in [1c-margin-pixels.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-margin-pixels.json), capture geometry in [1c-margins.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-margins.json), and paired images in margins-1c/.
-
-## Addresses and history
-
-| Measurement | Number |
+| Test | Number |
 | --- | --- |
-| Widths tested | 1920x950, 1440x900, 412x730 |
-| History observations | 293 |
-| Button/picture x Back/All/Escape return pairs | 108 |
-| Maximum return scroll delta px | 0 |
-| Maximum return camera-offset delta px | 0 |
-| Returned current-id mismatches | 0 |
-| Browser/runner errors | 0 |
+| Clip source/playback samples | 10 clips x 2 sizes x 2 motion modes x 2 server modes = 80 |
+| Idle active-case video source/preload samples | 40 |
+| Video time advanced; one clip playing; playback flags | 80 / 80 / 0 |
+| MP4 responses from range server / no-range server | 40 x 206 / 40 x 200 |
+| Range/whole server errors other than cancellation | 0 |
+| Clip-run canceled MP4 requests | 15 |
+| Input-run canceled MP4 requests | 35 |
+| Outside-folder requests / HTTP errors / page or console errors | 0 / 0 / 0 |
 
-The six opening projects were tested from button and picture with all three returns at all three widths. Next chest skipped LennieTV and returned from OneBurlington to the row; Back and Forward followed. Cold #hmc-website and #lennietv, the standalone sample, the sample in the five-chest row and keyboard opening were included. The row hash was empty on return. All hashes, saved row positions, camera stops and current ids are in [1c-history.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-history.json).
+The zero-failed-request requirement was not met: the final logs contain 50 Chromium net::ERR_ABORTED events for MP4 requests. These are kept as errors and make the affected runners exit 1. The videos reported no media error and all 80 isolated playbacks advanced. The design driver excluded MP4 requestfailed events; this build records them. No transport/server change was made to hide the cancellations. Request URLs and MP4 response status/range headers are in [2-clips.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-clips.json) and [2-regress.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-regress.json).
 
-## Still buried and Illustrator
+A direct file:// Move clip check also advanced to 1.78 s, readyState 4, media error 0, with 0 failed requests: [2-file-clip.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-file-clip.json).
 
-| Buried check | Observed value |
+## Reference measurements and review pictures
+
+| LennieTV show pit / piece | Reference | Build |
+| --- | --- | --- |
+| 1920x950 pit height / piece size | 589 / 477.63 x 487.83 | 589 / 477.63 x 487.83 |
+| 412x730 pit top / height | 320.22 / 326 | 281.22 / 364.44 |
+| 412x730 piece size | 241.77 x 288.83 | 287.33 x 327.27 |
+
+The desktop pit, piece and all three clip-frame rectangles match the reference measurements. The phone has the room previously occupied by the preview strip and uses the build's window origin. Source measurements and paired pictures are in [2-reference.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2-reference.json). A whole-page pixel comparison was not requested for part 2; the row intentionally retains the 1c rules.
+
+| shots-2/ group | Count |
 | --- | --- |
-| Landing at 2560x1300: placeholder opacity / found flag | 0 / false |
-| Reveal class delay after dug state, ms | 1106 |
-| Opacity samples strictly between 0 and 1 | 5 |
-| After surfacing: placeholder opacity / found flag | 0 / false |
-| Button text / arrows / aria-disabled | Still buried / 0 / true |
-| Burst elements / lid transform | 0 / none |
-| Enter/Space observation pairs / changed hashes | 8 / 0 |
-| Touch button/pit observations / changed hashes | 8 / 0 |
-| Maps marks, desktop and phone | Ai, Ai |
+| Row, every stop at 1920x950 / 1440x900 / 412x730 | 21 |
+| Every case stop at 1920x950 and 412x730 | 68 |
+| Grown piece, both sizes | 2 |
+| LennieTV clip tiles, both sizes | 2 |
+| Long page part way down at 1440x900 | 1 |
+| Total | 94 |
 
-The reveal target is 320 + 3 x 260 = 1100 ms after digging begins, with a 0.35 s opacity transition. The sampled reveal started at 1106 ms. The Illustrator mark was Ai in both sample maps screenshots.
-
-## Packed output, requests and review pictures
-
-| Output | Bytes |
+| Packed output | Bytes |
 | --- | --- |
-| case-studies.html | 2097707 |
-| preview-body.html | 2097532 |
+| case-studies.html | 205290 |
+| preview-body.html | 205115 |
+| dist/media/ total | 60833727 |
+| Inlined Outfit font | 32292 |
 
-The supplied 25 pictures and the existing 32292-byte Outfit font were inlined. The history full-walk log reported 26 requests, all file/data, with 0 remote requests. Requests: [1c-network-history.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/1c-network-history.json).
+Start review with lennietv-412x730-clip-tiles.png, grown-412x730.png and hmc-website-1440x900-long-part-way.png in RUN/out/shots-2/.
 
-| Review images in shots-1c/ | Count |
-| --- | --- |
-| Every default-row stop at 1440x900, 1024x768, 768x1024, 412x730 | 36 |
-| Landing at 2560x1300 and 1920x950 | 2 |
-| Still buried current at 1440x900 and 412x730 | 2 |
-| Sample maps at 1920x950 and 412x730 | 2 |
-| Total | 42 |
+## Remaining review and limits
 
-Names are 7-<width>x<height>-<state>.png. Start review with 7-1440x900-stop-5.png (camera has moved and the earlier column is gone), 7-412x730-still-buried-current.png and 7-1920x950-sample-maps.png.
+Dan still owns the seven layouts, every sentence and layer order, the three draft titles, and his brief/takeaway lines. The five pending design questions remain his: other brokerages in the infographic and its blank My part, HMC office contact details visible in the supplied work, the Spadina photography, the values-board wording, and episode sound. The build used only the supplied 57 pictures and 10 clips. It did not add the omitted pieces.
 
-## Departures and remaining scope
+The Artifact viewer itself was not accessed under the no-network rule, so clip playback there remains unmeasured. The 900x500 orientation probe is outside the 21-size audit and retains the hand-off's very-short-window limitation; its words/pit coordinates are listed below. All requested local runs were executed. MP4 cancellations are the remaining numbered request failure above. No git, package installation, deletion, other agent, public deployment or source-media commit was performed. Browser runners close their contexts, servers and browsers. The final process scan recorded 0 live browser processes in 2-processes.json.
 
-No requested fix was omitted. The former Illustrator-letter omission is superseded by part 1c's case-sensitive rule. The numerical driver adjustments above are retained in separate artifacts. The final input record combines the original unaffected jobs with the corrected pointing, focus, resize and reduced-motion jobs; their source records are listed in its rechecks field.
-
-The six real opening projects still have stand-in final cuts and 0 process layers; the sample retains 6. LennieTV has no case study/address. Clip, grouped-picture, long-page and held-back widgets remain unbuilt as before. A person still needs to review this build. The supplied reference folders, site font and other repository folders were not edited. No git, installation, network fetch, deletion or other agent was used. Browser contexts and browser processes from the completed runners were closed.
+| 900x500 probe | Words top px | Pit bottom px | Bar top px |
+| --- | --- | --- | --- |
+| x-resize-1440x900-normal | -103 | 396 | 426 |
+| x-resize-1440x900-reduce | -103 | 396 | 426 |
+| x-resize-412x730-normal | -103 | 396 | 426 |
+| x-resize-412x730-reduce | -103 | 396 | 426 |
+| x-resize-1920x950-normal | -103 | 396 | 426 |
+| x-resize-1920x950-reduce | -103 | 396 | 426 |
+| x-resize-768x1024-normal | -103 | 396 | 426 |
+| x-resize-768x1024-reduce | -103 | 396 | 426 |

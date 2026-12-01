@@ -25,24 +25,24 @@ function makeDig() {
   const { BANDS, soil, chest, burst, wave, bury, spine } = DIG;
   const QUART = t => 1 - Math.pow(1 - t, 4);
   const PAST = 48;
-  let root, go, goT, goBack, idx, cas, cur = null, raf = 0, tour = null, stick = 378, dragEnd = 0, pointerReady = 0, digRun = 0;
+  let root, go, goT, goBack, idx, cas, cur = null, raf = 0, tour = null, stick = 378, dragEnd = 0, pointerReady = 0, digRun = 0, rowSeen = false;
   const cache = new Map();
   const later = (fn, ms) => setTimeout(fn, RM ? 0 : ms);
   function keepFocus(el) {
     el.addEventListener('focusin',e=>{
-      if(!e.target.matches(':focus-visible')||e.target===el)return;
+      if(ZOOM||!e.target.matches(':focus-visible')||e.target===el)return;
       const q=e.target.getBoundingClientRect(),fade=root.clientHeight-(isPhone()?104:132);
       if(q.bottom>fade-8)el.scrollTop+=q.bottom-fade+8;
       else if(q.top<8)el.scrollTop+=q.top-8;
     });
   }
   function buildIndex() {
-    const box = c => `<div class="a-chest">${chest()}${c.opens===false?'':`<span class="a-burst">${burst}</span>`}</div>`;
-    const meta = c => `<p class="a-meta">${chip(c)}<span class="eyebrow">${copy(c.years)}</span></p>`;
-    const see = c => `<button type="button" class="pill a-open"${c.opens===false?' aria-disabled="true"':''} aria-label="${esc(c.opens===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}">${c.opens===false?copy(UI.stillBuried):esc(UI.see)+' '+ARR}</button>`;
-    const pic = (c, i) => `<button type="button" class="t-cell a-open" tabindex="-1" aria-label="${esc(c.opens===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}"${c.opens===false?' aria-disabled="true"':''}>${i ? '<i class="t-div"></i>' : ''}<span class="fit">${c.opens===false?toCome('var(--pit-ar)'):img(c.cover,c.coverAlt,'','var(--pit-ar)')}</span></button>`;
+    const box = c => `<div class="a-chest">${chest()}${c.open===false?'':`<span class="a-burst">${burst}</span>`}</div>`;
+    const meta = c => `<p class="a-meta">${chip(c)}<span class="eyebrow">${copy(c.when)}</span></p>`;
+    const see = c => `<button type="button" class="pill a-open"${c.open===false?' aria-disabled="true"':''} aria-label="${esc(c.open===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}">${c.open===false?copy(UI.stillBuried):esc(UI.see)+' '+ARR}</button>`;
+    const pic = (c, i) => `<button type="button" class="t-cell a-open" tabindex="-1" aria-label="${esc(c.open===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}"${c.open===false?' aria-disabled="true"':''}>${i ? '<i class="t-div"></i>' : ''}<span class="fit">${c.open===false?toCome('var(--pit-ar)'):img(c.cover,c.title)}</span></button>`;
     const bed = `<p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${copy(UI.bedTitle)}</h2><p class="lede">${copy(UI.bedLine)}</p><div class="a-links"><button type="button" class="up a-stub">${esc(UI.work)} ${UPR}</button><button type="button" class="up a-stub">${esc(UI.talk)} ${UPR}</button></div>`;
-    const row = `<ol class="h-items t-row">${rowCases.map((c,i)=>`<li class="h-item${c.opens===false?' is-buried':''}" data-id="${esc(c.id)}" style="--i:${i}">${box(c)}${meta(c)}<h2 class="t800">${copy(c.title)}</h2>${pic(c,i)}<p class="lede">${copy(c.line)}</p>${craftList(c.crafts)}${see(c)}</li>`).join('')}</ol>`;
+    const row = `<ol class="h-items t-row">${rowCases.map((c,i)=>`<li class="h-item${c.open===false?' is-buried':''}" data-id="${esc(c.id)}" style="--i:${i}">${box(c)}${meta(c)}<h2 class="t800">${title(c)}</h2>${pic(c,i)}<p class="lede">${d(c.line)}</p>${craftList(c.crafts)}${see(c)}</li>`).join('')}</ol>`;
     const el = html(`<div class="a-scroll a-index h-index h-trench" style="--n:${N}" tabindex="-1" hidden>
       ${hdr()}<section class="a-sky">${starField(120,7)}<div class="a-head"><p class="eyebrow">${esc(UI.caseStudies)}</p><h1 class="t800">${copy(UI.landingTitle)}</h1><p class="lede">${copy(UI.landingLine)}</p></div></section>
       <section class="a-ground"><div class="h-dig"><div class="h-cam">
@@ -231,49 +231,74 @@ function makeDig() {
   }
 
   function buildCase(c) {
-    const fin=c.final, under=[...c.layers].reverse(), pos=rowCases.findIndex(x=>x.id===c.id), next=pos>=0?rowCases.slice(pos+1).find(x=>x.opens!==false):null;
-    const facts=['role','tools','formats'].filter(k=>raw(c[k])).map(k=>`<div><dt>${esc(UI[k])}</dt><dd>${copy(c[k])}</dd></div>`).join('');
-    const toc=under.length?`<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${under.map(st=>`<li><button type="button" data-to="${esc(st.id)}">${appTile(st.app)}<span>${copy(st.name)}</span><span>${copy(st.strat)}</span>${ARR}</button></li>`).join('')}</ol></nav>`:'';
-    const el=html(`<div class="a-scroll a-case" data-case="${esc(c.id)}" tabindex="-1" hidden>${hdr()}
-      <section class="a-sky a-csky">${starField(120,19)}<div class="a-chead a-fade"><button type="button" class="txtbtn a-back">${ARRB} ${esc(UI.all)}</button><p class="a-meta">${chip(c)}<span class="eyebrow">${copy(c.years)}</span></p><h1 class="t800">${copy(c.title)}</h1><p class="lede">${copy(c.line)}</p></div><div class="a-cfinal"></div></section>
-      <section class="a-ground"><div class="a-dig a-fade">${spine()}<ol class="a-rows"><li class="a-row a-layer on" data-stage="final" data-always="1" style="--bg:${BANDS[0]}">${bury('roots','right:5%;top:0')}<div class="a-in"><div class="a-chest">${chest()}</div><div class="a-txt"><p class="a-meta"><span class="eyebrow">${copy(fin.strat)}</span></p><h2 class="t800">${copy(fin.title)}</h2>${raw(fin.text)?`<p class="lede">${copy(fin.text)}</p>`:''}</div><div class="a-side">${facts?`<dl class="a-facts">${facts}</dl>`:''}${craftList(c.crafts)}${toc}</div></div></li></ol></div>
-      <div class="a-bed a-fade"><div class="a-bed-in"><i class="a-end"></i><p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${esc(UI.brief)}</h2><p class="lede">${copy(c.brief)}</p>${raw(c.took)?`<div class="a-took"><p class="eyebrow">${esc(UI.took)}</p><p>${copy(c.took)}</p></div>`:''}<div class="a-acts">${under.length?`<button type="button" class="pill a-tour">${esc(UI.watch)} ${ARR}</button>`:''}<button type="button" class="pill ghost a-nextc">${esc(next?UI.nextChest+nick(next):UI.all)} ${ARR}</button></div></div></div></section></div>`);
-    const fl=evidence({kind:'final',...fin}).el;$('.a-cfinal',el).append(fl);$$('.dev',fl).forEach(x=>x.classList.add('a-fade'));
-    const list=$('.a-rows',el),hooks={};
-    under.forEach((st,i)=>{
-      const w=evidence(st),wide=w.wide,tall=w.tall;
-      const li=html(`<li class="a-row a-layer${wide?' wide':''}" data-stage="${esc(st.id)}" style="--bg:${BANDS[(i+1)%BANDS.length]};--pbg:${BANDS[i%BANDS.length]}">${wave(i)}<span class="a-strat">${copy(st.strat)}</span>${i%2?bury(['pebbles','spiral','stone'][(i>>1)%3],`left:${12+i*5}%;bottom:26px`):''}<div class="a-in"><div class="a-mark">${appTile(st.app)}</div><div class="a-txt"><p class="a-meta"><span class="eyebrow">${copy(st.tool)}</span></p><h2 class="t800">${copy(st.title)}</h2><p class="lede">${copy(st.text)}</p></div><div class="niche${tall?' tall':''}" style="--nar:${wide?2.2:1.6}"><div class="fit"></div></div></div></li>`);
-      $('.fit',li).append(w.el);list.append(li);hooks[st.id]={hit:w.hint?()=>setTimeout(w.hint,RM?0:700):null,play:w.play,rest:w.rest,stop:w.stop};
+    const L = c.layers, opening = rowCases.filter(c => c.open !== false), pos = opening.findIndex(x => x.id === c.id), nextc = pos < 0 ? null : opening[(pos + 1) % opening.length];
+    const facts = [[UI.role, c.role], [UI.tools, c.tools], [UI.formats, c.formats]].filter(([,t]) => raw(t)).map(([k, t]) => `<div><dt>${k}</dt><dd>${t}</dd></div>`).join('') + (c.withWhom ? `<div class="full"><dt>${esc(UI.withLabel)}</dt><dd>${c.withWhom}</dd></div>` : '');
+    const el = html(`<div class="a-scroll a-case" data-case="${esc(c.id)}" tabindex="-1" hidden>
+      ${hdr()}
+      <section class="a-sky a-csky">${starField(120, 19)}
+        <div class="a-chead a-fade"><button type="button" class="txtbtn a-back">${ARRB} ${esc(UI.all)}</button><p class="a-meta">${chip(c)}<span class="eyebrow">${c.when}</span></p><h1 class="t800">${title(c)}</h1><p class="lede">${d(c.line)}</p></div>
+        <div class="a-cfinal"></div>
+      </section>
+      <section class="a-ground"><div class="a-dig a-fade">${spine()}<ol class="a-rows">
+        <li class="a-row a-layer on" data-stage="final" data-always="1" style="--bg:${BANDS[0]}">${bury('roots', 'right:5%;top:0')}<div class="a-in"><div class="a-chest">${chest()}</div>
+          <div class="a-txt"><p class="a-meta"><span class="eyebrow">${d(UI.surfaceStrat)}</span></p><h2 class="t800">${esc(UI.finalTitle)}</h2><p class="lede">${d(c.final.text)}</p></div>
+          <div class="a-side"><dl class="a-facts">${facts}</dl>${craftList(c.crafts)}
+            ${L.length ? `<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${L.map(s => `<li><button type="button" data-to="${s.id}">${appTile(s.app)}<span>${s.name}</span><span>${s.when}</span>${ARR}</button></li>`).join('')}</ol></nav>` : ''}</div>
+        </div></li></ol></div>
+        <div class="a-bed a-fade"><div class="a-bed-in"><i class="a-end"></i><p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${esc(UI.brief)}</h2><p class="lede">${d(c.brief || UI.briefBlank)}</p>
+          <div class="a-took"><p class="eyebrow">${esc(UI.took)}</p><p>${d(UI.tookBlank)}</p></div>
+          <div class="a-acts">${L.length ? `<button type="button" class="pill a-tour">${esc(UI.watch)} ${ARR}</button>` : ''}<button type="button" class="pill ghost a-nextc">${esc(nextc ? UI.nextChest + nick(nextc) : UI.all)} ${ARR}</button></div></div></div>
+      </section></div>`);
+    const fin = evidence({kind:'final',items:c.final.items}); $('.a-cfinal', el).append(fin);
+    [...fin.children].forEach(x => { if (!x.hasAttribute('data-fly')) x.classList.add('a-fade'); });       // the cover's own frame arrives by flying in (see swap)
+    const list = $('.a-rows', el), hooks = {};
+    L.forEach((s, i) => {
+      const w = evidence(s);
+      const li = html(`<li class="a-row a-layer${s.wide === 'tall' ? ' widet' : s.wide ? ' wide' : ''}" data-stage="${s.id}" style="--bg:${BANDS[i + 1]};--pbg:${BANDS[i]}">${wave(i)}<span class="a-strat">${s.when}</span>${i % 2 ? bury(['pebbles', 'spiral', 'stone'][(i >> 1) % 3], `left:${12 + i * 5}%;bottom:26px`) : ''}<div class="a-in"><div class="a-mark">${appTile(s.app)}</div>
+        <div class="a-txt"><div class="a-words"><p class="a-meta"><span class="eyebrow">${s.tool}</span></p><h2 class="t800">${s.title}</h2><p class="lede">${d(s.text)}</p></div>${s.part ? `<p class="a-part"><span class="eyebrow">${esc(UI.part)}</span><span>${d(s.part)}</span></p>` : ''}</div>
+        <div class="niche" style="--nard:${s.nar || 1.6};--narp:${s.narp || s.nar || 1.6}${s.nart ? `;--nart:${s.nart}` : ''}"><div class="fit"></div></div></div></li>`);
+      $('.fit', li).append(w); list.append(li);
+      hooks[s.id] = { hit: w.hint ? () => setTimeout(w.hint, RM ? 0 : 700) : null, play: w.play, rest: w.rest, pause: w.pause, stop: w.stop, hold: w.hold };
     });
-    $('.a-back',el).addEventListener('click',()=>goTo());
-    $$('.a-toc button',el).forEach(b=>b.addEventListener('click',()=>{const r=v.rows.find(r=>r.el.dataset.stage===b.dataset.to);scrollTo(el,v.stops[v.rows.filter(x=>!x.always).indexOf(r)+1]);}));
-    $('.a-nextc',el).addEventListener('click',()=>goTo(next?.id));
-    const replay=$('.a-tour',el);if(replay)replay.addEventListener('click',startTour);
-    const v=view(el,UI.down,r=>r.dataset.always?fin.title:c.layers.find(s=>s.id===r.dataset.stage).name,hooks);v.id=c.id;return v;
-  }
-  // A scroller and what the stepper needs to know about it.
-  function view(el, first, nameOf, hooks = {}) {
-    const v = { el, first, top: 0, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: nameOf(r), ...(hooks[r.dataset.stage] || {}) })) };
-    keepFocus(el);
-    el.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
+    const v = { el, id: c.id, top: 0, first: UI.down, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: (L.find(s => s.id === r.dataset.stage) || {}).name || '', ...(hooks[r.dataset.stage] || {}) })) };
+    keepFocus(el); el.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, {passive:true});
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => el.addEventListener(t, e => { if (tour && !(e.target.closest && e.target.closest('.a-tour'))) stopTour(); }, { passive: true }));
+    $('.a-back', el).addEventListener('click', () => goTo(''));
+    $$('.a-toc button', el).forEach(b => b.addEventListener('click', () => scrollTo(el, v.stops[L.findIndex(s => s.id === b.dataset.to) + 1])));
+    $('.a-nextc', el).addEventListener('click', () => goTo(nextc?.id));
+    $('.a-tour', el)?.addEventListener('click', startTour);
     return v;
   }
   function cMeasure(v) {
-    const sc = v.el, o = sc.getBoundingClientRect().top - sc.scrollTop;
-    v.rows.forEach(r => { const m = r.mark.getBoundingClientRect(); r.y = m.top + m.height / 2 - o; r.low = Math.max(...$$('.niche, .a-foot, .a-txt', r.el).map(x => x.getBoundingClientRect().bottom)) - o; if (r.fit) { const f = r.fit.getBoundingClientRect(); r.fit.style.setProperty('--fx', (m.left + m.width / 2 - f.left - f.width / 2).toFixed(1) + 'px'); r.fit.style.setProperty('--fy', (m.top + m.height / 2 - f.top - f.height / 2).toFixed(1) + 'px'); } });
-    v.max = sc.scrollHeight - sc.clientHeight; v.bedY = $('.a-bed', sc).getBoundingClientRect().top - o;
-    const at = y => clamp(Math.round(y - stick + PAST), 0, v.max), steps = v.rows.filter(r => !r.always), room = sc.clientHeight - (isPhone() ? 84 : 104);
-    const stops = steps.length ? steps : v.rows;
-    const pictureEnd = r => { if(!r.fit)return 0; const f=r.fit.getBoundingClientRect(), child=r.fit.firstElementChild; return f.top-o+(f.height+child.offsetHeight)/2; };
-    const clear = sc.clientHeight - (isPhone()?104:132) - 16;
-    v.stops = [0, ...stops.map(r => Math.min(v.max, Math.max(at(r.y), Math.round(r.low - room), Math.round(pictureEnd(r)-clear)))), v.max]; v.names = ['', ...stops.map(r => raw(r.name)), UI.bedrock];
+    const sc = v.el, room = sc.clientHeight - (isPhone() ? 84 : 104);
+    // A layer shows whole at its stop. Where its words and its pit together are taller than the room over the stepper,
+    // the pit gives way, down to about two thirds of its height (the piece inside follows its pit).
+    // Where the preview's own bar spans the top of the page, the layer stays clear of that too.
+    const head = 8;
+    v.rows.forEach(r => {
+      const n = $('.niche', r.el); if (!n) return; n.style.maxHeight = '';
+      const a = $('.a-txt', r.el).getBoundingClientRect(), b = n.getBoundingClientRect(), over = Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top) - (room - head);
+      if (over > 0 && b.bottom >= a.bottom) n.style.maxHeight = Math.round(Math.max(240, b.height * .66, b.height - over)) + 'px';
+    });
+    const o = sc.getBoundingClientRect().top - sc.scrollTop;
+    v.rows.forEach(r => { const m = r.mark.getBoundingClientRect(); r.y = m.top + m.height / 2 - o; r.high = Math.min(...$$('.niche, .a-txt', r.el).map(x => x.getBoundingClientRect().top)) - o; r.low = Math.max(...$$('.niche, .a-side, .a-txt', r.el).map(x => x.getBoundingClientRect().bottom)) - o; if (r.fit) { const f = r.fit.getBoundingClientRect(); r.fit.style.setProperty('--fx', (m.left + m.width / 2 - f.left - f.width / 2).toFixed(1) + 'px'); r.fit.style.setProperty('--fy', (m.top + m.height / 2 - f.top - f.height / 2).toFixed(1) + 'px'); } });
+    v.max = sc.scrollHeight - sc.clientHeight;
+    const at = y => clamp(Math.round(y - stick + PAST), 0, v.max), layers = v.rows.filter(r => !r.always), steps = layers.length ? layers : v.rows;
+    const buttonTop = go.getBoundingClientRect().top;
+    const stop = r => {
+      const wanted = Math.min(v.max, Math.max(at(r.y), Math.round(r.low - room))), ceiling = Math.max(0, Math.floor(r.high - head));
+      // The minimum pit can use the remaining clear room above the actual bar on a small phone.
+      return wanted > ceiling && r.low - r.high <= buttonTop - head - 2 ? ceiling : wanted;
+    };
+    v.stops = [0, ...steps.map(stop), v.max]; v.names = ['', ...steps.map(r => r.name), UI.bedrock];
   }
   function cUpdate() {
     const v = cur; if (!v.stops) return; const st = v.el.scrollTop, line = st + stick + 2;
     v.rows.forEach(r => { if (!r.on && r.y <= line) { r.on = true; r.el.classList.add('on'); if (r.hit && !tour) r.hit(); } });
     const k = v.stops.reduce((a, s, i) => s <= st + 8 ? i : a, 0), end = k >= v.stops.length - 1 || st >= v.max - 4;
     v.k = k; v.end = end;
+    const s0 = v.stops[k], s1 = v.stops[Math.min(k + 1, v.stops.length - 1)];       // where the page is, for a resize: on a stop, or part of the way to the next
+    v.on = Math.abs(st - s0) <= 8; v.frac = s1 > s0 ? clamp((st - s0) / (s1 - s0), 0, 1) : 0;
     goT.textContent = tour ? UI.stop : end ? UI.surface : st < 8 ? v.first : UI.next + v.names[k + 1];
     go.dataset.n = end && !tour ? 'up' : 'down'; go.dataset.b = 'up'; goBack.disabled = st < 8;
   }
@@ -286,47 +311,66 @@ function makeDig() {
   function update() { if (cur) cur === idx ? hUpdate() : cUpdate(); }
   function scrollTo(sc, top) { stopTour(); sc.scrollTo({ top, behavior: RM ? 'auto' : 'smooth' }); }
 
-  // The replay: from the first sketch back up to the surface, each layer doing its one move on the way.
+  // The replay: from the deepest layer back up to the surface, each layer doing its one move on the way.
+  // With reduced motion the page does not glide between the layers: it cuts from one to the next, and waits on each as long.
   function startTour() {
-    const v = cur, sc = v.el, order = v.rows.filter(r => !r.always).reverse(); stopTour();
-    if (RM) { sc.scrollTop = 0; return; }
-    let i = 0, tw = null, timer = 0;
+    const v = cur; if (!v || v === idx) return;
+    const sc = v.el, steps = v.rows.filter(r => !r.always), order = steps.slice().reverse(); stopTour();
+    let i = 0, tw = null, timer = 0, last = null;
     const glide = (to, ms, done) => { const from = sc.scrollTop; tw = tween(ms, t => { sc.scrollTop = lerp(from, to, t); }, done); };
-    const next = () => { if (i >= order.length) { glide(0, 1500, () => { tour = null; go.classList.remove('touring'); update(); }); return; } const r = order[i++]; glide(v.stops[v.rows.filter(x => !x.always).indexOf(r) + 1], i === 1 ? 700 : 1100, () => { r.play && r.play(); timer = setTimeout(next, r.play ? 2100 : 1100); }); };
-    tour = { stop() { tw && tw.stop(); clearTimeout(timer); } }; go.classList.add('touring'); goT.textContent = UI.stop;
+    const next = () => {
+      if (last && last.pause) last.pause();
+      if (i >= order.length) { glide(0, 1500, () => { tour = null; go.classList.remove('touring'); update(); }); return; }
+      const r = order[i++]; last = r;
+      glide(v.stops[steps.indexOf(r) + 1], i === 1 ? 700 : 1100, () => { r.play && r.play(); timer = setTimeout(next, (r.hold || (r.play ? 2100 : 1100)) + (RM ? 1000 : 0)); });
+    };
+    tour = { stop() { tw && tw.stop(); clearTimeout(timer); if (last && last.pause) last.pause(); } }; go.classList.add('touring'); goT.textContent = UI.stop;
     v.rows.forEach(r => r.rest && r.rest()); next();
   }
-  function stopTour() { if (!tour) return; tour.stop(); cur.rows?.forEach(r=>r.stop&&r.stop()); tour = null; go.classList.remove('touring'); update(); }
+  function stopTour() { if (!tour) return; tour.stop(); tour = null; go.classList.remove('touring'); update(); }
 
   function swap(to) {
-    const from=cur;stopTour();
-    const a=from===idx&&to!==idx? $(`.h-item[data-id="${to.id}"] .fit > img`,idx.el):null;
-    const r0=a?.getBoundingClientRect(),visible=r=>r&&r.width>40&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;
+    const from=cur;stopTour();if(ZOOM)ZOOM.close(true);
+    if(from&&from!==idx)from.rows.forEach(r=>r.stop&&r.stop());
+    const returning=to===idx,cv=returning?from:from===idx?to:null;
+    const rowImage=id=>$(`.h-item[data-id="${id}"] .fit > img`,idx.el);
+    const visible=r=>r&&r.width>40&&r.top>=0&&r.bottom<=root.clientHeight&&r.left>=0&&r.right<=root.clientWidth;
+    const a=cv&&!RM?(returning?$('[data-cover]',from.el):rowImage(cv.id)):null,r0=a?.getBoundingClientRect();
     if(from)from.top=from.el.scrollTop;
-    const returning=to===idx, rowIndex=from&&returning?idx.items.findIndex(it=>it.id===from.id):-1;
+    const cold=returning&&!rowSeen&&cv,rowIndex=returning&&cv?idx.items.findIndex(it=>it.id===cv.id):-1;
     cur=to;cas=returning?null:to;if(returning)pointerReady=performance.now()+(RM?0:380);
     to.el.hidden=false;to.el.inert=false;to.el.classList.remove('out');setVh();
-    if(returning&&idx.dug&&rowIndex>=0){idx.hot=rowIndex;}
+    if(cold&&rowIndex>=0){
+      idx.el.classList.add('jump','still');idx.dug=true;idx.el.classList.add('dug','been');
+      idx.items.forEach(it=>it.el.classList.add(canOpen(it.id)?'on':'found'));
+    }
+    if(returning&&idx.dug&&rowIndex>=0)idx.hot=rowIndex;
     measure(to);
     if(returning&&idx.dug&&rowIndex>=0){idx.k=stopFor(idx,rowIndex);idx.hot=rowIndex;place('none');}
+    if(cold)to.top=idx.digY;
     to.el.scrollTop=returning?to.top:0;
+    if(returning)rowSeen=true;
+    const frame=cv&&visible(r0)?returning?rowImage(cv.id):$('[data-fly]',to.el):null;
+    const inner=frame&&(returning?frame:$('[data-cover]',to.el)),flies=!!inner&&visible(inner.getBoundingClientRect());
     if(from){from.el.inert=true;from.el.classList.add('out');setTimeout(()=>{if(cur!==from)from.el.hidden=true;from.el.classList.remove('out');},RM?0:360);}
-    if(!returning&&from){to.el.classList.remove('arrive');void to.el.offsetWidth;to.el.classList.add('arrive');}
-    update();
-    if(a&&visible(r0)&&!RM){const b=$(`[data-pic="${caseById(to.id).cover}"]`,to.el);const r1=b?.getBoundingClientRect();if(visible(r1))fly(a,b,r0,r1);}
+    if(!returning){to.el.classList.remove('arrive');to.el.classList.toggle('flying',flies);void to.el.offsetWidth;if(from)to.el.classList.add('arrive');}
+    update();if(flies)fly(a,frame,inner,r0);
     to.el.focus({preventScroll:true});
   }
-  function fly(a, b, r0, r1) {
-    const dx = r0.left - r1.left, dy = r0.top - r1.top, s = r0.width / r1.width;
-    a.style.visibility = 'hidden'; setTimeout(() => { a.style.visibility = ''; }, 420);
-    Object.assign(b.style, { transition: 'none', transformOrigin: '0 0', position: 'relative', zIndex: 30, willChange: 'transform' });
-    tween(760, t => { b.style.transform = `translate(${(dx * (1 - t)).toFixed(2)}px,${(dy * (1 - t)).toFixed(2)}px) scale(${lerp(s, 1, t).toFixed(4)})`; }, () => Object.assign(b.style, { transition: '', transform: '', transformOrigin: '', position: '', zIndex: '', willChange: '' }), QUART);
+  function fly(a, frame, inner, r0) {
+    const rf = frame.getBoundingClientRect(), ri = inner.getBoundingClientRect(), s = r0.width / ri.width;
+    const dx = r0.left - rf.left - (ri.left - rf.left) * s, dy = r0.top - rf.top - (ri.top - rf.top) * s;
+    const T = t => `translate(${(dx * (1 - t)).toFixed(2)}px,${(dy * (1 - t)).toFixed(2)}px) scale(${lerp(s, 1, t).toFixed(4)})`;
+    const clear = () => Object.assign(frame.style, { transition: '', transform: '', transformOrigin: '', zIndex: '', willChange: '' });
+    Object.assign(frame.style, { transition: 'none', transformOrigin: '0 0', zIndex: 30, willChange: 'transform', transform: T(0) });
+    const run = () => { a.style.visibility = 'hidden'; setTimeout(() => { a.style.visibility = ''; }, 420); tween(760, t => { frame.style.transform = T(t); }, clear, QUART); };
+    (inner.decode ? inner.decode().catch(() => {}) : Promise.resolve()).then(run);
   }
   function setVh() { const h = root.clientHeight; root.style.setProperty('--vh', h + 'px'); stick = h * .42; }
 
   return {
     init(r) {
-      root=r;root.style.setProperty('--soil',soil);idx=buildIndex();
+      root=r;root.addEventListener('load', e => { if(e.target.matches?.('img[data-im]'))e.target.classList.add('in'); },true);root.style.setProperty('--soil',soil);idx=buildIndex();
       go=html(`<div class="go a-go" data-n="down" data-b="up"><button type="button" class="go-back" aria-label="${esc(UI.back)}">${ARR}</button><button type="button" class="go-next"><span class="go-t">${esc(UI.dig)}</span>${ARR}</button></div>`);
       root.append(idx.el,html('<div class="a-scrim"></div>'),go);goT=$('.go-t',go);goBack=$('.go-back',go);
       goBack.addEventListener('click',()=>{stopTour();cur===idx?hStep(-1):cStep(-1);});
@@ -335,19 +379,21 @@ function makeDig() {
     },
     show(id) {
       let to=idx;
-      if(id&&canOpen(id)){if(!cache.has(id)){const c=buildCase(caseById(id));cache.set(id,c);root.append(c.el);}to=cache.get(id);}
+      if(id&&canOpen(id)){if(!cache.has(id)){const c=buildCase(caseById(id));$$('img[data-im]',c.el).forEach(im=>{if(im.complete&&im.naturalWidth)im.classList.add('in');});cache.set(id,c);root.append(c.el);}to=cache.get(id);}
       if(cur!==to)swap(to);else to.el.focus({preventScroll:true});
     },
     resize() {
       if(!cur)return;
-      const v=cur,at=v.at,part=v.part,k=v.k;
+      if(ZOOM)ZOOM.close(true);
+      const v=cur,at=v.at,part=v.part,k=v.k,on=v.on,end=v.end,frac=v.frac;
       setVh();measure(v);
       if(v===idx)v.el.scrollTop=at===3?v.max:at===2?v.lowY||v.digY:at===1?v.digY:Math.round(part*v.digY);
-      else v.el.scrollTop=v.stops[Math.min(k,v.stops.length-1)];
+      else { const j=Math.min(k||0,v.stops.length-1), s0=v.stops[j],s1=v.stops[Math.min(j+1,v.stops.length-1)];v.el.scrollTop=end?v.max:on?s0:Math.round(lerp(s0,s1,frac||0)); }
       update();
     },
     key(e) {
       if(tour)stopTour();
+      if(e.key==='Escape'&&ZOOM){ZOOM.close();return;}
       if(e.key==='Escape'&&cur!==idx){goTo();return;}
       if(cur!==idx||!idx.dug||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;
       const dir=e.key==='ArrowRight'?1:-1;e.preventDefault();

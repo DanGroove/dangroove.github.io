@@ -11,16 +11,17 @@ const rowCases = (selected.length ? selected : ROW).map(id => {
   return {...CASES.find(c => c.id === id), id: id + (count > 1 ? '-' + count : ''), sourceId: id};
 });
 const caseById = id => rowCases.find(c => c.id === id) || CASES.find(c => c.id === id);
-const canOpen = id => { const c=caseById(id); return !!c && c.opens !== false; };
+const canOpen = id => { const c=caseById(id); return !!c && c.open !== false; };
 const hdr = () => `<header class="hdr"><span class="hdr-mark" role="img" aria-label="${esc(UI.mark)}">${MARK}</span><nav class="hdr-links label" aria-label="${esc(UI.siteMenu)}"><span class="w">${esc(UI.journey)}</span><span aria-current="page">${esc(UI.caseStudies)}</span><span class="w">${esc(UI.work)}</span><span class="w">${esc(UI.contact)}</span><span class="m">${esc(UI.menu)}</span></nav></header>`;
 const appTile = a => `<span class="app app-${esc(a)}" aria-hidden="true">${DATA.apps[a] == null ? ICON[a] || '' : esc(DATA.apps[a])}</span>`;
 const craftList = (on, cls = '') => `<ul class="crafts ${cls}" aria-label="${esc(UI.crafts)}">${CRAFTS.map((c, i) => `<li class="${on[i] ? 'on' : ''}">${esc(c)}${on[i] ? '' : `<span class="sr">${esc(UI.notUsed)}</span>`}</li>`).join('')}</ul>`;
 const chip = c => { const k = CLIENTS[c.client]; return !k ? '' : `<span class="chip" style="--chip:${k.chip};--chtx:${k.tx}">${esc(k.name)}</span>`; };
-const ratio = (key, fallback = 1.6) => PICTURES[key] && PICTURES[key].width / PICTURES[key].height || fallback;
+const d = s => `<span class="d">${esc(s)}</span>`;
+const title = c => c.draft ? d(c.title) : esc(c.title);
+const src = k => PICTURES[k]?.src || '';
+const ratio = (k, fallback = 1.6) => PICTURES[k] ? PICTURES[k].width / PICTURES[k].height : fallback;
 const toCome = (ar = 1.6) => `<span class="tocome" style="--ar:${ar}"><span>${esc(UI.piece)}</span></span>`;
-function img(key, alt = '', cls = '', fallback = 1.6) {
-  const p = PICTURES[key];
-  if (!p) return toCome(fallback).replace('class="tocome"', `class="tocome ${cls}"`);
-  if (p.svg) return `<span class="vector ${cls}" style="--ar:${ratio(key)}" role="img" aria-label="${esc(alt)}">${p.svg.replace(/\s(?:role|aria-label)="[^"]*"/g, '')}</span>`;
-  return `<img class="${cls}" style="--ar:${ratio(key)}" src="${p.src}" width="${p.width}" height="${p.height}" alt="${esc(alt)}" draggable="false" decoding="async">`;
+function img(k, alt = '', cls = '', more = '') {
+ const p = PICTURES[k]; if (!p) return toCome();
+ return `<img${cls ? ` class="${cls}"` : ''} style="--ar:${p.width/p.height}" src="${p.src}" width="${p.width}" height="${p.height}" alt="${esc(alt)}" draggable="false" decoding="async" data-im${more}>`;
 }

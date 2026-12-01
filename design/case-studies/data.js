@@ -1,12 +1,12 @@
-// All page content, case records and colour tokens.
+// Project records follow the hand-off shape. All page vocabulary and colours live here.
 const DATA = {
   "ROW": [
-    "39-spadina",
-    "notable-buildings",
-    "make-the-move",
+    "spadina",
+    "buildings",
+    "move",
     "lennietv",
     "hmc-website",
-    "hmc-annual-report",
+    "hmc-report",
     "oneburlington"
   ],
   "CRAFTS": [
@@ -18,18 +18,18 @@ const DATA = {
   "CLIENTS": {
     "lennard": {
       "name": "Lennard",
-      "chip": "#FF4C00",
-      "tx": "#FFFFFF"
+      "chip": "var(--client-lennard)",
+      "tx": "var(--client-lennard-text)"
     },
     "hmc": {
       "name": "HMC Connections",
-      "chip": "#0D7247",
-      "tx": "#FFFFFF"
+      "chip": "var(--client-hmc)",
+      "tx": "var(--client-hmc-text)"
     },
-    "oneburlington": {
+    "obu": {
       "name": "OneBurlington",
-      "chip": "#045484",
-      "tx": "#FFFFFF"
+      "chip": "var(--client-obu)",
+      "tx": "var(--client-obu-text)"
     }
   },
   "tokens": {
@@ -68,7 +68,25 @@ const DATA = {
     "tone-19": "#0B0A0A",
     "tone-20": "rgba(247, 246, 243, .07)",
     "mark-red": "#C0262E",
-    "mark-paper": "#F7F6F3"
+    "mark-paper": "#F7F6F3",
+    "client-lennard": "#FF4C00",
+    "client-lennard-text": "#FFFFFF",
+    "client-hmc": "#0D7247",
+    "client-hmc-text": "#FFFFFF",
+    "client-obu": "#045484",
+    "client-obu-text": "#FFFFFF",
+    "piece-tone-1": "rgba(21, 19, 20, .82)",
+    "piece-tone-2": "rgba(21, 19, 20, .35)",
+    "piece-tone-3": "#000",
+    "piece-tone-4": "rgba(21, 19, 20, .78)",
+    "piece-tone-5": "rgba(247, 246, 243, .28)",
+    "piece-tone-6": "rgba(21, 19, 20, .07)",
+    "piece-tone-7": "rgba(21, 19, 20, .5)",
+    "piece-tone-8": "rgba(15, 14, 14, .95)",
+    "piece-tone-9": "#00005B",
+    "piece-tone-10": "#9999FF",
+    "piece-tone-11": "#470137",
+    "piece-tone-12": "#FF61F6"
   },
   "bands": [
     "#1F1C1D",
@@ -87,8 +105,11 @@ const DATA = {
   },
   "apps": {
     "ps": "Ps",
-    "illustrator": "Ai",
-    "id": "Id"
+    "ai": "Ai",
+    "id": "Id",
+    "ae": "Ae",
+    "pr": "Pr",
+    "xd": "Xd"
   },
   "ui": {
     "title": "Case studies",
@@ -138,7 +159,7 @@ const DATA = {
     "under": "Under the surface",
     "brief": "The brief.",
     "took": "What I took with me",
-    "watch": "Watch it build, sketch to final cut",
+    "watch": "Watch it build, from the bottom up",
     "stop": "Stop the replay",
     "back": "Back one step",
     "prevPages": "Previous pages",
@@ -150,628 +171,906 @@ const DATA = {
       "text": "Still buried",
       "draft": true
     },
-    "buriedAria": ", still buried"
+    "buriedAria": ", still buried",
+    "withLabel": "With",
+    "surfaceStrat": "The surface",
+    "finalTitle": "Final cut.",
+    "part": "My part",
+    "briefBlank": "What the client asked for goes here, in a line or two of your own.",
+    "tookBlank": "One line of your own goes here: what this project taught you.",
+    "close": "Close",
+    "previous": "Previous",
+    "nextPiece": "Next",
+    "look": "Look closer: ",
+    "compare": "Compare ",
+    "compareKeys": ". Drag, or use the arrow keys.",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "growPage": "Look closer at this page",
+    "noSound": " \u00b7 no sound",
+    "pause": "Pause: ",
+    "play": "Play: ",
+    "couldNotLoad": "Could not load",
+    "soundOn": "Sound is on. Turn it off",
+    "soundOff": "Sound is off. Turn it on",
+    "playLarger": "Play it larger",
+    "playWord": "Play",
+    "clipsWord": " clips",
+    "noSoundComma": ", no sound",
+    "pressPlay": ". Press one to play it.",
+    "pressLook": ". Press one to look closer.",
+    "whichPage": "Which page",
+    "fullLength": ", at full length",
+    "movePage": "Move the page up and down",
+    "scrollPage": "Scroll the page",
+    "stopPage": "Stop",
+    "backTop": "Back to the top",
+    "captionSeparator": ": ",
+    "commaSeparator": ", ",
+    "percent": "%",
+    "timeSeparator": ":",
+    "timeSlash": " / "
   },
   "CASES": [
     {
-      "id": "1-king-street-west",
-      "title": "1 King Street West",
-      "short": "",
+      "id": "spadina",
+      "title": "39 Spadina Road",
       "client": "lennard",
-      "years": {
-        "text": "2023 to now",
-        "draft": true
-      },
+      "when": "2025 to 2026",
       "crafts": [
         1,
         0,
-        0,
+        1,
         1
       ],
-      "cover": "ksw-cover",
-      "coverAlt": "1 King Street West",
-      "line": {
-        "text": "One listing, carried from a grey street photo to a flyer, a LinkedIn post and an e-blast.",
-        "draft": true
-      },
-      "role": "Graphic designer",
-      "tools": "Photoshop, Illustrator, InDesign",
-      "formats": "Flyer, LinkedIn post, e-blast",
-      "took": {
-        "text": "Fix the source once and every format after it gets easier.",
-        "draft": true
-      },
-      "brief": {
-        "text": "What the client asked for goes here, in a line or two of your own.",
-        "draft": true
-      },
+      "line": "A 12-page flyer, a 28-second animation and the images that carried the listing online.",
+      "cover": "spa-cover-26",
+      "coverAr": 0.8885057471264368,
+      "role": "Flyer layout and graphics, listing animation, website and HubSpot images",
+      "tools": "InDesign, After Effects, Photoshop",
+      "formats": "12-page flyer, 28-second square animation, website and HubSpot images",
       "final": {
-        "strat": {
-          "text": "The surface",
-          "draft": true
-        },
-        "title": "Final cut.",
-        "text": {
-          "text": "One idea, three formats, nothing handed off along the way.",
-          "draft": true
-        },
+        "text": "One listing in three formats: the flyer, the animation and the images for the web.",
         "items": [
           {
-            "kind": "page",
-            "pic": "ksw-cover",
-            "w": 47.05,
+            "k": "page",
+            "img": "spa-cover-26",
+            "ar": 0.8885057471264368,
+            "h": 1,
+            "cover": 1,
             "alt": "The flyer, cover"
           },
           {
-            "kind": "phone",
-            "pic": "ksw-post",
-            "w": 13.32,
-            "alt": "The LinkedIn post on a phone"
+            "k": "page",
+            "img": "spa-anim-details",
+            "ar": 1,
+            "h": 0.66,
+            "alt": "A frame of the listing animation: the property details"
           },
           {
-            "kind": "tablet",
-            "pic": "ksw-mail",
-            "w": 30.19,
-            "alt": "The e-blast on a tablet"
+            "k": "page",
+            "img": "spa-web",
+            "ar": 2,
+            "h": 0.42,
+            "alt": "The website image: an aerial with the station and the parking marked"
           }
         ]
       },
       "layers": [
         {
-          "id": "sketch",
-          "name": "First sketch",
-          "app": "pen",
-          "tool": "Pencil",
-          "craft": -1,
-          "strat": {
-            "text": "A seam of graphite",
-            "draft": true
-          },
-          "title": "First sketch.",
-          "kind": "sketch",
-          "text": {
-            "text": "Before any app opens, the cover gets worked out in pencil: where the building sits and where the eye lands first.",
-            "draft": true
-          },
-          "pic": "ksw-sketch",
-          "alt": "Stand-in pencil thumbnails of the flyer cover, a spread, a phone post and an email",
-          "tag": "Stand-in. Your real first sketch goes here."
-        },
-        {
-          "id": "photo",
-          "name": "The photo",
+          "id": "web",
+          "name": "The website image",
           "app": "ps",
           "tool": "Photoshop",
-          "craft": 0,
-          "strat": {
-            "text": "The pixel layer",
-            "draft": true
-          },
-          "title": "The photo.",
-          "kind": "wipe",
-          "a": "ksw-raw",
-          "b": "ksw-photo",
-          "text": {
-            "text": "One street photo has to carry every piece, so it gets fixed once. Levels, a new sky, and the cone and the crane taken out.",
-            "draft": true
-          },
-          "labelA": "As shot",
-          "labelB": "Final",
-          "aria": "Compare the photo as shot with the final. Drag, or use the arrow keys.",
-          "altA": "The photo as shot: grey sky, a crane and a traffic cone",
-          "altB": "The final photo: blue sky, warm stone, a clear street"
-        },
-        {
-          "id": "maps",
-          "name": "The maps",
-          "app": "illustrator",
-          "tool": "Illustrator",
-          "craft": 0,
-          "strat": {
-            "text": "The vector layer",
-            "draft": true
-          },
-          "title": "The maps.",
-          "kind": "maps",
-          "text": {
-            "text": "Two maps, drawn as vectors so they hold up at any size: what is on the doorstep, and how you get there.",
-            "draft": true
-          },
-          "aria": "Which map",
-          "views": [
-            {
-              "id": "am",
-              "caption": "Amenities",
-              "alt": "Amenities map along King Street",
-              "pics": [
-                "ksw-map"
-              ]
-            },
-            {
-              "id": "loc",
-              "caption": "Location",
-              "alt": "Location map: blocks, then streets, then pins and labels",
-              "pics": [
-                "ksw-loc-blocks",
-                "ksw-loc-streets",
-                "ksw-loc"
-              ]
-            }
-          ],
-          "initial": "am",
-          "replay": "loc"
+          "when": "August 2026",
+          "title": "The website image.",
+          "part": "Made the website image",
+          "text": "The aerial, cut for the listing\u2019s web gallery, with the station and the parking marked.",
+          "kind": "pic",
+          "img": "spa-web",
+          "ar": 2,
+          "alt": "An aerial of the building with Spadina Station and the parking marked",
+          "nar": 1.6,
+          "narp": 1.5
         },
         {
           "id": "flyer",
-          "name": "The flyer",
+          "name": "The flyer, updated",
           "app": "id",
           "tool": "InDesign",
-          "craft": 0,
-          "strat": {
-            "text": "The layout layer",
-            "draft": true
-          },
-          "title": "The flyer.",
+          "when": "June 2026",
+          "title": "The flyer, updated.",
+          "part": "Layout and update",
+          "text": "The current flyer, from the cover through the aerials, the area map, the floor plans and the photo gallery.",
           "kind": "flip",
-          "text": {
-            "text": "Photo, maps and numbers come together in one booklet. This is where the system gets set: the type, the gold, the grid.",
-            "draft": true
-          },
+          "what": "Flyer",
+          "ar": 1.5444015444015444,
+          "nar": 1.34,
+          "narp": 1.22,
           "pages": [
+            [
+              "Cover",
+              "spa-cover-26",
+              0.8885057471264368
+            ],
+            [
+              "Aerial",
+              "spa-s1",
+              1.5444015444015444
+            ],
+            [
+              "Area map",
+              "spa-s2",
+              1.5444015444015444
+            ],
+            [
+              "From above",
+              "spa-s3",
+              1.5444015444015444
+            ],
+            [
+              "Floor plans",
+              "spa-s4",
+              1.5444015444015444
+            ],
+            [
+              "To Bay and Bloor",
+              "spa-s5",
+              1.5444015444015444
+            ],
+            [
+              "Photo gallery",
+              "spa-s6",
+              1.5444015444015444
+            ]
+          ]
+        },
+        {
+          "id": "anim",
+          "name": "The animation",
+          "app": "ae",
+          "tool": "After Effects",
+          "when": "May 2026",
+          "title": "The animation.",
+          "part": "Animated it",
+          "text": "The listing as a square animation. The logo opens, the cover builds, then the details and the aerial with its labels.",
+          "kind": "clip",
+          "nar": 1.02,
+          "narp": 0.95,
+          "clips": [
             {
-              "caption": "Cover",
-              "pictures": [
-                {
-                  "pic": "ksw-cover",
-                  "alt": "Flyer: Cover"
-                }
-              ]
-            },
-            {
-              "caption": "The offering",
-              "pictures": [
-                {
-                  "pic": "ksw-offer-l",
-                  "alt": "Flyer: The offering"
-                },
-                {
-                  "pic": "ksw-offer-r",
-                  "alt": "Flyer: The offering"
-                }
-              ]
-            },
-            {
-              "caption": "Amenities",
-              "pictures": [
-                {
-                  "pic": "ksw-am-l",
-                  "alt": "Flyer: Amenities"
-                },
-                {
-                  "pic": "ksw-am-r",
-                  "alt": "Flyer: Amenities"
-                }
-              ]
-            },
-            {
-              "caption": "Location",
-              "pictures": [
-                {
-                  "pic": "ksw-loc-l",
-                  "alt": "Flyer: Location"
-                },
-                {
-                  "pic": "ksw-loc-r",
-                  "alt": "Flyer: Location"
-                }
-              ]
-            },
-            {
-              "caption": "Gallery",
-              "pictures": [
-                {
-                  "pic": "ksw-gal-l",
-                  "alt": "Flyer: Gallery"
-                },
-                {
-                  "pic": "ksw-gal-r",
-                  "alt": "Flyer: Gallery"
-                }
-              ]
-            },
-            {
-              "caption": "Back cover",
-              "pictures": [
-                {
-                  "pic": "ksw-back",
-                  "alt": "Flyer: Back cover"
-                }
-              ]
+              "src": "spa-anim",
+              "poster": "spa-anim",
+              "ar": 1,
+              "len": 20,
+              "cap": "The first 20 seconds of 28"
             }
           ]
         },
         {
-          "id": "post",
-          "name": "The post",
-          "app": "in",
-          "tool": "LinkedIn",
-          "craft": 3,
-          "strat": {
-            "text": "Recut for the feed",
-            "draft": true
-          },
-          "title": "The post.",
-          "kind": "phone",
-          "text": {
-            "text": "The cover, recut square for the feed. Same photo, same gold, one line to read.",
-            "draft": true
-          },
-          "pic": "ksw-post",
-          "alt": "The LinkedIn post on a phone"
-        },
-        {
-          "id": "mail",
-          "name": "The e-blast",
-          "app": "mail",
-          "tool": "Email",
-          "craft": 3,
-          "strat": {
-            "text": "Recut for the inbox",
-            "draft": true
-          },
-          "title": "The e-blast.",
-          "kind": "tablet",
-          "text": {
-            "text": "The flyer again, built for an inbox: the offer up top and one button through to the full thing.",
-            "draft": true
-          },
-          "pic": "ksw-mail",
-          "alt": "The e-blast in a tablet's mail app"
+          "id": "first",
+          "name": "The first flyer",
+          "app": "id",
+          "tool": "InDesign",
+          "when": "April 2025",
+          "title": "The first flyer.",
+          "part": "Layout",
+          "text": "The first cover, from April 2025, against the one in use now. Drag to compare.",
+          "kind": "wipe",
+          "a": "spa-cover-25",
+          "b": "spa-cover-26",
+          "ar": 0.8885057471264368,
+          "la": "April 2025",
+          "lb": "June 2026",
+          "what": "the first flyer cover with the current one",
+          "altA": "The first flyer cover, April 2025",
+          "altB": "The current flyer cover, June 2026",
+          "nar": 1.02,
+          "narp": 0.95
         }
-      ],
-      "opens": true
+      ]
     },
     {
-      "id": "39-spadina",
-      "title": "39 Spadina Road",
-      "short": "",
-      "client": "lennard",
-      "years": "2025 to 2026",
-      "crafts": [
-        1,
-        0,
-        1,
-        1
-      ],
-      "cover": "spa-cover",
-      "coverAlt": "39 Spadina Road",
-      "line": {
-        "text": "A 12-page flyer, a 28-second animation and the images that carried the listing online.",
-        "draft": true
-      },
-      "role": {
-        "text": "Flyer layout, animation and web images",
-        "draft": true
-      },
-      "tools": "InDesign, After Effects, Photoshop",
-      "formats": {
-        "text": "12-page flyer, square animation, web images",
-        "draft": true
-      },
-      "took": "",
-      "brief": {
-        "text": "What the client asked for goes here, in a line or two of your own.",
-        "draft": true
-      },
-      "final": {
-        "strat": {
-          "text": "The surface",
-          "draft": true
-        },
-        "title": "Final cut.",
-        "text": "",
-        "items": [
-          {
-            "kind": "page",
-            "pic": "spa-cover",
-            "alt": "39 Spadina Road"
-          }
-        ]
-      },
-      "layers": [],
-      "opens": true
-    },
-    {
-      "id": "notable-buildings",
+      "id": "buildings",
       "title": "Toronto\u2019s Notable Building Series",
       "short": "Notable Building Series",
       "client": "lennard",
-      "years": "2026",
+      "when": "2026",
       "crafts": [
         0,
         1,
         1,
         1
       ],
-      "cover": "nbs-cover",
-      "coverAlt": "Toronto\u2019s Notable Building Series",
-      "line": {
-        "text": "Weekly vertical videos, with animated captions, title graphics and thumbnails.",
-        "draft": true
-      },
-      "role": {
-        "text": "Editor, motion designer and designer",
-        "draft": true
-      },
+      "line": "Weekly vertical videos, with animated captions, title graphics and thumbnails.",
+      "cover": "nbs-t1",
+      "coverAr": 0.5625,
+      "role": "Editor, motion designer and designer",
       "tools": "Premiere Pro, After Effects, InDesign, Photoshop",
-      "formats": {
-        "text": "Series intro, weekly vertical videos, motion templates, thumbnails",
-        "draft": true
-      },
-      "took": "",
-      "brief": {
-        "text": "What the client asked for goes here, in a line or two of your own.",
-        "draft": true
-      },
+      "formats": "Series intro, 5 weekly vertical videos, 9 motion graphics templates, 8 thumbnails, captions",
+      "withWhom": "The broker wrote and presented. A hired videographer shot weeks 1 to 3.",
       "final": {
-        "strat": {
-          "text": "The surface",
-          "draft": true
-        },
-        "title": "Final cut.",
-        "text": "",
+        "text": "A weekly series for LinkedIn. One building a week, cut, captioned and dressed in one set of graphics.",
         "items": [
           {
-            "kind": "page",
-            "pic": "nbs-cover",
-            "alt": "Toronto\u2019s Notable Building Series"
+            "k": "phone",
+            "img": "nbs-t1",
+            "h": 1,
+            "cover": 1,
+            "alt": "The week 1 thumbnail on a phone"
+          },
+          {
+            "k": "phone",
+            "img": "nbs-w1",
+            "h": 1,
+            "alt": "The open of week 1 on a phone"
+          },
+          {
+            "k": "phone",
+            "img": "nbs-w4",
+            "h": 1,
+            "alt": "The week 4 stat card on a phone"
           }
         ]
       },
-      "layers": [],
-      "opens": true
+      "layers": [
+        {
+          "id": "thumbs",
+          "name": "The thumbnails",
+          "app": "id",
+          "tool": "InDesign and Photoshop",
+          "when": "October 2026",
+          "title": "The thumbnails.",
+          "part": "Designed all eight. The building photos are CoStar\u2019s, graded.",
+          "text": "Eight thumbnails, one per building, made to read as one set.",
+          "kind": "set",
+          "wide": 1,
+          "tar": 0.5625,
+          "cols": 8,
+          "colsP": 4,
+          "noun": "thumbnails",
+          "nar": 3.4,
+          "narp": 1.06,
+          "tiles": [
+            {
+              "img": "nbs-t1",
+              "cap": "Week 1, TD Centre"
+            },
+            {
+              "img": "nbs-t2",
+              "cap": "Week 2, First Canadian Place"
+            },
+            {
+              "img": "nbs-t3",
+              "cap": "Week 3, Bay Adelaide Centre"
+            },
+            {
+              "img": "nbs-t4",
+              "cap": "Week 4, Scotia Plaza"
+            },
+            {
+              "img": "nbs-t5",
+              "cap": "Week 5, Exchange Tower"
+            },
+            {
+              "img": "nbs-t6",
+              "cap": "Week 6, Commerce Court West"
+            },
+            {
+              "img": "nbs-t7",
+              "cap": "Week 7, Commerce Court North"
+            },
+            {
+              "img": "nbs-t8",
+              "cap": "Final week, CIBC Square"
+            }
+          ]
+        },
+        {
+          "id": "episodes",
+          "name": "The episodes",
+          "app": "pr",
+          "tool": "Premiere Pro",
+          "when": "October 2026",
+          "title": "The episodes.",
+          "part": "Edit, captions and graphics",
+          "text": "Two moments from the series: the open of week 1, and the stat card in week 4.",
+          "kind": "clip",
+          "nar": 1.02,
+          "narp": 1.05,
+          "clips": [
+            {
+              "src": "nbs-w1",
+              "poster": "nbs-w1",
+              "ar": 0.5625,
+              "len": 19,
+              "cap": "Week 1, the open",
+              "sound": 1,
+              "phone": 1
+            },
+            {
+              "src": "nbs-w4",
+              "poster": "nbs-w4",
+              "ar": 0.5625,
+              "len": 13,
+              "cap": "Week 4, the stat card",
+              "sound": 1,
+              "phone": 1
+            }
+          ]
+        },
+        {
+          "id": "graphics",
+          "name": "The graphics",
+          "app": "ae",
+          "tool": "After Effects",
+          "when": "October 2026",
+          "title": "The graphics.",
+          "part": "Designed and built the templates",
+          "text": "Nine motion graphics templates, built once and reused across the episodes. Five of them are here.",
+          "kind": "set",
+          "wide": 1,
+          "tar": 0.5625,
+          "cols": 5,
+          "colsP": 3,
+          "noun": "templates",
+          "nar": 2.5,
+          "narp": 0.8,
+          "tiles": [
+            {
+              "img": "nbs-g-caption",
+              "cap": "Animated caption"
+            },
+            {
+              "img": "nbs-g-location",
+              "cap": "Location card"
+            },
+            {
+              "img": "nbs-g-stat",
+              "cap": "Stat card"
+            },
+            {
+              "img": "nbs-g-facts",
+              "cap": "Fact list"
+            },
+            {
+              "img": "nbs-g-question",
+              "cap": "Question card"
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "name": "The series intro",
+          "app": "pr",
+          "tool": "Premiere Pro",
+          "when": "April 2026",
+          "title": "The series intro.",
+          "part": "Cut it",
+          "text": "Ten seconds, cut in April, months before the first weekly episode went out.",
+          "kind": "clip",
+          "nar": 1.02,
+          "narp": 0.82,
+          "clips": [
+            {
+              "src": "nbs-intro",
+              "poster": "nbs-intro",
+              "ar": 0.5625,
+              "len": 10,
+              "cap": "The series intro",
+              "sound": 1,
+              "phone": 1
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "make-the-move",
+      "id": "move",
       "title": "Make the Move animations",
       "short": "Make the Move",
       "client": "lennard",
-      "years": "2026",
+      "when": "2026",
       "crafts": [
         0,
         0,
         1,
         1
       ],
-      "cover": "mtm-cover",
-      "coverAlt": "Make the Move animations",
-      "line": {
-        "text": "Five animated cards for a careers page, from a static infographic to Lottie files.",
-        "draft": true
-      },
-      "role": {
-        "text": "Designer and animator",
-        "draft": true
-      },
+      "line": "Five animated cards for the careers page, designed, animated and handed to the developer.",
+      "cover": "mtm-final",
+      "coverAr": 1.1148272017837235,
+      "role": "Designer and animator",
       "tools": "Illustrator, After Effects, Lottie",
-      "formats": {
-        "text": "Five animated cards for a careers page",
-        "draft": true
-      },
-      "took": "",
-      "brief": {
-        "text": "What the client asked for goes here, in a line or two of your own.",
-        "draft": true
-      },
+      "formats": "Five animated cards in desktop and portrait layouts, with a playback spec for the web developer",
+      "brief": "Five animated cards for the careers page\u2019s Make the Move section.",
       "final": {
-        "strat": {
-          "text": "The surface",
-          "draft": true
-        },
-        "title": "Final cut.",
-        "text": "",
+        "text": "Five cards, each one a claim about working at Lennard, drawn so the numbers build as you watch.",
         "items": [
           {
-            "kind": "page",
-            "pic": "mtm-cover",
-            "alt": "Make the Move animations"
+            "k": "win",
+            "img": "mtm-final",
+            "ar": 1.1148272017837235,
+            "h": 1,
+            "cover": 1,
+            "alt": "The five finished cards, as they sit on the careers page"
           }
         ]
       },
-      "layers": [],
-      "opens": true
+      "layers": [
+        {
+          "id": "anim",
+          "name": "The animation",
+          "app": "ae",
+          "tool": "After Effects",
+          "when": "October 2026",
+          "title": "The animation.",
+          "part": "Designed and animated all five, and wrote the playback spec",
+          "text": "All five cards, playing once in reading order. They were animated in After Effects and exported as Lottie files for the web.",
+          "kind": "clip",
+          "nar": 1.12,
+          "narp": 1,
+          "clips": [
+            {
+              "src": "mtm-anim",
+              "poster": "mtm-final",
+              "ar": 1.1147540983606556,
+              "len": 15,
+              "cap": "Desktop layout, 15 seconds",
+              "paper": 1
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "name": "The starting point",
+          "app": "ai",
+          "tool": "Illustrator",
+          "when": "July 2026",
+          "title": "The starting point.",
+          "part": "",
+          "text": "The same five claims as one still infographic, before any of it moved.",
+          "kind": "pic",
+          "img": "mtm-before",
+          "ar": 1.6,
+          "alt": "The five Make the Move stats as a still infographic: faces, bars, a line chart and stars",
+          "nar": 1.5,
+          "narp": 1.4
+        }
+      ]
     },
     {
       "id": "lennietv",
-      "title": {
-        "text": "LennieTV and the Deal Board",
-        "draft": true
-      },
-      "short": "LennieTV",
+      "title": "LennieTV",
       "client": "lennard",
-      "years": "2026",
+      "when": "2026",
       "crafts": [
         0,
         1,
         1,
         0
       ],
-      "cover": "",
-      "coverAlt": "LennieTV and the Deal Board",
-      "line": {
-        "text": "Videos for the office screens and a monthly deal board, rebuilt in After Effects.",
-        "draft": true
+      "line": "The office\u2019s screen show and its monthly Deal Board, rebuilt in After Effects.",
+      "cover": "ltv-title",
+      "coverAr": 1.7777777777777777,
+      "role": "Designer and animator",
+      "tools": "After Effects",
+      "formats": "The show\u2019s editions and a Deal Board every month, for the office screens",
+      "final": {
+        "text": "A show for the office screens, with the month\u2019s deals on a board of their own.",
+        "items": [
+          {
+            "k": "page",
+            "img": "ltv-title",
+            "ar": 1.7777777777777777,
+            "h": 1,
+            "cover": 1,
+            "alt": "The top performers title from the May and June 2026 edition"
+          }
+        ]
       },
-      "role": "",
-      "tools": "",
-      "formats": "",
-      "took": "",
-      "brief": {
-        "text": "What the client asked for goes here, in a line or two of your own.",
-        "draft": true
-      },
-      "final": null,
-      "layers": [],
-      "opens": false
+      "layers": [
+        {
+          "id": "board",
+          "name": "The Deal Board",
+          "app": "ae",
+          "tool": "After Effects",
+          "when": "November 2026",
+          "title": "The Deal Board.",
+          "part": "Design and animation: the template and each month\u2019s board",
+          "text": "The month\u2019s deals as a board for the office screens. Every name, tenant and address here is a placeholder.",
+          "kind": "clip",
+          "nar": 1.4,
+          "narp": 1.25,
+          "clips": [
+            {
+              "src": "ltv-board",
+              "poster": "ltv-board",
+              "ar": 1.7777777777777777,
+              "len": 73,
+              "cap": "The October board, with placeholder names"
+            }
+          ]
+        },
+        {
+          "id": "show",
+          "name": "The show\u2019s graphics",
+          "app": "ae",
+          "tool": "After Effects",
+          "when": "July 2026",
+          "title": "The show\u2019s graphics.",
+          "part": "Design and animation",
+          "text": "Three moments from the May and June edition: the opener into the values board, the top performers title, and the outro.",
+          "kind": "clip",
+          "tiles": 1,
+          "nar": 1.02,
+          "narp": 0.9,
+          "clips": [
+            {
+              "src": "ltv-open",
+              "poster": "ltv-open",
+              "ar": 1.7777777777777777,
+              "len": 31,
+              "cap": "Opener and values"
+            },
+            {
+              "src": "ltv-title",
+              "poster": "ltv-title",
+              "ar": 1.7777777777777777,
+              "len": 8,
+              "cap": "Title card"
+            },
+            {
+              "src": "ltv-outro",
+              "poster": "ltv-outro",
+              "ar": 1.7777777777777777,
+              "len": 14,
+              "cap": "Outro"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "hmc-website",
-      "title": {
-        "text": "HMC website redesign",
-        "draft": true
-      },
+      "title": "HMC website redesign",
       "short": "HMC website",
+      "draft": true,
       "client": "hmc",
-      "years": "2021 to 2022",
+      "when": "2021 to 2022",
       "crafts": [
         0,
         0,
         0,
         1
       ],
-      "cover": "hmcweb-cover",
-      "coverAlt": "HMC website redesign",
-      "line": {
-        "text": "A website redesign, from the site map and style guide to full page designs.",
-        "draft": true
-      },
-      "role": {
-        "text": "Designer",
-        "draft": true
-      },
+      "line": "A site map, a style guide and full page designs for a new website.",
+      "cover": "hmc-home-top",
+      "coverAr": 1.6,
+      "role": "Designer",
       "tools": "Adobe XD",
-      "formats": {
-        "text": "Site map, style guide, page designs",
-        "draft": true
-      },
-      "took": "",
-      "brief": {
-        "text": "What the client asked for goes here, in a line or two of your own.",
-        "draft": true
-      },
+      "formats": "Site map, style guide, full page designs",
       "final": {
-        "strat": {
-          "text": "The surface",
-          "draft": true
-        },
-        "title": "Final cut.",
-        "text": "",
+        "text": "A new website for the organisation: its structure, its styles and its pages.",
         "items": [
           {
-            "kind": "page",
-            "pic": "hmcweb-cover",
-            "alt": "HMC website redesign"
+            "k": "win",
+            "img": "hmc-home-top",
+            "ar": 1.6,
+            "h": 1,
+            "cover": 1,
+            "alt": "The home page design, top of the page"
           }
         ]
       },
-      "layers": [],
-      "opens": true
+      "layers": [
+        {
+          "id": "pages",
+          "name": "The page designs",
+          "app": "xd",
+          "tool": "Adobe XD",
+          "when": "December 2021 to March 2022",
+          "title": "The page designs.",
+          "part": "Designed the pages",
+          "text": "Three of the pages at full length: home, services and about us.",
+          "kind": "long",
+          "wide": "tall",
+          "what": "Page design",
+          "nar": 1.85,
+          "nart": 1.3,
+          "narp": 0.8,
+          "pages": [
+            {
+              "name": "Home",
+              "img": "hmc-home",
+              "w": 1440,
+              "h": 5199
+            },
+            {
+              "name": "Services",
+              "img": "hmc-services",
+              "w": 1440,
+              "h": 2517
+            },
+            {
+              "name": "About us",
+              "img": "hmc-about",
+              "w": 1440,
+              "h": 3262
+            }
+          ]
+        },
+        {
+          "id": "styles",
+          "name": "The style guide",
+          "app": "xd",
+          "tool": "Adobe XD",
+          "when": "December 2021 to March 2022",
+          "title": "The style guide.",
+          "part": "Set the styles",
+          "text": "Type and buttons, set once so every page follows the same rules.",
+          "kind": "pic",
+          "img": "hmc-styles",
+          "ar": 0.5745,
+          "alt": "The style guide: type sizes, colours and buttons",
+          "nar": 1.02,
+          "narp": 0.8
+        },
+        {
+          "id": "map",
+          "name": "The site map",
+          "app": "xd",
+          "tool": "Adobe XD",
+          "when": "December 2021 to March 2022",
+          "title": "The site map.",
+          "part": "Planned the structure",
+          "text": "The whole site as a tree: every page and where it sits.",
+          "kind": "pic",
+          "img": "hmc-map",
+          "ar": 0.6075,
+          "alt": "The site map, drawn as a tree of pages",
+          "nar": 1.02,
+          "narp": 0.8
+        }
+      ]
     },
     {
-      "id": "hmc-annual-report",
-      "title": {
-        "text": "HMC 2020/21 Annual Report",
-        "draft": true
-      },
+      "id": "hmc-report",
+      "title": "HMC 2020/21 Annual Report",
       "short": "HMC Annual Report",
+      "draft": true,
       "client": "hmc",
-      "years": "2021",
+      "when": "2021",
       "crafts": [
         1,
         0,
         0,
         0
       ],
+      "line": "A 26-page annual report, laid out with its infographics.",
       "cover": "hmc-cover",
-      "coverAlt": "HMC 2020/21 Annual Report",
-      "line": {
-        "text": "A 26-page annual report, its layout and its infographics.",
-        "draft": true
-      },
-      "role": {
-        "text": "Designer",
-        "draft": true
-      },
+      "coverAr": 0.7725,
+      "role": "Designer",
       "tools": "InDesign, Illustrator",
-      "formats": {
-        "text": "26-page annual report",
-        "draft": true
-      },
-      "took": "",
-      "brief": {
-        "text": "What the client asked for goes here, in a line or two of your own.",
-        "draft": true
-      },
+      "formats": "26-page annual report (PDF)",
       "final": {
-        "strat": {
-          "text": "The surface",
-          "draft": true
-        },
-        "title": "Final cut.",
-        "text": "",
+        "text": "A year of the organisation\u2019s work in 26 pages.",
         "items": [
           {
-            "kind": "page",
-            "pic": "hmc-cover",
-            "alt": "HMC 2020/21 Annual Report"
+            "k": "page",
+            "img": "hmc-cover",
+            "ar": 0.7725,
+            "h": 1,
+            "cover": 1,
+            "alt": "The annual report, cover"
+          },
+          {
+            "k": "page",
+            "img": "hmc-r1",
+            "ar": 1.545595054095827,
+            "h": 0.58,
+            "alt": "The annual report, contents pages"
           }
         ]
       },
-      "layers": [],
-      "opens": true
+      "layers": [
+        {
+          "id": "report",
+          "name": "The report",
+          "app": "id",
+          "tool": "InDesign",
+          "when": "October 2021",
+          "title": "The report.",
+          "part": "Designed and laid out the report, with its infographics",
+          "text": "The cover, the contents and three of the program spreads, each with its numbers pulled out.",
+          "kind": "flip",
+          "what": "Annual report",
+          "ar": 1.545595054095827,
+          "nar": 1.34,
+          "narp": 1.22,
+          "pages": [
+            [
+              "Cover",
+              "hmc-cover",
+              0.7725
+            ],
+            [
+              "Contents",
+              "hmc-r1",
+              1.545595054095827
+            ],
+            [
+              "Community settlement",
+              "hmc-r2",
+              1.7969451931716083
+            ],
+            [
+              "Language program",
+              "hmc-r3",
+              1.7969451931716083
+            ],
+            [
+              "Employment support",
+              "hmc-r4",
+              1.7969451931716083
+            ]
+          ]
+        }
+      ]
     },
     {
       "id": "oneburlington",
-      "title": {
-        "text": "OneBurlington logo redesign",
-        "draft": true
-      },
-      "short": "OneBurlington",
-      "client": "oneburlington",
-      "years": "2020",
+      "title": "OneBurlington logo redesign",
+      "short": "OneBurlington logo",
+      "draft": true,
+      "client": "obu",
+      "when": "2020",
       "crafts": [
         0,
         0,
         1,
         0
       ],
-      "cover": "obu-cover",
-      "coverAlt": "OneBurlington logo redesign",
-      "line": {
-        "text": "Rounds of a logo redesign, and an animation from the old mark to the new.",
-        "draft": true
-      },
-      "role": {
-        "text": "Logo designer and animator",
-        "draft": true
-      },
+      "line": "Rounds of a logo redesign, and an animation from the old mark to the new.",
+      "cover": "obu-mark",
+      "coverAr": 1,
+      "role": "Logo designer and animator",
       "tools": "Illustrator, After Effects",
-      "formats": {
-        "text": "Logo, old-to-new logo animation",
-        "draft": true
-      },
-      "took": "",
-      "brief": {
-        "text": "What the client asked for goes here, in a line or two of your own.",
-        "draft": true
-      },
+      "formats": "Logo mark and wordmark, old-to-new logo animation",
       "final": {
-        "strat": {
-          "text": "The surface",
-          "draft": true
-        },
-        "title": "Final cut.",
-        "text": "",
+        "text": "A 1 and a B in a ring. The client went another way in the end. This is the one I would keep.",
         "items": [
           {
-            "kind": "page",
-            "pic": "obu-cover",
-            "alt": "OneBurlington logo redesign"
+            "k": "page",
+            "img": "obu-mark",
+            "ar": 1,
+            "h": 1,
+            "cover": 1,
+            "alt": "The 1B mark: a red 1 and a blue B in a red ring"
+          },
+          {
+            "k": "page",
+            "img": "obu-anim-1b",
+            "ar": 1.3333333333333333,
+            "h": 0.62,
+            "alt": "A frame of the animation: the 1 and the B, before the ring closes around them"
           }
         ]
       },
-      "layers": [],
-      "opens": true
+      "layers": [
+        {
+          "id": "rounds",
+          "name": "The rounds",
+          "app": "ai",
+          "tool": "Illustrator",
+          "when": "July to August 2020",
+          "title": "The rounds.",
+          "part": "Designed every round",
+          "text": "Eight rounds of options: the 1B in red and green, a stacked ONE, tree and hands, and other takes on the B.",
+          "kind": "set",
+          "tar": 1,
+          "cols": 4,
+          "colsP": 4,
+          "noun": "rounds",
+          "paper": 1,
+          "nar": 1.6,
+          "narp": 1.45,
+          "tiles": [
+            {
+              "img": "obu-r1",
+              "cap": "Round 1"
+            },
+            {
+              "img": "obu-r2",
+              "cap": "Round 2"
+            },
+            {
+              "img": "obu-r3",
+              "cap": "Round 3"
+            },
+            {
+              "img": "obu-r4",
+              "cap": "Round 4"
+            },
+            {
+              "img": "obu-r5",
+              "cap": "Round 5"
+            },
+            {
+              "img": "obu-r6",
+              "cap": "Round 6"
+            },
+            {
+              "img": "obu-r7",
+              "cap": "Round 7"
+            },
+            {
+              "img": "obu-r8",
+              "cap": "Round 8"
+            }
+          ]
+        },
+        {
+          "id": "anim",
+          "name": "The animation",
+          "app": "ae",
+          "tool": "After Effects",
+          "when": "July 2020",
+          "title": "The animation.",
+          "part": "Animated it",
+          "text": "The old logo comes apart, one star travels, and the 1B draws in around it.",
+          "kind": "clip",
+          "nar": 1.4,
+          "narp": 1.25,
+          "clips": [
+            {
+              "src": "obu-anim",
+              "poster": "obu-old",
+              "ar": 1.7777777777777777,
+              "len": 11,
+              "cap": "Old logo to new, 11 seconds",
+              "paper": 1
+            }
+          ]
+        },
+        {
+          "id": "mark",
+          "name": "The mark",
+          "app": "ai",
+          "tool": "Illustrator",
+          "when": "July 2020",
+          "title": "The mark.",
+          "part": "Designed the 1B mark. The logo on the left is the one the client came with.",
+          "text": "The logo the client came with, and the 1B. Drag to compare.",
+          "kind": "wipe",
+          "a": "obu-old",
+          "b": "obu-new",
+          "ar": 1.7777777777777777,
+          "la": "Before",
+          "lb": "After",
+          "what": "the old logo with the new one",
+          "altA": "The old logo: a tree of hands and stars, One Burlington, Celebrating Faith and Culture",
+          "altB": "The new logo: the 1B in a ring over ONE BURLINGTON",
+          "nar": 1.6,
+          "narp": 1.5
+        },
+        {
+          "id": "drafts",
+          "name": "First drafts",
+          "app": "ai",
+          "tool": "Illustrator",
+          "when": "June 2020",
+          "title": "First drafts.",
+          "part": "Drew the drafts",
+          "text": "Letter pairs first: an O and a B, then a 1 and a B in a circle, then colour and a wordmark.",
+          "kind": "pic",
+          "img": "obu-drafts",
+          "ar": 0.7725,
+          "alt": "A sheet of first drafts: letter pairs, the 1B in a circle, colour and wordmark trials",
+          "nar": 1.02,
+          "narp": 0.82
+        }
+      ]
     }
   ]
 };

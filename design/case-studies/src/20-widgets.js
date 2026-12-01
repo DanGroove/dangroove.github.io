@@ -1,51 +1,336 @@
-// Each registry entry owns its construction and replay hooks.
-const WIDGETS = {
-  sketch(st) {
-    const box = html(`<div class="paper" style="--ar:${ratio(st.pic)}">${img(st.pic, st.alt)}${st.tag ? `<span class="paper-tag">${copy(st.tag)}</span>` : ''}</div>`);
-    return {el:box};
-  },
-  wipe(st) {
-    const box = html(`<div class="w-wipe" style="--ar:${ratio(st.a)}" role="slider" tabindex="0" aria-label="${esc(st.aria)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">${img(st.b, st.altB, 'w-b')}${img(st.a, st.altA, 'w-a')}<span class="w-tag w-tl">${copy(st.labelA)}</span><span class="w-tag w-tr">${copy(st.labelB)}</span><span class="w-bar"><i><svg viewBox="0 0 16 10" aria-hidden="true"><path d="M5 1L1 5l4 4M11 1l4 4-4 4"/></svg></i></span></div>`);
-    let p=.5, nudged=false, motion=null;
-    const set = v => {p=clamp(v,.03,.97);box.style.setProperty('--p',p);box.setAttribute('aria-valuenow',Math.round(p*100));};
-    const at = e => {const r=box.getBoundingClientRect();set((e.clientX-r.left)/r.width);};
-    box.addEventListener('pointerdown',e=>{if(e.button)return;motion&&motion.stop();box.setPointerCapture(e.pointerId);box.classList.add('drag');at(e);});
-    box.addEventListener('pointermove',e=>{if(box.hasPointerCapture(e.pointerId))at(e);});
-    const up=e=>{box.classList.remove('drag');try{box.releasePointerCapture(e.pointerId);}catch(_){}};
-    box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
-    box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){set(p+(e.key==='ArrowLeft'?-.05:.05));e.preventDefault();e.stopPropagation();}});
-    const hint=()=>{if(nudged||RM)return;nudged=true;const K=[[0,.5],[.35,.7],[.75,.34],[1,.5]];motion=tween(1500,t=>{let i=1;while(K[i][0]<t)i++;const[t0,v0]=K[i-1],[t1,v1]=K[i];set(lerp(v0,v1,easeIO((t-t0)/(t1-t0))));},null,t=>t);};
-    return {el:box,hint,play(){motion&&motion.stop();nudged=true;motion=tween(1400,t=>set(lerp(.95,.05,t)));}};
-  },
-  maps(st) {
-    const views=st.views||[];
-    const box=html(`<div class="w-maps tabs" style="--ar:${DATA.layout.mapBox}"><div class="w-maps-view">${views.map(v=>`<span class="w-view" data-view="${esc(v.id)}" role="img" aria-label="${esc(v.alt)}">${v.pics.map(p=>img(p)).join('')}</span>`).join('')}</div><div class="w-seg" role="tablist" aria-label="${esc(st.aria)}">${views.map(v=>`<button type="button" role="tab" data-k="${esc(v.id)}">${copy(v.caption)}</button>`).join('')}</div></div>`);
-    let timers=[];
-    const show=k=>{timers.forEach(clearTimeout);timers=[];$$('.w-seg button',box).forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));$$('.w-view',box).forEach(v=>{v.style.opacity=v.dataset.view===k?1:0;if(v.dataset.view!==k)return;const pics=$$('img',v);pics.forEach((p,i)=>{p.classList.toggle('wait',!RM&&i>0);if(i)timers.push(setTimeout(()=>p.classList.remove('wait'),RM?0:520*i));});});};
-    $$('.w-seg button',box).forEach(b=>b.addEventListener('click',()=>show(b.dataset.k)));
-    show(st.initial||views[0]?.id);
-    return {el:box,play:()=>show(st.replay||views.at(-1)?.id),rest:()=>show(st.initial||views[0]?.id)};
-  },
-  flip(st) {
-    const pages=st.pages||[];
-    if(!pages.length)return {el:html(toCome())};
-    const spread=pages.find(p=>p.pictures.length>1)||pages[0];
-    const ar=spread.pictures.reduce((a,p)=>a+ratio(p.pic),0);
-    const box=html(`<div class="w-flip" style="--ar:${DATA.layout.flipBox};--spread-ar:${ar}"><div class="w-flip-view"><div class="w-flip-strip">${pages.map(p=>`<div class="w-pg${p.pictures.length===1?' single':''}">${p.pictures.map(q=>img(q.pic,q.alt)).join('')}</div>`).join('')}</div></div><div class="w-flip-bar"><button type="button" class="w-prev" aria-label="${esc(UI.prevPages)}">${ARRB}</button><span class="w-flip-cap" aria-live="polite"></span><span class="w-dots" aria-hidden="true">${pages.map(()=>'<i></i>').join('')}</span><button type="button" class="w-next" aria-label="${esc(UI.nextPages)}">${ARR}</button></div></div>`);
-    let i=0,timer=0;const strip=$('.w-flip-strip',box),view=$('.w-flip-view',box);
-    const go=n=>{i=clamp(n,0,pages.length-1);strip.style.transform=`translateX(${-i*100}%)`;$('.w-flip-cap',box).textContent=raw(pages[i].caption)+UI.pageSeparator+(i+1)+UI.of+pages.length;$$('.w-dots i',box).forEach((d,k)=>d.classList.toggle('on',k===i));$('.w-prev',box).disabled=i===0;$('.w-next',box).disabled=i===pages.length-1;};
-    $('.w-prev',box).addEventListener('click',()=>go(i-1));$('.w-next',box).addEventListener('click',()=>go(i+1));
-    let sx=null;view.addEventListener('pointerdown',e=>{sx=e.clientX;});view.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>30)go(i+(dx<0?1:-1));else if(Math.abs(dx)<6)go(i===pages.length-1?0:i+1);});view.addEventListener('pointercancel',()=>{sx=null;});
-    go(0);return {el:box,wide:true,play(){go(1);timer=setTimeout(()=>go(2),900);},rest(){clearTimeout(timer);go(0);},stop(){clearTimeout(timer);}};
-  },
-  phone: st => ({el:device(st,'phone'),tall:true}),
-  tablet: st => ({el:device(st,'tablet'),tall:true}),
-  final(st) {
-    const ar=DATA.layout.finalRatio;
-    const box=html(`<div class="w-final" style="--ar:${ar};--final-gap:${DATA.layout.finalGap}%"></div>`);
-    (st.items||[]).forEach(item=>{const r=ratio(item.pic);const w=item.w==null?Math.min(100,100*r/ar):item.w;const el=item.kind==='page'?html(`<div class="w-f-page">${img(item.pic,item.alt)}</div>`):device(item,item.kind);el.dataset.pic=item.pic;el.style.setProperty('--w',w+'%');box.append(el);});
-    return {el:box};
+// The ways a layer can show its piece. Every one returns an element whose size comes from its box (.fit), and may carry:
+//   hint()  one small move the first time it is seen     play() / rest()  its move in the replay, and putting it back
+//   stop()  called when the case study is left           hold  how long the replay waits on it, in ms
+
+// ---------- Look closer ----------
+// The piece you press grows to fill the page, over a veil. It is the same element: only its transform changes, so nothing is
+// swapped or loaded. items: [{ el, cap, lift, max, clip }]. el grows; lift (default el) is what gets raised above the veil;
+// max is the widest it should get, in px; clip is a clip player, which brings its controls along.
+let ZOOM = null;                                                   // the one that is open, if any
+function zoomable(root, items, opts = {}) {
+  const n = items.length;
+  const ui = html(`<div class="zm" hidden><div class="zm-veil"></div>
+    <button type="button" class="w-rb ghost zm-x" aria-label="${esc(UI.close)}">${ICON.x}</button>
+    <div class="zm-foot"><div class="zm-ctl"></div><div class="zm-row"><button type="button" class="w-rb ghost zm-prev" aria-label="${esc(UI.previous)}">${ARRB}</button><span class="zm-cap" aria-live="polite"></span><button type="button" class="w-rb ghost zm-next" aria-label="${esc(UI.nextPiece)}">${ARR}</button></div></div></div>`);
+  root.classList.add('zm-root'); root.append(ui);
+  const veil = $('.zm-veil', ui), cap = $('.zm-cap', ui), prev = $('.zm-prev', ui), next = $('.zm-next', ui), ctl = $('.zm-ctl', ui);
+  if (n < 2) prev.hidden = next.hidden = true;
+  let cur = -1, opener = null, swipe = null, swipedAt = 0, timers = [];
+  const cx = () => root.closest('.cx'), pit = () => root.closest('.niche'), sc = () => root.closest('.a-scroll'), lift = it => it.lift || it.el;
+  // where the piece goes: the middle of the page, as large as leaves room for the bar under it
+  function fit(i) {
+    const it = items[i], el = it.el, P = cx().getBoundingClientRect();
+    const was = el.style.transform; el.style.transition = 'none'; el.style.transform = 'none';
+    const r = el.getBoundingClientRect(); el.style.transform = was; void el.offsetWidth; el.style.transition = '';
+    const ph = isPhone(), side = ph ? 12 : 40, top = ph ? 58 : 76, bot = (ph ? 76 : 96) + (it.clip ? 52 : 0), aw = P.width - 2 * side, ah = P.height - top - bot;
+    let s = Math.min(aw / r.width, ah / r.height); if (it.max) s = Math.min(s, Math.max(1, it.max / r.width));
+    const dx = P.left + P.width / 2 - (r.left + r.width / 2), dy = P.top + top + ah / 2 - (r.top + r.height / 2);
+    el.style.setProperty('--zs', s.toFixed(3));                       // so the keyboard's ring keeps its own width on a piece that grew
+    return `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${s.toFixed(4)})`;
   }
-};
-function device(st,kind) {return html(`<div class="dev ${kind==='phone'?'dev-phone':'dev-tab'}" style="--ar:${ratio(st.pic)}">${img(st.pic,st.alt)}</div>`);}
-function evidence(st) {return (WIDGETS[st.kind]||(()=>({el:html(toCome())})))(st);}
+  const focusables = () => [items[cur].el, ...$$('button', ui)].filter(b => b.matches('button') && !b.disabled && !b.hidden && b.offsetParent !== null);
+  function onKey(e) {
+    if (cur < 0) return; const k = e.key, inBtn = e.target.closest && e.target.closest('button');
+    if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); api.close(); }
+    else if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); const j = cur + (k === 'ArrowRight' ? 1 : -1); if (j >= 0 && j < n) { const had = document.activeElement === items[cur].el; api.open(j); if (had && items[j].el.focus) items[j].el.focus({ preventScroll: true }); } }
+    else if (k === 'Tab') { e.preventDefault(); e.stopPropagation(); const f = focusables(), at = f.indexOf(document.activeElement); f[(at + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus({ preventScroll: true }); }
+    else if (k === ' ' && !inBtn) { e.preventDefault(); e.stopPropagation(); if (items[cur].clip) items[cur].clip.toggle(); }
+    else if (['PageDown', 'PageUp', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(k)) { e.preventDefault(); e.stopPropagation(); }
+  }
+  const onScroll = () => api.close();
+  // A clip's bar moves between its place under the clip and the veil. Moving an element drops the keyboard's focus, so it is put back.
+  const carry = (bar, to) => { const a = document.activeElement, had = a && bar.contains(a); to.append(bar); if (had) (a.offsetParent !== null ? a : $('.w-clip-play', bar)).focus({ preventScroll: true }); };
+  // Put a piece back. now: at once. hold: it stays where it is while it fades (a page turning in place), then goes home unseen.
+  // to: the piece the zoom goes to next (none on a close). A piece that goes home at once is lowered by that, as `cur` has not moved on yet.
+  function back(i, now, hold, to = -1) {
+    const it = items[i], el = it.el, L = lift(it);
+    if (it.clip) carry(it.clip.bar, it.clip.home);
+    el.classList.remove('zm-on'); if (el.matches('button')) el.setAttribute('aria-expanded', 'false');
+    const drop = c => { if (c < 0 || lift(items[c]) !== L) L.classList.remove('zm-up'); };
+    const snap = c => { el.style.transition = 'none'; el.style.transform = ''; void el.offsetWidth; el.style.transition = ''; drop(c); };
+    if (now || RM) snap(to);
+    else if (hold) timers.push(setTimeout(() => { if (cur !== i) snap(cur); }, 380));
+    else { el.style.transform = ''; timers.push(setTimeout(() => drop(cur), 540)); }
+  }
+  const api = {
+    get at() { return cur; },
+    open(i) {
+      if (cur === i || getComputedStyle(root).transform !== 'none') return;
+      const first = cur < 0, barHadFocus = cur >= 0 && !!items[cur].clip && items[cur].clip.bar.contains(document.activeElement);
+      if (first) {
+        if (ZOOM && ZOOM !== api) ZOOM.close(true);
+        ZOOM = api; opener = document.activeElement;
+        const P = cx().getBoundingClientRect(), R = root.getBoundingClientRect();
+        ui.style.cssText = `left:${(P.left - R.left).toFixed(1)}px;top:${(P.top - R.top).toFixed(1)}px;width:${P.width}px;height:${P.height}px`;
+        timers.forEach(clearTimeout); timers = []; items.forEach((it, j) => { if (j !== i) { lift(it).classList.remove('zm-up'); if (it.el.style.transform && !it.el.classList.contains('zm-on')) it.el.style.transform = ''; } });
+        ui.hidden = false; void ui.offsetWidth; ui.classList.add('on'); root.classList.add('zm-open'); pit() && pit().classList.add('zoomed'); $('#app').classList.add('zooming');
+        document.addEventListener('keydown', onKey, true); sc() && sc().addEventListener('scroll', onScroll, { passive: true });
+      } else back(cur, false, opts.fade, i);
+      const from = first ? null : items[cur]; cur = i; const it = items[i];
+      opts.onShow && opts.onShow(i);
+      lift(it).classList.add('zm-up'); it.el.classList.add('zm-on');
+      const T = fit(i);
+      if (!first && opts.fade) { it.el.style.transition = 'none'; it.el.style.transform = T; void it.el.offsetWidth; it.el.style.transition = ''; } else it.el.style.transform = T;
+      if (it.el.matches('button')) it.el.setAttribute('aria-expanded', 'true');
+      cap.textContent = n > 1 ? `${it.cap}${UI.pageSeparator}${i + 1}${UI.of}${n}` : it.cap; ends(prev, next, i, n);
+      ctl.replaceChildren(); if (it.clip) carry(it.clip.bar, ctl);
+      // the keyboard was on the bar of the clip that just went home: it comes along to this one
+      if (barHadFocus) { const to = it.clip ? $('.w-clip-play', it.clip.bar) : it.el; to.focus({ preventScroll: true }); }
+    },
+    close(now) {
+      if (cur < 0) return; const i = cur, inUi = ui.contains(document.activeElement); cur = -1; back(i, now);
+      ui.classList.remove('on'); $('#app').classList.remove('zooming');
+      document.removeEventListener('keydown', onKey, true); sc() && sc().removeEventListener('scroll', onScroll);
+      const done = () => { if (cur >= 0) return; ui.hidden = true; root.classList.remove('zm-open'); pit() && pit().classList.remove('zoomed'); };
+      if (now || RM) done(); else timers.push(setTimeout(done, 540));
+      if (ZOOM === api) ZOOM = null;
+      if (inUi) { const el = items[i].el, to = el.matches('button, [role="button"]') && el.tabIndex >= 0 ? el : opts.home || opener; if (to && to.isConnected) to.focus({ preventScroll: true }); }
+      opts.onClose && opts.onClose(i);
+    },
+    toggle(i) { cur === i ? api.close() : api.open(i); },
+  };
+  veil.addEventListener('click', () => api.close()); $('.zm-x', ui).addEventListener('click', () => api.close());
+  prev.addEventListener('click', () => api.open(cur - 1)); next.addEventListener('click', () => api.open(cur + 1));
+  // nothing under the veil moves while it is up, and a sideways swipe goes to the next piece
+  root.addEventListener('wheel', e => { if (cur >= 0) e.preventDefault(); }, { passive: false });
+  root.addEventListener('touchmove', e => { if (cur >= 0) e.preventDefault(); }, { passive: false });
+  root.addEventListener('pointerdown', e => { swipe = cur >= 0 && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null; });
+  root.addEventListener('pointerup', e => {
+    if (!swipe || e.pointerId !== swipe.id) return; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+    if (cur >= 0 && Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) { swipedAt = performance.now(); const j = cur + (dx < 0 ? 1 : -1); if (j >= 0 && j < n) api.open(j); }
+  });
+  root.addEventListener('click', e => { if (performance.now() - swipedAt < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+  return api;
+}
+const GROW = `<span class="w-grow-tag" aria-hidden="true">${ICON.grow}</span>`;
+// The two ends of a pager: at the first or the last, that button is off. If the keyboard was on it, the focus moves to the other one.
+function ends(prev, next, i, n) { const a = document.activeElement; prev.disabled = i === 0; next.disabled = i === n - 1; if (a === prev && prev.disabled && !next.disabled) next.focus({ preventScroll: true }); if (a === next && next.disabled && !prev.disabled) prev.focus({ preventScroll: true }); }
+
+// ---------- One picture ----------
+function wPic(L) {
+  const root = html(`<div class="w-pic" style="--ar:${L.ar}"><button type="button" class="w-tile zm-it" aria-label="${UI.look}${esc(L.alt)}" aria-expanded="false">${img(L.img, L.alt)}${GROW}</button></div>`);
+  const z = zoomable(root, [{ el: root.firstElementChild, cap: L.name, max: L.max || 2000 }]);
+  root.firstElementChild.addEventListener('click', () => z.toggle(0));
+  root.stop = () => z.close(true);
+  return root;
+}
+
+// ---------- Two pictures and a bar to drag between them ----------
+// Left of the bar is `a`, right of it is `b`. What each side is stands under the picture, so nothing lies over the work.
+function wWipe(L) {
+  const root = html(`<div class="w-wipe-wrap" style="--ar:${L.ar}"><div class="w-wipe" role="slider" tabindex="0" aria-label="${UI.compare}${esc(L.what)}${UI.compareKeys}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">${img(L.b, L.altB, 'w-b')}${img(L.a, L.altA, 'w-a')}<span class="w-bar"><i><svg viewBox="0 0 16 10" aria-hidden="true"><path d="M5 1L1 5l4 4M11 1l4 4-4 4"/></svg></i></span></div>
+    <p class="w-wipe-tags"><span>${L.la}</span><span>${L.lb}</span></p></div>`);
+  const box = root.firstElementChild;
+  let p = .5, nudged = false, nudge = null;
+  const set = v => { p = clamp(v, .03, .97); box.style.setProperty('--p', p); box.setAttribute('aria-valuenow', Math.round(p * 100)); box.setAttribute('aria-valuetext', `${Math.round(p * 100)}${UI.percent} ${L.la}${UI.commaSeparator}${Math.round((1 - p) * 100)}${UI.percent} ${L.lb}`); };
+  const at = e => { const r = box.getBoundingClientRect(); set((e.clientX - r.left) / r.width); };
+  // A mouse takes the bar where it presses. A finger takes it once it moves sideways (or taps), so a finger that scrolls the page past it leaves it alone.
+  let g = null;
+  box.addEventListener('pointerdown', e => { if (e.button) return; nudge && nudge.stop(); nudged = true; const mouse = e.pointerType === 'mouse'; g = { id: e.pointerId, x: e.clientX, y: e.clientY, on: mouse }; try { box.setPointerCapture(e.pointerId); } catch (_) {} if (mouse) { box.classList.add('drag'); at(e); } });
+  box.addEventListener('pointermove', e => { if (!g || e.pointerId !== g.id) return; if (!g.on) { const dx = Math.abs(e.clientX - g.x), dy = Math.abs(e.clientY - g.y); if (dx < 6 || dx < dy) return; g.on = true; box.classList.add('drag'); } at(e); });
+  const up = e => { if (!g || e.pointerId !== g.id) return; if (e.type === 'pointerup' && !g.on) at(e); g = null; box.classList.remove('drag'); try { box.releasePointerCapture(e.pointerId); } catch (_) {} };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { set(p - .05); e.preventDefault(); e.stopPropagation(); } if (e.key === 'ArrowRight') { set(p + .05); e.preventDefault(); e.stopPropagation(); } });
+  // one small sweep the first time it is seen, so it reads as something to drag
+  root.hint = () => { if (nudged || RM) return; nudged = true; const K = [[0, .5], [.35, .7], [.75, .34], [1, .5]]; nudge = tween(1700, t => { let i = 1; while (K[i][0] < t) i++; const [t0, v0] = K[i - 1], [t1, v1] = K[i]; set(lerp(v0, v1, easeIO((t - t0) / (t1 - t0)))); }, null, t => t); };
+  root.play = () => { nudge && nudge.stop(); nudged = true; nudge = tween(1700, t => set(lerp(.95, .05, t))); };
+  root.rest = () => { nudge && nudge.stop(); set(.5); };
+  set(.5);
+  return root;
+}
+
+// ---------- A booklet ----------
+// One page or spread at a time. The bar pages through it; pressing a page looks closer.
+function wFlip(L) {
+  const P = L.pages, n = P.length;
+  const root = html(`<div class="w-flip" style="--ar:${L.ar}">
+    <div class="w-flip-view">${P.map(([cap, k, par], i) => `<div class="w-pg${i ? '' : ' cur'}"><button type="button" class="w-sheet zm-it" style="--par:${par};--sw:${(Math.min(1, par / L.ar) * 100).toFixed(3)}%" tabindex="-1" aria-label="${UI.look}${esc(L.what)}${UI.commaSeparator}${esc(cap)}" aria-expanded="false">${img(k, `${L.what}${UI.captionSeparator}${cap}`)}</button></div>`).join('')}</div>
+    <div class="w-pager"><button type="button" class="w-rb ghost w-prev" aria-label="${esc(UI.prevPage)}">${ARRB}</button><span class="w-cap" aria-live="polite"></span><span class="w-dots" aria-hidden="true">${P.map(() => '<i></i>').join('')}</span><button type="button" class="w-rb ghost w-grow" aria-label="${esc(UI.growPage)}">${ICON.grow}</button><button type="button" class="w-rb ghost w-next" aria-label="${esc(UI.nextPage)}">${ARR}</button></div></div>`);
+  const view = $('.w-flip-view', root), pgs = $$('.w-pg', root), sheets = $$('.w-sheet', root), cap = $('.w-cap', root), dots = $$('.w-dots i', root), prev = $('.w-prev', root), next = $('.w-next', root);
+  let i = 0, timers = [];
+  const go = k => { i = clamp(k, 0, n - 1); pgs.forEach((p, j) => p.classList.toggle('cur', j === i)); cap.textContent = `${P[i][0]}${UI.pageSeparator}${i + 1}${UI.of}${n}`; dots.forEach((x, j) => x.classList.toggle('on', j === i)); ends(prev, next, i, n); };
+  const z = zoomable(root, sheets.map((el, j) => ({ el, lift: pgs[j], cap: `${L.what}${UI.captionSeparator}${P[j][0]}`, max: 2000 })), { onShow: go, fade: true, home: $('.w-grow', root) });
+  prev.addEventListener('click', () => go(i - 1)); next.addEventListener('click', () => go(i + 1));
+  $('.w-grow', root).addEventListener('click', () => z.open(i));
+  sheets.forEach((s, j) => s.addEventListener('click', () => z.toggle(j)));
+  root.addEventListener('keydown', e => { if (z.at >= 0 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; go(i + (e.key === 'ArrowRight' ? 1 : -1)); e.preventDefault(); e.stopPropagation(); });
+  // a finger sideways turns the page
+  let g = null, swipedAt = 0;
+  view.addEventListener('pointerdown', e => { g = z.at < 0 && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null; });
+  view.addEventListener('pointerup', e => { if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g = null; if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.3) { swipedAt = performance.now(); go(i + (dx < 0 ? 1 : -1)); } });
+  view.addEventListener('pointercancel', () => { g = null; });
+  view.addEventListener('click', e => { if (performance.now() - swipedAt < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+  root.play = () => { go(1); timers.push(setTimeout(() => go(2), 1300)); };
+  root.rest = () => { timers.forEach(clearTimeout); timers = []; go(0); };
+  root.stop = () => { timers.forEach(clearTimeout); timers = []; z.close(true); };
+  root.hold = 2900;
+  go(0);
+  return root;
+}
+
+// ---------- A clip ----------
+// Press to play. It never plays by itself (the replay plays it without sound), one plays at a time, and it stops when it
+// leaves the screen. The file is asked for on the first press.
+const CLIPS = new Set(); let SOUND = true;
+function makeClip(c) {
+  const url = `media/${c.src}.mp4`, label = c.cap;
+  const fig = html(`<figure class="w-clip">
+    <div class="w-clip-frame zm-it ${c.phone ? 'dev dev-phone' : 'bare'}" style="--car:${c.ar}"><div class="w-clip-scr${c.phone ? ' dev-scr' : ''}${c.paper ? ' paper' : ''}"><video playsinline preload="none" tabindex="-1" aria-label="${label}"></video>${img(c.poster, '', 'w-clip-poster')}<span class="w-clip-big" aria-hidden="true">${ICON.play}</span></div></div>
+    <div class="w-clip-home"><div class="w-clip-bar"><button type="button" class="w-rb w-clip-play">${ICON.play}${ICON.pause}</button><span class="w-clip-line" aria-hidden="true"><i></i></span><span class="w-clip-time">${fmtT(c.len)}</span>${c.sound ? `<button type="button" class="w-rb ghost w-clip-snd">${ICON.snd}</button>` : ''}<button type="button" class="w-rb ghost w-clip-grow" aria-label="${UI.look}${esc(label)}">${ICON.grow}</button></div></div>
+    <figcaption class="w-note">${label}${c.sound ? '' : UI.noSound}</figcaption></figure>`);
+  const v = $('video', fig), frame = $('.w-clip-frame', fig), bar = $('.w-clip-bar', fig), btn = $('.w-clip-play', fig), line = $('.w-clip-line i', fig), time = $('.w-clip-time', fig), snd = $('.w-clip-snd', fig);
+  let raf = 0, tried = false, s = 'idle';
+  const p = { c, fig, frame, bar, home: $('.w-clip-home', fig), grow: $('.w-clip-grow', fig), onFrame: null };
+  const state = x => { s = x; fig.dataset.s = bar.dataset.s = x; btn.setAttribute('aria-label', (x === 'play' || x === 'wait' ? UI.pause : UI.play) + label); };
+  const paint = () => { const t = v.currentTime || 0, dur = v.duration || c.len; line.style.transform = `scaleX(${clamp(t / dur, 0, 1).toFixed(4)})`; if (s !== 'err') time.textContent = s === 'idle' ? fmtT(c.len) : `${fmtT(t)}${UI.timeSlash}${fmtT(dur)}`; };
+  const loop = () => { paint(); if (s === 'play') raf = requestAnimationFrame(loop); };
+  const fail = () => { state('err'); time.textContent = UI.couldNotLoad; };
+  const start = () => { const pr = v.play(); if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'NotAllowedError' && !v.muted) { v.muted = true; const q = v.play(); q && q.catch && q.catch(() => {}); } }); };
+  p.mark = () => { if (!snd) return; snd.setAttribute('aria-pressed', String(SOUND)); snd.setAttribute('aria-label', SOUND ? UI.soundOn : UI.soundOff); };
+  p.play = quiet => {
+    CLIPS.forEach(o => { if (o !== p) o.pause(); });
+    v.muted = !!quiet || !c.sound || !SOUND;
+    if (!v.getAttribute('src')) v.src = url;
+    if (v.ended) { try { v.currentTime = 0; } catch (_) {} }
+    if (s !== 'play') state('wait');
+    start();
+  };
+  p.pause = () => { if (!v.paused) v.pause(); else if (s === 'wait') state(v.currentTime > 0 ? 'pause' : 'idle'); };
+  p.toggle = () => (s === 'play' || s === 'wait') ? p.pause() : p.play();
+  p.reset = () => { p.pause(); if (v.getAttribute('src')) { try { v.currentTime = 0; } catch (_) {} } state('idle'); paint(); };
+  v.addEventListener('playing', () => { state('play'); cancelAnimationFrame(raf); loop(); });
+  v.addEventListener('pause', () => { cancelAnimationFrame(raf); if (s === 'err') return; state(v.ended ? 'end' : v.currentTime > 0 ? 'pause' : 'idle'); paint(); });
+  v.addEventListener('ended', () => { cancelAnimationFrame(raf); state('end'); paint(); });
+  v.addEventListener('error', () => {                                // one more try by another road before saying so
+    if (tried) return fail(); tried = true;
+    fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { v.src = URL.createObjectURL(b); start(); }).catch(fail);
+  });
+  btn.addEventListener('click', () => p.toggle());
+  frame.addEventListener('click', () => p.onFrame ? p.onFrame() : p.toggle());
+  if (snd) snd.addEventListener('click', () => { SOUND = !SOUND; CLIPS.forEach(o => o.mark()); v.muted = !SOUND; });
+  new IntersectionObserver(es => es.forEach(e => { if (e.intersectionRatio < .2) p.pause(); }), { threshold: .2 }).observe(frame);
+  CLIPS.add(p); state('idle'); p.mark();
+  return p;
+}
+function wClips(L) {
+  const list = L.clips, n = list.length, far = list[0].phone ? 632 / 1332 : list[0].ar, tiles = !!L.tiles && n > 1;
+  const root = html(`<div class="w-clips${n > 1 ? ' multi' : ''}${tiles ? ' tiles' : ''}" style="--n:${n};--m:${n - 1};--far:${far}"><div class="w-clips-row"></div></div>`);
+  const players = list.map(makeClip); players.forEach(p => root.firstElementChild.append(p.fig));
+  // Several clips are tiles where the page hides their bars (a phone, a small pit, or a layer set as tiles): a tile plays once it has grown.
+  const small = () => n > 1 && getComputedStyle(players[0].home).display === 'none';
+  if (n > 1) players.forEach(p => {                                 // a tile may have no bar of its own, so the clip itself is a button
+    p.frame.setAttribute('role', 'button'); p.frame.tabIndex = 0; p.frame.setAttribute('aria-label', `${tiles ? UI.playLarger : UI.playWord}: ${p.c.cap}`);
+    p.frame.addEventListener('keydown', e => { if (e.target === p.frame && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); p.onFrame(); } });
+  });
+  if (tiles) {
+    const quiet = list.every(c => !c.sound);
+    players.forEach(p => { $('figcaption', p.fig).textContent = p.c.cap; });
+    root.append(html(`<p class="w-note w-clips-note">${n}${UI.clipsWord}${quiet ? UI.noSoundComma : ''}${UI.pressPlay}</p>`));
+  }
+  const z = zoomable(root, players.map(p => ({ el: p.frame, cap: p.c.cap, clip: p })), { onShow: i => players.forEach((p, k) => { if (k !== i) p.pause(); }), onClose: i => { if (small()) players[i].pause(); } });
+  players.forEach((p, i) => {
+    p.onFrame = () => { if (small() && z.at !== i) { z.open(i); p.play(); } else p.toggle(); };
+    p.grow.addEventListener('click', () => z.toggle(i));
+  });
+  root.play = () => players[0].play(true);
+  root.rest = () => players.forEach(p => p.reset());
+  root.pause = () => players.forEach(p => p.pause());
+  root.stop = () => { z.close(true); players.forEach(p => p.pause()); };
+  root.hold = 5200;
+  return root;
+}
+
+// ---------- A set ----------
+// Tiles together. Press one to look closer; the arrow keys walk the set.
+function wSet(L) {
+  const T = L.tiles, n = T.length, c = L.cols || n, cp = L.colsP || c;
+  const root = html(`<div class="w-set${L.paper ? ' paper' : ''}" style="--cd:${c};--rd:${Math.ceil(n / c)};--cp:${cp};--rp:${Math.ceil(n / cp)};--tar:${L.tar}">
+    <div class="w-set-grid" role="group" aria-label="${L.name}">${T.map((t, i) => `<button type="button" class="w-tile zm-it" tabindex="${i ? -1 : 0}" aria-label="${UI.look}${esc(t.cap)}" aria-expanded="false">${img(t.img, t.cap)}</button>`).join('')}</div>
+    <p class="w-note">${n} ${L.noun}${UI.pressLook}</p></div>`);
+  const tiles = $$('.w-tile', root);
+  const rove = to => tiles.forEach((b, j) => { b.tabIndex = j === to ? 0 : -1; });
+  const z = zoomable(root, tiles.map((el, i) => ({ el, cap: T[i].cap, max: 1400 })), { onShow: rove });
+  tiles.forEach((b, i) => b.addEventListener('click', () => z.toggle(i)));
+  $('.w-set-grid', root).addEventListener('keydown', e => {
+    if (z.at >= 0) return; const at = tiles.indexOf(document.activeElement), cols = isCompact() ? cp : c; if (at < 0) return;
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, ArrowDown: at + cols, ArrowUp: at - cols, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return; e.preventDefault(); e.stopPropagation(); if (to < 0 || to >= n) return;
+    rove(to); tiles[to].focus({ preventScroll: true });
+  });
+  root.stop = () => z.close(true);
+  return root;
+}
+
+// ---------- A long web page ----------
+// A browser frame with the page in it. The page moves by its scroll bar, a drag, the arrow keys or the button under it.
+// The wheel and a finger on the page are left alone: they still move the case study.
+function wLong(L) {
+  const P = L.pages;
+  const root = html(`<div class="w-long"><div class="w-win">
+      <div class="w-win-bar"><i></i><i></i><i></i><div class="w-seg" role="tablist" aria-label="${esc(UI.whichPage)}">${P.map((p, i) => `<button type="button" role="tab" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${p.name}</button>`).join('')}</div></div>
+      <div class="w-long-view">${P.map((p, i) => `<img class="w-long-img${i ? '' : ' on'}" ${i ? 'data-' : ''}src="${src(p.img)}" alt="${L.what}${UI.captionSeparator}${p.name}${UI.fullLength}" style="--par:${p.w / p.h}" draggable="false" decoding="async">`).join('')}
+        <div class="w-long-rail" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${esc(UI.movePage)}"><i></i></div></div></div>
+    <div class="w-long-bar"><button type="button" class="pill ghost sm w-long-go"><span>${esc(UI.scrollPage)}</span>${ARR}</button><span class="w-note w-long-pos"></span></div></div>`);
+  const view = $('.w-long-view', root), imgs = $$('.w-long-img', root), rail = $('.w-long-rail', root), thumb = rail.firstElementChild, tabs = $$('[role="tab"]', root), goBtn = $('.w-long-go', root), goT = goBtn.firstElementChild, pos = $('.w-long-pos', root);
+  let k = 0, y = 0, max = 0, vh = 0, th = 0, run = null, hinted = false;
+  const dpr = () => window.devicePixelRatio || 1;
+  const label = () => { goT.textContent = run ? UI.stopPage : max > 0 && y >= max - 1 ? UI.backTop : UI.scrollPage; goBtn.dataset.s = run ? 'run' : max > 0 && y >= max - 1 ? 'end' : 'idle'; };
+  const set = v => {
+    y = clamp(v, 0, max); const f = max ? y / max : 0;
+    imgs[k].style.transform = `translate3d(0,${-Math.round(y * dpr()) / dpr()}px,0)`;
+    thumb.style.transform = `translate3d(0,${((vh - th) * f).toFixed(1)}px,0)`;
+    rail.setAttribute('aria-valuenow', Math.round(f * 100)); pos.textContent = `${P[k].name}${UI.pageSeparator}${Math.round(f * 100)}${UI.percent}`;
+  };
+  const measure = () => { const f = max ? y / max : 0; vh = view.clientHeight; const ih = view.clientWidth / (P[k].w / P[k].h); max = Math.max(0, ih - vh); th = Math.max(28, vh * Math.min(1, vh / ih)); thumb.style.height = th + 'px'; rail.hidden = max <= 0; set(f * max); label(); };
+  const halt = () => { if (run) { run.stop(); run = null; label(); } };
+  // (a move that is over at once, as with reduced motion, has ended before its handle comes back: it must not be kept as running)
+  const glide = (to, ms, ease) => { halt(); const from = y; let over = false; const h = tween(ms, t => set(lerp(from, to, t)), () => { over = true; run = null; label(); }, ease); if (!over) run = h; label(); };
+  const show = i => {
+    halt(); k = i; hinted = true;
+    imgs.forEach((im, j) => { if (j === i && im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } im.classList.toggle('on', j === i); if (j !== i) im.style.transform = ''; });
+    tabs.forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; });
+    y = 0; measure();
+  };
+  tabs.forEach((t, i) => { t.addEventListener('click', () => show(i)); t.addEventListener('keydown', e => { const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1; if (to < 0 || to >= P.length) return; e.preventDefault(); e.stopPropagation(); show(to); tabs[to].focus({ preventScroll: true }); }); });
+  // The button rolls the page to its end at a reading pace. With reduced motion it goes one screen at a press instead.
+  goBtn.addEventListener('click', () => { hinted = true; if (run) return halt(); if (y >= max - 1) return glide(0, 1100); if (RM) { set(y + vh * .85); return label(); } glide(max, (max - y) / clamp(vh * .3, 70, 190) * 1000, t => t); });
+  // the scroll bar: drag the thumb, or press the track
+  let dr = null;
+  rail.addEventListener('pointerdown', e => { if (e.button) return; halt(); hinted = true; const r = rail.getBoundingClientRect(), t = thumb.getBoundingClientRect(); let off = e.clientY - t.top; if (off < 0 || off > t.height) { off = t.height / 2; set((e.clientY - r.top - off) / (vh - th) * max); } dr = { id: e.pointerId, off, top: r.top }; rail.setPointerCapture(e.pointerId); rail.classList.add('drag'); e.preventDefault(); });
+  rail.addEventListener('pointermove', e => { if (dr && e.pointerId === dr.id) set((e.clientY - dr.top - dr.off) / Math.max(1, vh - th) * max); });
+  const drop = e => { if (!dr || e.pointerId !== dr.id) return; dr = null; rail.classList.remove('drag'); label(); };
+  rail.addEventListener('pointerup', drop); rail.addEventListener('pointercancel', drop);
+  rail.addEventListener('keydown', e => { const step = { ArrowDown: 60, ArrowUp: -60, PageDown: vh * .85, PageUp: -vh * .85, Home: -1e9, End: 1e9 }[e.key]; if (step === undefined) return; e.preventDefault(); e.stopPropagation(); halt(); hinted = true; set(y + step); label(); });
+  // a mouse can also take the page itself and pull it
+  let pg = null;
+  view.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button || e.target.closest('.w-long-rail')) return; halt(); hinted = true; pg = { id: e.pointerId, y0: e.clientY, at: y }; view.setPointerCapture(e.pointerId); view.classList.add('drag'); e.preventDefault(); });
+  view.addEventListener('pointermove', e => { if (pg && e.pointerId === pg.id) set(pg.at - (e.clientY - pg.y0)); });
+  const let_go = e => { if (!pg || e.pointerId !== pg.id) return; pg = null; view.classList.remove('drag'); label(); };
+  view.addEventListener('pointerup', let_go); view.addEventListener('pointercancel', let_go);
+  new ResizeObserver(measure).observe(view);
+  root.hint = () => { if (hinted || RM || max <= 0) return; hinted = true; const d0 = Math.min(max, vh * .3), K = [[0, 0], [.5, d0], [1, 0]]; run = tween(2200, t => { let i = 1; while (K[i][0] < t) i++; const [t0, v0] = K[i - 1], [t1, v1] = K[i]; set(lerp(v0, v1, easeIO((t - t0) / (t1 - t0)))); }, () => { run = null; label(); }, t => t); };
+  root.play = () => { hinted = true; if (max > 0) glide(Math.min(max, vh * 1.6), 3400); };
+  root.rest = () => { halt(); if (k) show(0); else set(0); label(); };
+  root.stop = halt;
+  root.hold = 3900;
+  measure();
+  return root;
+}
+
+// ---------- Everything that went out, standing side by side ----------
+// items: [{ k: 'page' | 'phone' | 'win', img, ar, h, cover, alt }]. h is each one's height against the tallest (1).
+const WINBAR = .062;                                                // a browser frame's top bar, as a share of its width
+function wFinal(items) {
+  const G = .045, far = it => it.k === 'phone' ? 632 / 1332 : it.k === 'win' ? 1 / (1 / it.ar + WINBAR) : it.ar;
+  const sum = items.reduce((a, it) => a + it.h * far(it), 0), free = 1 - (items.length - 1) * G;
+  return html(`<div class="w-final" style="--ar:${(sum / free).toFixed(4)};--g:${G * 100}%">${items.map(it => {
+    const w = `width:${(it.h * far(it) / sum * free * 100).toFixed(3)}%`, pic = img(it.img, it.alt, it.cover ? 'in' : '', it.cover ? ' data-cover' : ''), fly = it.cover ? ' data-fly' : '';
+    return it.k === 'phone' ? `<div class="dev dev-phone" style="${w}"${fly}><div class="dev-scr">${pic}</div></div>`
+      : it.k === 'win' ? `<div class="w-win" style="${w};--iar:${it.ar}"${fly}><div class="w-win-bar"><i></i><i></i><i></i></div>${pic}</div>`
+      : `<div class="w-f-page" style="${w};--iar:${it.ar}"${fly}>${pic}</div>`;
+  }).join('')}</div>`);
+}
+
+// Evidence is a registry. Unknown kinds do not require changes to the case builder.
+const EVIDENCE = {pic: wPic, wipe: wWipe, flip: wFlip, clip: wClips, set: wSet, long: wLong, final: L => wFinal(L.items)};
+const evidence = L => (EVIDENCE[L.kind] || (() => html(toCome())))(L);

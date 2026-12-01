@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 
 out = Path(os.environ.get('OUT', '/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out'))
-audit = json.loads((out / '1c-margins.json').read_text())
+audit = json.loads((out / '2-margins.json').read_text())
 # Mask the background texture, including two pixels for subpixel SVG sampling.
 ink = set()
 for x, y in audit['ink']:
@@ -22,8 +22,8 @@ def excluded(x, y, geometry):
 
 results = []
 for pair in audit['records']:
-    actual = Image.open(out / 'margins-1c' / pair['file']).convert('RGB')
-    control = Image.open(out / 'margins-1c' / pair['control']['file']).convert('RGB')
+    actual = Image.open(out / 'margins-2' / pair['file']).convert('RGB')
+    control = Image.open(out / 'margins-2' / pair['control']['file']).convert('RGB')
     ga, gb = pair['geometry'], pair['control']['geometry']
     left, top, right, bottom = ga['area']
     nominal_right = right
@@ -46,7 +46,7 @@ for pair in audit['records']:
                     samples.append([x, y, delta])
     earlier = [c for c in ga['columns'][:pair['state']['trackStop']] if c['opacity'] > 0.001]
     results.append({'w': pair['w'], 'h': pair['h'], 'chest': pair['current'], 'camera': pair['state']['trackStop'], 'compared': compared, 'boundaryColumnsExcluded': nominal_right - right, 'differentExact': exact, 'differentOver2': different, 'maxChannelDelta': maximum, 'earlierOpaqueColumns': len(earlier), 'samples': samples})
-(out / '1c-margin-pixels.json').write_text(json.dumps(results, indent=2) + '\n')
+(out / '2-margin-pixels.json').write_text(json.dumps(results, indent=2) + '\n')
 print(str(len(results)) + ' margin pairs; ' + str(sum(r['differentOver2'] for r in results)) + ' pixels over 2; ' + str(sum(r['earlierOpaqueColumns'] for r in results)) + ' earlier opaque columns')
 if audit['errors'] or any(r['differentOver2'] or r['earlierOpaqueColumns'] for r in results):
     raise SystemExit(1)
