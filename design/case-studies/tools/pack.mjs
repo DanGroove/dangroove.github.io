@@ -18,7 +18,8 @@ export function mediaKeys(data){
  function walk(v,key='',parent={}){
   if(!v)return;
   if(Array.isArray(v)){
-   if(key==='pages'&&Array.isArray(v[0]))v.forEach(p=>pictures.add(p[1]));
+   if(key==='pics')v.forEach(k=>pictures.add(k));
+   else if(key==='pages'&&Array.isArray(v[0]))v.forEach(p=>pictures.add(p[1]));
    else v.forEach(x=>walk(x,'',parent));
   }else if(typeof v==='object')for(const [k,x]of Object.entries(v))walk(x,k,v);
   else if(typeof v==='string'){
@@ -44,10 +45,11 @@ export function pack(args=process.argv.slice(2)){
  }
  for(const k of keys.pictures){const [width,height]=dimensions(fs.readFileSync(path.join(folder,k+'.webp')),'webp');pictures[k]={width,height,src:'media/'+k+'.webp'};}
  const font=fs.readFileSync(path.join(ROOT,'../../public/holding/fonts/outfit-latin-wght-normal.woff2')).toString('base64');
- const css=['base.css','widgets.css','a.css','h.css'].map(f=>fs.readFileSync(path.join(ROOT,'css',f),'utf8')).join('\n');
+ const sceneCSS=fs.readFileSync(path.join(ROOT,'scenes/scenes.css'),'utf8'),sceneJS=fs.readFileSync(path.join(ROOT,'scenes/scenes.js'),'utf8');
+ const css=['base.css','widgets.css','a.css','h.css'].map(f=>fs.readFileSync(path.join(ROOT,'css',f),'utf8')).join('\n')+'\n'+sceneCSS;
  const scripts=fs.readdirSync(path.join(ROOT,'src')).filter(f=>f.endsWith('.js')).sort().map(f=>fs.readFileSync(path.join(ROOT,'src',f),'utf8')).join('\n');
  const source=fs.readFileSync(dataFile,'utf8'),tokens=':root{'+Object.entries(data.tokens).map(([k,v])=>`--${k}:${v};`).join('')+'}',shell=fs.readFileSync(path.join(ROOT,'shell.html'),'utf8');
- const render=review=>shell.replace('{{TITLE}}',()=>data.ui.title).replace('{{FONT}}',()=>font).replace('{{TOKENS}}',()=>tokens).replace('{{CSS}}',()=>css).replace('{{JS}}',()=>`(()=>{\n'use strict';\nconst PACKED_REVIEW=${review};\nconst PICTURES=${JSON.stringify(pictures)};\n${source}\n${scripts}\n})();`);
+ const render=review=>shell.replace('{{TITLE}}',()=>data.ui.title).replace('{{FONT}}',()=>font).replace('{{TOKENS}}',()=>tokens).replace('{{CSS}}',()=>css).replace('{{JS}}',()=>`(()=>{\n'use strict';\nconst PACKED_REVIEW=${review};\nconst PICTURES=${JSON.stringify(pictures)};\n${source}\n${sceneJS}\n${scripts}\n})();`);
  const body=render(true),full='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>'+render(review)+'</body></html>';
  fs.mkdirSync(dest,{recursive:true});
  for(const f of files)fs.copyFileSync(path.join(folder,f),path.join(dest,f));

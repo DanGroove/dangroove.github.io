@@ -89,7 +89,13 @@ const DATA = {
     "piece-tone-9": "#00005B",
     "piece-tone-10": "#9999FF",
     "piece-tone-11": "#470137",
-    "piece-tone-12": "#FF61F6"
+    "piece-tone-12": "#FF61F6",
+    "sc-graphite": "color-mix(in srgb, var(--ink) 78%, var(--mid))",
+    "sc-edge": "var(--mid)",
+    "sc-sheet": "var(--paper)",
+    "sc-page-edge": "var(--tone-14)",
+    "sc-cast": "var(--tone-18)",
+    "sc-contact": "var(--tone-8)"
   },
   "bands": [
     "#1F1C1D",
@@ -371,7 +377,14 @@ const DATA = {
           "nar": 1.02,
           "narp": 0.95
         }
-      ]
+      ],
+      "scene": {
+        "kind": "flyer",
+        "pics": [
+          "spa-cover-26",
+          "spa-s1"
+        ]
+      }
     },
     {
       "id": "buildings",
@@ -566,7 +579,13 @@ const DATA = {
             }
           ]
         }
-      ]
+      ],
+      "scene": {
+        "kind": "phone",
+        "pics": [
+          "nbs-t1"
+        ]
+      }
     },
     {
       "id": "move",
@@ -640,7 +659,13 @@ const DATA = {
           "nar": 1.5,
           "narp": 1.4
         }
-      ]
+      ],
+      "scene": {
+        "kind": "laptop",
+        "pics": [
+          "mtm-final"
+        ]
+      }
     },
     {
       "id": "lennietv",
@@ -732,7 +757,13 @@ const DATA = {
             }
           ]
         }
-      ]
+      ],
+      "scene": {
+        "kind": "tv",
+        "pics": [
+          "ltv-title"
+        ]
+      }
     },
     {
       "id": "hmc-website",
@@ -835,7 +866,13 @@ const DATA = {
           "nar": 1.02,
           "narp": 0.8
         }
-      ]
+      ],
+      "scene": {
+        "kind": "monitor",
+        "pics": [
+          "hmc-home-top"
+        ]
+      }
     },
     {
       "id": "hmc-report",
@@ -919,7 +956,13 @@ const DATA = {
             ]
           ]
         }
-      ]
+      ],
+      "scene": {
+        "kind": "report",
+        "pics": [
+          "hmc-cover"
+        ]
+      }
     },
     {
       "id": "oneburlington",
@@ -1073,7 +1116,14 @@ const DATA = {
           "nar": 1.02,
           "narp": 0.82
         }
-      ]
+      ],
+      "scene": {
+        "kind": "cards",
+        "pics": [
+          "obu-mark",
+          "obu-r4"
+        ]
+      }
     }
   ]
 };

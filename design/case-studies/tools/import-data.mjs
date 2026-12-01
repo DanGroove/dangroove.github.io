@@ -6,6 +6,11 @@ const args=process.argv.slice(2),file=args[args.indexOf('--source')+1];
 if(!args.includes('--source')||!file)throw Error('Use --source <design data script> [--check]');
 const box={};vm.runInNewContext(fs.readFileSync(file,'utf8')+';this.records={CASES,CLIENTS,CRAFTS};',box);
 const incoming=JSON.parse(JSON.stringify(box.records)),data=readData();
+// Scene choices belong to the build data and survive a later content hand-off.
+incoming.CASES=incoming.CASES.map(c=>{
+ const previous=data.CASES.find(old=>old.id===c.id)?.scene;
+ return c.scene||!previous||!c.cover?c:{...c,scene:{...previous,pics:[c.cover,...previous.pics.slice(1)]}};
+});
 if(args.includes('--check')){
  const same=JSON.stringify(incoming.CASES)===JSON.stringify(data.CASES);console.log(`${incoming.CASES.length} projects; ${incoming.CASES.reduce((n,c)=>n+c.layers.length,0)} layers; project records identical: ${same}`);if(!same)process.exitCode=1;
 }else{

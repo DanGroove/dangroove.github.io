@@ -25,7 +25,7 @@ function makeDig() {
   const { BANDS, soil, chest, burst, wave, bury, spine } = DIG;
   const QUART = t => 1 - Math.pow(1 - t, 4);
   const PAST = 48;
-  let root, go, goT, goBack, idx, cas, cur = null, raf = 0, tour = null, stick = 378, dragEnd = 0, pointerReady = 0, digRun = 0, rowSeen = false;
+  let root, go, goT, goBack, idx, cas, cur = null, raf = 0, tour = null, stick = 378, dragEnd = 0, pointerReady = 0, digRun = 0, rowSeen = false, flight = null;
   const cache = new Map();
   const later = (fn, ms) => setTimeout(fn, RM ? 0 : ms);
   function keepFocus(el) {
@@ -40,7 +40,8 @@ function makeDig() {
     const box = c => `<div class="a-chest">${chest()}${c.open===false?'':`<span class="a-burst">${burst}</span>`}</div>`;
     const meta = c => `<p class="a-meta">${chip(c)}<span class="eyebrow">${copy(c.when)}</span></p>`;
     const see = c => `<button type="button" class="pill a-open"${c.open===false?' aria-disabled="true"':''} aria-label="${esc(c.open===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}">${c.open===false?copy(UI.stillBuried):esc(UI.see)+' '+ARR}</button>`;
-    const pic = (c, i) => `<button type="button" class="t-cell a-open" tabindex="-1" aria-label="${esc(c.open===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}"${c.open===false?' aria-disabled="true"':''}>${i ? '<i class="t-div"></i>' : ''}<span class="fit">${c.open===false?toCome('var(--pit-ar)'):img(c.cover,c.title)}</span></button>`;
+    const rowPicture = c => c.scene ? scene(c.scene.kind,c.scene.pics.map((key,i)=>({...PICTURES[key],alt:i?'':raw(c.title),dataIm:true}))) : img(c.cover,c.title);
+    const pic = (c, i) => `<button type="button" class="t-cell a-open${c.scene&&c.open!==false?' has-scene':''}" tabindex="-1" aria-label="${esc(c.open===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}"${c.open===false?' aria-disabled="true"':''}>${i ? '<i class="t-div"></i>' : ''}<span class="fit">${c.open===false?toCome('var(--pit-ar)'):rowPicture(c)}</span></button>`;
     const bed = `<p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${copy(UI.bedTitle)}</h2><p class="lede">${copy(UI.bedLine)}</p><div class="a-links"><button type="button" class="up a-stub">${esc(UI.work)} ${UPR}</button><button type="button" class="up a-stub">${esc(UI.talk)} ${UPR}</button></div>`;
     const row = `<ol class="h-items t-row">${rowCases.map((c,i)=>`<li class="h-item${c.open===false?' is-buried':''}" data-id="${esc(c.id)}" style="--i:${i}">${box(c)}${meta(c)}<h2 class="t800">${title(c)}</h2>${pic(c,i)}<p class="lede">${d(c.line)}</p>${craftList(c.crafts)}${see(c)}</li>`).join('')}</ol>`;
     const el = html(`<div class="a-scroll a-index h-index h-trench" style="--n:${N}" tabindex="-1" hidden>
@@ -445,12 +446,13 @@ function makeDig() {
   function stopTour() { if (!tour) return; tour.stop(); tour = null; go.classList.remove('touring'); update(); }
 
   function swap(to) {
+    if(flight)flight.stop();
     const from=cur;stopTour();if(ZOOM)ZOOM.close(true);
     if(from&&from!==idx)from.rows.forEach(r=>r.stop&&r.stop());
     const returning=to===idx,cv=returning?from:from===idx?to:null;
-    const rowImage=id=>$(`.h-item[data-id="${id}"] .fit > img`,idx.el);
-    const visible=r=>r&&r.width>40&&r.top>=0&&r.bottom<=root.clientHeight&&r.left>=0&&r.right<=root.clientWidth;
-    const a=cv&&!RM?(returning?$('[data-cover]',from.el):rowImage(cv.id)):null,r0=a?.getBoundingClientRect();
+    const rowImage=id=>$(`.h-item[data-id="${id}"] [data-scene-cover], .h-item[data-id="${id}"] .fit > img`,idx.el);
+    const visible=r=>r&&r.width>40&&r.corners.every(p=>p.x>=0&&p.y>=0&&p.x<=root.clientWidth&&p.y<=root.clientHeight);
+    const a=cv&&!RM?(returning?$('[data-cover]',from.el):rowImage(cv.id)):null,r0=a?coverPlane(a):null;
     if(from)from.top=from.el.scrollTop;
     const cold=returning&&!rowSeen&&cv,rowIndex=returning&&cv?idx.items.findIndex(it=>it.id===cv.id):-1;
     cur=to;cas=returning?null:to;if(returning)pointerReady=performance.now()+(RM?0:380);
@@ -466,20 +468,33 @@ function makeDig() {
     to.el.scrollTop=returning?to.top:0;
     if(returning)rowSeen=true;
     const frame=cv&&visible(r0)?returning?rowImage(cv.id):$('[data-fly]',to.el):null;
-    const inner=frame&&(returning?frame:$('[data-cover]',to.el)),flies=!!inner&&visible(inner.getBoundingClientRect());
+    const inner=frame&&(returning?frame:$('[data-cover]',to.el)),r1=inner?coverPlane(inner):null,flies=!!inner&&visible(r1);
     if(from){from.el.inert=true;from.el.classList.add('out');setTimeout(()=>{if(cur!==from)from.el.hidden=true;from.el.classList.remove('out');},RM?0:360);}
     if(!returning){to.el.classList.remove('arrive');to.el.classList.toggle('flying',flies);void to.el.offsetWidth;if(from)to.el.classList.add('arrive');}
-    update();if(flies)fly(a,frame,inner,r0);
+    update();if(flies)fly(a,inner,r0,r1);
     to.el.focus({preventScroll:true});
   }
-  function fly(a, frame, inner, r0) {
-    const rf = frame.getBoundingClientRect(), ri = inner.getBoundingClientRect(), s = r0.width / ri.width;
-    const dx = r0.left - rf.left - (ri.left - rf.left) * s, dy = r0.top - rf.top - (ri.top - rf.top) * s;
-    const T = t => `translate(${(dx * (1 - t)).toFixed(2)}px,${(dy * (1 - t)).toFixed(2)}px) scale(${lerp(s, 1, t).toFixed(4)})`;
-    const clear = () => Object.assign(frame.style, { transition: '', transform: '', transformOrigin: '', zIndex: '', willChange: '' });
-    Object.assign(frame.style, { transition: 'none', transformOrigin: '0 0', zIndex: 30, willChange: 'transform', transform: T(0) });
-    const run = () => { a.style.visibility = 'hidden'; setTimeout(() => { a.style.visibility = ''; }, 420); tween(760, t => { frame.style.transform = T(t); }, clear, QUART); };
-    (inner.decode ? inner.decode().catch(() => {}) : Promise.resolve()).then(run);
+  // Recover the painted picture plane, including contain letterboxes and every ancestor's turn/scale.
+  function coverPlane(image) {
+    const cs=getComputedStyle(image),w=parseFloat(cs.width),h=parseFloat(cs.height),nw=image.naturalWidth,nh=image.naturalHeight;
+    if(!nw||!nh||!w||!h)return null;
+    let matrix=new DOMMatrix();
+    for(let el=image;el&&el!==root.parentElement;el=el.parentElement){const t=getComputedStyle(el).transform;if(t!=='none')matrix=new DOMMatrix(t).multiply(matrix);}
+    const {a,b,c,d}=matrix,r=image.getBoundingClientRect(),origin=root.getBoundingClientRect();
+    const tx=r.left-origin.left-Math.min(0,a*w,c*h,a*w+c*h),ty=r.top-origin.top-Math.min(0,b*w,d*h,b*w+d*h);
+    const scale=cs.objectFit==='contain'?Math.min(w/nw,h/nh):null,pw=scale?nw*scale:w,ph=scale?nh*scale:h;
+    const x=tx+a*(w-pw)/2+c*(h-ph)/2,y=ty+b*(w-pw)/2+d*(h-ph)/2;
+    const corners=[[0,0],[pw,0],[pw,ph],[0,ph]].map(([u,v])=>({x:x+a*u+c*v,y:y+b*u+d*v}));
+    return {x,y,width:Math.hypot(a,b)*pw,height:Math.hypot(c,d)*ph,angle:Math.atan2(b,a)*180/Math.PI,corners,nw,nh};
+  }
+  function fly(from,to,start,end) {
+    const copy=from.cloneNode();copy.removeAttribute('data-im');copy.removeAttribute('data-scene-cover');copy.removeAttribute('data-cover');copy.className='cover-flight';copy.alt='';copy.setAttribute('aria-hidden','true');
+    const av=from.style.visibility,bv=to.style.visibility;
+    Object.assign(copy.style,{width:start.nw+'px',height:start.nh+'px'});
+    const draw=t=>{copy.style.transform=`translate(${lerp(start.x,end.x,t)}px,${lerp(start.y,end.y,t)}px) rotate(${lerp(start.angle,end.angle,t)}deg) scale(${lerp(start.width,end.width,t)/start.nw},${lerp(start.height,end.height,t)/start.nh})`;};
+    const clear=()=>{from.style.visibility=av;to.style.visibility=bv;copy.remove();flight=null;};
+    draw(0);from.style.visibility='hidden';to.style.visibility='hidden';root.append(copy);
+    const run=tween(760,draw,clear,QUART);flight={stop(){run.stop();clear();}};
   }
   function setVh() { const h = root.clientHeight; root.style.setProperty('--vh', h + 'px'); stick = h * .42; }
 
@@ -499,6 +514,7 @@ function makeDig() {
     },
     resize() {
       if(!cur)return;
+      if(flight)flight.stop();
       if(ZOOM)ZOOM.close(true);
       const v=cur,at=v.at,part=v.part,k=v.k,on=v.on,end=v.end,frac=v.frac;
       setVh();measure(v);

@@ -18,11 +18,12 @@
     if (!Array.isArray(pics) || pics.length !== counts[kind]) {
       throw new TypeError(kind + " requires " + counts[kind] + " picture(s).");
     }
-    var pictures = pics.map(function (pic) {
+    var pictures = pics.map(function (pic, index) {
       if (!pic || typeof pic.src !== "string" || !pic.src || typeof pic.alt !== "string") {
         throw new TypeError("Each scene picture requires a src and an alt string.");
       }
-      return '<img src="' + escapeAttribute(pic.src) + '" alt="' + escapeAttribute(pic.alt) + '" decoding="async" draggable="false">';
+      var size = pic.width && pic.height ? ' width="' + pic.width + '" height="' + pic.height + '"' : '';
+      return '<img src="' + escapeAttribute(pic.src) + '" alt="' + escapeAttribute(pic.alt) + '"' + size + (pic.dataIm ? ' data-im' : '') + (index === 0 ? ' data-scene-cover' : '') + ' decoding="async" draggable="false">';
     });
     var markup;
 

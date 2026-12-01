@@ -1,0 +1,43 @@
+import fs from 'node:fs';import path from 'node:path';
+import {chromium,open,next,click,move,wait,label,rowState,settleRow,swipe,OUT,URL,UI,write} from './drive.mjs';
+const browser=await chromium.launch(),records=[],flights=[],failures=[],errors=[],requests=[],folder=path.join(OUT,'shots-2d');fs.mkdirSync(folder,{recursive:true});
+const check=(ok,s)=>{if(!ok)failures.push(s);};
+async function ready(p){await next(p,3200);await settleRow(p);}
+async function scenes(w,h,touch=false){const c=await open(browser,w,h,7,{hasTouch:touch,isMobile:touch}),p=c.p;try{await ready(p);
+ const measured=await p.evaluate(()=>[...document.querySelectorAll('.h-item')].map(e=>{const p=e.querySelector('.t-cell').getBoundingClientRect(),s=e.querySelector('.sc-scene').getBoundingClientRect(),imgs=[...e.querySelectorAll('img')];return{id:e.dataset.id,pit:{x:p.x,y:p.y,w:p.width,h:p.height},scene:{x:s.x,y:s.y,w:s.width,h:s.height},sideError:Math.min(Math.abs(p.width-s.width),Math.abs(p.height-s.height)),centreX:Math.abs(p.x+p.width/2-s.x-s.width/2),centreY:Math.abs(p.y+p.height/2-s.y-s.height/2),loaded:imgs.map(im=>({width:im.naturalWidth,height:im.naturalHeight,alt:im.alt,attrs:im.hasAttribute('width')&&im.hasAttribute('height'),fade:im.hasAttribute('data-im')&&im.classList.contains('in')})),filters:[...e.querySelectorAll('.sc-scene,.sc-scene *')].filter(el=>getComputedStyle(el).filter!=='none').length};}));
+ for(const r of measured){check(r.sideError<=.5&&r.centreX<=.5&&r.centreY<=.5&&r.scene.w<=r.pit.w+.5&&r.scene.h<=r.pit.h+.5,`${w} ${r.id} fit`);check(r.loaded.every(im=>im.width>0&&im.attrs&&im.fade),`${w} ${r.id} pictures`);check(!r.filters,`${w} ${r.id} filters`);check(r.loaded.filter(im=>im.alt).length===1,`${w} ${r.id} decorative alt`);}records.push({w,h,measured});
+ await p.screenshot({path:path.join(folder,`${w}x${h}-dig.png`)});
+ if(w===1416){for(let k=0;k<6&&await p.locator('.h-edge-right').evaluate(e=>!e.disabled);k++){await click(p,'.h-edge-right');await wait(p,1350);await settleRow(p);}await p.screenshot({path:path.join(folder,`${w}x${h}-last.png`)});}
+ if(touch){for(let k=0;k<3;k++){const q=await p.locator('.h-item.cur .t-cell').boundingBox();await swipe(p,350,q.y+q.height/2,60,q.y+q.height/2);await wait(p,1350);await settleRow(p);}const state=await rowState(p);check(state.trackStop===3,'phone stop 3');await p.screenshot({path:path.join(folder,`${w}x${h}-stop-3.png`)});}
+ }catch(e){errors.push(e.stack);}finally{errors.push(...c.errors);requests.push(...c.requests);await c.ctx.close();}}
+// CDP supplies the browser's transformed content quad; contain insets are measured independently.
+async function pictureQuad(p,cdp,selector){const {root}=await cdp.send('DOM.getDocument'),{nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector}),{quads}=await cdp.send('DOM.getContentQuads',{nodeId});if(!quads?.length)throw Error('Missing content quad '+selector);const q=quads[0],info=await p.locator(selector).evaluate(im=>{const cs=getComputedStyle(im);return{w:parseFloat(cs.width),h:parseFloat(cs.height),nw:im.naturalWidth,nh:im.naturalHeight,contain:cs.objectFit==='contain'};});const scale=info.contain?Math.min(info.w/info.nw,info.h/info.nh):null,fw=scale?info.nw*scale/info.w:1,fh=scale?info.nh*scale/info.h:1;
+ return [[(1-fw)/2,(1-fh)/2],[(1+fw)/2,(1-fh)/2],[(1+fw)/2,(1+fh)/2],[(1-fw)/2,(1+fh)/2]].map(([x,y])=>({x:q[0]+(q[2]-q[0])*x+(q[6]-q[0])*y,y:q[1]+(q[3]-q[1])*x+(q[7]-q[1])*y}));}
+const cornerError=(a,b)=>Math.max(...a.map((p,i)=>Math.hypot(p.x-b[i].x,p.y-b[i].y)));
+async function installObserver(p){await p.evaluate(()=>{window.flightTrace=[];const root=document.querySelector('#case-studies');new MutationObserver(changes=>{for(const m of changes)for(const [event,nodes]of [['added',m.addedNodes],['removed',m.removedNodes]])for(const e of nodes){if(e.nodeType!==1||!e.classList.contains('cover-flight'))continue;const t=new DOMMatrix(e.style.transform),w=parseFloat(e.style.width),h=parseFloat(e.style.height),r=root.getBoundingClientRect(),corners=[[0,0],[w,0],[w,h],[0,h]].map(([x,y])=>({x:r.left+t.a*x+t.c*y+t.e,y:r.top+t.b*x+t.d*y+t.f}));window.flightTrace.push({event,time:performance.now(),corners,angle:Math.atan2(t.b,t.a)*180/Math.PI,parent:event==='added'?e.parentElement.id:null,sceneVisible:[...document.querySelectorAll('.h-item [data-scene-cover]')].every(im=>im.style.visibility!=='hidden')});}}).observe(root,{childList:true});});}
+async function capture(p,id,direction,action){
+ const cdp=await p.context().newCDPSession(p),raw=[],acks=[];let start;
+ cdp.on('Page.screencastFrame',frame=>{
+  acks.push(cdp.send('Page.screencastFrameAck',{sessionId:frame.sessionId}).catch(()=>{}));
+  const file=`${id}-${direction}-cast-${String(raw.length).padStart(3,'0')}.jpg`;
+  fs.writeFileSync(path.join(folder,file),Buffer.from(frame.data,'base64'));
+  raw.push({file,epoch:frame.metadata.timestamp*1000});
+ });
+ await cdp.send('Page.startScreencast',{format:'jpeg',quality:95,maxWidth:1416,maxHeight:900,everyNthFrame:1});
+ await wait(p,100);const prior=await p.evaluate(()=>window.flightTrace.filter(e=>e.event==='added').length);await action();
+ await p.waitForFunction(n=>window.flightTrace.filter(e=>e.event==='added').length>n,prior);
+ start=await p.evaluate(()=>performance.timeOrigin+window.flightTrace.filter(e=>e.event==='added').at(-1).time);await wait(p,950);
+ await cdp.send('Page.stopScreencast');cdp.removeAllListeners('Page.screencastFrame');await Promise.all(acks);await cdp.detach();
+ const frames=raw.map(r=>({...r,time:r.epoch-start}));
+ return Array.from({length:14},(_,i)=>{const target=i*60;if(!i)return {...frames[0],target,phase:'before input',delta:null};const best=frames.reduce((a,b)=>Math.abs(a.time-target)<Math.abs(b.time-target)?a:b);return {...best,target,delta:best.time-target};});
+}
+async function flight(id){const c=await open(browser,1416,900),p=c.p,cdp=await c.ctx.newCDPSession(p);try{await ready(p);await p.mouse.move(2,2);const selector=`.h-item[data-id="${id}"] [data-scene-cover]`;const target=await p.locator(selector).boundingBox();await p.mouse.move(target.x+target.width/2,target.y+target.height/2);await wait(p,850);const before=await pictureQuad(p,cdp,selector);await installObserver(p);
+ const out=await capture(p,id,'out',()=>click(p,`.h-item[data-id="${id}"] .t-cell`));const traceOut=await p.evaluate(()=>window.flightTrace);check(traceOut.length===2,id+' outgoing flight exists');const first=traceOut.find(e=>e.event==='added'),outError=first?cornerError(before,first.corners):null;check(outError!==null&&outError<=1,id+' departure corners '+outError);check(first?.parent==='case-studies',id+' unclipped copy');
+ const home=await capture(p,id,'home',()=>click(p,'.a-case:not([hidden]) .a-back'));await settleRow(p);const trace=await p.evaluate(()=>window.flightTrace),after=await pictureQuad(p,cdp,selector),last=trace.filter(e=>e.event==='removed').at(-1),homeError=last?cornerError(after,last.corners):null;check(trace.length===4,id+' home flight exists');check(homeError!==null&&homeError<=1,id+' home corners '+homeError);check(last?.sceneVisible,id+' same-frame visibility restore');check(await p.locator('.cover-flight').count()===0,id+' copy removed');flights.push({id,before,after,trace,outError,homeError,out,home});
+ }catch(e){errors.push(id+' '+e.stack);}finally{await cdp.detach();errors.push(...c.errors);requests.push(...c.requests);await c.ctx.close();}}
+try{
+ if(!process.env.GROUP||process.env.GROUP==='scenes')for(const[w,h,t]of [[1416,900,false],[1366,650,false],[412,730,true]])await scenes(w,h,t);
+ if(!process.env.GROUP||process.env.GROUP==='flight')for(const id of ['spadina','buildings'])await flight(id);
+ if(!process.env.GROUP||process.env.GROUP==='demo'){const c=await open(browser,1416,900),p=c.p;try{await c.ctx.unroute('**/*');await c.ctx.route('**/*',r=>r.request().url().startsWith('file://'+path.resolve('design/case-studies')+'/')||r.request().url().startsWith('data:')?r.continue():r.abort());await p.goto('file://'+path.resolve('design/case-studies/scenes/demo.html'));await wait(p,500);const s=await p.locator('img').evaluateAll(es=>({pictures:es.length,loaded:es.filter(e=>e.naturalWidth>0).length}));records.push({demo:s});check(s.loaded===s.pictures,'demo pictures');}finally{errors.push(...c.errors);await c.ctx.close();}}
+}finally{await browser.close();}
+write(process.env.REPORT||'scenes-check.json',{records,flights,failures,errors,requests,browserClosed:true});console.log(`${records.length} geometry/demo checks; ${flights.length} flights; ${failures.length} flags; ${errors.length} errors`);if(failures.length||errors.length)process.exitCode=1;

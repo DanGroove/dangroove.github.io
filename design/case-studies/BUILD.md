@@ -661,3 +661,71 @@ Look at the line strip first: [shots-2c/quick-1416-edge-strip.png](/tmp/claude-0
 Bar placement update: moved the track centre to exactly 28 px below the case-study buttons; its 28 px hit box stays below the buttons, paints above the fade, and hides whenever clearance to the stepper would be under 24 px. Changed src/30-dig.js, css/h.css and tools/bar-below.mjs; repacked both pages (214652 / 214477 bytes).
 Quick check: 13 observations across the seven requested windows, 0 flags/errors; centre offset 28 px throughout, visible-hit-box clearance 29.516 to 167.578 px. At 1440x780 and 1366x650 the bar was hidden at the first dig stop and visible after Keep digging (31.812 / 31.828 px clearance); desktop thumb drag and track press ended at camera stops 1 and 2.
 Checks: 2 changed scripts had 0 syntax errors; packed check had 0 errors. Three requested screenshots are in RUN/out/shots-2c/bar-below-*.png; sampled track pixels matched the full-strength token exactly in all three. Raw numbers: [2c-bar-below.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2c-bar-below.json). No matrices, regressions or reduced-motion repeats; browser closed.
+
+## Part 2d - scenes in the row
+
+Seven scene records now live beside their covers in data.js. The row uses the handed-off flyer, phone, laptop, TV, monitor, report and business-card drawings. Their material aliases moved into DATA.tokens; the contact shadow is a radial gradient, with no CSS filter. Scenes retain their own inner margin, grow from the chest and lift the object by 2 percent on hover while the contact shadow stays still. Buried entries still use Piece to come. No case-study copy or layout was changed.
+
+### Files and data
+
+| Files changed | Change |
+| --- | --- |
+| data.js | Each case gains scene: { kind, pics }; six material tokens. The first pic remains cover. |
+| scenes/scenes.js; scenes/scenes.css | Image dimensions/load attributes, main-picture hook, moved aliases and radial contact shadow. Demo API remains usable. |
+| css/h.css; src/30-dig.js | Height/width scene fit, hover lift and a separate cover copy above the page, with contain insets and rotation. |
+| tools/pack.mjs; tools/check.mjs; tools/import-data.mjs | Pack both scene files/media keys; validate first pic against cover; retain scene choices on a later content import. |
+| tools/quick-2c.mjs | Find the scrollbar in its current root overlay, outside the scroller. |
+| tools/scenes-check.mjs; tools/scenes-perf.mjs | Requested scene, demo, flight and single-edge-move checks. |
+| BUILD.md; ignored dist/ outputs | This record, both packed pages and the private before-2d.html comparison snapshot. |
+
+Edit a case's scene.kind or scene.pics to change its scene. A later design-data import retains an existing scene unless the incoming record supplies one, and updates its first pic to the incoming cover. The second flyer/card pic stays in that same data field. Both packed pages include the module; the standalone demo reads the same tokens.
+
+### Quick-check numbers
+
+| Check | Number |
+| --- | --- |
+| Node syntax checks | 54, including demo and both packed inline scripts; 0 errors |
+| Static packed check | 0 errors; 0 colour literals outside data; 0 forbidden-word hits; 67 media files |
+| Scene/pit geometry | 21 scene measurements at three sizes; maximum fit error 0.0156 px, centre error 0.0078 px |
+| Row pictures | 9/9 loaded with dimensions/data-im at each size; 27 loaded-picture observations |
+| Standalone demo | 18/18 images loaded; 0 browser errors |
+| Seven-chest row audit | 11 sizes, 97 stops; 0 completed-fit flags, 0 errors, 0 stop/label/scroll/track coordinate changes |
+| quick-2c.mjs | 12 observations, 854 frames; 0 flags/errors |
+
+| Window | Pit width x height px | Scene width x height px | Loaded row pictures |
+| --- | --- | --- | --- |
+| 1416x900 | 310 x 186 | 297.5938 x 185.9844 | 9/9 |
+| 1366x650 | 297.5 x 130 | 208 x 130 | 9/9 |
+| 412x730 | 332 x 174.7344 | 279.5625 x 174.7188 | 9/9 |
+
+The first fit probe only compared equality/centring and missed a scene width override. The final CSS gives the fitted width higher specificity, and the probe also requires both scene dimensions to stay inside the pit. The final figures above include that correction.
+
+### Cover flights and frame times
+
+The copy flies above the page for 760 ms with QUART, outside every device/scene clipping box. Its picture plane accounts for contain letterboxes and the object's turn. Both endpoint images are hidden during flight; their visibility is restored before the copy is removed, in the same callback. Reduced motion retains the no-flight branch.
+
+| Case | Departure corner error px | Return corner error px | Angles: row / case / row |
+| --- | --- | --- | --- |
+| spadina | 0.0008 | 0.0007 | -3 / 0 / -3 degrees |
+| buildings | 0.0008 | 0.0004 | 0 / 0 / 0 degrees |
+
+Corner distances compare browser content quads with the copy's initial/final matrices, including rotation; they are geometric measurements, not JPEG pixel comparisons. All four copies were above the page, and both return removals recorded the scene picture visible in that same callback. Each strip includes a before-input reference, then the nearest compositor frames to 60 ms targets through 780 ms. Exact 60 ms capture was not obtained: maximum target deviation was 22.2229 ms. Actual times are labelled. The initial full-page screenshot recorder was too slow; those diagnostics remain in RUN/out/.
+
+| Same edge-arrow move at 1416x900 | Frames | Median interval ms | 95th percentile ms | Maximum ms | Intervals over 25 ms |
+| --- | --- | --- | --- | --- | --- |
+| Part 2c saved page | 78 | 16.7 | 33.3 | 49.9 | 6 |
+| Scenes page | 84 | 16.7 | 16.7 | 33.3 | 1 |
+
+This compares one move per version, in sequence with the same viewport/browser settings; it does not establish a general performance result.
+
+### Reproduce and review
+
+Pack: `node design/case-studies/tools/pack.mjs --media "$RUN/ref2/media"`. Outputs: case-studies.html 228769 bytes; preview-body.html 228594 bytes, review mode on. Media remains 57 pictures and 10 clips (60833727 bytes), loaded by relative paths; the font remains inline.
+
+The section 4 runs used PHASE=2d: scenes-check.mjs with GROUP=scenes, flight or demo; scenes-perf.mjs with the saved before-2d.html and the new page; matrix.mjs with COUNTS=7; and quick-2c.mjs. No other chest counts, regress runs, 21-size case audit or reduced-motion repeats were run. All browser contexts/processes were closed; no server was started.
+
+Five row pictures: [shots-2d/1416x900-dig.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2d/1416x900-dig.png), [shots-2d/1416x900-last.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2d/1416x900-last.png), [shots-2d/1366x650-dig.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2d/1366x650-dig.png), [shots-2d/412x730-dig.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2d/412x730-dig.png), [shots-2d/412x730-stop-3.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2d/412x730-stop-3.png).
+
+Flight strips: [shots-2d/flight-spadina.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2d/flight-spadina.png), [shots-2d/flight-buildings.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2d/flight-buildings.png).
+
+Raw numbers: [2d-summary.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-summary.json), [2d-scenes-geometry-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-scenes-geometry-final.json), [2d-scenes-flights-review.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-scenes-flights-review.json), [2d-row-comparison.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-row-comparison.json), [2d-quick.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-quick.json), [2d-perf-before-controlled.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-perf-before-controlled.json), [2d-perf-after-controlled.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-perf-after-controlled.json), [2d-syntax-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-syntax-final.json), [2d-static-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-static-final.json).

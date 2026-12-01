@@ -1,12 +1,5 @@
-/* Scene material aliases, derived from data.js tokens. Move these into data.js
-   when the scenes are integrated. No image assets are used for the materials. */
+/* Scene materials are tokens in data.js. */
 .sc-scene {
-  --sc-graphite: color-mix(in srgb, var(--ink) 78%, var(--mid));
-  --sc-edge: var(--mid);
-  --sc-sheet: var(--paper);
-  --sc-page-edge: var(--tone-14);
-  --sc-cast: var(--tone-18);
-  --sc-contact: var(--tone-8);
   --sc-margin: 7.5cqw;
   --sc-shadow-width: 70cqw;
   position: relative;
@@ -27,19 +20,19 @@
   position: absolute;
   z-index: -1;
   left: 50%;
-  bottom: calc(var(--sc-margin) - 1.1cqw);
-  width: var(--sc-shadow-width);
-  height: 2.2cqw;
+  bottom: calc(var(--sc-margin) - 3cqw);
+  width: calc(var(--sc-shadow-width) + 6cqw);
+  height: 6cqw;
   transform: translateX(-48%);
   border-radius: 50%;
-  background: var(--sc-contact);
-  filter: blur(1.5cqw);
+  background: radial-gradient(ellipse, var(--sc-contact), var(--sc-cast) 25%, var(--tone-10) 70%);
 }
 .sc-object {
   position: absolute;
   left: 50%;
   bottom: var(--sc-margin);
-  transform: translateX(-50%);
+  transform: translateX(-50%) scale(var(--sc-lift, 1));
+  transition: transform .75s var(--ease);
 }
 .sc-frame {
   background: linear-gradient(135deg, var(--sc-graphite), var(--ink));
