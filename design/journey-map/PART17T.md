@@ -118,3 +118,34 @@ Append `## Part 17t` to PART17-LAG.md in the style of 17s-c, in plain ASCII punc
 tried and left out, the numbers before and after (tiles, largest windows, windows over 80 and 120, raster ms, layers,
 the band per drawing), and each bar's result. Leave tables, crops and probe outputs in S/codex/r17t/. Your final message:
 what you changed (files and functions), the before and after tables, each bar's result, and anything you could not do.
+
+## Addendum after Claude's review (2026-12-01)
+
+Keep Codex's D build as it stands in the working tree, with Claude's one-line fix: main.mjs now imports TRIP_EL from
+trip.mjs. Without it the module-form pages (index.html, joined.html) stopped on every frame at rest with "TRIP_EL is not
+defined"; the packed pages read it from the shared scope, and their bytes do not change with the fix.
+
+1. **Paint order.** D puts map-words and the seven name svgs after svg#map-live, and the idle-layer builder (main.mjs)
+   later puts live-piece-0 (the dotted trail) directly after map-live, so on a normal visit the order is map-live,
+   live-piece-0, map-words, name-6 ... name-0: the names and their halos now paint over the trail. In 17s-c every word in
+   cam-live paints under the trail. It shows at rest wherever a name's halo touches the trail: in explore after a resize to
+   1500 x 900 and back, Lennard's halo cuts a notch into the trail (resize-back-2000: 20 pixels over 3, max 189; Claude's
+   S/review17t/ex1). With the new svgs inserted before map-live instead (`live.before(svg)` in tripLiveBuild), Claude
+   measured every scene below pixel-identical to 17s-c at rest: the resize, drags, plain wheel zooms, a deep zoom with a
+   pan, a zoom onto each of the six stops (tier-2 words shown), cards, the glide, the X, the compass and finds
+   (S/review17t/ex2 to ex4, made from a patched copy of n17td-g.html). Make that change in the source, with a comment that
+   says why. Tier 2 stays in map-live, so it now paints over the names; no rest picture showed an overlap.
+2. **Measure the build again** (the order can change which layers Chrome groups): the full primary matrix (17s-c, yours,
+   17s-c, yours) for the pinches and the glide to Mohawk, which D did only once, with the band records and the layer peak;
+   the words bar; interact2's SCEN=opening,explore,back and Claude's SCEN=drag,wheel,deep,resize,stops
+   (S/review17t/interact17t.cjs, copy it), all at 1920 x 950 at 2; the lifecycle crossings; tests26; the budgets. st60
+   need not run again if the change touches only code that runs with L active: show that with a source check.
+3. If time remains: the opening, Set out and Back from Laurier at 240 Hz, one pair each; and a device-pixel-ratio
+   crossing (2 to 1 to 2 on a desktop) in the lifecycle check. Claude's CDP override (Emulation.setDeviceMetricsOverride)
+   left devicePixelRatio at 2 in a context made with deviceScaleFactor 2: make the context without it.
+
+Claude also measured, for the report (1920 x 950 at 2, HZ=240, one run each): the hand-off from the top to the map, where
+L is built, 17s-c 14,391 tiles / peak 175 / 46 over 80 / 31 over 120, D 14,412 / 176 / 47 / 31 (the order change:
+14,412 / 175 / 47 / 31); five mouse drags in explore, 17s-c 5,124 / 55 / 0 / 0, the order change 5,153 / 51 / 0 / 0.
+
+The bars are the brief's. Report as "### Part 17t, after review" under Part 17t in PART17-LAG.md.
