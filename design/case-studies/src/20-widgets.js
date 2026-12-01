@@ -272,9 +272,9 @@ function wLong(L) {
         <div class="w-long-rail" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${esc(UI.movePage)}"><i></i></div></div></div>
     <div class="w-long-bar"><button type="button" class="pill ghost sm w-long-go"><span>${esc(UI.scrollPage)}</span>${ARR}</button><span class="w-note w-long-pos"></span></div></div>`);
   const view = $('.w-long-view', root), imgs = $$('.w-long-img', root), rail = $('.w-long-rail', root), thumb = rail.firstElementChild, tabs = $$('[role="tab"]', root), goBtn = $('.w-long-go', root), goT = goBtn.firstElementChild, pos = $('.w-long-pos', root);
-  let k = 0, y = 0, max = 0, vh = 0, th = 0, run = null, hinted = false;
+  let k = 0, y = 0, max = 0, vh = 0, th = 0, run = null, hinting = false, hinted = false;
   const dpr = () => window.devicePixelRatio || 1;
-  const label = () => { goT.textContent = run ? UI.stopPage : max > 0 && y >= max - 1 ? UI.backTop : UI.scrollPage; goBtn.dataset.s = run ? 'run' : max > 0 && y >= max - 1 ? 'end' : 'idle'; };
+  const label = () => { goT.textContent = run && !hinting ? UI.stopPage : max > 0 && y >= max - 1 ? UI.backTop : UI.scrollPage; goBtn.dataset.s = run && !hinting ? 'run' : max > 0 && y >= max - 1 ? 'end' : 'idle'; };
   const set = v => {
     y = clamp(v, 0, max); const f = max ? y / max : 0;
     imgs[k].style.transform = `translate3d(0,${-Math.round(y * dpr()) / dpr()}px,0)`;
@@ -282,7 +282,7 @@ function wLong(L) {
     rail.setAttribute('aria-valuenow', Math.round(f * 100)); pos.textContent = `${P[k].name}${UI.pageSeparator}${Math.round(f * 100)}${UI.percent}`;
   };
   const measure = () => { const f = max ? y / max : 0; vh = view.clientHeight; const ih = view.clientWidth / (P[k].w / P[k].h); max = Math.max(0, ih - vh); th = Math.max(28, vh * Math.min(1, vh / ih)); thumb.style.height = th + 'px'; rail.hidden = max <= 0; set(f * max); label(); };
-  const halt = () => { if (run) { run.stop(); run = null; label(); } };
+  const halt = () => { if (run) { run.stop(); run = null; } hinting = false; label(); };
   // (a move that is over at once, as with reduced motion, has ended before its handle comes back: it must not be kept as running)
   const glide = (to, ms, ease) => { halt(); const from = y; let over = false; const h = tween(ms, t => set(lerp(from, to, t)), () => { over = true; run = null; label(); }, ease); if (!over) run = h; label(); };
   const show = i => {
@@ -293,7 +293,7 @@ function wLong(L) {
   };
   tabs.forEach((t, i) => { t.addEventListener('click', () => show(i)); t.addEventListener('keydown', e => { const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1; if (to < 0 || to >= P.length) return; e.preventDefault(); e.stopPropagation(); show(to); tabs[to].focus({ preventScroll: true }); }); });
   // The button rolls the page to its end at a reading pace. With reduced motion it goes one screen at a press instead.
-  goBtn.addEventListener('click', () => { hinted = true; if (run) return halt(); if (y >= max - 1) return glide(0, 1100); if (RM) { set(y + vh * .85); return label(); } glide(max, (max - y) / clamp(vh * .3, 70, 190) * 1000, t => t); });
+  goBtn.addEventListener('click', () => { hinted = true; if (run && !hinting) return halt(); halt(); if (y >= max - 1) return glide(0, 1100); if (RM) { set(y + vh * .85); return label(); } glide(max, (max - y) / clamp(vh * .3, 70, 190) * 1000, t => t); });
   // the scroll bar: drag the thumb, or press the track
   let dr = null;
   rail.addEventListener('pointerdown', e => { if (e.button) return; halt(); hinted = true; const r = rail.getBoundingClientRect(), t = thumb.getBoundingClientRect(); let off = e.clientY - t.top; if (off < 0 || off > t.height) { off = t.height / 2; set((e.clientY - r.top - off) / (vh - th) * max); } dr = { id: e.pointerId, off, top: r.top }; rail.setPointerCapture(e.pointerId); rail.classList.add('drag'); e.preventDefault(); });
@@ -308,7 +308,7 @@ function wLong(L) {
   const let_go = e => { if (!pg || e.pointerId !== pg.id) return; pg = null; view.classList.remove('drag'); label(); };
   view.addEventListener('pointerup', let_go); view.addEventListener('pointercancel', let_go);
   new ResizeObserver(measure).observe(view);
-  root.hint = () => { if (hinted || RM || max <= 0) return; hinted = true; const d0 = Math.min(max, vh * .3), K = [[0, 0], [.5, d0], [1, 0]]; run = tween(2200, t => { let i = 1; while (K[i][0] < t) i++; const [t0, v0] = K[i - 1], [t1, v1] = K[i]; set(lerp(v0, v1, easeIO((t - t0) / (t1 - t0)))); }, () => { run = null; label(); }, t => t); };
+  root.hint = () => { if (hinted || RM || max <= 0) return; hinted = true; hinting = true; const d0 = Math.min(max, vh * .3), K = [[0, 0], [.5, d0], [1, 0]]; run = tween(2200, t => { let i = 1; while (K[i][0] < t) i++; const [t0, v0] = K[i - 1], [t1, v1] = K[i]; set(lerp(v0, v1, easeIO((t - t0) / (t1 - t0)))); }, () => { run = null; hinting = false; label(); }, t => t); };
   root.play = () => { hinted = true; if (max > 0) glide(Math.min(max, vh * 1.6), 3400); };
   root.rest = () => { halt(); if (k) show(0); else set(0); label(); };
   root.stop = halt;

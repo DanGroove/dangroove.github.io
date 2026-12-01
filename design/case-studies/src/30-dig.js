@@ -49,9 +49,9 @@ function makeDig() {
         <svg class="h-walk" aria-hidden="true"><line x1="100%" y1="2" x2="0" y2="2"/></svg><p class="a-xlab"><b>${esc(UI.xTitle)}</b><span>${esc(UI.xLine)}</span></p><svg class="a-x" viewBox="-22 -22 44 44" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/></svg>
         ${bury('roots','left:33%;top:0') + bury('roots','left:89%;top:0;transform:scaleX(-1)')}
         <div class="h-path" aria-hidden="true"><svg class="h-spine"><line x1="2" y1="22" x2="2" y2="100%"/></svg><svg class="h-trail"><line x1="2" y1="2" x2="100%" y2="2"/></svg><i class="h-ring"></i><i class="h-dugv"></i><i class="h-dugh"></i><div class="h-star"><div><svg viewBox="-14 -14 28 28"><path d="${starD(0,0,12)}"/></svg></div></div></div>${row}
-      </div><button type="button" class="h-edge h-edge-left" tabindex="-1" aria-hidden="true">${ARRB}</button><button type="button" class="h-edge h-edge-right" tabindex="-1" aria-hidden="true">${ARR}</button></div><div class="a-bed"><div class="a-bed-in">${bed}</div></div></section></div>`);
+      </div><button type="button" class="h-edge h-edge-left" tabindex="-1" aria-hidden="true">${ARRB}</button><button type="button" class="h-edge h-edge-right" tabindex="-1" aria-hidden="true">${ARR}</button><div class="h-rail" aria-hidden="true"><div class="h-rail-track"><i></i></div></div></div><div class="a-bed"><div class="a-bed-in">${bed}</div></div></section></div>`);
     const v = { el, top:0, dig:$('.h-dig',el), cam:$('.h-cam',el), ground:$('.a-ground',el), spineEl:$('.h-spine',el), trailEl:$('.h-trail',el), row:$('.h-items',el),
-      edges:$$('.h-edge',el), gesture:false, items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
+      edges:$$('.h-edge',el), rail:$('.h-rail',el), thumb:$('.h-rail-track i',el), gesture:false, frame:0, barRun:null, items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
       k:0, hot:0, at:0, part:0, dug:false, n:1, stops:[0], first:[0], names:[], X:[], d:0, hx:94, ty:112, strip:80, digY:0, max:0, bed:true };
     keepFocus(el);
     el.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update();});},{passive:true});
@@ -77,7 +77,7 @@ function makeDig() {
     });
     let g = null, wheelAt = -Infinity, wheelStep = -Infinity, wheelPower = 0;
     v.dig.addEventListener('pointerdown', e => {
-      if(v.n<2||!v.dug||e.button||e.target.closest('.h-edge'))return;
+      if(v.n<2||!v.dug||e.button||e.target.closest('.h-edge,.h-rail'))return;
       const mouse=e.pointerType==='mouse';
       g={id:e.pointerId,x:e.clientX,y:e.clientY,on:false,mouse,k:v.k,base:v.stops[v.k],shown:v.stops[v.k]};v.gesture=true;
     });
@@ -86,7 +86,7 @@ function makeDig() {
       const dx=e.clientX-g.x,dy=e.clientY-g.y;
       if(!g.on){
         if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){
-          g.on=true;v.cam.classList.add('drag');v.el.classList.add('pulling');
+          g.on=true;beginPull(v);
           if(g.mouse)getSelection()?.removeAllRanges();
           try{v.dig.setPointerCapture(g.id);}catch(_){}
         }else if(Math.abs(dy)>14){g=null;v.gesture=false;return;}else return;
@@ -130,6 +130,7 @@ function makeDig() {
       button.addEventListener('pointerdown',e=>e.preventDefault());
       button.addEventListener('click',()=>{if(cur===v&&v.n>1&&v.dug)setK(v.k+(i?1:-1));});
     });
+    bindRail(v);
     return v;
   }
   // A card the keyboard lands on while it is off the screen is brought on: the nearest stop that shows all of it.
@@ -164,6 +165,56 @@ function makeDig() {
     if(Math.abs(j-old)>1)veil(()=>place('none'));
     else place('side',j===old?460:950);
     update();
+  }
+  // Restore incoming columns before the first moving frame; only hide outgoing ones after settling.
+  function reveal(el) {
+    if(!el.classList.contains('left-out'))return;
+    el.classList.add('opaque');el.classList.remove('left-out');void el.offsetWidth;el.classList.remove('opaque');
+  }
+  const cameraOffset=v=>-new DOMMatrixReadOnly(getComputedStyle(v.cam).transform).m41;
+  const railLeft=(v,offset)=>(v.room-v.thumb.getBoundingClientRect().width)*clamp(offset/Math.max(1,v.stops[v.n-1]),0,1);
+  function followCamera(v) {
+    const tick=()=>{
+      v.frame=0;const offset=cameraOffset(v),target=v.stops[v.k]||0;
+      if(!v.barRun)v.thumb.style.transform=`translateX(${railLeft(v,offset)}px)`;
+      if(!v.gesture&&Math.abs(offset-target)<.01){
+        v.items.forEach((it,i)=>it.el.classList.toggle('left-out',v.n>1&&i<v.first[v.k]));
+      }else v.frame=requestAnimationFrame(tick);
+    };
+    if(v.frame)cancelAnimationFrame(v.frame);
+    // Read after style changes, before the next paint, including a pull's first frame.
+    if(RM)tick();else v.frame=requestAnimationFrame(tick);
+  }
+  function beginPull(v) {
+    if(v.barRun){v.barRun.stop();v.barRun=null;}
+    v.items.forEach(it=>reveal(it.el));v.cam.classList.add('drag');v.el.classList.add('pulling');followCamera(v);
+  }
+  function bindRail(v) {
+    const rail=v.rail;let drag=null;
+    rail.addEventListener('pointerdown',e=>{
+      if(e.button||!rail.classList.contains('on'))return;
+      e.preventDefault();e.stopPropagation();
+      const t=v.thumb.getBoundingClientRect(),r=rail.getBoundingClientRect();
+      if(e.clientX<t.left||e.clientX>t.right){setK(v.k+(e.clientX<t.left?-1:1));return;}
+      drag={id:e.pointerId,x:e.clientX,left:t.left-r.left};v.gesture=true;
+      // Freeze the world at the rendered position if a press interrupts a move.
+      const offset=cameraOffset(v);v.dig.style.setProperty('--drag',(v.stops[v.k]-offset)+'px');
+      beginPull(v);rail.classList.add('drag');getSelection()?.removeAllRanges();rail.setPointerCapture(e.pointerId);
+    });
+    rail.addEventListener('pointermove',e=>{
+      if(!drag||e.pointerId!==drag.id)return;e.preventDefault();
+      const travel=Math.max(1,v.room-v.thumb.getBoundingClientRect().width),left=clamp(drag.left+e.clientX-drag.x,0,travel);
+      const offset=v.stops[v.n-1]*left/travel;
+      v.dig.style.setProperty('--drag',(v.stops[v.k]-offset)+'px');
+    });
+    const drop=e=>{
+      if(!drag||e.pointerId!==drag.id)return;e.preventDefault();drag=null;v.gesture=false;dragEnd=performance.now();
+      const offset=cameraOffset(v),j=v.stops.reduce((best,x,i)=>Math.abs(x-offset)<Math.abs(v.stops[best]-offset)?i:best,0);
+      const ms=Math.round(420+530*Math.min(1,Math.abs(v.stops[j]-offset)/(v.stops[1]||1)));
+      void v.cam.offsetWidth;rail.classList.remove('drag');v.cam.classList.remove('drag');v.el.classList.remove('pulling');v.dig.style.setProperty('--drag','0px');
+      setK(j,{glide:true,force:true,ms});
+    };
+    rail.addEventListener('pointerup',drop);rail.addEventListener('pointercancel',drop);
   }
   // The trench, before anything is measured. Columns under 230 px wide cannot be read, so the row turns into a track of cards.
   // And the pictures give way before the buttons do: no taller than leaves the row clear of the stepper, as long as a picture keeps 96 px
@@ -204,6 +255,9 @@ function makeDig() {
     v.items.forEach(it => { const c = it.chest.getBoundingClientRect(), f = it.fit.getBoundingClientRect(), p = it.fit.firstElementChild; it.fit.style.setProperty('--fx', (mid(c) - f.left - p.offsetLeft - p.offsetWidth / 2).toFixed(1) + 'px'); it.fit.style.setProperty('--fy', (c.top + c.height / 2 - f.top - p.offsetTop - p.offsetHeight / 2).toFixed(1) + 'px'); });
     const cell=v.row.querySelector('.t-cell').getBoundingClientRect(),dig=v.dig.getBoundingClientRect();
     v.dig.style.setProperty('--edge-y',(cell.top+cell.height/2-dig.top).toFixed(2)+'px');
+    const words=v.row.querySelector('.lede').getBoundingClientRect();
+    v.room=room;v.total=end;v.rail.style.top=(cell.bottom-dig.top)+'px';v.rail.style.height=(words.top-cell.bottom)+'px';
+    v.thumb.style.width=Math.max(32,room*room/end)+'px';
     place('none');
   }
   // Put the camera and the star where the state says. mode: how the star gets there.
@@ -212,7 +266,7 @@ function makeDig() {
     const v = idx, st = v.dig.style, jump = mode === 'none';
     if (jump) v.el.classList.add('jump');
     const at = v.first[v.k], hot = v.hot;
-    v.items.forEach((it,i)=>{it.el.classList.toggle('cur',i===hot);it.el.classList.toggle('left-out',v.n>1&&i<at);});
+    v.items.forEach((it,i)=>{it.el.classList.toggle('cur',i===hot);if(jump)it.el.classList.toggle('left-out',v.n>1&&i<at);else if(i>=at)reveal(it.el);});
     let x = 0, y = 36;
     if (v.dug) { y = v.ty; x = v.X[hot] + PAST; }
     st.setProperty('--tx', (mode === 'down' ? 380 : ms) + 'ms'); st.setProperty('--tv', '300ms');
@@ -220,9 +274,10 @@ function makeDig() {
     st.setProperty('--camx', -(v.stops[v.k] || 0) + 'px');
     st.setProperty('--px', x.toFixed(1) + 'px'); st.setProperty('--qh', Math.max(0, (x - 5) / 100).toFixed(4)); st.setProperty('--py', y + 'px'); st.setProperty('--qv', (v.dug ? 1 : 36 / (v.ty - 4)).toFixed(4));
     if (jump) { void v.el.offsetWidth; v.el.classList.remove('jump'); }
+    followCamera(v);
   }
   // A far move goes through a short fade, so nothing has to fly across the screen.
-  function veil(fn) { const c = idx.cam; if (RM) { fn(); return; } c.classList.add('veil'); setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('veil'))); }, 190); }
+  function veil(fn) { const v=idx,c=v.cam; if (RM) { fn(); return; } c.classList.add('veil'); setTimeout(() => { const from=railLeft(v,cameraOffset(v));fn();if(v.barRun)v.barRun.stop();const to=railLeft(v,v.stops[v.k]);v.barRun=tween(300,t=>{v.thumb.style.transform=`translateX(${lerp(from,to,t)}px)`;},()=>{v.barRun=null;followCamera(v);}); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('veil'))); }, 190); }
   // Swiping changes the camera one stop, retaining the current chest when possible.
   function setK(j,{glide=false,force=false,ms=950}={}) {
     const v=idx;j=clamp(j,0,v.n-1);if(j===v.k&&!force)return;
@@ -357,6 +412,8 @@ function makeDig() {
   const measure = v => v === idx ? hMeasure() : cMeasure(v);
   function updateEdges(){
     if(!idx)return;const v=idx,st=v.el.scrollTop,show=cur===v&&v.n>1&&v.dug&&st>=v.digY-8&&!atBed(v,st)&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+    const rowShow=cur===v&&v.n>1&&v.dug&&st>=v.digY-8&&!atBed(v,st);
+    v.rail.classList.toggle('on',rowShow);
     v.edges.forEach((button,i)=>{const on=show&&(i?v.k<v.n-1:v.k>0);button.classList.toggle('on',on);button.disabled=!on;});
   }
   function update() { if (cur) cur === idx ? hUpdate() : cUpdate(); updateEdges(); }

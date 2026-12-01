@@ -51,6 +51,6 @@ export async function settleRow(p) {
    const star=ix.querySelector('.h-star svg').getBoundingClientRect(),chest=current.querySelector('.a-chest').getBoundingClientRect(),line=ix.querySelector('.h-dugh').getBoundingClientRect(),trail=ix.querySelector('.h-trail').getBoundingClientRect();
    const x=star.left+star.width/2,y=star.top+star.height/2;
    const cam=ix.querySelector('.h-cam'),target=parseFloat(ix.querySelector('.h-dig').style.getPropertyValue('--camx'))||0,matrix=new DOMMatrixReadOnly(getComputedStyle(cam).transform);
-   return Math.abs(x-chest.left-chest.width/2-48)<.1&&Math.abs(line.right-x)<.1&&Math.abs(y-trail.top-2)<.1&&Math.abs(matrix.m41-target)<.1&&parseFloat(getComputedStyle(cam).opacity)>.999&&[...ix.querySelectorAll('.h-item')].every(e=>Math.abs(parseFloat(getComputedStyle(e).opacity)-(e.classList.contains('left-out')?0:1))<.001);
+   return Math.abs(x-chest.left-chest.width/2-48)<.1&&Math.abs(line.right-x)<.1&&Math.abs(y-trail.top-2)<.1&&Math.abs(matrix.m41-target)<.1&&parseFloat(getComputedStyle(cam).opacity)>.999&&[...ix.querySelectorAll('.h-item')].every((e,i,items)=>e.classList.contains('left-out')===(ix.classList.contains('track')&&e.offsetLeft-items[0].offsetLeft< -target-1)&&Math.abs(parseFloat(getComputedStyle(e).opacity)-(e.classList.contains('left-out')?0:1))<.001);
  },null,{timeout:4000});
 }

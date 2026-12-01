@@ -19,7 +19,7 @@ export async function probe(p,id){return p.evaluate(id=>{
 const browser=await chromium.launch(),records=[],errors=[],requests=[];
 const jobs=sizes.flatMap(([w,h])=>DATA.CASES.map(c=>({w,h,c}))),selected=process.env.SIZES?jobs.filter(j=>process.env.SIZES.split(',').includes(j.w+'x'+j.h)):jobs;let at=0;
 try{
- async function worker(){while(at<selected.length){const{w,h,c}=selected[at++],ctx=await open(browser,w,h),p=ctx.p;try{
+ async function worker(){while(at<selected.length){const{w,h,c}=selected[at++];if(process.env.CASES&&!process.env.CASES.split(',').includes(c.id))continue;const ctx=await open(browser,w,h),p=ctx.p;try{
   await p.goto(URL+query(7)+'#'+c.id);await wait(p,600);
   const stages=['final',...c.layers.map(l=>l.id),'bedrock'];
   for(let i=0;i<stages.length;i++){
@@ -28,7 +28,7 @@ try{
   }
   console.log(`${c.id} ${w}x${h}: ${stages.length} stops`);write('case-audit-partial.json',{records,errors,requests});
  }catch(e){errors.push(c.id+' '+w+'x'+h+' '+e.stack);}finally{errors.push(...ctx.errors);requests.push(...ctx.requests);await ctx.ctx.close();}}}
- const done=await Promise.allSettled(Array.from({length:8},()=>worker()));for(const r of done)if(r.status==='rejected')errors.push(r.reason.stack);
+ const done=await Promise.allSettled(Array.from({length:Number(process.env.WORKERS||8)},()=>worker()));for(const r of done)if(r.status==='rejected')errors.push(r.reason.stack);
 }finally{await browser.close();}
 write(process.env.REPORT||'case-audit.json',{records,errors,requests});
 write('case-audit.txt',records.map(r=>`${r.id} | ${r.w}x${r.h} | ${r.stop} ${r.stage} | ${r.label} | scroll ${r.scroll} | txt ${r.txt?.t.toFixed(2)}..${r.txt?.b.toFixed(2)} | pit ${r.pit?.t.toFixed(2)}..${r.pit?.b.toFixed(2)} | ${r.flags.join('; ')}`).join('\n')+'\n');

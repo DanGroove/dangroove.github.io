@@ -34,6 +34,9 @@ const DATA = {
   },
   "tokens": {
     "ink": "#151314",
+    "row-rail": "#4A4541",
+    "row-thumb": "#9A948D",
+    "row-thumb-active": "#C9C4BD",
     "paper": "#F7F6F3",
     "red": "#F0484F",
     "line": "#2E2B29",

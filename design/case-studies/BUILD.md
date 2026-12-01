@@ -606,3 +606,54 @@ Part 2 carry-forwards: its zero-failed-request requirement was unmet by 50 cance
 Part 2b remaining numbered observations are the fractional-scale SVG-edge pixel differences and the two native-pan trace variations above. The direct input assertions, row-fit checks and script/static checks have 0 flags. A person still reviews the build.
 
 The updated hand-off section 10 is respected: all 67 private review media files are byte-identical to RUN/ref2/media/, with their metadata intact. No public site/media files were written. No git, install, network fetch, deletion or other agent was used. All test contexts, local servers and browser processes were closed; the final process scan is [2b-processes.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-processes.json).
+
+## Part 2c - shortened finish
+
+The final scope follows Dan's request for a quick check. The earlier long runs were stopped; their partial artifacts remain in RUN/out/ and are not used as completion evidence here.
+
+The scrollbar stands outside the moving camera, across the content box and centred in the existing picture-to-words gap. It follows the rendered camera each frame, clamps at the ends, accepts immediate thumb drags and one-stop track presses, and settles on the nearest stop without a veil. It keeps the swipe star policy. Touch has a 28 px hit area kept below the pictures. It is hidden from the Tab order and screen readers. Visibility, hover/drag tones and reduced-motion timing follow the brief. Reduced-motion camera jumps update the thumb synchronously; that corrected a stale-position observation in the earlier run.
+
+Departing columns remain opaque until the camera settles, then fade out over 0.3 s. Returning columns become opaque before movement. The long-page button distinguishes its arrival hint from a person-started roll: the first press stops the hint and starts rolling from that position; the next press stops the roll.
+
+| Files written | Contents |
+| --- | --- |
+| data.js; css/h.css | Three scrollbar colour tokens, bar/hit-area/cursor styles and column fade timing. |
+| src/30-dig.js; src/20-widgets.js | Scrollbar measurement/input/camera following, opaque moving columns and long-page hint fix. |
+| tools/quick-2c.mjs | The final two-window real-input check, frame samples and requested pictures. |
+| tools/scrollbar-input.mjs; tools/scrollbar-frames.mjs; tools/scrollbar-touch.mjs | Earlier expanded scrollbar probes, retained but not rerun in the shortened finish. |
+| tools/drive.mjs; tools/audit.mjs; tools/margin-tools.mjs | Earlier probe changes: wait for completed column hiding, bounded case-audit workers and scrollbar pixel exclusion. |
+| BUILD.md; ignored dist/ outputs | This record and the repacked private review pages/media. |
+
+Pack with `node design/case-studies/tools/pack.mjs --media "$RUN/ref2/media"`. The full document opens from dist/case-studies.html; dist/preview-body.html is the body-only review build. Run the short browser check with `PHASE=2c node design/case-studies/tools/quick-2c.mjs`.
+
+| Final quick check | Measured result |
+| --- | --- |
+| Changed scripts checked with node --check | 10; 0 syntax errors |
+| Packed-page check | 0 errors; 0 colour literals outside data; 0 forbidden-word hits; 67 media files |
+| Real-input observations / flags / browser-request errors | 12 / 0 / 0 |
+| Camera/thumb frame samples | 873; maximum position error 0.0000481 px |
+| Edge-arrow line samples at 1416x900 | 94; 0 visible-chest opacity misses |
+| Settled star offset / line-end error / height error | 48 / 0 / 0 px |
+| Long-page press 1 s after layer activation | Position 9 -> 55 px after first press; second press stopped at 55 px, unchanged 400 ms later |
+| Packed whole document / review body | 214240 / 214065 bytes |
+
+| Window / input | Track x / width / height px | Thumb width px | Clear above / below px | +100 / -100 px thumb drag settles | Track press / Next / edge camera stops |
+| --- | --- | --- | --- | --- | --- |
+| 1416x900 / mouse | 64 / 1288 / 6 | 764.484 | 7 / 7 | 1 / 0 | 1 / 1 / 2 |
+| 412x730 / touch | 16 / 380 / 6 | 62.125 | 5 / 5 | 2 / 0 | 1 / 1 / absent on touch |
+
+Maximum thumb-width formula error was 0.0093 px. Both drag directions settled at the calculated nearest stop, with no selected text, opened case or history change. The mouse thumb cursor read grab, then grabbing. The desktop Next and edge-arrow presses each moved the camera; the phone Next moved one card. The page's final quick runs requested only local page/media files and data URIs. All contexts and the browser were closed in finally blocks; no server was started for these checks.
+
+| Token / colour | Contrast against pit band (deep) | Contrast against ground (land) |
+| --- | --- | --- |
+| row-rail / #4A4541 | 2.04:1 | 1.79:1 |
+| row-thumb / #9A948D | 6.42:1 | 5.63:1 |
+| row-thumb-active / #C9C4BD | 11.12:1 | 9.75:1 |
+
+The final checks did not run row matrices, regress runs, the 21-size case audit or reduced-motion repeats, as requested. Other sizes, pointer types, resize/history paths and the full media walk are not newly verified by this short finish. Earlier part 2/2b limitations remain recorded above, including canceled MP4 requests, fractional-scale edge pixels and the extra-short-window case limitation. Draft content still awaits Dan.
+
+Raw results: [2c-quick.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2c-quick.json), [2c-quick-syntax.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2c-quick-syntax.json), [2c-quick-static.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2c-quick-static.json).
+
+Requested pictures: [shots-2c/quick-1416x900-stop-0.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2c/quick-1416x900-stop-0.png), [shots-2c/quick-1416x900-stop-1.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2c/quick-1416x900-stop-1.png), [shots-2c/quick-1416x900-thumb-hover.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2c/quick-1416x900-thumb-hover.png), [shots-2c/quick-412x730-stop-1.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2c/quick-412x730-stop-1.png).
+
+Look at the line strip first: [shots-2c/quick-1416-edge-strip.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2c/quick-1416-edge-strip.png). Its seven captures are labelled with their measured elapsed times; opacity was sampled on every rendered frame during the move.

@@ -1,0 +1,12 @@
+import {chromium,open,next,wait,label,settleRow,rowState,swipe,write,UI} from './drive.mjs';
+const browser=await chromium.launch(),records=[],failures=[],errors=[];const check=(ok,s)=>{if(!ok)failures.push(s);};
+try{for(const rm of [false,true])for(const [w,h]of [[412,730],[768,1024]]){const c=await open(browser,w,h,7,{hasTouch:true,isMobile:w<720,reducedMotion:rm?'reduce':'no-preference'}),p=c.p;
+ try{await next(p,rm?120:3200);if(await label(p)===UI.keep)await next(p,rm?100:1350);await settleRow(p);
+ const get=()=>p.evaluate(()=>{const r=e=>{const q=e.getBoundingClientRect();return{x:q.x,y:q.y,w:q.width,h:q.height,right:q.right,bottom:q.bottom};},rail=document.querySelector('.h-rail-track'),cell=document.querySelector('.h-item.cur .t-cell');return{rail:r(rail),cell:r(cell),history:history.length,hash:location.hash,hitPicture:!!document.elementFromPoint(innerWidth/2,cell.getBoundingClientRect().bottom-1)?.closest('.h-rail')};});
+ const before=await get();check(!before.hitPicture,`${w}/${rm} hitbox overlaps picture`);
+ await p.touchscreen.tap(before.rail.right-2,before.rail.y+3);await wait(p,rm?100:1350);await settleRow(p);let s=await rowState(p);check(s.trackStop===1,`${w}/${rm} track tap right`);
+ await p.touchscreen.tap(before.rail.right-2,before.rail.y+3);await p.touchscreen.tap(before.rail.right-2,before.rail.y+3);await wait(p,rm?100:1350);await settleRow(p);s=await rowState(p);check(s.trackStop===Math.min(3,w===412?6:5),`${w}/${rm} quick taps`);
+ await p.touchscreen.tap(before.rail.x+2,before.rail.y+3);await wait(p,rm?100:1350);await settleRow(p);const back=await rowState(p);check(back.trackStop===s.trackStop-1,`${w}/${rm} track tap left`);
+ const q=await get(),k=back.trackStop;await swipe(p,w-60,q.cell.bottom-3,60,q.cell.bottom-3);await wait(p,rm?100:1350);await settleRow(p);const after=await rowState(p),end=await get();check(after.trackStop===k+1,`${w}/${rm} adjacent swipe`);check(end.history===before.history&&!end.hash,`${w}/${rm} history`);check(Math.abs(after.gap-48)<=1&&Math.abs(after.lineError)<=1&&Math.abs(after.heightError)<=1,`${w}/${rm} star`);records.push({w,h,rm,before,quick:s,back,after,end});
+ }catch(e){errors.push(e.stack);}finally{errors.push(...c.errors);await c.ctx.close();}}
+}finally{await browser.close();}write('scrollbar-touch.json',{records,failures,errors});console.log(`${records.length} touch runs; ${failures.length} flags; ${errors.length} errors`);if(failures.length||errors.length)process.exitCode=1;

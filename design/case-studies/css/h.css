@@ -43,7 +43,7 @@
 /* a chest and what came out of it */
 .h-items { list-style: none; margin: 0; padding: 0; }
 .h-item .a-meta { flex-wrap: wrap; row-gap: 6px; } .h-item .a-meta .eyebrow { white-space: nowrap; }
-.h-item { position: relative; transition: opacity var(--tx, .95s) var(--io); }
+.h-item { position: relative; transition: opacity .3s; }
 .h-item.left-out { opacity: 0; pointer-events: none; }
 .h-item > .a-chest { left: 0; top: calc(var(--ty) - var(--it) - 39px); margin: 0; }
 @media (max-width: 719px) { .h-item > .a-chest { left: -12px; top: calc(var(--ty) - var(--it) - 35px); } }
@@ -122,3 +122,16 @@
   .h-trench.track.dug .h-dig, .h-trench.track.dug .h-dig .a-open { cursor:grab; user-select:none; -webkit-user-select:none; }
   .h-index.pulling .h-dig, .h-index.pulling .h-dig * { cursor:grabbing !important; user-select:none; -webkit-user-select:none; }
 }
+
+/* Opacity never changes while a chest moves through the window. */
+.h-item.opaque { transition:none; }
+/* The rail is fixed in the gap, outside the camera. Its hit box keeps clear of pictures. */
+.h-rail { position:absolute; z-index:7; left:var(--gl); right:var(--gr); opacity:0; pointer-events:none; transition:opacity .3s; touch-action:none; cursor:default; user-select:none; -webkit-user-select:none; }
+.h-rail.on { opacity:1; pointer-events:auto; }
+.h-rail-track { position:absolute; left:0; right:0; top:calc(50% - 3px); height:6px; border-radius:99px; background:var(--row-rail); pointer-events:none; }
+.h-rail-track i { display:block; height:6px; border-radius:99px; background:var(--row-thumb); transition:background-color .15s; pointer-events:auto; cursor:grab; }
+.h-rail:hover .h-rail-track i, .h-rail.drag .h-rail-track i { background:var(--row-thumb-active); }
+.h-index.pulling .h-rail.drag, .h-index.pulling .h-rail.drag * { cursor:grabbing !important; }
+.h-trench.track.dug .h-rail { cursor:default; }
+.h-trench.track.dug .h-rail-track i { cursor:grab; }
+@media (pointer:coarse) { .h-rail::before { content:""; position:absolute; left:0; right:0; top:0; height:max(28px,100%); } }
