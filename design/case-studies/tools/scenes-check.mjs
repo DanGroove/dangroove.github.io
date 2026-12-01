@@ -37,7 +37,7 @@ async function flight(id,hover=false){const c=await open(browser,1416,900,7,{dev
  }catch(e){errors.push(id+' '+e.stack);}finally{await cdp.detach();errors.push(...c.errors);requests.push(...c.requests);await c.ctx.close();}}
 try{
  if(!process.env.GROUP||process.env.GROUP==='scenes')for(const[w,h,t]of [[1416,900,false],[1366,650,false],[412,730,true]])await scenes(w,h,t);
- if(!process.env.GROUP||process.env.GROUP==='flight')for(const id of ['spadina','buildings'])for(const hover of (PHASE==='2e'?[false,true]:[false]))await flight(id,hover);
+ if(!process.env.GROUP||process.env.GROUP==='flight')for(const id of (process.env.CASES?process.env.CASES.split(','):['spadina','buildings']))for(const hover of (process.env.HOVER?[process.env.HOVER==='1']:PHASE==='2e'?[false,true]:[false]))await flight(id,hover);
  if(!process.env.GROUP||process.env.GROUP==='demo'){const c=await open(browser,1416,900),p=c.p;try{await c.ctx.unroute('**/*');await c.ctx.route('**/*',r=>r.request().url().startsWith('file://'+path.resolve('design/case-studies')+'/')||r.request().url().startsWith('data:')?r.continue():r.abort());await p.goto('file://'+path.resolve('design/case-studies/scenes/demo.html'));await wait(p,500);const s=await p.locator('img').evaluateAll(es=>({pictures:es.length,loaded:es.filter(e=>e.naturalWidth>0).length}));records.push({demo:s});check(s.loaded===s.pictures,'demo pictures');}finally{errors.push(...c.errors);await c.ctx.close();}}
 }finally{await browser.close();}
 write(process.env.REPORT||'scenes-check.json',{records,flights,failures,errors,requests,browserClosed:true});console.log(`${records.length} geometry/demo checks; ${flights.length} flights; ${failures.length} flags; ${errors.length} errors`);if(failures.length||errors.length)process.exitCode=1;

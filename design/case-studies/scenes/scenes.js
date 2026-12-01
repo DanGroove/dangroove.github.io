@@ -20,12 +20,12 @@
       return '<div class="sc-frame sc-phone'+(post?' sc-post-phone':'')+'"><div class="sc-screen">'+inside+'</div><span class="sc-phone-camera" aria-hidden="true"></span><span class="sc-phone-home" aria-hidden="true"></span></div>';
     }
     var markup;
-    if (kind === 'flyer') markup = '<div class="sc-object sc-flyer"><div class="sc-sheet sc-flyer-spread">'+images[1]+'</div><div class="sc-sheet sc-flyer-cover" data-scene-face>'+images[0]+'</div>'+phone(2,true)+'</div>';
+    if (kind === 'flyer') markup = '<div class="sc-object sc-flyer"><div class="sc-paper-pair sc-flyer-pair"><div class="sc-sheet sc-flyer-spread">'+images[1]+'</div><div class="sc-sheet sc-flyer-cover" data-scene-face>'+images[0]+'</div></div>'+phone(2,true)+'</div>';
     if (kind === 'phone') markup = '<div class="sc-object sc-phones">'+phone(0)+phone(1)+phone(2)+'</div>';
     if (kind === 'laptop') markup = '<div class="sc-object sc-laptop"><div class="sc-frame sc-laptop-display"><div class="sc-screen">'+media(0)+'</div><span class="sc-laptop-camera" aria-hidden="true"></span></div><div class="sc-laptop-base" aria-hidden="true"></div></div>';
     if (kind === 'tv') markup = '<div class="sc-object sc-tv"><div class="sc-frame sc-tv-display"><div class="sc-screen">'+media(0)+'</div></div><div class="sc-tv-neck" aria-hidden="true"></div><div class="sc-frame sc-tv-foot" aria-hidden="true"></div></div>';
     if (kind === 'monitor') markup = '<div class="sc-object sc-monitor"><div class="sc-frame sc-monitor-display"><div class="sc-screen">'+media(0)+'</div></div><div class="sc-monitor-neck" aria-hidden="true"></div><div class="sc-frame sc-monitor-foot" aria-hidden="true"></div></div>';
-    if (kind === 'report') markup = '<div class="sc-object sc-report"><div class="sc-sheet sc-report-open">'+images[1]+'</div><div class="sc-sheet sc-report-book" data-scene-face>'+images[0]+'</div></div>';
+    if (kind === 'report') markup = '<div class="sc-object sc-report"><div class="sc-paper-pair sc-report-pair"><div class="sc-sheet sc-report-open">'+images[1]+'</div><div class="sc-sheet sc-report-book" data-scene-face>'+images[0]+'</div></div></div>';
     if (kind === 'cards') markup = '<div class="sc-object sc-cards"><div class="sc-sheet sc-card sc-card-back">'+images[1]+'</div><div class="sc-sheet sc-card sc-card-front" data-scene-face>'+images[0]+'</div></div>';
     return '<div class="sc-scene sc-scene--'+kind+'" data-scene="'+kind+'"><span class="sc-contact" aria-hidden="true"></span>'+markup+'</div>';
   };
@@ -34,6 +34,19 @@
     options = options || {};
     var target = options.target || root.parentElement, active = false, generation = 0, pageImage = null;
     var fine = matchMedia('(hover: hover) and (pointer: fine)'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    // The closed copy is one half of its spread; its cropped cover remains a separate image.
+    var pair=root.querySelector('.sc-paper-pair');
+    if(pair){
+      var spread=pair.firstElementChild,face=pair.querySelector('[data-scene-face]'),phone=root.querySelector('.sc-post-phone');
+      var fitPaper=function(){
+        var w=parseFloat(getComputedStyle(face).width),h=parseFloat(getComputedStyle(spread).height),angle=(phone?3:2)*Math.PI/180;
+        if(!h)return;
+        var edge=phone?0:parseFloat(getComputedStyle(root).width)*.007;
+        face.style.bottom=(Math.sin(angle)*w/2+(Math.cos(angle)-1)*h/2+edge-parseFloat(getComputedStyle(pair).bottom))+'px';
+        if(phone)phone.style.transform='scale('+(.54*h/parseFloat(getComputedStyle(phone).height))+')';
+      };
+      spread.querySelector('img').addEventListener('load',fitPaper);new ResizeObserver(fitPaper).observe(pair);fitPaper();
+    }
     var clips = Array.from(root.querySelectorAll('[data-sc-clip]'));
     clips.forEach(function (v) { v.muted = true; v.defaultMuted = true; });
     function startClip(v, turn) {
@@ -67,6 +80,6 @@
     target.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'&&(e.movementX||e.movementY))start();});
     target.addEventListener('pointerleave',function(){rest(false);});
     fine.addEventListener('change',function(){rest(true);});reduce.addEventListener('change',function(){rest(true);});
-    return {rest:rest,get active(){return active;}};
+    return {rest:rest,measure:pair?fitPaper:null,get active(){return active;}};
   };
 }(window));

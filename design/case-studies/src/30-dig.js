@@ -243,6 +243,7 @@ function makeDig() {
     const v = idx, sc = v.el, mid = r => r.left + r.width / 2;
     v.strip = isPhone() ? 72 : 80; root.style.setProperty('--strip', v.strip + 'px');
     fitTrench();
+    v.items.forEach(it=>{if(it.scene?.measure)it.scene.measure();});
     const cam = v.cam.getBoundingClientRect();
     v.hx = v.spineEl.getBoundingClientRect().left - cam.left + 2; v.ty = Math.round(v.trailEl.getBoundingClientRect().top - cam.top + 2);
     v.X = v.items.map(it => mid(it.chest.getBoundingClientRect()) - cam.left - v.hx);

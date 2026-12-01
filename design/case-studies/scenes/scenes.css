@@ -304,3 +304,15 @@
 @media (prefers-reduced-motion:reduce) { .sc-scene * { transition:none !important; } }
 
 .sc-screen.sc-vacant { background:var(--deep); }
+
+/* A closed printed copy has one page's geometry, independent of its cover crop. */
+.sc-paper-pair { position:absolute; left:0; }
+.sc-flyer-pair { width:61cqw; bottom:2.6cqw; }
+.sc-flyer-pair .sc-flyer-spread { position:relative; width:100%; bottom:auto; }
+.sc-flyer-cover { left:66.666667%; right:auto; width:50%; height:100%; background:var(--tone-1); }
+.sc-flyer-cover > img { width:100%; height:auto; }
+.sc-flyer .sc-post-phone { transform-origin:100% 100%; }
+.sc-report-pair { width:70.4cqw; bottom:1.3cqw; }
+.sc-report-pair .sc-report-open { position:relative; width:100%; bottom:auto; }
+.sc-report-book { left:calc(100% - 22.2cqw); right:auto; width:50%; height:100%; }
+.sc-report-book > img { width:100%; height:100%; object-fit:contain; object-position:top; }
