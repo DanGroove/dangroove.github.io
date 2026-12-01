@@ -78,3 +78,42 @@ byte unchanged by the guards.
   most 0.3 KB in all for items 1, 2 and 4, plus item 3's measured cost, with a dated note for each.
 - Append `## Part 17s-c` to PART17-LAG.md in plain ASCII punctuation: what changed (files and rules), each bar's result,
   and where the pictures are.
+
+## Addendum (Claude, 2026-12-01 02:15Z, after a container restart stopped the run)
+
+Item 1, another way. The trial of the briefed rule (the words and arrow on layers of their own) showed its cost: at rest
+their text is rastered apart from the button and differs from 17s-b (2,653 / 3,620 / 242 pixels over 3 at map, hmc1 and
+end at 411 x 750), and the busiest 17 ms window at desktop map-start rose from 245 to 254 tiles. Leaving it out was right
+under the rules. Do this instead: paint the fill over the words and arrow rather than under them, so nothing in the button
+is painted after the fill's layer and the words are never moved to a new layer mid-move:
+
+    html:not(.rm) .go-fill { z-index: 1; }
+
+(in map.css by 17i's go-fill rule; the light stays above it at z-index 2). The fill is the words' own colour (var(--ink)
+at .14 over the button's var(--paper); the arrow strokes currentColor), and ink over ink is ink, so every pixel stays the
+same up to rounding. At rest the fill is scaleX(0) and draws nothing. These bars replace item 1's bars above:
+- At rest: the button at map, hmc1, end and explore, at 411 x 750 and 412 x 915 on 2.625, and 1920 x 950 at 1 and 2:
+  0 pixels over 3 against the 17s-b build.
+- Under the virtual clock, from a Next press at hmc1 and at map to the arrival (the same sizes): in every frame the
+  button is within 3 of the 17s-b build's frame at the same virtual time, and the words and arrow are there.
+- Layers: per frame from the press to the arrival, every layer added or removed whose owner is the button or inside it,
+  for 17s-b and for the fix (say in which frame 17s-b gives the words and arrow their layers, if it does here). The fix
+  adds no layer at load and none mid-move. lr-layers next:hmc1 and next:map at 1920 x 950 at 2 (HZ=240) and 411 x 750 at
+  2.625 (HZ=60): tiles, busiest window and windows over 80 and 120 no worse than 17s-b.
+If any of these fails, leave item 1 out again and report what failed.
+
+Item 1's comment. Over the go-fill rule, in place of the shortened line, use these words:
+/* The timeline's track and head move on their own layers, moved without a raster. As a layer of its own the Next fill
+   gave the words and arrow new layers the moment it grew under them mid-move, blank for a frame on the phone ("Next:
+   Mohawk", pinch recheck 2026-11-27; again after 17i, m17r films 2026-11-30), so it paints over them (part 17s-c): it is
+   their own colour, so the pixels are the same. */
+
+Item 2, as written above. It does say what to do: while the hero shows on phones the switch draws no fill, and its words,
+rule and position (left: 8px; top: 54px; transform: none) stay; do not hide or shrink the words. display: none hides the
+words and stops Depth working from the hero on phones, which the bars require. Use the old rule plus background:
+transparent, then run item 2's bars as written. If the words or the rule lie over hero art at any of the four sizes, move
+the switch on the hero (say where and why) rather than hide it.
+
+Then finish: repack; node tools/check.mjs with the dated budget notes saying what was kept; bash S/p56/tests26.sh (all 12
+exit 0); the guards' byte-for-byte check on the final pages; the report in PART17-LAG.md covering all four items,
+including the trial of the briefed item 1 rule and why it was replaced; final.md last.
