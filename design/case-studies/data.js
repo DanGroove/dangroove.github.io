@@ -87,7 +87,7 @@ const DATA = {
   },
   "apps": {
     "ps": "Ps",
-    "illustrator": "",
+    "illustrator": "Ai",
     "id": "Id"
   },
   "ui": {

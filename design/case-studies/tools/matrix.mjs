@@ -10,7 +10,7 @@ try{
    s.flags=[];
    if(rowStop){if(s.button>s.fade+4)s.flags.push('BUTTON+'+Math.round(s.button-s.fade));if(s.picture>s.fade+4)s.flags.push('PICTURE+'+Math.round(s.picture-s.fade));if(s.chestTop<4)s.flags.push('CHEST-CUT');if(Math.abs(s.gap-48)>1)s.flags.push('STAR-GAP');if(Math.abs(s.lineError)>1)s.flags.push('LINE-END');if(Math.abs(s.heightError)>1)s.flags.push('STAR-HEIGHT');}
    s.pending=pending;stops.push(s);
-   if(n===7||(n===5&&((w===1920&&h===950)||(w===412&&h===730))))await shot(p,`${n}-${w}x${h}-${k===0?'landing':s.label===UI.surface?'bedrock':k===1?'dug-in':'stop-'+k}`);
+   if(n===7&&([[1440,900],[1024,768],[768,1024],[412,730]].some(([x,y])=>x===w&&y===h)||(w===1920&&h===950&&k===0)))await shot(p,`${n}-${w}x${h}-${k===0?'landing':s.label===UI.surface?'bedrock':k===1?'dug-in':'stop-'+k}`);
    if(k>0&&s.label===UI.surface)break;
    await next(p,k===0?3200:1150);
  }

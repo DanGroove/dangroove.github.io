@@ -25,7 +25,7 @@ function makeDig() {
   const { BANDS, soil, chest, burst, wave, bury, spine } = DIG;
   const QUART = t => 1 - Math.pow(1 - t, 4);
   const PAST = 48;
-  let root, go, goT, goBack, idx, cas, cur = null, raf = 0, tour = null, stick = 378, onT = 0, dragEnd = 0, pointerReady = 0;
+  let root, go, goT, goBack, idx, cas, cur = null, raf = 0, tour = null, stick = 378, dragEnd = 0, pointerReady = 0, digRun = 0;
   const cache = new Map();
   const later = (fn, ms) => setTimeout(fn, RM ? 0 : ms);
   function keepFocus(el) {
@@ -39,7 +39,7 @@ function makeDig() {
   function buildIndex() {
     const box = c => `<div class="a-chest">${chest()}${c.opens===false?'':`<span class="a-burst">${burst}</span>`}</div>`;
     const meta = c => `<p class="a-meta">${chip(c)}<span class="eyebrow">${copy(c.years)}</span></p>`;
-    const see = c => `<button type="button" class="pill a-open"${c.opens===false?' aria-disabled="true"':''} aria-label="${esc(c.opens===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}">${c.opens===false?copy(UI.stillBuried):esc(UI.see)} ${ARR}</button>`;
+    const see = c => `<button type="button" class="pill a-open"${c.opens===false?' aria-disabled="true"':''} aria-label="${esc(c.opens===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}">${c.opens===false?copy(UI.stillBuried):esc(UI.see)+' '+ARR}</button>`;
     const pic = (c, i) => `<button type="button" class="t-cell a-open" tabindex="-1" aria-label="${esc(c.opens===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}"${c.opens===false?' aria-disabled="true"':''}>${i ? '<i class="t-div"></i>' : ''}<span class="fit">${c.opens===false?toCome('var(--pit-ar)'):img(c.cover,c.coverAlt,'','var(--pit-ar)')}</span></button>`;
     const bed = `<p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${copy(UI.bedTitle)}</h2><p class="lede">${copy(UI.bedLine)}</p><div class="a-links"><button type="button" class="up a-stub">${esc(UI.work)} ${UPR}</button><button type="button" class="up a-stub">${esc(UI.talk)} ${UPR}</button></div>`;
     const row = `<ol class="h-items t-row">${rowCases.map((c,i)=>`<li class="h-item${c.opens===false?' is-buried':''}" data-id="${esc(c.id)}" style="--i:${i}">${box(c)}${meta(c)}<h2 class="t800">${copy(c.title)}</h2>${pic(c,i)}<p class="lede">${copy(c.line)}</p>${craftList(c.crafts)}${see(c)}</li>`).join('')}</ol>`;
@@ -57,10 +57,23 @@ function makeDig() {
     el.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update();});},{passive:true});
     $$('.a-open',el).forEach(b=>b.addEventListener('click',()=>goTo(b.closest('.h-item').dataset.id)));
     v.items.forEach((it,i)=>{
-      const hot=()=>{if(v.n>1||v.hot===i)return;v.hot=i;place('side',460);};
-      const point=e=>{if(e.pointerType==='mouse'&&performance.now()>=pointerReady)hot();};
-      it.el.addEventListener('pointerenter',point);it.el.addEventListener('pointermove',point);
-      it.el.addEventListener('focusin',e=>{if(v.n<2)hot();else if(e.target.matches(':focus-visible'))reveal(i);});
+      const point=e=>{
+        if(e.pointerType!=='mouse'||performance.now()<pointerReady||(!e.movementX&&!e.movementY))return;
+        if(needsTrack(v)&&!v.dug)return;
+        if(v.n>1&&!wholeVisible(v,i))return;
+        selectCurrent(i);
+      };
+      it.el.addEventListener('pointermove',point);
+      it.el.addEventListener('focusin',e=>{
+        if(e.target.matches(':focus-visible')){
+          if(v.n>1){
+            if(!v.dug&&v.el.scrollTop<v.digY*.5)v.el.scrollTop=v.digY;
+            hUpdate();
+          }
+          selectCurrent(i,true);
+        }
+        else if(v.n<2)selectCurrent(i);
+      });
     });
       let g = null;
       v.dig.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || v.n < 2 || !v.dug) return; g = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false }; });
@@ -75,6 +88,20 @@ function makeDig() {
     return v;
   }
   // A card the keyboard lands on while it is off the screen is brought on: the nearest stop that shows all of it.
+  function needsTrack(v) {
+    const cs=getComputedStyle(v.row);
+    return (v.dig.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))/N<230;
+  }
+  function wholeAt(v,i,k) {
+    const x=v.items[i].el.offsetLeft-v.items[0].el.offsetLeft;
+    const cs=getComputedStyle(v.row),room=v.dig.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    return x>=v.stops[k]-1&&x+v.items[i].el.offsetWidth<=v.stops[k]+room+1;
+  }
+  function wholeVisible(v,i) {
+    const box=v.items[i].el.getBoundingClientRect(),screen=v.el.getBoundingClientRect(),cs=getComputedStyle(v.row);
+    return box.left>=screen.left+parseFloat(cs.paddingLeft)-1&&box.right<=screen.right-parseFloat(cs.paddingRight)+1;
+  }
+  // Keep the camera where it is when the requested chest already shows whole.
   function stopFor(v,i) {
     const x=v.items.map(it=>it.el.offsetLeft),room=v.dig.clientWidth-x[0]-parseFloat(getComputedStyle(v.row).paddingRight);
     let j=clamp(v.k,0,v.n-1);
@@ -82,7 +109,17 @@ function makeDig() {
     while(j<v.n-1&&x[i]-x[0]+v.items[i].el.offsetWidth-v.stops[j]>room+1)j++;
     return j;
   }
-  function reveal(i) { const j=stopFor(idx,i); if(j!==idx.k)setK(j); }
+  function selectCurrent(i,focus=false) {
+    const v=idx;i=clamp(i,0,N-1);
+    if(v.n<2){if(v.hot!==i){v.hot=i;place('side',460);}return;}
+    if(v.n>1&&!v.dug&&!focus)i=0;
+    const j=stopFor(v,i),old=v.k;
+    if(v.hot===i&&old===j)return;
+    v.hot=i;v.k=j;
+    if(Math.abs(j-old)>1)veil(()=>place('none'));
+    else place('side',j===old?460:950);
+    update();
+  }
   // The trench, before anything is measured. Columns under 230 px wide cannot be read, so the row turns into a track of cards.
   // And the pictures give way before the buttons do: no taller than leaves the row clear of the stepper, as long as a picture keeps 96 px
   // inside a 14 px margin.
@@ -110,7 +147,7 @@ function makeDig() {
     const room = v.dig.clientWidth - (x0-cam.left) - parseFloat(getComputedStyle(v.row).paddingRight);
     v.stops=[0]; v.first=[0];
     for(let i=1;i<N && end-v.stops[v.stops.length-1]>room+1;i++){v.stops.push(Math.round(r[i].left-x0));v.first.push(i);}
-    v.n = v.stops.length; if(v.n>1)v.k=v.dug?stopFor(v,v.hot):0; v.names = v.first.map(i => i < N ? v.items[i].title : UI.bedrock); v.k = clamp(v.k, 0, v.n - 1);
+    v.n = v.stops.length; if(v.n>1){if(!v.dug)v.hot=0;v.k=v.dug?stopFor(v,v.hot):0;} v.names = v.first.map(i => i < N ? v.items[i].title : UI.bedrock); v.k = clamp(v.k, 0, v.n - 1);
     v.max = sc.scrollHeight - sc.clientHeight; v.digY = Math.max(0, Math.min(v.max, v.ground.offsetTop - v.strip));
     // on a short screen the row can be taller than what shows: one more stop brings up the rest of it
     const pills = [...sc.querySelectorAll('.h-item .pill')].map(b => b.getBoundingClientRect().bottom), low = Math.max(...pills) - sc.getBoundingClientRect().top + sc.scrollTop;
@@ -128,7 +165,7 @@ function makeDig() {
     const v = idx, st = v.dig.style, jump = mode === 'none';
     if (jump) v.el.classList.add('jump');
     const at = v.first[v.k], hot = v.hot;
-    v.items.forEach((it, i) => { it.el.classList.toggle('cur', i === hot); });
+    v.items.forEach((it,i)=>{it.el.classList.toggle('cur',i===hot);it.el.classList.toggle('left-out',v.n>1&&i<at);});
     let x = 0, y = 36;
     if (v.dug) { y = v.ty; x = v.X[hot] + PAST; }
     st.setProperty('--tx', (mode === 'down' ? 380 : ms) + 'ms'); st.setProperty('--tv', '300ms');
@@ -139,24 +176,29 @@ function makeDig() {
   }
   // A far move goes through a short fade, so nothing has to fly across the screen.
   function veil(fn) { const c = idx.cam; if (RM) { fn(); return; } c.classList.add('veil'); setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('veil'))); }, 190); }
-  function openCur() { const v = idx, it = v.items[v.first[v.k]]; if (v.dug && it && canOpen(it.id)) it.el.classList.add('on'); }
-  // Move along the row to stop j.
+  // Swiping changes the camera one stop, retaining the current chest when possible.
   function setK(j) {
-    const v = idx; j = clamp(j, 0, v.n - 1); if (j === v.k) return;
-    const far = Math.abs(j - v.k) > 1;
-    v.k = j; clearTimeout(onT); v.hot = Math.min(v.first[j], N - 1);
-    if (far) veil(() => place('none')); else place('side', 950);
-    if (v.dug) onT = later(openCur, far ? 280 : 800);
+    const v=idx;j=clamp(j,0,v.n-1);if(j===v.k)return;
+    const old=v.k;v.k=j;
+    if(!wholeAt(v,v.hot,j)){
+      const visible=v.items.map((_,i)=>i).filter(i=>wholeAt(v,i,j));
+      v.hot=visible.reduce((best,i)=>Math.abs(i-v.hot)<Math.abs(best-v.hot)?i:best,visible[0]);
+    }
+    if(Math.abs(j-old)>1)veil(()=>place('none'));else place('side',950);
     update();
   }
   function digIn() {
-    const v = idx; v.dug = true; v.el.classList.add('dug', 'been'); place('down');
-    v.items.forEach((it, i) => { if(canOpen(it.id))later(() => it.el.classList.add('on'), 320 + i * 260); });   // the trench digs itself across
+    const v=idx,run=++digRun;v.dug=true;v.el.classList.add('dug','been');place('down');
+    v.items.forEach((it,i)=>later(()=>{
+      if(run!==digRun||!v.dug)return;
+      it.el.classList.add(canOpen(it.id)?'on':'found');
+    },320+i*260));
   }
   function surfaceOut() {
-    const v = idx; v.dug = false; if(v.n>1)v.hot=0; v.el.classList.remove('dug'); clearTimeout(onT);
-    if (v.k) { v.k = 0; veil(() => place('none')); }
-    else place('up', 260 + (v.n < 2 ? v.hot : 0) * 130);
+    const v=idx;v.dug=false;digRun++;if(v.n>1)v.hot=0;v.el.classList.remove('dug');
+    v.items.forEach(it=>it.el.classList.remove('found'));
+    if(v.k){v.k=0;veil(()=>place('none'));}
+    else place('up',260+(v.n<2?v.hot:0)*130);
   }
   const atBed = (v, st) => v.bed && v.max > v.digY + 8 && st >= v.max - 4;
   function hUpdate() {
@@ -167,23 +209,23 @@ function makeDig() {
     let label = UI.dig, dir = 'down';
     if (bed) { label = UI.surface; dir = 'up'; }
     else if (dig && v.lowY && st < v.lowY - 8) label = UI.keep;
-    else if (dig && v.k < v.n - 1) { label = UI.next + v.names[v.k + 1]; dir = 'right'; }
+    else if(dig&&v.n>1&&v.hot<N-1){label=UI.next+v.items[v.hot+1].title;dir='right';}
     else if (dig && v.bed && v.max > v.digY + 8) label = UI.next + UI.bedrock;
     else if (dig) { label = UI.surface; dir = 'up'; }
-    goT.textContent = label; go.dataset.n = dir; go.dataset.b = dig && !bed && v.k > 0 ? 'left' : 'up'; goBack.disabled = st < 8;
+    goT.textContent = label; go.dataset.n = dir; go.dataset.b = dig && !bed && v.n>1 && v.hot>0 ? 'left' : 'up'; goBack.disabled = st < 8;
   }
   function hStep(dir) {
     const v = idx, sc = v.el, st = sc.scrollTop, dig = st >= v.digY - 8, bed = atBed(v, st);
-    const up = () => { if (v.k) { v.k = 0; clearTimeout(onT); veil(() => place('none')); } scrollTo(sc, 0); };
+    const up = () => { if(v.n>1)v.hot=0; if (v.k) { v.k = 0; veil(() => place('none')); } scrollTo(sc, 0); };
     if (dir > 0) {
       if (bed) up();
       else if (!dig) scrollTo(sc, v.digY);
       else if (v.lowY && st < v.lowY - 8) scrollTo(sc, v.lowY);                 // on a short screen: bring the rest of the row up first
-      else if (v.k < v.n - 1) setK(v.k + 1);
+      else if(v.n>1&&v.hot<N-1)selectCurrent(v.hot+1);
       else if (v.bed && v.max > v.digY + 8) scrollTo(sc, v.max);
       else up();
     } else if (bed) scrollTo(sc, v.lowY && v.lowY < v.max - 8 ? v.lowY : v.digY);
-    else if (dig && v.k > 0) setK(v.k - 1);
+    else if(dig&&v.n>1&&v.hot>0)selectCurrent(v.hot-1);
     else if (v.lowY && st >= v.lowY - 8) scrollTo(sc, v.digY);
     else scrollTo(sc, 0);
   }
@@ -309,7 +351,7 @@ function makeDig() {
       if(e.key==='Escape'&&cur!==idx){goTo();return;}
       if(cur!==idx||!idx.dug||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;
       const dir=e.key==='ArrowRight'?1:-1;e.preventDefault();
-      if(idx.n>1)setK(idx.k+dir);
+      if(idx.n>1)selectCurrent(idx.hot+dir);
       else{const h=clamp(idx.hot+dir,0,N-1);if(h!==idx.hot){idx.hot=h;place('side',460);}}
     }
   };

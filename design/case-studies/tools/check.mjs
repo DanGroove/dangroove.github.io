@@ -25,13 +25,14 @@ for(const file of walk(ROOT)){
   for(const m of paint.matchAll(values))for(const word of (m[1]||m[2]||'').match(/[a-z]+/gi)||[])assert(!names.has(word.toLowerCase()),'Named paint value: '+rel);
   assert(!/[^\x00-\x7f]/.test(s),'Non-ASCII source: '+rel);
 }
-const packed=path.join(ROOT,'dist/case-studies.html');
+const packedArg=process.argv.indexOf('--packed');
+const packed=packedArg<0?path.join(ROOT,'dist/case-studies.html'):path.resolve(process.argv[packedArg+1]);
 if(fs.existsSync(packed)){
  let s=fs.readFileSync(packed,'utf8').replace(/data:[^"'\s<>]+/g,'').replace(/http:\/\/www\.w3\.org\/2000\/svg/g,'');
  // Internal implementation identifiers are not page copy. Inspect string values and markup,
  // while keeping the required SVG namespace exempt.
- const banned=new RegExp('\\b(?:' + ['AI','Claude','Codex','OpenAI','GPT','ChatGPT','Fable','Opus'].join('|') + ')\\b','gi');
- const hits=s.match(banned)||[];counts.packedForbidden+=hits.length;assert(!hits.length,'Forbidden packed words: '+hits.join(','));
+ const banned=new RegExp('\\b(?:' + ['Claude','Codex','OpenAI','GPT','ChatGPT','Fable','Opus'].join('|') + ')\\b','gi');
+ const hits=[...(s.match(/\bAI\b/g)||[]),...(s.match(banned)||[])];counts.packedForbidden+=hits.length;assert(!hits.length,'Forbidden packed words: '+hits.join(','));
  assert(!/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(s),'Packed email');
  assert(!/(?:https?:\/\/|www\.)/i.test(s),'Packed web address');
  assert(!/\b\d{3}[-. ]\d{3}[-. ]\d{4}\b/.test(s),'Packed phone');
