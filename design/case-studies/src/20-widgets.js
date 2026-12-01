@@ -376,6 +376,14 @@ function wSet(L) {
     if (to === undefined) return; e.preventDefault(); e.stopPropagation(); if (to < 0 || to >= n) return;
     rove(to); tiles[to].focus({ preventScroll: true });
   });
+  if (L.fitPit) root.measure = pit => {
+    const cs = getComputedStyle(root), ps = getComputedStyle(pit), columns = Number(cs.getPropertyValue('--c')), rows = Math.ceil(n / columns);
+    const gap = parseFloat(cs.getPropertyValue('--g')), bar = parseFloat(cs.getPropertyValue('--bar'));
+    const width = pit.getBoundingClientRect().width, inner = width - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+    const tileHeight = (inner - (columns - 1) * gap) / columns / L.tar;
+    const height = rows * tileHeight + (rows - 1) * gap + bar + parseFloat(ps.paddingTop) + parseFloat(ps.paddingBottom);
+    pit.style.aspectRatio = String(width / height);
+  };
   root.stop = () => z.close(true);
   return root;
 }

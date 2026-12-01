@@ -25,7 +25,7 @@ try{
     if(stage==='gallery'){
      const root=caseSel+' [data-stage="gallery"] .w-set',tiles=await p.locator(root+' .w-tile').evaluateAll(els=>els.map(e=>({x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,alt:e.querySelector('img').alt,aria:e.getAttribute('aria-label'),natural:e.querySelector('img').naturalWidth})));
      check(tiles.length===13&&tiles.every((t,i)=>t.alt===cdata.layers.find(l=>l.id==='gallery').tiles[i].cap&&t.aria===UI.look+t.alt&&t.natural>0&&Math.abs(t.w/t.h-2)<.01),w+' gallery art/captions');
-     const columns=tiles.filter(t=>Math.abs(t.y-tiles[0].y)<1).length;check(columns===(w<720?2:4),w+' gallery columns');
+     const columns=tiles.filter(t=>Math.abs(t.y-tiles[0].y)<1).length;check(columns===(w<960?3:5),w+' gallery columns');
      await press(root+' .w-tile');await wait(p,600);const captions=[];
      for(let j=0;j<13;j++){const cap=await p.locator(root+' .zm-cap').textContent();captions.push(cap);check(cap.startsWith(cdata.layers.find(l=>l.id==='gallery').tiles[j].cap+UI.pageSeparator),w+' gallery closer '+j);if(j<12){await p.keyboard.press('ArrowRight');await wait(p,580);}}
      await p.keyboard.press('Escape');await wait(p,600);records.push({test:'gallery',w,columns,tiles,captions});
@@ -51,10 +51,28 @@ try{
    await next(p,1500);check(await p.locator(caseSel).evaluate(el=>el.scrollTop)===0,w+' back to surface');
    // Reach bedrock again through the controls, then let the complete process replay run.
    for(let j=0;j<5;j++)await next(p,1500);
-   const seen=[];await press(caseSel+' .a-tour');
-   for(let j=0;j<300;j++){await wait(p,100);const y=await p.locator(caseSel).evaluate(el=>el.scrollTop),on=stops.slice(0,4).find(s=>Math.abs(s.scroll-y)<8);if(on&&!seen.includes(on.stage))seen.push(on.stage);if(await label(p)!==UI.stop)break;}
+   const seen=[];let previousY=null,previousStage=null;await press(caseSel+' .a-tour');
+   for(let j=0;j<300;j++){await wait(p,100);const y=await p.locator(caseSel).evaluate(el=>el.scrollTop),on=stops.slice(0,4).find(s=>Math.abs(s.scroll-y)<8);if(on&&on.stage===previousStage&&Math.abs(y-previousY)<.5&&!seen.includes(on.stage))seen.push(on.stage);previousY=y;previousStage=on?.stage;if(await label(p)!==UI.stop)break;}
    const replayEnd=await p.locator(caseSel).evaluate(el=>el.scrollTop);check(JSON.stringify(seen)===JSON.stringify(order),w+' replay process order');check(replayEnd===0&&await label(p)!==UI.stop,w+' replay returns to top');records.push({test:'replay',w,seen,end:replayEnd,label:await label(p)});
   }finally{errors.push(...c.errors);requests.push(...c.requests);await c.ctx.close();}
  }
+ // Resize the gallery through the row-audit sizes and measure its limiting edge.
+ const c=await open(browser,1416,900),p=c.p;
+ try{
+  await p.goto(URL+query(7)+'#spadina');await wait(p,400);await next(p,1500);await next(p,1500);
+  for(const [w,h] of [[1920,950],[1440,900],[1440,780],[1366,650],[1280,720],[1024,768],[1000,850],[768,1024],[412,730],[390,844],[375,600]]){
+   await p.setViewportSize({width:w,height:h});await wait(p,900);
+   const state=await p.evaluate(()=>{
+    const row=document.querySelector('.a-case:not([hidden]) [data-stage="gallery"]'),pit=row.querySelector('.niche'),fit=row.querySelector('.fit'),set=row.querySelector('.w-set'),grid=row.querySelector('.w-set-grid'),txt=row.querySelector('.a-txt'),R=e=>e.getBoundingClientRect().toJSON(),cs=getComputedStyle(set),F=R(fit),S=R(set),T=[...grid.children].map(R),columns=Number(cs.getPropertyValue('--c')),rows=Math.ceil(T.length/columns),gap=parseFloat(cs.getPropertyValue('--g')),bar=parseFloat(cs.getPropertyValue('--bar'));
+    const nominal=rows*T[0].height+(rows-1)*gap+bar,last=T.filter(t=>Math.abs(t.y-T.at(-1).y)<1),centre=(last[0].left+last.at(-1).right)/2;
+    return {fit:F,pit:R(pit),set:S,words:R(txt),stepper:R(document.querySelector('.go')),tile:T[0],columns,rows,counts:[...new Set(T.map(t=>Math.round(t.y)))].map(y=>T.filter(t=>Math.round(t.y)===y).length),widthSlack:F.width-S.width,heightSlack:F.height-nominal,centeringError:centre-F.x-F.width/2,shapeError:Math.abs(T[0].width-2*T[0].height),pending:[...set.querySelectorAll('img')].filter(im=>!im.naturalWidth).length};
+   });
+   check(state.columns===(w<960?3:5),w+' resized gallery columns');
+   check(Math.min(Math.abs(state.widthSlack),Math.abs(state.heightSlack))<=.5,w+' gallery fills limiting edge');
+   check(Math.abs(state.centeringError)<=.5&&state.shapeError<=.1&&!state.pending,w+' gallery row alignment/artwork');
+   check(Math.min(state.words.top,state.pit.top)>=0&&Math.max(state.words.bottom,state.pit.bottom)<=state.stepper.top-1,w+' gallery fits one screen');
+   records.push({test:'gallery fit',w,h,...state});
+  }
+ }finally{errors.push(...c.errors);requests.push(...c.requests);await c.ctx.close();}
 }catch(e){errors.push(e.stack);}finally{await browser.close();}
 fs.writeFileSync(path.join(OUT,'2g-input.json'),JSON.stringify({records,failures,errors,requests,browserClosed:true},null,2)+'\n');console.log(JSON.stringify({records:records.length,failures,errors}));if(failures.length||errors.length)process.exitCode=1;

@@ -371,7 +371,7 @@ function makeDig() {
         <div class="a-txt"><div class="a-words"><p class="a-meta"><span class="eyebrow">${s.tool}</span></p><h2 class="t800">${s.title}</h2><p class="lede">${d(s.text)}</p></div>${s.part ? `<p class="a-part"><span class="eyebrow">${esc(UI.part)}</span><span>${d(s.part)}</span></p>` : ''}</div>
         <div class="niche" style="--nard:${s.nar || 1.6};--narp:${s.narp || s.nar || 1.6}${s.nart ? `;--nart:${s.nart}` : ''}"><div class="fit"></div></div></div></li>`);
       $('.fit', li).append(w); list.append(li);
-      hooks[s.id] = { hit: w.hint ? () => setTimeout(w.hint, RM ? 0 : 700) : null, play: w.play, rest: w.rest, pause: w.pause, stop: w.stop, hold: w.hold };
+      hooks[s.id] = { hit: w.hint ? () => setTimeout(w.hint, RM ? 0 : 700) : null, play: w.play, rest: w.rest, pause: w.pause, stop: w.stop, hold: w.hold, measure: w.measure };
     });
     const v = { el, id: c.id, process: c.order === 'process', similar: $('.a-similar', el), related, top: 0, first: UI.down, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: (L.find(s => s.id === r.dataset.stage) || {}).name || '', ...(hooks[r.dataset.stage] || {}) })) };
     keepFocus(el); el.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, {passive:true});
@@ -389,7 +389,7 @@ function makeDig() {
     // Where the preview's own bar spans the top of the page, the layer stays clear of that too.
     const head = 8;
     v.rows.forEach(r => {
-      const n = $('.niche', r.el); if (!n) return; n.style.maxHeight = '';
+      const n = $('.niche', r.el); if (!n) return; n.style.maxHeight = ''; r.measure?.(n);
       const a = $('.a-txt', r.el).getBoundingClientRect(), b = n.getBoundingClientRect(), over = Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top) - (room - head);
       if (over > 0 && b.bottom >= a.bottom) n.style.maxHeight = Math.round(Math.max(240, b.height * .66, b.height - over)) + 'px';
     });

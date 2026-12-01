@@ -283,7 +283,7 @@ const DATA = {
           "name": "The flyer",
           "app": "id",
           "tool": "InDesign",
-          "when": "June 2026",
+          "when": "April 2025 to June 2026",
           "title": "The flyer.",
           "part": "I laid it out and updated it",
           "text": "Here\u2019s the flyer as it is today. Flip through it from the cover to the back cover.",
@@ -341,18 +341,18 @@ const DATA = {
           "name": "The gallery images",
           "app": "ps",
           "tool": "Photoshop",
-          "when": "May 2026",
+          "when": "April 2025 to May 2026",
           "title": "The gallery images.",
           "part": "I prepared all thirteen",
           "text": "Before the listing went up, I cropped every gallery image to fit and added the outlines, street names and transit and parking markers.",
           "kind": "set",
           "wide": 1,
           "tar": 2,
-          "cols": 4,
-          "colsP": 2,
+          "cols": 5,
+          "colsP": 3,
           "noun": "images",
-          "nar": 2.8,
-          "narp": 0.8,
+          "nar": 2.57,
+          "narp": 0.99,
           "tiles": [
             {
               "img": "spa-g01",
@@ -406,7 +406,8 @@ const DATA = {
               "img": "spa-g13",
               "cap": "Aerial with the outline"
             }
-          ]
+          ],
+          "fitPit": true
         },
         {
           "id": "listing",
