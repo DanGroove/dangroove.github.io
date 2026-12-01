@@ -19,14 +19,8 @@
       var inside = post ? '<div class="sc-post"><div class="sc-post-head" aria-hidden="true"><i></i><b></b><b></b></div><div class="sc-post-image">'+media(i)+'</div><div class="sc-post-marks" aria-hidden="true"><i></i><i></i><i></i></div></div>' : media(i);
       return '<div class="sc-frame sc-phone'+(post?' sc-post-phone':'')+'"><div class="sc-screen">'+inside+'</div><span class="sc-phone-camera" aria-hidden="true"></span><span class="sc-phone-home" aria-hidden="true"></span></div>';
     }
-    function paperFace() {
-      if(!options.face)return images[0];
-      var p=options.face,size=p.width&&p.height?' width="'+p.width+'" height="'+p.height+'"':'';
-      var full='<img class="sc-page-face" src="'+attr(p.src)+'" alt="'+attr(pics[0].alt)+'"'+size+(pics[0].dataIm?' data-im':'')+' decoding="async" draggable="false">';
-      return full+images[0].replace('<img ','<img class="sc-cover-crop" aria-hidden="true" ').replace('alt="'+attr(pics[0].alt)+'"','alt=""');
-    }
     var markup;
-    if (kind === 'flyer') markup = '<div class="sc-object sc-flyer"><div class="sc-paper-pair sc-flyer-pair"><div class="sc-sheet sc-flyer-spread">'+images[1]+'</div><div class="sc-sheet sc-flyer-cover" data-scene-face>'+paperFace()+'</div></div>'+phone(2,true)+'</div>';
+    if (kind === 'flyer') markup = '<div class="sc-object sc-flyer"><div class="sc-paper-pair sc-flyer-pair"><div class="sc-sheet sc-flyer-spread">'+images[1]+'</div><div class="sc-sheet sc-flyer-cover" data-scene-face>'+images[0]+'</div></div>'+phone(2,true)+'</div>';
     if (kind === 'phone') markup = '<div class="sc-object sc-phones">'+phone(0)+phone(1)+phone(2)+'</div>';
     if (kind === 'laptop') markup = '<div class="sc-object sc-laptop"><div class="sc-frame sc-laptop-display"><div class="sc-screen">'+media(0)+'</div><span class="sc-laptop-camera" aria-hidden="true"></span></div><div class="sc-laptop-base" aria-hidden="true"></div></div>';
     if (kind === 'tv') markup = '<div class="sc-object sc-tv"><div class="sc-frame sc-tv-display"><div class="sc-screen">'+media(0)+'</div></div><div class="sc-tv-neck" aria-hidden="true"></div><div class="sc-frame sc-tv-foot" aria-hidden="true"></div></div>';

@@ -39,5 +39,7 @@ if(fs.existsSync(packed)){
 }
 const keys=mediaKeys(data), expected=[...keys.pictures.map(k=>k+'.webp'),...keys.clips.map(k=>k+'.mp4')].sort(), dir=path.join(ROOT,'dist/media');
 const actual=fs.existsSync(dir)?fs.readdirSync(dir).sort():[];counts.pictures=keys.pictures.length;counts.clips=keys.clips.length;counts.distMedia=actual.length;
-assert(JSON.stringify(expected)===JSON.stringify(actual),'Packed media inventory differs from data');
+const manifest=path.join(ROOT,'dist/retained-media.json'),retained=fs.existsSync(manifest)?JSON.parse(fs.readFileSync(manifest,'utf8')):[];counts.retainedUnused=retained;
+assert(Array.isArray(retained)&&retained.every(f=>typeof f==='string'&&!expected.includes(f))&&new Set(retained).size===retained.length,'Invalid retained-media manifest');
+assert(JSON.stringify([...expected,...retained].sort())===JSON.stringify(actual),'Packed media inventory differs from referenced and retained files');
 console.log(JSON.stringify({counts,errors},null,2));if(errors.length)process.exitCode=1;

@@ -317,4 +317,3 @@
 .sc-report-book { left:calc(100% - 22.2cqw); right:auto; width:50%; height:100%; }
 .sc-report-book > img { width:100%; height:100%; object-fit:contain; object-position:top; }
 
-.sc-flyer-cover > .sc-cover-crop { position:absolute; left:0; top:0; width:100%; height:auto; opacity:0 !important; pointer-events:none; }

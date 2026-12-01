@@ -233,8 +233,8 @@ const DATA = {
         1
       ],
       "line": "A 12-page flyer, a 28-second animation and the images that carried the listing online.",
-      "cover": "spa-cover-26",
-      "coverAr": 0.8885057471264368,
+      "cover": "spa-page-1",
+      "coverAr": 0.7726136931534233,
       "role": "Flyer layout and graphics, listing animation, website and HubSpot images",
       "tools": "InDesign, After Effects, Photoshop",
       "formats": "12-page flyer, 28-second square animation, website and HubSpot images",
@@ -243,8 +243,8 @@ const DATA = {
         "items": [
           {
             "k": "page",
-            "img": "spa-cover-26",
-            "ar": 0.8885057471264368,
+            "img": "spa-page-1",
+            "ar": 0.7726136931534233,
             "h": 1,
             "cover": 1,
             "alt": "The flyer, cover"
@@ -299,8 +299,8 @@ const DATA = {
           "pages": [
             [
               "Cover",
-              "spa-cover-26",
-              0.8885057471264368
+              "spa-page-1",
+              0.7726136931534233
             ],
             [
               "Aerial",
@@ -366,9 +366,9 @@ const DATA = {
           "part": "Layout",
           "text": "The first cover, from April 2025, against the one in use now. Drag to compare.",
           "kind": "wipe",
-          "a": "spa-cover-25",
-          "b": "spa-cover-26",
-          "ar": 0.8885057471264368,
+          "a": "spa-page-25",
+          "b": "spa-page-1",
+          "ar": 0.7726136931534233,
           "la": "April 2025",
           "lb": "June 2026",
           "what": "the first flyer cover with the current one",
@@ -381,7 +381,7 @@ const DATA = {
       "scene": {
         "kind": "flyer",
         "pics": [
-          "spa-cover-26",
+          "spa-page-1",
           "spa-s1",
           "spa-anim"
         ],
@@ -390,10 +390,7 @@ const DATA = {
             "at": 2,
             "src": "spa-anim"
           }
-        ],
-        "face": {
-          "img": "spa-page-1"
-        }
+        ]
       }
     },
     {

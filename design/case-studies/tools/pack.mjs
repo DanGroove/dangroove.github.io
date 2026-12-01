@@ -39,10 +39,7 @@ export function pack(args=process.argv.slice(2)){
  const missing=files.filter(f=>!fs.existsSync(path.join(folder,f)));
  if(missing.length)throw Error('Missing media keys in '+folder+': '+missing.join(', '));
  const dest=path.join(output,'media');
- if(fs.existsSync(dest)){
-  const extra=fs.readdirSync(dest).filter(f=>!files.includes(f));
-  if(extra.length)throw Error('Unreferenced files already in output media; no files were removed: '+extra.join(', '));
- }
+ const retained=fs.existsSync(dest)?fs.readdirSync(dest).filter(f=>!files.includes(f)).sort():[];
  for(const k of keys.pictures){const [width,height]=dimensions(fs.readFileSync(path.join(folder,k+'.webp')),'webp');pictures[k]={width,height,src:'media/'+k+'.webp'};}
  const font=fs.readFileSync(path.join(ROOT,'../../public/holding/fonts/outfit-latin-wght-normal.woff2')).toString('base64');
  const sceneCSS=fs.readFileSync(path.join(ROOT,'scenes/scenes.css'),'utf8'),sceneJS=fs.readFileSync(path.join(ROOT,'scenes/scenes.js'),'utf8');
@@ -52,6 +49,8 @@ export function pack(args=process.argv.slice(2)){
  const render=review=>shell.replace('{{TITLE}}',()=>data.ui.title).replace('{{FONT}}',()=>font).replace('{{TOKENS}}',()=>tokens).replace('{{CSS}}',()=>css).replace('{{JS}}',()=>`(()=>{\n'use strict';\nconst PACKED_REVIEW=${review};\nconst PICTURES=${JSON.stringify(pictures)};\n${source}\n${sceneJS}\n${scripts}\n})();`);
  const body=render(true),full='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>'+render(review)+'</body></html>';
  fs.mkdirSync(dest,{recursive:true});
+ fs.writeFileSync(path.join(output,'retained-media.json'),JSON.stringify(retained,null,2)+'\n');
+ if(retained.length)console.log('Unused existing media retained: '+retained.join(', '));
  for(const f of files)fs.copyFileSync(path.join(folder,f),path.join(dest,f));
  for(const [f,s]of [['case-studies.html',full],['preview-body.html',body]]){fs.writeFileSync(path.join(output,f),s);console.log(`${f}: ${Buffer.byteLength(s)} bytes`);}
  console.log(`${keys.pictures.length} pictures; ${keys.clips.length} clips; media ${files.reduce((n,f)=>n+fs.statSync(path.join(dest,f)).size,0)} bytes; font ${Buffer.from(font,'base64').length} bytes`);

@@ -70,7 +70,7 @@
     });
 
     var examples = DATA.CASES.map(function (c) {
-      return {chest:c.id,kind:c.scene.kind,pics:c.scene.pics.map(function(key,i){return {src:"../dist/media/"+key+".webp",alt:i?"":c.title};}),options:{clips:(c.scene.clips||[]).map(function(clip){return {at:clip.at,src:"../dist/media/"+clip.src+".mp4"};}),page:c.scene.page?{src:"../dist/media/"+c.scene.page.img+".webp"}:null,face:c.scene.face?{src:"../dist/media/"+c.scene.face.img+".webp"}:null}};
+      return {chest:c.id,kind:c.scene.kind,pics:c.scene.pics.map(function(key,i){return {src:"../dist/media/"+key+".webp",alt:i?"":c.title};}),options:{clips:(c.scene.clips||[]).map(function(clip){return {at:clip.at,src:"../dist/media/"+clip.src+".mp4"};}),page:c.scene.page?{src:"../dist/media/"+c.scene.page.img+".webp"}:null}};
     });
 
     function exampleCard(example, size) {
