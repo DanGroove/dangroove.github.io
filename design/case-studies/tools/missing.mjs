@@ -1,0 +1,7 @@
+import fs from 'node:fs';import path from 'node:path';
+import {chromium,DATA,OUT,URL,wait,caseState,write} from './drive.mjs';
+import {ROOT} from './pack.mjs';
+const source=fs.readFileSync(path.join(ROOT,'data.js'),'utf8'),fixtureData=structuredClone(DATA),c=fixtureData.CASES.find(c=>c.id==='make-the-move');c.role='';c.final.items[0].pic='missing-fixture-picture';
+const serialized='const DATA = '+JSON.stringify(fixtureData).replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))+';';
+const fixture=path.join(OUT,'missing-picture.html');fs.writeFileSync(fixture,fs.readFileSync(new globalThis.URL(URL),'utf8').replace(source,serialized));
+const b=await chromium.launch();try{const p=await b.newPage({viewport:{width:1920,height:950}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});await p.goto('file://'+fixture+'?review#'+c.id);await wait(p,500);const result=await p.evaluate(()=>{const el=document.querySelector('.a-cfinal .tocome'),q=el.getBoundingClientRect();return {facts:document.querySelectorAll('.a-facts > div').length,placeholder:{width:q.width,height:q.height,ratio:q.width/q.height,declared:Number.parseFloat(getComputedStyle(el).getPropertyValue('--ar'))},label:el.textContent};});result.errors=errors;write('missing-picture.json',result);console.log(JSON.stringify(result));if(errors.length||result.facts!==2||Math.abs(result.placeholder.ratio-result.placeholder.declared)>.001)process.exitCode=1;}finally{await b.close();}

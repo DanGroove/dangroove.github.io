@@ -37,12 +37,12 @@ function makeDig() {
     });
   }
   function buildIndex() {
-    const box = `<div class="a-chest">${chest()}<span class="a-burst">${burst}</span></div>`;
+    const box = c => `<div class="a-chest">${chest()}${c.opens===false?'':`<span class="a-burst">${burst}</span>`}</div>`;
     const meta = c => `<p class="a-meta">${chip(c)}<span class="eyebrow">${copy(c.years)}</span></p>`;
-    const see = c => `<button type="button" class="pill a-open" aria-label="${esc(UI.seeAria + raw(c.title))}">${esc(UI.see)} ${ARR}</button>`;
-    const pic = (c, i) => `<button type="button" class="t-cell a-open" tabindex="-1" aria-label="${esc(UI.seeAria + raw(c.title))}">${i ? '<i class="t-div"></i>' : ''}<span class="fit">${img(c.cover, c.coverAlt)}</span></button>`;
+    const see = c => `<button type="button" class="pill a-open"${c.opens===false?' aria-disabled="true"':''} aria-label="${esc(c.opens===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}">${c.opens===false?copy(UI.stillBuried):esc(UI.see)} ${ARR}</button>`;
+    const pic = (c, i) => `<button type="button" class="t-cell a-open" tabindex="-1" aria-label="${esc(c.opens===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}"${c.opens===false?' aria-disabled="true"':''}>${i ? '<i class="t-div"></i>' : ''}<span class="fit">${c.opens===false?toCome('var(--pit-ar)'):img(c.cover,c.coverAlt,'','var(--pit-ar)')}</span></button>`;
     const bed = `<p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${copy(UI.bedTitle)}</h2><p class="lede">${copy(UI.bedLine)}</p><div class="a-links"><button type="button" class="up a-stub">${esc(UI.work)} ${UPR}</button><button type="button" class="up a-stub">${esc(UI.talk)} ${UPR}</button></div>`;
-    const row = `<ol class="h-items t-row">${rowCases.map((c,i)=>`<li class="h-item" data-id="${esc(c.id)}" style="--i:${i}">${box}${meta(c)}<h2 class="t800">${copy(c.title)}</h2>${pic(c,i)}<p class="lede">${copy(c.line)}</p>${craftList(c.crafts)}${see(c)}</li>`).join('')}</ol>`;
+    const row = `<ol class="h-items t-row">${rowCases.map((c,i)=>`<li class="h-item${c.opens===false?' is-buried':''}" data-id="${esc(c.id)}" style="--i:${i}">${box(c)}${meta(c)}<h2 class="t800">${copy(c.title)}</h2>${pic(c,i)}<p class="lede">${copy(c.line)}</p>${craftList(c.crafts)}${see(c)}</li>`).join('')}</ol>`;
     const el = html(`<div class="a-scroll a-index h-index h-trench" style="--n:${N}" tabindex="-1" hidden>
       ${hdr()}<section class="a-sky">${starField(120,7)}<div class="a-head"><p class="eyebrow">${esc(UI.caseStudies)}</p><h1 class="t800">${copy(UI.landingTitle)}</h1><p class="lede">${copy(UI.landingLine)}</p></div></section>
       <section class="a-ground"><div class="h-dig"><div class="h-cam">
@@ -75,13 +75,14 @@ function makeDig() {
     return v;
   }
   // A card the keyboard lands on while it is off the screen is brought on: the nearest stop that shows all of it.
-  function reveal(i) {
-    const v = idx, x = v.items.map(it => it.el.offsetLeft), room = v.dig.clientWidth - x[0] - parseFloat(getComputedStyle(v.row).paddingRight);
-    let j = v.k;
-    while (j > 0 && x[i] - x[0] < v.stops[j] - 1) j--;
-    while (j < v.n - 1 && x[i] - x[0] + v.items[i].el.offsetWidth - v.stops[j] > room + 1) j++;
-    if (j !== v.k) setK(j);
+  function stopFor(v,i) {
+    const x=v.items.map(it=>it.el.offsetLeft),room=v.dig.clientWidth-x[0]-parseFloat(getComputedStyle(v.row).paddingRight);
+    let j=clamp(v.k,0,v.n-1);
+    while(j>0&&x[i]-x[0]<v.stops[j]-1)j--;
+    while(j<v.n-1&&x[i]-x[0]+v.items[i].el.offsetWidth-v.stops[j]>room+1)j++;
+    return j;
   }
+  function reveal(i) { const j=stopFor(idx,i); if(j!==idx.k)setK(j); }
   // The trench, before anything is measured. Columns under 230 px wide cannot be read, so the row turns into a track of cards.
   // And the pictures give way before the buttons do: no taller than leaves the row clear of the stepper, as long as a picture keeps 96 px
   // inside a 14 px margin.
@@ -109,8 +110,7 @@ function makeDig() {
     const room = v.dig.clientWidth - (x0-cam.left) - parseFloat(getComputedStyle(v.row).paddingRight);
     v.stops=[0]; v.first=[0];
     for(let i=1;i<N && end-v.stops[v.stops.length-1]>room+1;i++){v.stops.push(Math.round(r[i].left-x0));v.first.push(i);}
-    const wasTrack=v.n>1;
-    v.n = v.stops.length; if(!wasTrack&&v.n>1)v.k=Math.min(v.hot,v.n-1); v.names = v.first.map(i => i < N ? v.items[i].title : UI.bedrock); v.k = clamp(v.k, 0, v.n - 1);
+    v.n = v.stops.length; if(v.n>1)v.k=v.dug?stopFor(v,v.hot):0; v.names = v.first.map(i => i < N ? v.items[i].title : UI.bedrock); v.k = clamp(v.k, 0, v.n - 1);
     v.max = sc.scrollHeight - sc.clientHeight; v.digY = Math.max(0, Math.min(v.max, v.ground.offsetTop - v.strip));
     // on a short screen the row can be taller than what shows: one more stop brings up the rest of it
     const pills = [...sc.querySelectorAll('.h-item .pill')].map(b => b.getBoundingClientRect().bottom), low = Math.max(...pills) - sc.getBoundingClientRect().top + sc.scrollTop;
@@ -122,7 +122,7 @@ function makeDig() {
     v.items.forEach(it => { const c = it.chest.getBoundingClientRect(), f = it.fit.getBoundingClientRect(), p = it.fit.firstElementChild; it.fit.style.setProperty('--fx', (mid(c) - f.left - p.offsetLeft - p.offsetWidth / 2).toFixed(1) + 'px'); it.fit.style.setProperty('--fy', (c.top + c.height / 2 - f.top - p.offsetTop - p.offsetHeight / 2).toFixed(1) + 'px'); });
     place('none');
   }
-  // Put the camera, the shafts and the star where the state says. mode: how the star gets there.
+  // Put the camera and the star where the state says. mode: how the star gets there.
   //   down: straight down the spine, then along   up: back along, then up   side: along the trail   none: at once
   function place(mode = 'side', ms = 700) {
     const v = idx, st = v.dig.style, jump = mode === 'none';
@@ -139,7 +139,7 @@ function makeDig() {
   }
   // A far move goes through a short fade, so nothing has to fly across the screen.
   function veil(fn) { const c = idx.cam; if (RM) { fn(); return; } c.classList.add('veil'); setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('veil'))); }, 190); }
-  function openCur() { const v = idx, it = v.items[v.first[v.k]]; if (v.dug && it) it.el.classList.add('on'); }
+  function openCur() { const v = idx, it = v.items[v.first[v.k]]; if (v.dug && it && canOpen(it.id)) it.el.classList.add('on'); }
   // Move along the row to stop j.
   function setK(j) {
     const v = idx; j = clamp(j, 0, v.n - 1); if (j === v.k) return;
@@ -151,7 +151,7 @@ function makeDig() {
   }
   function digIn() {
     const v = idx; v.dug = true; v.el.classList.add('dug', 'been'); place('down');
-    v.items.forEach((it, i) => later(() => it.el.classList.add('on'), 320 + i * 260));   // the trench digs itself across
+    v.items.forEach((it, i) => { if(canOpen(it.id))later(() => it.el.classList.add('on'), 320 + i * 260); });   // the trench digs itself across
   }
   function surfaceOut() {
     const v = idx; v.dug = false; if(v.n>1)v.hot=0; v.el.classList.remove('dug'); clearTimeout(onT);
@@ -189,7 +189,7 @@ function makeDig() {
   }
 
   function buildCase(c) {
-    const fin=c.final, under=[...c.layers].reverse(), pos=rowCases.findIndex(x=>x.id===c.id), next=pos>=0?rowCases[pos+1]:null;
+    const fin=c.final, under=[...c.layers].reverse(), pos=rowCases.findIndex(x=>x.id===c.id), next=pos>=0?rowCases.slice(pos+1).find(x=>x.opens!==false):null;
     const facts=['role','tools','formats'].filter(k=>raw(c[k])).map(k=>`<div><dt>${esc(UI[k])}</dt><dd>${copy(c[k])}</dd></div>`).join('');
     const toc=under.length?`<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${under.map(st=>`<li><button type="button" data-to="${esc(st.id)}">${appTile(st.app)}<span>${copy(st.name)}</span><span>${copy(st.strat)}</span>${ARR}</button></li>`).join('')}</ol></nav>`:'';
     const el=html(`<div class="a-scroll a-case" data-case="${esc(c.id)}" tabindex="-1" hidden>${hdr()}
@@ -266,7 +266,7 @@ function makeDig() {
     to.el.hidden=false;to.el.inert=false;to.el.classList.remove('out');setVh();
     if(returning&&idx.dug&&rowIndex>=0){idx.hot=rowIndex;}
     measure(to);
-    if(returning&&idx.dug&&rowIndex>=0){idx.k=Math.min(rowIndex,idx.n-1);idx.hot=rowIndex;place('none');}
+    if(returning&&idx.dug&&rowIndex>=0){idx.k=stopFor(idx,rowIndex);idx.hot=rowIndex;place('none');}
     to.el.scrollTop=returning?to.top:0;
     if(from){from.el.inert=true;from.el.classList.add('out');setTimeout(()=>{if(cur!==from)from.el.hidden=true;from.el.classList.remove('out');},RM?0:360);}
     if(!returning&&from){to.el.classList.remove('arrive');void to.el.offsetWidth;to.el.classList.add('arrive');}
@@ -293,7 +293,7 @@ function makeDig() {
     },
     show(id) {
       let to=idx;
-      if(id){if(!cache.has(id)){const c=buildCase(caseById(id));cache.set(id,c);root.append(c.el);}to=cache.get(id);}
+      if(id&&canOpen(id)){if(!cache.has(id)){const c=buildCase(caseById(id));cache.set(id,c);root.append(c.el);}to=cache.get(id);}
       if(cur!==to)swap(to);else to.el.focus({preventScroll:true});
     },
     resize() {

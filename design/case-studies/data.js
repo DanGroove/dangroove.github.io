@@ -3,7 +3,10 @@ const DATA = {
   "ROW": [
     "39-spadina",
     "notable-buildings",
-    "hmc",
+    "make-the-move",
+    "lennietv",
+    "hmc-website",
+    "hmc-annual-report",
     "oneburlington"
   ],
   "CRAFTS": [
@@ -83,16 +86,9 @@ const DATA = {
     "flipBox": 2.3
   },
   "apps": {
-    "ps": [
-      "Ps"
-    ],
-    "illustrator": [
-      "A",
-      "i"
-    ],
-    "id": [
-      "Id"
-    ]
+    "ps": "Ps",
+    "illustrator": "",
+    "id": "Id"
   },
   "ui": {
     "title": "Case studies",
@@ -149,7 +145,12 @@ const DATA = {
     "nextPages": "Next pages",
     "pageSeparator": " \u00b7 ",
     "of": " of ",
-    "rebuild": "Build it again"
+    "rebuild": "Build it again",
+    "stillBuried": {
+      "text": "Still buried",
+      "draft": true
+    },
+    "buriedAria": ", still buried"
   },
   "CASES": [
     {
@@ -427,7 +428,8 @@ const DATA = {
           "pic": "ksw-mail",
           "alt": "The e-blast in a tablet's mail app"
         }
-      ]
+      ],
+      "opens": true
     },
     {
       "id": "39-spadina",
@@ -476,7 +478,8 @@ const DATA = {
           }
         ]
       },
-      "layers": []
+      "layers": [],
+      "opens": true
     },
     {
       "id": "notable-buildings",
@@ -525,36 +528,173 @@ const DATA = {
           }
         ]
       },
-      "layers": []
+      "layers": [],
+      "opens": true
     },
     {
-      "id": "hmc",
-      "title": {
-        "text": "Report, website and poster",
+      "id": "make-the-move",
+      "title": "Make the Move animations",
+      "short": "Make the Move",
+      "client": "lennard",
+      "years": "2026",
+      "crafts": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "cover": "mtm-cover",
+      "coverAlt": "Make the Move animations",
+      "line": {
+        "text": "Five animated cards for a careers page, from a static infographic to Lottie files.",
         "draft": true
       },
-      "short": "HMC",
-      "client": "hmc",
-      "years": "2021 to 2025",
+      "role": {
+        "text": "Designer and animator",
+        "draft": true
+      },
+      "tools": "Illustrator, After Effects, Lottie",
+      "formats": {
+        "text": "Five animated cards for a careers page",
+        "draft": true
+      },
+      "took": "",
+      "brief": {
+        "text": "What the client asked for goes here, in a line or two of your own.",
+        "draft": true
+      },
+      "final": {
+        "strat": {
+          "text": "The surface",
+          "draft": true
+        },
+        "title": "Final cut.",
+        "text": "",
+        "items": [
+          {
+            "kind": "page",
+            "pic": "mtm-cover",
+            "alt": "Make the Move animations"
+          }
+        ]
+      },
+      "layers": [],
+      "opens": true
+    },
+    {
+      "id": "lennietv",
+      "title": {
+        "text": "LennieTV and the Deal Board",
+        "draft": true
+      },
+      "short": "LennieTV",
+      "client": "lennard",
+      "years": "2026",
       "crafts": [
+        0,
         1,
+        1,
+        0
+      ],
+      "cover": "",
+      "coverAlt": "LennieTV and the Deal Board",
+      "line": {
+        "text": "Videos for the office screens and a monthly deal board, rebuilt in After Effects.",
+        "draft": true
+      },
+      "role": "",
+      "tools": "",
+      "formats": "",
+      "took": "",
+      "brief": {
+        "text": "What the client asked for goes here, in a line or two of your own.",
+        "draft": true
+      },
+      "final": null,
+      "layers": [],
+      "opens": false
+    },
+    {
+      "id": "hmc-website",
+      "title": {
+        "text": "HMC website redesign",
+        "draft": true
+      },
+      "short": "HMC website",
+      "client": "hmc",
+      "years": "2021 to 2022",
+      "crafts": [
+        0,
         0,
         0,
         1
       ],
-      "cover": "hmc-cover",
-      "coverAlt": "Report, website and poster",
+      "cover": "hmcweb-cover",
+      "coverAlt": "HMC website redesign",
       "line": {
-        "text": "An annual report, a website redesign and a safety poster.",
+        "text": "A website redesign, from the site map and style guide to full page designs.",
         "draft": true
       },
       "role": {
         "text": "Designer",
         "draft": true
       },
-      "tools": "InDesign, Adobe XD, Illustrator",
+      "tools": "Adobe XD",
       "formats": {
-        "text": "Annual report, website redesign, safety poster",
+        "text": "Site map, style guide, page designs",
+        "draft": true
+      },
+      "took": "",
+      "brief": {
+        "text": "What the client asked for goes here, in a line or two of your own.",
+        "draft": true
+      },
+      "final": {
+        "strat": {
+          "text": "The surface",
+          "draft": true
+        },
+        "title": "Final cut.",
+        "text": "",
+        "items": [
+          {
+            "kind": "page",
+            "pic": "hmcweb-cover",
+            "alt": "HMC website redesign"
+          }
+        ]
+      },
+      "layers": [],
+      "opens": true
+    },
+    {
+      "id": "hmc-annual-report",
+      "title": {
+        "text": "HMC 2020/21 Annual Report",
+        "draft": true
+      },
+      "short": "HMC Annual Report",
+      "client": "hmc",
+      "years": "2021",
+      "crafts": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "cover": "hmc-cover",
+      "coverAlt": "HMC 2020/21 Annual Report",
+      "line": {
+        "text": "A 26-page annual report, its layout and its infographics.",
+        "draft": true
+      },
+      "role": {
+        "text": "Designer",
+        "draft": true
+      },
+      "tools": "InDesign, Illustrator",
+      "formats": {
+        "text": "26-page annual report",
         "draft": true
       },
       "took": "",
@@ -573,16 +713,17 @@ const DATA = {
           {
             "kind": "page",
             "pic": "hmc-cover",
-            "alt": "Report, website and poster"
+            "alt": "HMC 2020/21 Annual Report"
           }
         ]
       },
-      "layers": []
+      "layers": [],
+      "opens": true
     },
     {
       "id": "oneburlington",
       "title": {
-        "text": "Logo redesign",
+        "text": "OneBurlington logo redesign",
         "draft": true
       },
       "short": "OneBurlington",
@@ -595,7 +736,7 @@ const DATA = {
         0
       ],
       "cover": "obu-cover",
-      "coverAlt": "Logo redesign",
+      "coverAlt": "OneBurlington logo redesign",
       "line": {
         "text": "Rounds of a logo redesign, and an animation from the old mark to the new.",
         "draft": true
@@ -625,11 +766,12 @@ const DATA = {
           {
             "kind": "page",
             "pic": "obu-cover",
-            "alt": "Logo redesign"
+            "alt": "OneBurlington logo redesign"
           }
         ]
       },
-      "layers": []
+      "layers": [],
+      "opens": true
     }
   ]
 };
