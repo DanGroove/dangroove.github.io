@@ -110,3 +110,15 @@
 @media (max-width: 719px) { .t-cell { --pit-ar: 1.9; } }
 
 .h-index.still .a-burst { display: none; }
+
+/* Mouse navigation stays outside the moving world. */
+.h-edge { display:none; position:absolute; z-index:6; top:var(--edge-y); transform:translateY(-50%); width:46px; height:46px; padding:0; place-items:center; border-radius:50%; background:var(--ink); border:1px solid var(--mid); color:var(--paper); opacity:0; pointer-events:none; transition:opacity .3s; }
+.h-edge-left { left:max(8px,calc(var(--gl) / 2 - 23px)); }
+.h-edge-right { right:max(8px,calc((var(--gr) + 48px) / 2 - 23px)); }
+.h-edge.on { opacity:1; pointer-events:auto; }
+.h-index.pulling .h-item.left-out { opacity:1; pointer-events:auto; transition:none; }
+@media (hover:hover) and (pointer:fine) {
+  .h-edge { display:grid; }
+  .h-trench.track.dug .h-dig, .h-trench.track.dug .h-dig .a-open { cursor:grab; user-select:none; -webkit-user-select:none; }
+  .h-index.pulling .h-dig, .h-index.pulling .h-dig * { cursor:grabbing !important; user-select:none; -webkit-user-select:none; }
+}

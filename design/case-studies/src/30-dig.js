@@ -49,16 +49,16 @@ function makeDig() {
         <svg class="h-walk" aria-hidden="true"><line x1="100%" y1="2" x2="0" y2="2"/></svg><p class="a-xlab"><b>${esc(UI.xTitle)}</b><span>${esc(UI.xLine)}</span></p><svg class="a-x" viewBox="-22 -22 44 44" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/></svg>
         ${bury('roots','left:33%;top:0') + bury('roots','left:89%;top:0;transform:scaleX(-1)')}
         <div class="h-path" aria-hidden="true"><svg class="h-spine"><line x1="2" y1="22" x2="2" y2="100%"/></svg><svg class="h-trail"><line x1="2" y1="2" x2="100%" y2="2"/></svg><i class="h-ring"></i><i class="h-dugv"></i><i class="h-dugh"></i><div class="h-star"><div><svg viewBox="-14 -14 28 28"><path d="${starD(0,0,12)}"/></svg></div></div></div>${row}
-      </div></div><div class="a-bed"><div class="a-bed-in">${bed}</div></div></section></div>`);
+      </div><button type="button" class="h-edge h-edge-left" tabindex="-1" aria-hidden="true">${ARRB}</button><button type="button" class="h-edge h-edge-right" tabindex="-1" aria-hidden="true">${ARR}</button></div><div class="a-bed"><div class="a-bed-in">${bed}</div></div></section></div>`);
     const v = { el, top:0, dig:$('.h-dig',el), cam:$('.h-cam',el), ground:$('.a-ground',el), spineEl:$('.h-spine',el), trailEl:$('.h-trail',el), row:$('.h-items',el),
-      items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
+      edges:$$('.h-edge',el), gesture:false, items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
       k:0, hot:0, at:0, part:0, dug:false, n:1, stops:[0], first:[0], names:[], X:[], d:0, hx:94, ty:112, strip:80, digY:0, max:0, bed:true };
     keepFocus(el);
     el.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update();});},{passive:true});
     $$('.a-open',el).forEach(b=>b.addEventListener('click',()=>goTo(b.closest('.h-item').dataset.id)));
     v.items.forEach((it,i)=>{
       const point=e=>{
-        if(e.pointerType!=='mouse'||performance.now()<pointerReady||(!e.movementX&&!e.movementY))return;
+        if(v.gesture||e.pointerType!=='mouse'||performance.now()<pointerReady||(!e.movementX&&!e.movementY))return;
         if(needsTrack(v)&&!v.dug)return;
         if(v.n>1&&!wholeVisible(v,i))return;
         selectCurrent(i);
@@ -75,16 +75,61 @@ function makeDig() {
         else if(v.n<2)selectCurrent(i);
       });
     });
-      let g = null;
-      v.dig.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || v.n < 2 || !v.dug) return; g = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false }; });
-      v.dig.addEventListener('pointermove', e => {
-        if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y;
-        if (!g.on) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) { g.on = true; v.cam.classList.add('drag'); try { v.dig.setPointerCapture(g.id); } catch (_) {} } else if (Math.abs(dy) > 14) { g = null; return; } else return; }
-        const edge = (v.k === 0 && dx > 0) || (v.k === v.n - 1 && dx < 0); v.dig.style.setProperty('--drag', (edge ? dx * .3 : dx).toFixed(1) + 'px');
-      });
-      const end = e => { if (!g || e.pointerId !== g.id) return; const was = g; g = null; if (!was.on) return; const dx = e.clientX - was.x; v.cam.classList.remove('drag'); v.dig.style.setProperty('--drag', '0px'); dragEnd = performance.now(); if (e.type === 'pointerup' && Math.abs(dx) > 44) setK(v.k + (dx < 0 ? 1 : -1)); };
-      v.dig.addEventListener('pointerup', end); v.dig.addEventListener('pointercancel', end);
-      v.dig.addEventListener('click', e => { if (performance.now() - dragEnd < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+    let g = null, wheelAt = -Infinity, wheelStep = -Infinity, wheelPower = 0;
+    v.dig.addEventListener('pointerdown', e => {
+      if(v.n<2||!v.dug||e.button||e.target.closest('.h-edge'))return;
+      const mouse=e.pointerType==='mouse';
+      g={id:e.pointerId,x:e.clientX,y:e.clientY,on:false,mouse,k:v.k,base:v.stops[v.k],shown:v.stops[v.k]};v.gesture=true;
+    });
+    v.dig.addEventListener('pointermove', e => {
+      if(!g||e.pointerId!==g.id)return;
+      const dx=e.clientX-g.x,dy=e.clientY-g.y;
+      if(!g.on){
+        if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){
+          g.on=true;v.cam.classList.add('drag');v.el.classList.add('pulling');
+          if(g.mouse)getSelection()?.removeAllRanges();
+          try{v.dig.setPointerCapture(g.id);}catch(_){}
+        }else if(Math.abs(dy)>14){g=null;v.gesture=false;return;}else return;
+      }
+      if(g.mouse){
+        const raw=g.base-dx,last=v.stops[v.n-1];
+        g.shown=raw<0?raw*.3:raw>last?last+(raw-last)*.3:raw;
+        v.dig.style.setProperty('--drag',(g.base-g.shown).toFixed(1)+'px');e.preventDefault();
+      }else{
+        const edge=(v.k===0&&dx>0)||(v.k===v.n-1&&dx<0);
+        v.dig.style.setProperty('--drag',(edge?dx*.3:dx).toFixed(1)+'px');
+      }
+    });
+    const end=e=>{
+      if(!g||e.pointerId!==g.id)return;const was=g;g=null;v.gesture=false;if(!was.on)return;
+      const dx=e.clientX-was.x;void v.cam.offsetWidth;
+      v.cam.classList.remove('drag');v.el.classList.remove('pulling');v.dig.style.setProperty('--drag','0px');dragEnd=performance.now();
+      if(was.mouse){
+        const pull=e.type==='pointerup'?was.base-dx:was.base;
+        let j=v.stops.reduce((best,x,i)=>Math.abs(x-pull)<Math.abs(v.stops[best]-pull)?i:best,0);
+        if(e.type==='pointerup'&&j===was.k&&Math.abs(dx)>44)j=clamp(j+(dx<0?1:-1),0,v.n-1);
+        const step=v.stops[1]||1,left=Math.abs(v.stops[j]-was.shown),ms=Math.round(420+530*Math.min(1,left/step));
+        setK(j,{glide:true,force:true,ms});
+      }else if(e.type==='pointerup'&&Math.abs(dx)>44)setK(v.k+(dx<0?1:-1));
+    };
+    v.dig.addEventListener('pointerup',end);v.dig.addEventListener('pointercancel',end);
+    addEventListener('pointerup',end);addEventListener('pointercancel',end);
+    v.dig.addEventListener('click',e=>{if(performance.now()-dragEnd<350){e.stopPropagation();e.preventDefault();}},true);
+    v.dig.addEventListener('dragstart',e=>{if(v.n>1&&v.dug)e.preventDefault();});
+    v.dig.addEventListener('wheel',e=>{
+      if(e.ctrlKey||v.n<2||!v.dug||cur!==v)return;
+      const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY),side=horizontal||e.shiftKey&&e.deltaY;
+      if(!side)return;e.preventDefault();
+      const d=horizontal?e.deltaX:e.deltaY,power=Math.abs(d),now=performance.now(),fresh=now-wheelAt>=160||power>=wheelPower;
+      wheelAt=now;wheelPower=power;
+      if(v.gesture||now-wheelStep<420||!fresh)return;
+      const j=clamp(v.k+Math.sign(d),0,v.n-1);
+      if(j!==v.k){wheelStep=now;setK(j);}
+    },{passive:false});
+    v.edges.forEach((button,i)=>{
+      button.addEventListener('pointerdown',e=>e.preventDefault());
+      button.addEventListener('click',()=>{if(cur===v&&v.n>1&&v.dug)setK(v.k+(i?1:-1));});
+    });
     return v;
   }
   // A card the keyboard lands on while it is off the screen is brought on: the nearest stop that shows all of it.
@@ -157,6 +202,8 @@ function makeDig() {
       if (v.lowY > keep && v.lowY - 44 <= keep) v.lowY = keep;
     }
     v.items.forEach(it => { const c = it.chest.getBoundingClientRect(), f = it.fit.getBoundingClientRect(), p = it.fit.firstElementChild; it.fit.style.setProperty('--fx', (mid(c) - f.left - p.offsetLeft - p.offsetWidth / 2).toFixed(1) + 'px'); it.fit.style.setProperty('--fy', (c.top + c.height / 2 - f.top - p.offsetTop - p.offsetHeight / 2).toFixed(1) + 'px'); });
+    const cell=v.row.querySelector('.t-cell').getBoundingClientRect(),dig=v.dig.getBoundingClientRect();
+    v.dig.style.setProperty('--edge-y',(cell.top+cell.height/2-dig.top).toFixed(2)+'px');
     place('none');
   }
   // Put the camera and the star where the state says. mode: how the star gets there.
@@ -177,14 +224,14 @@ function makeDig() {
   // A far move goes through a short fade, so nothing has to fly across the screen.
   function veil(fn) { const c = idx.cam; if (RM) { fn(); return; } c.classList.add('veil'); setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('veil'))); }, 190); }
   // Swiping changes the camera one stop, retaining the current chest when possible.
-  function setK(j) {
-    const v=idx;j=clamp(j,0,v.n-1);if(j===v.k)return;
+  function setK(j,{glide=false,force=false,ms=950}={}) {
+    const v=idx;j=clamp(j,0,v.n-1);if(j===v.k&&!force)return;
     const old=v.k;v.k=j;
     if(!wholeAt(v,v.hot,j)){
       const visible=v.items.map((_,i)=>i).filter(i=>wholeAt(v,i,j));
       v.hot=visible.reduce((best,i)=>Math.abs(i-v.hot)<Math.abs(best-v.hot)?i:best,visible[0]);
     }
-    if(Math.abs(j-old)>1)veil(()=>place('none'));else place('side',950);
+    if(Math.abs(j-old)>1&&!glide)veil(()=>place('none'));else place('side',ms);
     update();
   }
   function digIn() {
@@ -308,7 +355,11 @@ function makeDig() {
     else scrollTo(v.el, st > v.stops[v.k] + 8 ? v.stops[v.k] : v.stops[Math.max(0, v.k - 1)]);
   }
   const measure = v => v === idx ? hMeasure() : cMeasure(v);
-  function update() { if (cur) cur === idx ? hUpdate() : cUpdate(); }
+  function updateEdges(){
+    if(!idx)return;const v=idx,st=v.el.scrollTop,show=cur===v&&v.n>1&&v.dug&&st>=v.digY-8&&!atBed(v,st)&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+    v.edges.forEach((button,i)=>{const on=show&&(i?v.k<v.n-1:v.k>0);button.classList.toggle('on',on);button.disabled=!on;});
+  }
+  function update() { if (cur) cur === idx ? hUpdate() : cUpdate(); updateEdges(); }
   function scrollTo(sc, top) { stopTour(); sc.scrollTo({ top, behavior: RM ? 'auto' : 'smooth' }); }
 
   // The replay: from the deepest layer back up to the surface, each layer doing its one move on the way.

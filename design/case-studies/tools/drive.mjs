@@ -11,7 +11,7 @@ export const URL=process.env.BASE||'file://'+path.join(ROOT,'dist/case-studies.h
 export const rows={3:['spadina','buildings','hmc-report'],4:['spadina','buildings','hmc-report','oneburlington'],5:['spadina','buildings','move','hmc-report','oneburlington'],6:['spadina','buildings','move','hmc-report','oneburlington','spadina'],7:DATA.ROW,8:[...DATA.ROW,DATA.ROW[0]]};
 export const query=n=>'?review'+(n===7?'':'&row='+rows[n].join(','));
 export async function open(browser,w,h,n=7,options={}){
- const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:w<720,isMobile:w<720,deviceScaleFactor:1,...options}),p=await ctx.newPage(),errors=[],requests=[];
+ const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:w<720,isMobile:w<720,deviceScaleFactor:1,reducedMotion:process.env.RM==='1'?'reduce':'no-preference',...options}),p=await ctx.newPage(),errors=[],requests=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});p.on('request',r=>requests.push(r.url()));
  p.on('requestfailed',r=>errors.push('Request failed '+r.url()+' '+r.failure()?.errorText));
  p.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+' '+r.url());});

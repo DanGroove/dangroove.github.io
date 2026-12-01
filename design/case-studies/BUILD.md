@@ -361,3 +361,248 @@ The Artifact viewer itself was not accessed under the no-network rule, so clip p
 | x-resize-1920x950-reduce | -103 | 396 | 426 |
 | x-resize-768x1024-normal | -103 | 396 | 426 |
 | x-resize-768x1024-reduce | -103 | 396 | 426 |
+
+## Part 2b - mouse and trackpad movement
+
+This section records the newer row controls. The part 2 record above remains historical. Its unfinished items are carried forward below.
+
+### Files and reproduction
+
+| File written | Change |
+| --- | --- |
+| src/30-dig.js | Mouse drag, nearest-stop settle, wheel gate, edge buttons/position/visibility and pending-pointer release outside the trench. |
+| css/h.css | Grab/grabbing cursors, revealed incoming columns and token-based 46 px arrows with 0.3 s opacity transition. |
+| tools/mouse-input.mjs (new) | Mouse, wheel and arrow real-input checks; both motion modes and two pixel scales. |
+| tools/mouse-margins.mjs (new); tools/margin-tools.mjs (new) | New-input pixel captures and shared read-only geometry/soil readers. |
+| tools/drive.mjs; tools/matrix.mjs; tools/regress.mjs | Reduced-motion environment option, bounded audit workers and phase-specific regression artifacts. |
+| tools/margins.mjs; tools/margin-pixels.py | Shared geometry, edge-button exclusion, physical-pixel comparison and spatial difference counts. |
+| BUILD.md | This appended section. |
+| dist/case-studies.html; dist/preview-body.html; dist/media/ | Repacked private review pages. All 67 media files still match their supplied source bytes. |
+
+data.js, the project records, case widgets, case layout and copy were not edited. The import comparison still reports 7 projects, 20 layers, identical: true.
+
+The runs used the existing pack command with --media "$RUN/ref2/media". To repeat the new checks from the repository root:
+
+```sh
+PHASE=2b TEST_GROUPS=drag,wheel,arrow node design/case-studies/tools/mouse-input.mjs
+PHASE=2b COUNTS=4,7 NO_SHOTS=1 WORKERS=3 REPORT=row-normal.json node design/case-studies/tools/matrix.mjs
+PHASE=2b RM=1 COUNTS=4,7 NO_SHOTS=1 WORKERS=3 REPORT=row-reduced.json node design/case-studies/tools/matrix.mjs
+PHASE=2b REPORT=track-normal.json node design/case-studies/tools/track-input.mjs
+PHASE=2b RM=1 REPORT=track-reduced.json node design/case-studies/tools/track-input.mjs
+PHASE=2b node design/case-studies/tools/margins.mjs
+PHASE=2b python design/case-studies/tools/margin-pixels.py
+PHASE=2b node design/case-studies/tools/mouse-margins.mjs
+PHASE=2b AUDIT=mouse-margins REPORT=mouse-margin-pixels python design/case-studies/tools/margin-pixels.py
+```
+
+The last pixel command records the remaining 1.25-scale SVG-edge differences and exits 1. The regression batches select the nine t-/p- steps, WINDOWS=1440x900, 412x730, 1920x950 or 768x1024, MOTION=normal or reduce, PHASE=2b and a unique REPORT. They write to RUN/out/runs-2b/ without replacing the part 2 baseline. TEST_GROUPS selects drag, wheel and arrow groups.
+
+### Rules implemented
+
+| Rule | Implementation / observation |
+| --- | --- |
+| Eligibility | Drag/wheel require more than one camera stop and a dug row. The case view and one-screen row do not move their camera. |
+| Mouse start | Left button; more than 10 px sideways and sideways > 1.3 x vertical. Pictures, titles, buttons and a gap were used. A 12 x 10 diagonal stayed pending; 15 x 10 started. |
+| Follow and ends | 1:1 within bounds; 0.3 beyond either end, including a pull crossing an end from an interior stop. |
+| Settle | Nearest stop to starting offset minus dx; if displacement > 44 px would return to the same stop, one stop follows. Duration is 420 + 530 x min(1, remaining-distance/card-step) ms. The camera uses the existing cubic-bezier(.65,0,.35,1). No veil is added, including multi-stop settles. |
+| Clicks and selection | The 350 ms post-drag click guard remains. Native image drag is prevented, draggable=false remains, and selection is disabled while eligible. Four explicit guarded clicks opened 0 cases; four later plain clicks opened LennieTV. |
+| Pending release | Pointerup/cancel also clears the pending gesture at window scope. Four releases outside the trench followed by pointing selected chest 3; the camera stayed at stop 0. |
+| Wheel | Dominant deltaX, or Shift + deltaY; Ctrl is returned to the browser. Sideways events are prevented at both ends. A real step requires 420 ms since the previous step and either a 160 ms pause or non-decreasing event strength. |
+| Arrows | 46 x 46 px, ink/mid tokens, left/right glyph, 1 px border. Outside the moving camera, centred on the pit band, CSS gutter formulas as specified. Fine-hover query required by both style and controller. |
+| Visibility and access | 0.3 s opacity transition, 0 s with reduced motion; hidden at surface/bedrock/in a case and on one-screen/coarse-pointer views. aria-hidden=true, tabindex=-1; arrow pointerdown preserves existing focus. |
+| Star and columns | Each camera move keeps the current chest if it remains whole, otherwise selects the nearest whole chest. Earlier columns show during a pull and use the 1c fade again on release. Pointing is blocked while the gesture is pending/active. |
+| Existing controls | Next, keys, focus and a finger's one-stop swipe retain their behavior. The 380 ms return guard remains. |
+
+### Totals
+
+| Check | Number |
+| --- | --- |
+| Node syntax scripts / errors | 43 / 0 |
+| Static errors / colour literals / source media / packed forbidden hits | 0 / 0 / 0 / 0 |
+| Word fixtures / mismatches | 9 / 0 |
+| New-control observations / browser errors / assertion flags | 420 / 0 / 0 |
+| Mouse pull trials / plain click opens | 28 / 4 |
+| Existing row input observations / assertion flags | 922 / 0 |
+| Focus rectangles / clipped / missing rings | 168 / 0 / 0 |
+| 4/7 row configurations, both motion modes / stops | 44 / 294 |
+| Regression runs / behavior assertions / flags | 72 / 488 / 0 |
+| Exact regression line-label sequences / differences | 70 / 2 |
+| Regression MP4 cancellations / other errors | 25 / 0 |
+| Media SHA-256 matches / files | 67 / 67 |
+| Requested pictures | 5 |
+
+Static/fixture details: [2b-static.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-static.json), [2b-syntax.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-syntax.json), [2b-checker-fixtures.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-checker-fixtures.json).
+
+### Mouse and wheel numbers
+
+The following pulls were repeated at device scale 1 and 1.25, with normal and reduced motion. Normal duration values were identical at both scales. Reduced-motion computed transition duration was 0 s. All 28 pull releases left 0 selected characters and kept the address/history unchanged.
+
+| Trial | Start stop | dx px | Displayed offset held px | End stop | Normal settle ms |
+| --- | --- | --- | --- | --- | --- |
+| 350 | 0 | -350 | 350 | 1 | 488 |
+| 800 | 0 | -800 | 800 | 3 | 642 |
+| right end spring | 0 | 100 | -30 | 0 | 471 |
+| 30 | 0 | -30 | 30 | 0 | 471 |
+| 50 | 0 | -50 | 50 | 1 | 865 |
+| gap350 | 0 | -350 | 350 | 1 | 488 |
+| 800 back | 1 | 800 | -147 | 0 | 671 |
+
+Camera stops at 1416x900 are 0, 310, 620 and 930 px. The 350 px pull chooses 310; the 800 px pull chooses 930. The held -30 px end offset follows a 100 px outward pull at 0.3. The backwards 800 px pull from stop 1 crosses the start and displays -147 px before settling to 0. Cursors were grab while pending and grabbing while pulling.
+
+| Coast mode | Events | Elapsed first-to-last ms | Minimum gap ms | Maximum gap ms | Camera targets |
+| --- | --- | --- | --- | --- | --- |
+| false | 13 | 1492.7 | 112.3 | 158.6 | 1,1,1,1,1,1,1,1,1,1,1,1,1 |
+| true | 13 | 1190.5 | 90.7 | 101 | 1,1,1,1,1,1,1,1,1,1,1,1,1 |
+
+| Steady mode | Observed step times from input start ms | Intervals between steps ms |
+| --- | --- | --- |
+| false | 87,606,1072 | 519,466 |
+| true | 77,510,943 | 433,433 |
+
+The coasting sequence used strictly decreasing powers 320,260,210,170,135,105,80,58,40,26,15,7,2. It moved one stop in both modes. The minimum step gate is 420 ms; actual delivery cadence gives the observed intervals above. Shift + vertical wheel moved one stop. At both ends the camera, URL and history length changed by 0. Plain wheel moved the page down and back to scroll 0. Ctrl-horizontal-wheel produced 0 camera steps.
+
+| Mode | Plain wheel down scroll | Plain wheel up scroll |
+| --- | --- | --- |
+| false | 982 | 0 |
+| true | 982 | 0 |
+
+Raw mouse/wheel data: [2b-mouse-drag-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-mouse-drag-final.json) and [2b-mouse-wheel-recheck.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-mouse-wheel-recheck.json).
+
+### Arrows at every stop
+
+| Window | Left centre x | Right centre x | Left gutter / right gutter px | Diameter px |
+| --- | --- | --- | --- | --- |
+| 1416x900 | 32 | 1360 | 64 / 64 | 46 |
+| 1440x900 | 32 | 1384 | 64 / 64 | 46 |
+| 1366x650 | 32 | 1310 | 64 / 64 | 46 |
+| 1280x720 | 32 | 1224 | 64 / 64 | 46 |
+| 1024x768 | 31 | 980 | 40 / 40 | 46 |
+
+The maximum arrow-centre-to-picture-band error was 0.016 px. X positions match left=max(8,gl/2-23)+23 and right=width-max(8,(gr+48)/2-23)-23. The following normal-motion table includes the initial Keep digging stop where present; reduced motion yielded the same coordinates and visibility.
+
+| Window | Stop | Camera | Current | Bar label | Picture band / arrow centre y | Left / right shown |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1416 | 0 | 0 | spadina | Next: Notable Building Series | 453.156 / 453.156 | 0 / 1 |
+| 1440 | 0 | 0 | spadina | Next: Notable Building Series | 453.969 / 453.969 | 0 / 1 |
+| 1366 | 0 | 0 | spadina | Keep digging | 396.781 / 396.766 | 0 / 1 |
+| 1280 | 0 | 0 | spadina | Keep digging | 445.031 / 445.016 | 0 / 1 |
+| 1416 | 1 | 0 | buildings | Next: Make the Move | 453.156 / 453.156 | 0 / 1 |
+| 1440 | 1 | 0 | buildings | Next: Make the Move | 453.969 / 453.969 | 0 / 1 |
+| 1366 | 1 | 0 | spadina | Next: Notable Building Series | 279.781 / 279.766 | 0 / 1 |
+| 1280 | 1 | 0 | spadina | Next: Notable Building Series | 305.031 / 305.016 | 0 / 1 |
+| 1416 | 2 | 0 | move | Next: LennieTV | 453.156 / 453.156 | 0 / 1 |
+| 1440 | 2 | 0 | move | Next: LennieTV | 453.969 / 453.969 | 0 / 1 |
+| 1366 | 2 | 0 | buildings | Next: Make the Move | 279.781 / 279.766 | 0 / 1 |
+| 1280 | 2 | 0 | buildings | Next: Make the Move | 305.031 / 305.016 | 0 / 1 |
+| 1416 | 3 | 0 | lennietv | Next: HMC website | 453.156 / 453.156 | 0 / 1 |
+| 1440 | 3 | 0 | lennietv | Next: HMC website | 453.969 / 453.969 | 0 / 1 |
+| 1366 | 3 | 0 | move | Next: LennieTV | 279.781 / 279.766 | 0 / 1 |
+| 1280 | 3 | 0 | move | Next: LennieTV | 305.031 / 305.016 | 0 / 1 |
+| 1416 | 4 | 1 | hmc-website | Next: HMC Annual Report | 453.156 / 453.156 | 1 / 1 |
+| 1440 | 4 | 1 | hmc-website | Next: HMC Annual Report | 453.969 / 453.969 | 1 / 1 |
+| 1366 | 4 | 0 | lennietv | Next: HMC website | 279.781 / 279.766 | 0 / 1 |
+| 1280 | 4 | 0 | lennietv | Next: HMC website | 305.031 / 305.016 | 0 / 1 |
+| 1416 | 5 | 2 | hmc-report | Next: OneBurlington logo | 453.156 / 453.156 | 1 / 1 |
+| 1440 | 5 | 2 | hmc-report | Next: OneBurlington logo | 453.969 / 453.969 | 1 / 1 |
+| 1366 | 5 | 1 | hmc-website | Next: HMC Annual Report | 279.781 / 279.766 | 1 / 1 |
+| 1280 | 5 | 1 | hmc-website | Next: HMC Annual Report | 305.031 / 305.016 | 1 / 1 |
+| 1416 | 6 | 3 | oneburlington | Next: Bedrock | 453.156 / 453.156 | 1 / 0 |
+| 1440 | 6 | 3 | oneburlington | Next: Bedrock | 453.969 / 453.969 | 1 / 0 |
+| 1280 | 6 | 2 | hmc-report | Next: OneBurlington logo | 305.031 / 305.016 | 1 / 1 |
+| 1366 | 6 | 2 | hmc-report | Next: OneBurlington logo | 279.781 / 279.766 | 1 / 1 |
+| 1416 | 7 | 3 | oneburlington | Back to the surface | -86.844 / -86.844 | 0 / 0 |
+| 1440 | 7 | 3 | oneburlington | Back to the surface | -86.031 / -86.031 | 0 / 0 |
+| 1280 | 7 | 3 | oneburlington | Next: Bedrock | 305.031 / 305.016 | 1 / 0 |
+| 1366 | 7 | 3 | oneburlington | Next: Bedrock | 279.781 / 279.766 | 1 / 0 |
+| 1280 | 8 | 3 | oneburlington | Back to the surface | -81.969 / -81.984 | 0 / 0 |
+| 1366 | 8 | 3 | oneburlington | Back to the surface | -112.219 / -112.234 | 0 / 0 |
+| 1024 | 0 | 0 | spadina | Next: Notable Building Series | 397.719 / 397.703 | 0 / 1 |
+| 1024 | 1 | 0 | buildings | Next: Make the Move | 397.719 / 397.703 | 0 / 1 |
+| 1024 | 2 | 0 | move | Next: LennieTV | 397.719 / 397.703 | 0 / 1 |
+| 1024 | 3 | 1 | lennietv | Next: HMC website | 397.719 / 397.703 | 1 / 1 |
+| 1024 | 4 | 2 | hmc-website | Next: HMC Annual Report | 397.719 / 397.703 | 1 / 1 |
+| 1024 | 5 | 3 | hmc-report | Next: OneBurlington logo | 397.719 / 397.703 | 1 / 1 |
+| 1024 | 6 | 4 | oneburlington | Next: Bedrock | 397.719 / 397.703 | 1 / 0 |
+| 1024 | 7 | 4 | oneburlington | Back to the surface | -63.281 / -63.297 | 0 / 0 |
+
+Both arrows were absent at the surface, bedrock and in the case view in all 22 visibility configurations. They were also absent when dug at 1748x900, 1920x950 and 2560x1300 (one screen), and at 412x730, 390x844 and 768x1024 with touch/coarse input. In the five track sizes, 64 single arrow presses each changed one stop; ten pairs of quick presses each ended at camera stop 2. Normal fades included intermediate opacity values; reduced-motion samples were only 0 or 1. Every arrow remained tabindex=-1 and aria-hidden=true.
+
+Every recorded centre and fade sample: [2b-mouse-arrow-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-mouse-arrow-final.json).
+
+### Star, labels and settled margins
+
+| Settled new-input measurement | Number |
+| --- | --- |
+| Snapshots with star coordinates | 308 |
+| Star gap minimum / maximum px | 47.96 / 48.04 |
+| Maximum line-end / trail-height error px | 0.04 / 0 |
+| Maximum actual camera minus target offset px | 0 |
+| Earlier columns with nonzero settled opacity | 0 |
+
+The current-chest preservation/nearest-whole policy and the following chest label were checked after every recorded settle. During each pull, pointing changed the current chest 0 times and the incoming earlier columns had opacity 1.
+
+| Pixel group | Scale | Pairs | Compared physical pixels | Pixels over RGB tolerance 2 | Earlier opaque columns |
+| --- | --- | --- | --- | --- | --- |
+| Existing row stops | 1 | 28 | 567249 | 0 | 0 |
+| New arrow/drag/wheel stops | 1 | 24 | 836040 | 0 | 0 |
+| New arrow/drag/wheel stops | 1.25 | 24 | 1304518 | 1082 | 0 |
+
+The comparison keeps the part 1c soil-alpha mask, trail/root exclusions and fractional first-column boundary exclusion. It also excludes the new arrow buttons' boxes, whose pixels intentionally differ from the first-stop control. The 1.25-scale differences are retained: 1082 pixels over tolerance, all in physical columns 78, 79. These columns are at the current first chest's SVG edge; differences also occur at camera 0, where there are no earlier columns. All earlier columns have measured opacity 0. The pattern is consistent with SVG/compositor antialiasing at the fractional device scale; that is an inference, and the raw comparisons remain flagged. No product clipping or drawing change was made to remove them.
+
+An exploratory extra one-pixel border exclusion still left 437 differences; the final comparison does not use that exclusion. Raw pixels/coordinates: [2b-mouse-margin-pixels.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-mouse-margin-pixels.json), [2b-mouse-margins.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-mouse-margins.json); existing stops: [2b-margin-pixels.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-margin-pixels.json).
+
+### Existing controls and regression comparison
+
+The full part 1c input set ran twice: 461 observations in each motion mode, 0 assertion failures and 0 browser errors in each. This includes pointing, both arrow-key directions, Tab/reverse Tab, focus rings, touch at 768x1024 and 412x730, the 10/44 px swipe thresholds/end resistance, third-chest return/Next and the later-chest/surface resize. A finger still commits at most one stop.
+
+| Count / mode | Windows | Stops | Completed fit flags |
+| --- | --- | --- | --- |
+| 4 normal | 11 | 50 | 0 |
+| 4 reduced | 11 | 50 | 0 |
+| 7 normal | 11 | 97 | 0 |
+| 7 reduced | 11 | 97 | 0 |
+
+The completed-stop coordinates and labels match the part 2 baseline with maximum coordinate delta 0 px. Hidden landing-image bounds differed by up to 21.33 px during their initial transform/load; the row-fit probe does not treat those invisible pictures as a completed stop. The intermediate Keep digging over-fade captures remain in the raw logs, as in part 2.
+
+| Window / motion | Nine runs | Behavior flags | MP4 cancellations |
+| --- | --- | --- | --- |
+| 1440x900 / normal | 9 | 0 | 4 |
+| 1440x900 / reduce | 9 | 0 | 3 |
+| 412x730 / normal | 9 | 0 | 3 |
+| 412x730 / reduce | 9 | 0 | 3 |
+| 1920x950 / normal | 9 | 0 | 3 |
+| 1920x950 / reduce | 9 | 0 | 3 |
+| 768x1024 / normal | 9 | 0 | 3 |
+| 768x1024 / reduce | 9 | 0 | 3 |
+
+The nine steps ran in all eight size/motion combinations: 72 runs and 488 behavior assertions with 0 flags. Line-label sequences exactly match the part 2 records for 70 runs. Two reduced-motion touch-row traces have one extra stepper line, listed below. Their current chests and camera stops before the Next walk are unchanged; the vertical pans ended at a different scroll position, so Dig here first realigned the row. Native inertia/timing is the likely cause; exact trace equality was not obtained for those two runs. Video time and moving replay samples are also timing-dependent and were not treated as literal text matches.
+
+| Touch trace | Part 2 down-pan end scroll | Part 2b down-pan end scroll | Current / camera before walk | Extra line |
+| --- | --- | --- | --- | --- |
+| 412x730 reduce | 427 | 280 | 2 / 2 in both | Dig here -> scroll 351 |
+| 768x1024 reduce | 692 | 471 | 3 / 2 in both | Dig here -> scroll 514 |
+
+Trace counts and differences: [2b-regression-comparison.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-regression-comparison.json). Behavior assertions: [2b-behavior-checks.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-behavior-checks.json). Row comparison: [2b-row-baseline-comparison.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-row-baseline-comparison.json).
+
+### Diagnostics retained, pictures and remaining items
+
+The first two exploratory jobs accidentally ran all groups because GROUPS is a reserved shell array. TEST_GROUPS replaced it. Those records each contain 416 observations and 13 initial flags: six one-screen label assertions, six coarse-pointer controller-class assertions and one coast assertion under concurrent load. The label probe was restricted to tracks; coarse arrows were already CSS-hidden, and the controller now also checks the fine-hover query. The original coast run did not record event gaps. Its focused recheck recorded sub-160 ms gaps and one step in each motion mode, without changing the wheel gate. The final groups contain 104 drag, 38 wheel and 278 arrow observations with 0 flags.
+
+| Requested picture | File |
+| --- | --- |
+| 1416x900 camera 0 | [shots-2b/7-1416x900-camera-0.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2b/7-1416x900-camera-0.png) |
+| 1416x900 camera 1 | [shots-2b/7-1416x900-camera-1.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2b/7-1416x900-camera-1.png) |
+| 1416x900 last camera | [shots-2b/7-1416x900-camera-last.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2b/7-1416x900-camera-last.png) |
+| 1024x768 camera 1 | [shots-2b/7-1024x768-camera-1.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2b/7-1024x768-camera-1.png) |
+| 1416x900 halfway pull | [shots-2b/7-1416x900-drag-halfway.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2b/7-1416x900-drag-halfway.png) |
+
+| Current packed output | Bytes |
+| --- | --- |
+| case-studies.html | 208951 |
+| preview-body.html | 208776 |
+
+Part 2 carry-forwards: its zero-failed-request requirement was unmet by 50 canceled MP4 requests; this part's 72 regression runs record 25 MP4 net::ERR_ABORTED events and 0 other browser/request errors. The affected regression runners exit 1. The 900x500 case words-top limitation (-103 px in the recorded orientation probe), unmeasured Artifact viewer clip playback, and Dan's draft/content/media decisions remain as recorded above. This part does not change case media or its loading.
+
+Part 2b remaining numbered observations are the fractional-scale SVG-edge pixel differences and the two native-pan trace variations above. The direct input assertions, row-fit checks and script/static checks have 0 flags. A person still reviews the build.
+
+The updated hand-off section 10 is respected: all 67 private review media files are byte-identical to RUN/ref2/media/, with their metadata intact. No public site/media files were written. No git, install, network fetch, deletion or other agent was used. All test contexts, local servers and browser processes were closed; the final process scan is [2b-processes.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2b-processes.json).

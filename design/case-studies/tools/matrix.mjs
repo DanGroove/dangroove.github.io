@@ -18,7 +18,7 @@ try{
  console.log(`${n} ${w}x${h}: ${stops.length} stops, ${stops.filter(s=>s.flags.length&&!s.pending).length} flagged, ${errors.length} errors`);
  }finally{await ctx.close();}}
  }
- const done=await Promise.allSettled(Array.from({length:8},()=>worker()));for(const result of done)if(result.status==='rejected')throw result.reason;
+ const done=await Promise.allSettled(Array.from({length:Number(process.env.WORKERS||8)},()=>worker()));for(const result of done)if(result.status==='rejected')throw result.reason;
 }finally{await browser.close();}
 results.sort((a,b)=>a.n-b.n||sizes.findIndex(([w,h])=>w===a.w&&h===a.h)-sizes.findIndex(([w,h])=>w===b.w&&h===b.h));
 write(process.env.REPORT||'row-matrix.json',results);
