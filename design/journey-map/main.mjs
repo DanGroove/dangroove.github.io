@@ -1,7 +1,7 @@
 // Wires the journey map together: builds the stage, listens to scroll and resize, runs the one frame loop.
 import { COMB, FINDS, C, COPY, MAP, CAMERA, PALETTES, STOPS, STEPS, DEPTH, NOVA } from './data.mjs';
 import { bigMap, bigMapSteps, mapDefs, stoneDefs, pathD, TRAIL } from './art.mjs';
-import { tripBuild, tripResize, tripState, tripFocus, tripApply, tripVeil, tripMiniVisited, VIEW, SEQ, tripMeasureLabels, tripXCamera, toScreen, smooth } from './trip.mjs';
+import { tripBuild, tripResize, tripState, tripFocus, tripApply, tripLiveFrame, tripVeil, tripMiniVisited, VIEW, SEQ, TRIP_EL, tripMeasureLabels, tripXCamera, toScreen, smooth } from './trip.mjs';
 import { starsBuild, starsResize, starsFrame, starsStill, starsTick, starsSkyVisible } from './stars.mjs';
 import { cardsBuild, cardsBuildSteps, cardsBootStyles, cardsResize, cardsResizeSteps, cardsFrame, cardsList, cardsOverride, cardsClose, cardsReduced } from './cards.mjs';
 import { tlBuild, tlResize, tlFrame, tlReduced, tlCurrent, tlSetCount } from './timeline.mjs';
@@ -327,6 +327,8 @@ function* mainFrameSteps(ts, sliced = false) {
   // Part 17b: live DEPTH/NOVA edits are looked for every 16th frame.
   const focusKey = JSON.stringify(f), tuning = (++mainTuneN & 15) && mainTuning ? mainTuning : JSON.stringify([DEPTH, NOVA]), moved = dirty || explored || folded || mainMapPending || P !== lastP || tuning !== mainTuning || focusKey !== mainFocus;
   mainFocus = focusKey;
+  // 17t: finish native word rest drawings on free frames without advancing the canvases' moved clock.
+  if(!moved&&TRIP_EL.livePending)tripLiveFrame(st);
   const aim = depthLook(dt, PTR);
   // The X's stroke follows the map's raster scale (st.rasterS, set by tripApply), so a move rewrites it only at a rebase.
   if (moved) { mainMapPending = tripApply(st, f); if (sliced) yield; const xp = toScreen(st, MAP.x); if (st.rushT === 0 && xp[0] >= 0 && xp[0] <= VIEW.w && xp[1] >= 0 && xp[1] <= VIEW.h) { const weight = String(3.6 * Math.min(1, tripXCamera().s / (st.rasterS || st.cam.s))); mainXStrokes.forEach(el => { if (el.getAttribute('stroke-width') !== weight) el.setAttribute('stroke-width', weight); }); } tlFrame(st); if (sliced) yield; footerFrame(st); if (sliced) yield; if (!JOIN.frame && CANVAS.style.opacity !== String(st.dim)) CANVAS.style.opacity = st.dim; lastP = P; mainTuning = tuning; dirty = false; const v = st.visited.join(); if (v !== lastVisited) { lastVisited = v; tripMiniVisited(st); } }

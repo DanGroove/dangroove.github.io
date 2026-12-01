@@ -2270,6 +2270,89 @@ const toScreen = (st, p) => [p[0] * st.cam.s + st.cam.tx, p[1] * st.cam.s + st.c
 
 // ---- DOM ----
 const TRIP_EL = {};
+// 17o: hold name rasters while preserving the label writer's state.
+function tripLiveBuild() {
+  const E=TRIP_EL,NS='http://www.w3.org/2000/svg',live=document.getElementById('map-live');
+  E.liveCopies=[];E.nameLayers=[];E.liveHomes=[];E.liveOpacity=new WeakMap();
+  // 17t: content edits also renew a drawing, so its stored scale describes actual ink.
+  E.liveMut=new MutationObserver(ms=>{for(const m of ms){const q=tripLiveMutation(m);if(q){q.dirty=true;E.livePending=true;}}});
+  E.liveSheet=document.createElement('style');E.liveSheet.textContent='.live-rest-copy text{opacity:var(--jm-word)}.live-rest-copy{transition:--jm-word .4s}.jm-focus .live-rest-copy{--jm-word:.3}.jm-focus.jm-way .live-rest-copy{--jm-word:1}';document.head.append(E.liveSheet);
+  const save=node=>E.liveHomes.push([node,node.parentNode,node.nextSibling]);
+  const make=(id,node)=>{
+    const svg=document.createElementNS(NS,'svg'),cam=document.createElementNS(NS,'g');
+    // 17t review: names and halos must paint below the dotted trail.
+    svg.id=id;svg.setAttribute('class','map live-layer');svg.setAttribute('aria-hidden','true');svg.setAttribute('pointer-events','none');svg.append(cam);live.before(svg);
+    let host=cam;const chain=[];for(let p=node.parentElement;p&&p.id!=='cam-live';p=p.parentElement)chain.unshift(p);
+    for(const source of chain){const clone=source.cloneNode(false);clone.removeAttribute('id');if(source.id==='live-rest')clone.classList.add('live-rest-copy');host.append(clone);host=clone;E.liveCopies.push({source,clone});}
+    host.append(node);const poke=live.querySelector(':scope > .raster-poke').cloneNode();svg.append(poke);const q={svg,cam,node,poke};svg.__tripDrawing=q;E.liveMut.observe(cam,{subtree:true,attributes:true,childList:true,characterData:true,attributeOldValue:true});return q;
+  };
+  // 17t-b: the X sub-line has its own fade and floor size, so it gets a native camera instead of repainting the title/legend.
+  for(const row of E.rows.filter(r=>!r.row.stopSub||r.row.stop==='x')){
+    save(row.el);const q=make('name-'+row.row.i,row.el);q.row=row;q.label=E.labels.find(l=>row.el.contains(l.el));q.label.liveRaster=true;q.label.nameLayer=q;row.nameLayer=q;q.svg.style.opacity=row.el.style.opacity;row.el.style.opacity='';E.nameLayers.push(q);
+    // 17t: the X's zero-ink cover merges its extra overlap chunk, keeping the added-layer peak within twelve.
+    // 17t-b: the other names need the same zero-ink cover, or Chrome adds five separate label-anchor overlap layers at opening.
+    {const cover=document.getElementById('map-live-cover').cloneNode();cover.removeAttribute('id');q.cam.prepend(cover);}
+  }
+  const tier1=E.tier1,holder=document.createElementNS(NS,'g');tier1.before(holder);
+  [tier1,E.subs,...(E.symbols||[]).map(s=>s.el)].forEach(save);
+  holder.append(tier1,E.subs);for(const symbol of E.symbols||[])holder.append(symbol.el);
+  E.liveDynamic=make('map-words',holder);
+  E.liveDynamic.cam.prepend(document.getElementById('map-live-cover').cloneNode());E.liveDynamic.cam.firstChild.removeAttribute('id');
+  E.labels.forEach(l=>{l.liveRaster=true;});
+}
+// 17t: original nodes return to their saved parents and order before the old writer resumes.
+function tripLiveRestore() {
+  const E=TRIP_EL;
+  // 17t: legacy writes label transforms directly between entries, so release our cached attribute values.
+  for(const q of E.nameLayers){q.row.el.style.opacity=q.svg.style.opacity;tripWrite(q.row.el,'transform','translate('+q.at.join(' ')+')',true);q.label.el.setAttribute('transform','scale('+q.label.k+')');tripWrites.delete(q.label.el);q.row.nameLayer=null;q.label.nameLayer=null;}
+  for(const [node,parent,next]of E.liveHomes.reverse())parent.insertBefore(node,next?.parentNode===parent?next:null);
+  for(const q of [E.liveDynamic,...E.nameLayers])q.svg.remove();
+  E.labels.forEach(l=>{l.liveRaster=false;});E.liveDynamic=null;E.livePending=false;E.nameLayers=[];E.liveCopies=[];E.liveHomes=[];
+  E.liveMut.disconnect();E.liveOpacity=null;
+  E.liveSheet.remove();tripWrite(document.getElementById('map-live'),'opacity','');
+}
+// 17t-b: legacy visibility flags still match the words comparator; changing them at zero alpha adds no ink to draw.
+function tripLiveMutation(m) {
+  const E=TRIP_EL;
+  if(m.target===E.title&&m.attributeName==='style'&&E.title.style.opacity==='0'&&/(?:^|;)\s*opacity:\s*0\s*(?:;|$)/.test(m.oldValue||''))return null;
+  return m.target.closest?.('svg.live-layer')?.__tripDrawing;
+}
+// 17t-b: hold internal fades until 1/64 changes, but write endpoints, stable targets and rest exactly.
+function tripLiveOpacity(st,el,want) {
+  const E=TRIP_EL,old=E.liveOpacity.get(el),from=old?.shown??+(tripWrites.get(el)?.['style:opacity']??(el.style.opacity||1));
+  let value=st.gliding&&want<1/255?0:want;
+  if(st.gliding&&value!==0&&value!==1&&want!==old?.want&&Math.abs(value-from)<1/64)value=from;
+  E.liveOpacity.set(el,{want,shown:value});return value;
+}
+// 17r: native word cameras take free raster slots; CSS keeps the writer's shown geometry.
+// 17t: every hard-band crossing renews immediately; only soft renewals wait for a free slot.
+function tripLiveFrame(st) {
+  const E=TRIP_EL,p=E.raster.layerCams.live,live=document.getElementById('map-live');if(!E.liveDynamic||!p)return E.livePending=false;
+  for(const {source,clone}of E.liveCopies)for(const key of ['style','visibility']){const v=source.getAttribute(key);if(v===null){if(clone.hasAttribute(key))clone.removeAttribute(key);}else if(clone.getAttribute(key)!==v)clone.setAttribute(key,v);}
+  const k=st.cam.s/p.s,s=+p.s.toFixed(4)*k,tx=+p.tx.toFixed(2)*k+st.cam.tx-p.tx*k,ty=+p.ty.toFixed(2)*k+st.cam.ty-p.ty*k;
+  const all=[E.liveDynamic,...E.nameLayers],busy=st.rasterBudget?.used||st.rasterBudget?.sky||st.rasterLayers?.length||st.rasterPoke;
+  // Content cannot wait at an old scale: layout and subline edits belong to this frame's drawing.
+  for(const m of E.liveMut.takeRecords()){const q=tripLiveMutation(m);if(q)q.dirty=true;}
+  for(const q of all){q.at ||= q.row?[q.row.row.x,q.row.row.y]:[0,0];q.size=q.label?q.label.k:1;q.ratio=q.s?s*q.size/(q.s*q.k):1;}
+  const rest=q=>!st.gliding&&(q.s!==s||q.tx!==tx+s*q.at[0]||q.ty!==ty+s*q.at[1]||q.k!==q.size||q.stale);
+  const urgency=q=>Math.max(.93/q.ratio,q.ratio/1.07);
+  const chosen=!busy?all.filter(q=>urgency(q)>1||rest(q)).sort((a,b)=>urgency(b)-urgency(a))[0]:null;
+  for(const q of all){
+    if(!q.s||q.dirty||q.w!==VIEW.w||q.h!==VIEW.h||q.ratio<.8||q.ratio>1.136||q===chosen){
+      tripWrite(q.cam,'transform','matrix('+s+' 0 0 '+s+' '+tx+' '+ty+')',true);
+      if(q.row){tripWrite(q.node,'transform','translate('+q.at.join(' ')+')',true);tripWrite(q.label.el,'transform','scale('+q.size+')',true);}
+      // 17k's tiny rest edit discards Chrome's held moving raster scale.
+      if(!st.gliding&&q.stale)tripWrite(q.poke,'fill-opacity',q.poke.getAttribute('fill-opacity')==='0.001'?'0.0011':'0.001',true);
+      q.stale=st.gliding;q.w=VIEW.w;q.h=VIEW.h;q.s=s;q.tx=tx+s*q.at[0];q.ty=ty+s*q.at[1];q.k=q.size;q.dirty=false;
+    }
+    const a=s*q.size/(q.s*q.k),x=tx+s*q.at[0]-a*q.tx,y=ty+s*q.at[1]-a*q.ty;
+    tripWrite(q.svg,'transform','matrix('+a+',0,0,'+a+','+x+','+y+')');tripWrite(q.svg,'willChange',live.style.willChange);tripWrite(q.svg,'overflow',live.style.overflow);
+  }
+  // Camera writes above are this renewal, not new content waiting for the next frame.
+  E.liveMut.takeRecords();
+  return E.livePending=all.some(rest);
+}
+
 function tripBuild(els) {
   Object.assign(TRIP_EL, els);
   TRIP_EL.labels = [...els.svg.querySelectorAll('.label-scale')].map(el => ({ el, kind: el.dataset.label, stopSub: el.dataset.stopSub === 'true', k: null }));
@@ -2618,14 +2701,15 @@ function tripLabels(st, t2Fade = 1) {
     let under = clamp01((y1 - floor) / tall);
     if (bar && x1 > bar[0] && x0 < bar[2]) under = Math.max(under, clamp01((y1 - bar[1]) / tall));
     return (1 - smooth(0, L.underFade, under)) * (1 - smooth(0, L.sideFade, Math.max(-x0, x1 - VIEW.w) / Math.max(1, x1 - x0))); };
-  const put = (r, o) => { const v = o > .995 ? '' : o.toFixed(3); if (v !== r.o) { r.o = v; r.el.style.opacity = v; } };
+  // 17t-b: own-SVG fades stay continuous; only ink inside a held drawing needs the opacity threshold.
+  const put = (r, o) => { if(E.liveDynamic&&!r.nameLayer)o=tripLiveOpacity(st,r.el,o); const v = o > .995 ? '' : o.toFixed(3); if (v !== r.o) { r.o = v; (r.nameLayer?.svg || r.el).style.opacity = v; } };
   E.subFading=false;
   E.rows.forEach(r => {
     let o = 1;
     if (r.stop >= 0) { let other = 0; st.cardK.forEach((k, i) => { if (i !== r.stop && k > other) other = k; }); o = (1 - st.cardK[r.stop]) * (1 - dim * other); }
     else o = 1 - dim * open;
     const blend=1-smooth(1.05,1.7,c.s/VIEW.s0),at=free&&r.explore?r.explore:r.base?r.base.map((v,i)=>lerp(v,r.overview[i],blend)):[r.row.x,r.row.y];
-    tripWrite(r.el, 'transform', `translate(${at[0]} ${at[1]})`, true);
+    if(r.nameLayer)r.nameLayer.at=at;else tripWrite(r.el, 'transform', `translate(${at[0]} ${at[1]})`, true);
     const row = { ...r.row, x: at[0], y: at[1] }, k = labelScale(row.kind,c.s), b = free ? r.exploreBox || r.box : r.box, box = b ? [at[0] + (b.x - LABELS.halo) * k, at[1] + (b.y - LABELS.halo) * k, at[0] + (b.x + b.width + LABELS.halo) * k, at[1] + (b.y + b.height + LABELS.halo) * k] : mapLabelBox(row, c.s, phone);
     o *= 1 - tripCardCover(st, box);
     if (free && r.row.stopSub && r.exploreFrom) {
@@ -2636,9 +2720,11 @@ function tripLabels(st, t2Fade = 1) {
     put(r, o * group);
   });
   const u = L.legend.unit * labelScale('legend', c.s), back = 1 - dim * open;
-  (E.t2 || []).forEach(t => put(t, (free ? 1 : back) * tripEdge(t, free ? 1 : gone(t.b), dt) * (1 - tripCardCover(st, t.b)) * t2Fade));
+  const sharedT2=!!E.liveDynamic&&free&&!st.focusK;
+  (E.t2 || []).forEach(t => put(t, (free ? 1 : back) * tripEdge(t, free ? 1 : gone(t.b), dt) * (1 - tripCardCover(st, t.b)) * (sharedT2?1:t2Fade)));
+  if(E.liveDynamic)tripWrite(document.getElementById('map-live'),'opacity',sharedT2?t2Fade:1);
   const xQuiet = st.legXT * (1 - (st.exploreK || 0));
-  E.symbols?.forEach(s => tripWrite(s.el, 'opacity', 1 - .85 * xQuiet));
+  E.symbols?.forEach(s => tripWrite(s.el, 'opacity', E.liveDynamic?tripLiveOpacity(st,s.el,1-.85*xQuiet):1-.85*xQuiet));
   (E.legend || []).forEach(g => { const k = labelScale('legend', c.s), b = g.box, box = b ? [g.p[0]+b.x*k,g.p[1]+b.y*k,g.p[0]+(b.x+b.width)*k,g.p[1]+(b.y+b.height)*k] : [g.p[0],g.p[1]-u*L.ascent,g.p[0]+g.n*u*L.width,g.p[1]+u*L.descent]; put(g, (free ? 1 : back) * tripEdge(g, free ? 1 : gone(box), dt) * (1-tripCardCover(st,box)) * (1-.85*xQuiet) * group); });
 }
 function tripGliding() { return !!TRIP_EL.raster?.gliding; }
@@ -2915,6 +3001,9 @@ function tripApply(st, focus = null) {
   // L5: the names-and-trail and finds svgs ride svg#map's raster camera; div#map-stack takes the fade.
   const layers = E.layers ??= ['live', 'finds', 'anim'].map(id => [document.getElementById('map-' + id), document.getElementById('cam-' + id)]).filter(([svg, cam]) => svg && cam), stack = E.stack ??= document.getElementById('map-stack');
   const free = !!st.exploring || st.exploreK > 0;
+  // 17t: phones and lower-density desktops retain their original word writer.
+  const liveFree=!VIEW.phone&&!st.reduced&&st.handoffT>=1&&(globalThis.devicePixelRatio||1)>=2;
+  if(liveFree&&!E.liveDynamic)tripLiveBuild();else if(!liveFree&&E.liveDynamic)tripLiveRestore();
   const r = E.raster ??= { base: null, moving: false, scale: c.s, elapsed: FRAME_PERF.labelSettle, w: VIEW.w, h: VIEW.h };
   if (r.w !== VIEW.w || r.h !== VIEW.h) { r.base = null; r.layerCams = null; r.basePlan = null; r.focusRun = null; r.moving = false; r.scale = c.s; r.elapsed = FRAME_PERF.labelSettle; r.w = VIEW.w; r.h = VIEW.h; }
   const lastCam=r.lastCam,camMoved=!!lastCam&&['s','tx','ty'].some(k=>lastCam[k]!==c[k]);
@@ -2936,7 +3025,7 @@ function tripApply(st, focus = null) {
   tripFocusFade(st);
   if (E.rows) tripLabels(st, labelFade);
   E.labels.forEach(label => {
-    const raster= r.layerCams?.[(label.el.closest?.('svg')?.id||'map').replace(/^map-?/,'')||'map'] || paint;
+    const raster= r.layerCams?.[label.liveRaster?'live':(label.el.closest?.('svg')?.id||'map').replace(/^map-?/,'')||'map'] || paint;
     const ideal = labelScale(label.kind,raster.s);
     // Follow the old epsilon rule in memory even while the visible label is held.
     // The held opening eases them too (pinch recheck, 2026-11-27): it no longer redraws every frame, so without the ease its
@@ -2949,7 +3038,7 @@ function tripApply(st, focus = null) {
     const eased = free && r.settleLeft && remaining > .0001 ? from * (label.target / from) ** Math.min(settle, .09 / Math.max(.09, Math.abs(Math.log(label.target / from)))) : label.target;
     const trueSize = labelScale(label.kind,c.s);
     const k = free ? Math.max(trueSize * FRAME_PERF.scaleMin, Math.min(trueSize * FRAME_PERF.scaleMax, eased)) : eased;
-    if (label.k !== k) { label.el.setAttribute('transform', 'scale(' + k + ')'); label.k = k; if(label.kind==='legend')tripLegendLayout(k); }
+    if (label.k !== k) { if(!label.nameLayer)label.el.setAttribute('transform', 'scale(' + k + ')'); label.k = k; if(label.kind==='legend')tripLegendLayout(k); }
   });
   E.markers?.forEach(el => { tripWrite(el, 'transform', el.closest?.('.legend-symbol')&&!(VIEW.h<=440&&VIEW.w>640)?'scale(1)':`scale(${COMB.markerPx / (12.4 * (el.parentElement?.parentElement?.dataset.screen ? 1 : paint.s))})`, true); const mk = el.parentElement?.parentElement, f = FINDS.find(f=>mk?.id === 'mk-'+f.id); if (f) { const half = COMB.markerPx / (2*c.s), cover = tripCardCover(st,[f.mark[0]-half,f.mark[1]-half,f.mark[0]+half,f.mark[1]+half]); tripWrite(mk,'opacity',(1-cover)*(1-(st.focusK||0))); tripWrite(mk,'visibility',cover>=.995||st.focusK>=1?'hidden':''); } });
   E.ticks?.forEach(el => tripWrite(el, 'stroke-width', Math.min(+el.dataset.weight * paint.s, +el.dataset.weight * VIEW.s0), true));
@@ -2999,7 +3088,7 @@ function tripApply(st, focus = null) {
   // the X fades in with the sea, so neither page shows it before the map exists
   if (E.x) tripWrite(E.x, 'opacity', h < 1 ? smooth(.2, .7, h).toFixed(3) : '');
   // In explore the title fades as the camera zooms in past the overview, before it can grow huge and run off the screen (Dan's recording, 2026-11-24).
-  if (E.title) { const t = (1 - smooth(...WORLD.titleOut, st.pushT) * (1 - (st.exploreK || 0))) * (1 - (st.exploreK || 0) * smooth(...WORLD.titleZoom, labelS / VIEW.s0)); tripWrite(E.title, 'opacity', t * (E.groupFade ?? 1)); tripWrite(E.title, 'visibility', t === 0 ? 'hidden' : 'visible'); }
+  if (E.title) { const t = (1 - smooth(...WORLD.titleOut, st.pushT) * (1 - (st.exploreK || 0))) * (1 - (st.exploreK || 0) * smooth(...WORLD.titleZoom, labelS / VIEW.s0)); const o=t*(E.groupFade??1);tripWrite(E.title, 'opacity', E.liveDynamic?tripLiveOpacity(st,E.title,o):o); tripWrite(E.title, 'visibility', t === 0 ? 'hidden' : 'visible'); }
   tripWrite(E.cue, 'opacity', smooth(.2, .5, st.overviewT) * (1 - smooth(0, .3, st.pushT)));
   // mini-map
   const mo = smooth(.5, 1, st.pushT) * (1 - smooth(0, .4, st.rushT));
@@ -3015,6 +3104,8 @@ function tripApply(st, focus = null) {
     tripWrite(left, 'transform', `translate(${x - .5}px,${y + .5}px) scale(1,${h - 1})`); tripWrite(right, 'transform', `translate(${x + w - .5}px,${y + .5}px) scale(1,${h - 1})`);
     const tp = pointAt(st.u), dpr=globalThis.devicePixelRatio||1, snap=v=>E.mmTrav.style.willChange?Math.round(v*dpr)/dpr:v; tripWrite(E.mmTrav, 'transform', `translate(${snap(M.k * +n2(tp[0]))}px,${snap(M.k * +n2(tp[1]))}px)`);
   }
+  // 17t: native rest work has its own pending flag; it must not prolong the canvas moved cadence.
+  if(E.liveDynamic)tripLiveFrame(st);
   return raster.pending || (free && (r.scale !== c.s || E.labels.some(label => label.k !== label.target)||E.subFading)) || !!E.edgeFading || !!E.clockFading || !!E.baseRaster?.held;
 }
 const n2 = v => v.toFixed(2);
@@ -8042,6 +8133,8 @@ function* mainFrameSteps(ts, sliced = false) {
   // Part 17b: live DEPTH/NOVA edits are looked for every 16th frame.
   const focusKey = JSON.stringify(f), tuning = (++mainTuneN & 15) && mainTuning ? mainTuning : JSON.stringify([DEPTH, NOVA]), moved = dirty || explored || folded || mainMapPending || P !== lastP || tuning !== mainTuning || focusKey !== mainFocus;
   mainFocus = focusKey;
+  // 17t: finish native word rest drawings on free frames without advancing the canvases' moved clock.
+  if(!moved&&TRIP_EL.livePending)tripLiveFrame(st);
   const aim = depthLook(dt, PTR);
   // The X's stroke follows the map's raster scale (st.rasterS, set by tripApply), so a move rewrites it only at a rebase.
   if (moved) { mainMapPending = tripApply(st, f); if (sliced) yield; const xp = toScreen(st, MAP.x); if (st.rushT === 0 && xp[0] >= 0 && xp[0] <= VIEW.w && xp[1] >= 0 && xp[1] <= VIEW.h) { const weight = String(3.6 * Math.min(1, tripXCamera().s / (st.rasterS || st.cam.s))); mainXStrokes.forEach(el => { if (el.getAttribute('stroke-width') !== weight) el.setAttribute('stroke-width', weight); }); } tlFrame(st); if (sliced) yield; footerFrame(st); if (sliced) yield; if (!JOIN.frame && CANVAS.style.opacity !== String(st.dim)) CANVAS.style.opacity = st.dim; lastP = P; mainTuning = tuning; dirty = false; const v = st.visited.join(); if (v !== lastVisited) { lastVisited = v; tripMiniVisited(st); } }

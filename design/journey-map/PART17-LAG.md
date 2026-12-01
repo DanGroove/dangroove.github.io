@@ -1884,3 +1884,41 @@ runtime is committed. E's change against 17s-c is saved as /mnt/project-files/jo
 - At the peak the extra layers are exactly the eight word svgs; the 13 is the clock-aligned count at the start of the
   opening (70 to 83).
 - Next: Part 17t-b, E with map-words left alone while the camera moves, and the opening inside the bars.
+
+
+## Part 17t-b
+
+G is left in the working tree for Claude's review. Starting E sources/pages are preserved in O/start/ and O/m-ref.html,j-ref.html, with O = S/codex/r17t/round-f. Only trip.mjs changed among runtime sources: tripLiveBuild/Restore give the X sub-line a ninth native SVG and an opacity cache; tripLiveMutation/Opacity suppress zero-ink invalidations and hold internal fade writes to 1/64 steps, with exact endpoints/rest. tripLiveFrame, tripLabels and tripApply use those helpers. Existing zero-ink covers on all names merge the five extra label-anchor chunks. Main's TRIP_EL import, the L guard, planner/bookings, opacity/minimap hints and all explanatory comments are retained.
+
+Fresh interleaved reference/G/reference/G, 1920 x 950 at DPR 2, HZ=240, SPARSE=17, WIN=8000 for journey moves. These are software Chromium RasterTask tiles/ms. All replacement SVGs and separate label chunks are counted.
+
+| Move / pair | Tiles, 17s-c -> G | Peak 17 ms | >80 | >120 | Raster ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Opening / 1 | 12,470 -> 11,202 | 139 -> 133 | 6 -> 2 | 2 -> 1 | 2,682 -> 2,090 |
+| Opening / 2 | 12,473 -> 11,186 | 139 -> 133 | 7 -> 2 | 2 -> 1 | 2,551 -> 1,954 |
+| Pinches / 1 | 16,965 -> 11,280 | 195 -> 141 | 82 -> 20 | 12 -> 2 | 4,545 -> 2,436 |
+| Pinches / 2 | 16,972 -> 11,283 | 195 -> 141 | 82 -> 20 | 12 -> 2 | 4,816 -> 2,547 |
+| Mohawk / 1 | 9,887 -> 5,789 | 202 -> 183 | 42 -> 9 | 13 -> 5 | 1,541 -> 1,217 |
+| Mohawk / 2 | 9,887 -> 5,789 | 202 -> 183 | 42 -> 10 | 13 -> 4 | 1,419 -> 1,200 |
+
+All six pairs meet the peak and >120 bars; both pinch pairs strictly reduce tiles and both thresholds. All-word tiles, including map-live: opening 2994 -> 1724/1727, pinches 11497 -> 5813 both times, Mohawk 6107 -> 2009 both times. Map-live alone is 118, 235 and 1773 tiles respectively in G. Detailed per-drawing tiles/ms and bands remain in O/drawing-table.md and band-table.md.
+
+Clock-aligned added-layer maxima: opening 9, pinches 10, Mohawk 9; absolute peaks 117 -> 126, 112 -> 121 and 106 -> 115. Original picture-scene records reach at most 12 added. G's nine roots are name-0 through name-7 and map-words; the pinch maximum also includes the existing explore hint. Trial F failed at +14 (nine roots plus five label-anchor chunks); the covers remove those chunks in G. The first scene analysis falsely mixed G's pre-change maximum with reference's post-change tree at one clock: 116 -> 110 versus 125 -> 119 is +9 before and after, not +15. Its asymmetric output is preserved; the corrected paired peak/settled/transition audit gives 9/12/9/9, with the same limit of 12.
+
+Opening mutations, first 720 frames, fresh E -> final G: changed frames inside map-words 446 -> 278 and map-live 79 -> 44. The X sub-line has 14 internal-write frames in name-7; its fade is now SVG CSS opacity. Title opacity first changes at 254 ms, legend opacity at 267 ms. The title keeps legacy visibility flags for the unchanged comparator while zero alpha adds no ink. The state trace found sharedT2 already active at opening; one individual tier-2 edge fade remained, so a whole-drawing fade would change the other fifteen groups.
+
+Band: zero violations in all four required moves, recorded per frame; all 9960 paired primary map/sky bookings match. Words: four cases, 1814 frames, 168278 comparisons, zero failures; maxima 0.000489 px box, 0.005952 percent size and 0.018915 opacity, fill/stroke differences zero. Comparator/tolerances are unchanged.
+
+Original paired SCEN=opening,explore,back completed: all 14 required rest pictures have zero pixels over 3, maximum difference 2. Inspected the five worst native mid-move pairs and full-frame boards, plus explore-in-6/12/18. Changes observed in those selections lie on text edges/fades; no missing, displaced, pixelated or blurred word was observed in those selected crops. Raw 32-pair captures, pixel/layer audits and inspection notes are preserved. This does not replace Claude's browser review.
+
+Final check and finds preflights completed serially with exit 0, then original tests26 with O/cloud-register.mjs completed with all 12 exit 0. Summary: O/tests26-final-summary.txt and S/p56/t26/summary.txt. The loader only adapts browser/artifact paths and retains profiles; functional assertions are unchanged. Runtime/map/joined gzip: 240.12/352.95/600.51 KB. Runtime limit is 240.13 (+3.00 over 17s-c, below 240.63); page limits stay 353.12/601.11. Trip source pin is 2087730753, re-recorded after its pin failure with a dated note. Tested sources/pages are archived; delivered pages and trip source match the measured G bytes.
+
+Not completed, as the final shortened instruction requested: Claude's scenes, the paired lifecycle check and legend layout work. The started reduced scene process was stopped; no partial scene result is claimed. st60 was skipped under the brief's guard allowance: new behavior is confined to desktop DPR >= 2, non-reduced, completed handoff; source-audit.json records the unchanged guard/planner/minimap/CSS. The first cold-resume preflight starts overlapped by mistake; both ended, then clean serial reruns completed before browser work, and the final preflights and tests26 were serial. No git, installs, external network, agents or explicit cleanup were used. Browser review remains with Claude.
+
+**Review (Claude): kept.** Dan asked for a quick finish (11:36-11:44 AM ET), so I cut the round to its tests and the
+report; Claude's scenes and the lifecycle check were not run. My check: a real-input walk of the joined page at
+1920 x 950 at 2 (review17sb/walk-joined.cjs: hero, Start, Next through every stop with each card closed, Explore, wheel
+zoom, drag, zoom out) gives the same states as 17s-c's page and no page errors; explore at rest shows the trail over the
+names, the X's sub-line, the title and the legend as before. (A first walk stopped after Start with the map still
+drawing in, right after the test suite ended; it passed on the next run, as did 17s-c's.) From here the lag work is
+only what Dan names on his own screen.

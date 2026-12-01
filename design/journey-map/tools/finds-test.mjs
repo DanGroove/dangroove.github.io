@@ -74,7 +74,10 @@ const sourceDigest = name => digest(readFileSync(new URL('../' + name, import.me
 // Part 17p, 2026-11-30: in desktop explore the unused solid trail and the emptied animation svg are hidden.
 // Part 17r, 2026-11-30: temporary minimap paint hints and device-pixel traveller placement during forward dense-screen moves; no word split retained.
 // DIPLOMA-B, 2026-11-30: remove the old note's -75 degree transform; all other trip source retained.
-assert.equal(sourceDigest('trip.mjs'), 2740003252, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack
+// Part 17t, 2026-12-01: desktop DPR >= 2 native word cameras, hard bands, independent rest work and cache release.
+// Part 17t, after review, 2026-12-01: native name/words SVGs paint below map-live so halos stay under the dotted trail.
+// Part 17t-b, 2026-12-01: quantized internal fades, the ninth X sub-line camera and zero-ink name covers; re-recorded after the trip source pin stopped (was 2676509251).
+assert.equal(sourceDigest('trip.mjs'), 2087730753, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack
 // COMB-B re-records only drawing/view data and explore label placement. Protected depth stays pinned.
 // Dan's notes, 2026-11-28: the compass tally's copy (wayTally) is gone, the needle's drag lead (FIND_PLAY.way.dragLag) is new,
 // Mohawk's leaf is red with an orange stem and Interkom's leaf stem is its reddish pink (FIND_PLAY.ash.leaves).
