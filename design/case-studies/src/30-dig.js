@@ -1,0 +1,316 @@
+const DIG = (() => {
+  const BANDS = DATA.bands;
+  const WAVES = [[12, 'C150 4 260 20 420 12S700 6 860 14 1080 18 1200 10'], [10, 'C120 18 300 16 460 10S760 4 900 12 1100 16 1200 12'], [14, 'C200 6 320 8 480 14S720 20 880 12 1060 6 1200 12']];
+  const soil = (() => { const r = rng(11); let s = ''; for (let i = 0; i < 30; i++) { const x = (r() * 420).toFixed(0), y = (r() * 420).toFixed(0); s += r() < .25 ? `<path d='M${x} ${y}h${(3 + r() * 5).toFixed(0)}' stroke='${DATA.tokens.paper}' stroke-opacity='.1' stroke-linecap='round'/>` : `<circle cx='${x}' cy='${y}' r='${(.6 + r() * .7).toFixed(1)}' fill='${DATA.tokens.paper}' fill-opacity='${(.06 + r() * .1).toFixed(2)}'/>`; } return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'>${s}</svg>`)}")`; })();
+  const chest = () => `<svg class="chest" viewBox="-30 -56 60 56" aria-hidden="true"><g class="lid2"><path class="in" d="M-30 -34L-27 -57Q0 -68 27 -57L30 -34Z"/><path class="t" d="M-24 -34L-22 -54Q0 -62 22 -54L24 -34"/></g><g class="lid"><path class="g" d="M-30 -34Q0 -56 30 -34Z"/><path class="t" d="M-18 -42V-34M18 -42V-34"/></g><rect class="g" x="-30" y="-34" width="60" height="34" rx="2"/><path class="t" d="M-18 -34V0M18 -34V0M-30 -22H30"/><rect class="pf" x="-4.5" y="-27" width="9" height="10" rx="1.5"/></svg>`;
+  const burst = Array.from({ length: 8 }, (_, i) => `<i style="--a:${i * 45 + 22}deg;--r:${i % 2 ? 46 : 62}"></i>`).join('');
+  const wave = i => { const [y, c] = WAVES[i % WAVES.length]; return `<svg class="a-wave" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M0 -2V${y}${c}V-2Z"/><path class="s" d="M0 ${y}${c}"/></svg>`; };
+  // things left in the ground (line drawings, as on the map)
+  const spiral = (() => { const P = a => { const r = 2.1 * Math.exp(.158 * a); return (32 + Math.cos(a) * r).toFixed(1) + ' ' + (34 + Math.sin(a) * r).toFixed(1); }; let p = '', ribs = ''; for (let i = 0; i <= 64; i++) p += (i ? 'L' : 'M') + P(i / 64 * Math.PI * 5.2); for (let i = 34; i <= 62; i += 4) { const a = i / 64 * Math.PI * 5.2; ribs += 'M' + P(a - Math.PI * 2) + 'L' + P(a); } return `<path d="${p}"/><path d="${ribs}" stroke-opacity=".2"/>`; })();
+  const GLY = {
+    roots: '<path d="M10 0c2 10-3 14 0 24s-2 12 1 20M10 14c6 4 8 2 12 8M11 30c-5 3-5 7-9 9M30 0c-1 8 3 10 1 18s2 9 0 14M31 12c5 2 5 6 9 7M50 0c2 7-2 9 0 15"/>',
+    pebbles: '<ellipse cx="16" cy="42" rx="11" ry="6.5"/><ellipse cx="40" cy="48" rx="8" ry="5"/><ellipse cx="33" cy="31" rx="5.5" ry="3.6"/>',
+    spiral,
+    stone: '<path d="M13 58C7 40 9 15 29 8c19-5 28 14 23 50Z"/><path d="M23 44V22l8 6-8 6 9 9M38 44V26M38 30l6-5M38 36l6-5" stroke-opacity=".22"/>',
+    disk: '<path d="M12 10h33l9 9v35H12Z"/><path d="M21 10v13h19V10M34 13v7M19 54V37h28v17" stroke-opacity=".22"/>',
+    cursor: '<path d="M22 8v38l9-8 7 15 6-3-7-14h12Z" stroke-dasharray="3 3"/>',
+  };
+  const bury = (k, css) => `<svg class="bury" viewBox="0 0 64 64" style="${css}" aria-hidden="true">${GLY[k]}</svg>`;
+  const spine = () => `<div class="a-spine"><svg class="a-dots" aria-hidden="true"><line x1="2" y1="14" x2="2" y2="100%"/></svg><div class="a-trav"><svg viewBox="-14 -14 28 28" aria-hidden="true"><path d="${starD(0, 0, 12)}"/></svg></div></div>`;
+  return { BANDS, soil, chest, burst, wave, bury, spine };
+})();
+
+function makeDig() {
+  const N = rowCases.length;
+  const { BANDS, soil, chest, burst, wave, bury, spine } = DIG;
+  const QUART = t => 1 - Math.pow(1 - t, 4);
+  const PAST = 48;
+  let root, go, goT, goBack, idx, cas, cur = null, raf = 0, tour = null, stick = 378, onT = 0, dragEnd = 0, pointerReady = 0;
+  const cache = new Map();
+  const later = (fn, ms) => setTimeout(fn, RM ? 0 : ms);
+  function keepFocus(el) {
+    el.addEventListener('focusin',e=>{
+      if(!e.target.matches(':focus-visible')||e.target===el)return;
+      const q=e.target.getBoundingClientRect(),fade=root.clientHeight-(isPhone()?104:132);
+      if(q.bottom>fade-8)el.scrollTop+=q.bottom-fade+8;
+      else if(q.top<8)el.scrollTop+=q.top-8;
+    });
+  }
+  function buildIndex() {
+    const box = `<div class="a-chest">${chest()}<span class="a-burst">${burst}</span></div>`;
+    const meta = c => `<p class="a-meta">${chip(c)}<span class="eyebrow">${copy(c.years)}</span></p>`;
+    const see = c => `<button type="button" class="pill a-open" aria-label="${esc(UI.seeAria + raw(c.title))}">${esc(UI.see)} ${ARR}</button>`;
+    const pic = (c, i) => `<button type="button" class="t-cell a-open" tabindex="-1" aria-label="${esc(UI.seeAria + raw(c.title))}">${i ? '<i class="t-div"></i>' : ''}<span class="fit">${img(c.cover, c.coverAlt)}</span></button>`;
+    const bed = `<p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${copy(UI.bedTitle)}</h2><p class="lede">${copy(UI.bedLine)}</p><div class="a-links"><button type="button" class="up a-stub">${esc(UI.work)} ${UPR}</button><button type="button" class="up a-stub">${esc(UI.talk)} ${UPR}</button></div>`;
+    const row = `<ol class="h-items t-row">${rowCases.map((c,i)=>`<li class="h-item" data-id="${esc(c.id)}" style="--i:${i}">${box}${meta(c)}<h2 class="t800">${copy(c.title)}</h2>${pic(c,i)}<p class="lede">${copy(c.line)}</p>${craftList(c.crafts)}${see(c)}</li>`).join('')}</ol>`;
+    const el = html(`<div class="a-scroll a-index h-index h-trench" style="--n:${N}" tabindex="-1" hidden>
+      ${hdr()}<section class="a-sky">${starField(120,7)}<div class="a-head"><p class="eyebrow">${esc(UI.caseStudies)}</p><h1 class="t800">${copy(UI.landingTitle)}</h1><p class="lede">${copy(UI.landingLine)}</p></div></section>
+      <section class="a-ground"><div class="h-dig"><div class="h-cam">
+        <svg class="h-walk" aria-hidden="true"><line x1="100%" y1="2" x2="0" y2="2"/></svg><p class="a-xlab"><b>${esc(UI.xTitle)}</b><span>${esc(UI.xLine)}</span></p><svg class="a-x" viewBox="-22 -22 44 44" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/></svg>
+        ${bury('roots','left:33%;top:0') + bury('roots','left:89%;top:0;transform:scaleX(-1)')}
+        <div class="h-path" aria-hidden="true"><svg class="h-spine"><line x1="2" y1="22" x2="2" y2="100%"/></svg><svg class="h-trail"><line x1="2" y1="2" x2="100%" y2="2"/></svg><i class="h-ring"></i><i class="h-dugv"></i><i class="h-dugh"></i><div class="h-star"><div><svg viewBox="-14 -14 28 28"><path d="${starD(0,0,12)}"/></svg></div></div></div>${row}
+      </div></div><div class="a-bed"><div class="a-bed-in">${bed}</div></div></section></div>`);
+    const v = { el, top:0, dig:$('.h-dig',el), cam:$('.h-cam',el), ground:$('.a-ground',el), spineEl:$('.h-spine',el), trailEl:$('.h-trail',el), row:$('.h-items',el),
+      items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
+      k:0, hot:0, at:0, part:0, dug:false, n:1, stops:[0], first:[0], names:[], X:[], d:0, hx:94, ty:112, strip:80, digY:0, max:0, bed:true };
+    keepFocus(el);
+    el.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update();});},{passive:true});
+    $$('.a-open',el).forEach(b=>b.addEventListener('click',()=>goTo(b.closest('.h-item').dataset.id)));
+    v.items.forEach((it,i)=>{
+      const hot=()=>{if(v.n>1||v.hot===i)return;v.hot=i;place('side',460);};
+      const point=e=>{if(e.pointerType==='mouse'&&performance.now()>=pointerReady)hot();};
+      it.el.addEventListener('pointerenter',point);it.el.addEventListener('pointermove',point);
+      it.el.addEventListener('focusin',e=>{if(v.n<2)hot();else if(e.target.matches(':focus-visible'))reveal(i);});
+    });
+      let g = null;
+      v.dig.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || v.n < 2 || !v.dug) return; g = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false }; });
+      v.dig.addEventListener('pointermove', e => {
+        if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y;
+        if (!g.on) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) { g.on = true; v.cam.classList.add('drag'); try { v.dig.setPointerCapture(g.id); } catch (_) {} } else if (Math.abs(dy) > 14) { g = null; return; } else return; }
+        const edge = (v.k === 0 && dx > 0) || (v.k === v.n - 1 && dx < 0); v.dig.style.setProperty('--drag', (edge ? dx * .3 : dx).toFixed(1) + 'px');
+      });
+      const end = e => { if (!g || e.pointerId !== g.id) return; const was = g; g = null; if (!was.on) return; const dx = e.clientX - was.x; v.cam.classList.remove('drag'); v.dig.style.setProperty('--drag', '0px'); dragEnd = performance.now(); if (e.type === 'pointerup' && Math.abs(dx) > 44) setK(v.k + (dx < 0 ? 1 : -1)); };
+      v.dig.addEventListener('pointerup', end); v.dig.addEventListener('pointercancel', end);
+      v.dig.addEventListener('click', e => { if (performance.now() - dragEnd < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+    return v;
+  }
+  // A card the keyboard lands on while it is off the screen is brought on: the nearest stop that shows all of it.
+  function reveal(i) {
+    const v = idx, x = v.items.map(it => it.el.offsetLeft), room = v.dig.clientWidth - x[0] - parseFloat(getComputedStyle(v.row).paddingRight);
+    let j = v.k;
+    while (j > 0 && x[i] - x[0] < v.stops[j] - 1) j--;
+    while (j < v.n - 1 && x[i] - x[0] + v.items[i].el.offsetWidth - v.stops[j] > room + 1) j++;
+    if (j !== v.k) setK(j);
+  }
+  // The trench, before anything is measured. Columns under 230 px wide cannot be read, so the row turns into a track of cards.
+  // And the pictures give way before the buttons do: no taller than leaves the row clear of the stepper, as long as a picture keeps 96 px
+  // inside a 14 px margin.
+  function fitTrench() {
+    const v = idx, sc = v.el, row = v.row, cs = getComputedStyle(row), fade = isPhone() ? 104 : 132;
+    sc.classList.toggle('track', (v.dig.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / N < 230);
+    row.style.removeProperty('--ch'); row.style.removeProperty('--cp');
+    const cell = row.querySelector('.t-cell'), nat = cell.offsetHeight, pad = parseFloat(getComputedStyle(cell).paddingTop), least = Math.min(nat, 96 + 2 * 14);
+    const pill = Math.max(...[...row.querySelectorAll('.pill')].map(b => b.getBoundingClientRect().bottom)), room = sc.clientHeight - fade - 16;
+    const over1 = pill - v.dig.getBoundingClientRect().top + v.strip - room;                    // at the dig stop: how far the buttons run into the stepper's fade
+    const bar = 8;
+    const over2 = pill - v.items[0].chest.getBoundingClientRect().top - (room - bar);           // one stop on: the row, chests and all, against the room under the top bar
+    const h = over1 <= 0 ? nat : nat - over1 >= least ? nat - over1 : over2 > 0 ? Math.max(least, nat - over2) : nat;
+    if (h < nat) { row.style.setProperty('--ch', Math.floor(h) + 'px'); row.style.setProperty('--cp', clamp(pad - (nat - h) / 2, 14, pad).toFixed(1) + 'px'); }   // the pit's margin gives way first, then the picture
+  }
+  // Where things are. Runs on show and on resize.
+  function hMeasure() {
+    const v = idx, sc = v.el, mid = r => r.left + r.width / 2;
+    v.strip = isPhone() ? 72 : 80; root.style.setProperty('--strip', v.strip + 'px');
+    fitTrench();
+    const cam = v.cam.getBoundingClientRect();
+    v.hx = v.spineEl.getBoundingClientRect().left - cam.left + 2; v.ty = Math.round(v.trailEl.getBoundingClientRect().top - cam.top + 2);
+    v.X = v.items.map(it => mid(it.chest.getBoundingClientRect()) - cam.left - v.hx);
+    const r = v.items.map(it => it.el.getBoundingClientRect()), x0 = r[0].left, end = r[N-1].right - x0;
+    const room = v.dig.clientWidth - (x0-cam.left) - parseFloat(getComputedStyle(v.row).paddingRight);
+    v.stops=[0]; v.first=[0];
+    for(let i=1;i<N && end-v.stops[v.stops.length-1]>room+1;i++){v.stops.push(Math.round(r[i].left-x0));v.first.push(i);}
+    const wasTrack=v.n>1;
+    v.n = v.stops.length; if(!wasTrack&&v.n>1)v.k=Math.min(v.hot,v.n-1); v.names = v.first.map(i => i < N ? v.items[i].title : UI.bedrock); v.k = clamp(v.k, 0, v.n - 1);
+    v.max = sc.scrollHeight - sc.clientHeight; v.digY = Math.max(0, Math.min(v.max, v.ground.offsetTop - v.strip));
+    // on a short screen the row can be taller than what shows: one more stop brings up the rest of it
+    const pills = [...sc.querySelectorAll('.h-item .pill')].map(b => b.getBoundingClientRect().bottom), low = Math.max(...pills) - sc.getBoundingClientRect().top + sc.scrollTop;
+    v.lowY = Math.min(v.max, Math.round(low - (sc.clientHeight - (isPhone() ? 104 : 132) - 16))); if (v.lowY < v.digY + 24) v.lowY = 0;
+    if (v.lowY) {                                                                // ...but keep the chests whole under the top bar, if that leaves the buttons clear of the stepper
+      const keep = Math.round(v.items[0].chest.getBoundingClientRect().top + sc.scrollTop - 8);
+      if (v.lowY > keep && v.lowY - 44 <= keep) v.lowY = keep;
+    }
+    v.items.forEach(it => { const c = it.chest.getBoundingClientRect(), f = it.fit.getBoundingClientRect(), p = it.fit.firstElementChild; it.fit.style.setProperty('--fx', (mid(c) - f.left - p.offsetLeft - p.offsetWidth / 2).toFixed(1) + 'px'); it.fit.style.setProperty('--fy', (c.top + c.height / 2 - f.top - p.offsetTop - p.offsetHeight / 2).toFixed(1) + 'px'); });
+    place('none');
+  }
+  // Put the camera, the shafts and the star where the state says. mode: how the star gets there.
+  //   down: straight down the spine, then along   up: back along, then up   side: along the trail   none: at once
+  function place(mode = 'side', ms = 700) {
+    const v = idx, st = v.dig.style, jump = mode === 'none';
+    if (jump) v.el.classList.add('jump');
+    const at = v.first[v.k], hot = v.hot;
+    v.items.forEach((it, i) => { it.el.classList.toggle('cur', i === hot); });
+    let x = 0, y = 36;
+    if (v.dug) { y = v.ty; x = v.X[hot] + PAST; }
+    st.setProperty('--tx', (mode === 'down' ? 380 : ms) + 'ms'); st.setProperty('--tv', '300ms');
+    st.setProperty('--dx', (mode === 'down' ? 300 : 0) + 'ms'); st.setProperty('--dy', (mode === 'up' ? ms : 0) + 'ms');
+    st.setProperty('--camx', -(v.stops[v.k] || 0) + 'px');
+    st.setProperty('--px', x.toFixed(1) + 'px'); st.setProperty('--qh', Math.max(0, (x - 5) / 100).toFixed(4)); st.setProperty('--py', y + 'px'); st.setProperty('--qv', (v.dug ? 1 : 36 / (v.ty - 4)).toFixed(4));
+    if (jump) { void v.el.offsetWidth; v.el.classList.remove('jump'); }
+  }
+  // A far move goes through a short fade, so nothing has to fly across the screen.
+  function veil(fn) { const c = idx.cam; if (RM) { fn(); return; } c.classList.add('veil'); setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('veil'))); }, 190); }
+  function openCur() { const v = idx, it = v.items[v.first[v.k]]; if (v.dug && it) it.el.classList.add('on'); }
+  // Move along the row to stop j.
+  function setK(j) {
+    const v = idx; j = clamp(j, 0, v.n - 1); if (j === v.k) return;
+    const far = Math.abs(j - v.k) > 1;
+    v.k = j; clearTimeout(onT); v.hot = Math.min(v.first[j], N - 1);
+    if (far) veil(() => place('none')); else place('side', 950);
+    if (v.dug) onT = later(openCur, far ? 280 : 800);
+    update();
+  }
+  function digIn() {
+    const v = idx; v.dug = true; v.el.classList.add('dug', 'been'); place('down');
+    v.items.forEach((it, i) => later(() => it.el.classList.add('on'), 320 + i * 260));   // the trench digs itself across
+  }
+  function surfaceOut() {
+    const v = idx; v.dug = false; if(v.n>1)v.hot=0; v.el.classList.remove('dug'); clearTimeout(onT);
+    if (v.k) { v.k = 0; veil(() => place('none')); }
+    else place('up', 260 + (v.n < 2 ? v.hot : 0) * 130);
+  }
+  const atBed = (v, st) => v.bed && v.max > v.digY + 8 && st >= v.max - 4;
+  function hUpdate() {
+    const v = idx, st = v.el.scrollTop;
+    if (!v.dug && st >= v.digY * .5 && v.digY > 0) digIn(); else if (v.dug && st < v.digY * .2) surfaceOut();
+    const dig = st >= v.digY - 8, bed = atBed(v, st);
+    v.at = bed ? 3 : v.lowY && st >= v.lowY - 8 ? 2 : dig && v.digY > 0 ? 1 : 0; v.part = v.digY ? st / v.digY : 0;      // which stop the page is on, for a resize
+    let label = UI.dig, dir = 'down';
+    if (bed) { label = UI.surface; dir = 'up'; }
+    else if (dig && v.lowY && st < v.lowY - 8) label = UI.keep;
+    else if (dig && v.k < v.n - 1) { label = UI.next + v.names[v.k + 1]; dir = 'right'; }
+    else if (dig && v.bed && v.max > v.digY + 8) label = UI.next + UI.bedrock;
+    else if (dig) { label = UI.surface; dir = 'up'; }
+    goT.textContent = label; go.dataset.n = dir; go.dataset.b = dig && !bed && v.k > 0 ? 'left' : 'up'; goBack.disabled = st < 8;
+  }
+  function hStep(dir) {
+    const v = idx, sc = v.el, st = sc.scrollTop, dig = st >= v.digY - 8, bed = atBed(v, st);
+    const up = () => { if (v.k) { v.k = 0; clearTimeout(onT); veil(() => place('none')); } scrollTo(sc, 0); };
+    if (dir > 0) {
+      if (bed) up();
+      else if (!dig) scrollTo(sc, v.digY);
+      else if (v.lowY && st < v.lowY - 8) scrollTo(sc, v.lowY);                 // on a short screen: bring the rest of the row up first
+      else if (v.k < v.n - 1) setK(v.k + 1);
+      else if (v.bed && v.max > v.digY + 8) scrollTo(sc, v.max);
+      else up();
+    } else if (bed) scrollTo(sc, v.lowY && v.lowY < v.max - 8 ? v.lowY : v.digY);
+    else if (dig && v.k > 0) setK(v.k - 1);
+    else if (v.lowY && st >= v.lowY - 8) scrollTo(sc, v.digY);
+    else scrollTo(sc, 0);
+  }
+
+  function buildCase(c) {
+    const fin=c.final, under=[...c.layers].reverse(), pos=rowCases.findIndex(x=>x.id===c.id), next=pos>=0?rowCases[pos+1]:null;
+    const facts=['role','tools','formats'].filter(k=>raw(c[k])).map(k=>`<div><dt>${esc(UI[k])}</dt><dd>${copy(c[k])}</dd></div>`).join('');
+    const toc=under.length?`<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${under.map(st=>`<li><button type="button" data-to="${esc(st.id)}">${appTile(st.app)}<span>${copy(st.name)}</span><span>${copy(st.strat)}</span>${ARR}</button></li>`).join('')}</ol></nav>`:'';
+    const el=html(`<div class="a-scroll a-case" data-case="${esc(c.id)}" tabindex="-1" hidden>${hdr()}
+      <section class="a-sky a-csky">${starField(120,19)}<div class="a-chead a-fade"><button type="button" class="txtbtn a-back">${ARRB} ${esc(UI.all)}</button><p class="a-meta">${chip(c)}<span class="eyebrow">${copy(c.years)}</span></p><h1 class="t800">${copy(c.title)}</h1><p class="lede">${copy(c.line)}</p></div><div class="a-cfinal"></div></section>
+      <section class="a-ground"><div class="a-dig a-fade">${spine()}<ol class="a-rows"><li class="a-row a-layer on" data-stage="final" data-always="1" style="--bg:${BANDS[0]}">${bury('roots','right:5%;top:0')}<div class="a-in"><div class="a-chest">${chest()}</div><div class="a-txt"><p class="a-meta"><span class="eyebrow">${copy(fin.strat)}</span></p><h2 class="t800">${copy(fin.title)}</h2>${raw(fin.text)?`<p class="lede">${copy(fin.text)}</p>`:''}</div><div class="a-side">${facts?`<dl class="a-facts">${facts}</dl>`:''}${craftList(c.crafts)}${toc}</div></div></li></ol></div>
+      <div class="a-bed a-fade"><div class="a-bed-in"><i class="a-end"></i><p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${esc(UI.brief)}</h2><p class="lede">${copy(c.brief)}</p>${raw(c.took)?`<div class="a-took"><p class="eyebrow">${esc(UI.took)}</p><p>${copy(c.took)}</p></div>`:''}<div class="a-acts">${under.length?`<button type="button" class="pill a-tour">${esc(UI.watch)} ${ARR}</button>`:''}<button type="button" class="pill ghost a-nextc">${esc(next?UI.nextChest+nick(next):UI.all)} ${ARR}</button></div></div></div></section></div>`);
+    const fl=evidence({kind:'final',...fin}).el;$('.a-cfinal',el).append(fl);$$('.dev',fl).forEach(x=>x.classList.add('a-fade'));
+    const list=$('.a-rows',el),hooks={};
+    under.forEach((st,i)=>{
+      const w=evidence(st),wide=w.wide,tall=w.tall;
+      const li=html(`<li class="a-row a-layer${wide?' wide':''}" data-stage="${esc(st.id)}" style="--bg:${BANDS[(i+1)%BANDS.length]};--pbg:${BANDS[i%BANDS.length]}">${wave(i)}<span class="a-strat">${copy(st.strat)}</span>${i%2?bury(['pebbles','spiral','stone'][(i>>1)%3],`left:${12+i*5}%;bottom:26px`):''}<div class="a-in"><div class="a-mark">${appTile(st.app)}</div><div class="a-txt"><p class="a-meta"><span class="eyebrow">${copy(st.tool)}</span></p><h2 class="t800">${copy(st.title)}</h2><p class="lede">${copy(st.text)}</p></div><div class="niche${tall?' tall':''}" style="--nar:${wide?2.2:1.6}"><div class="fit"></div></div></div></li>`);
+      $('.fit',li).append(w.el);list.append(li);hooks[st.id]={hit:w.hint?()=>setTimeout(w.hint,RM?0:700):null,play:w.play,rest:w.rest,stop:w.stop};
+    });
+    $('.a-back',el).addEventListener('click',()=>goTo());
+    $$('.a-toc button',el).forEach(b=>b.addEventListener('click',()=>{const r=v.rows.find(r=>r.el.dataset.stage===b.dataset.to);scrollTo(el,v.stops[v.rows.filter(x=>!x.always).indexOf(r)+1]);}));
+    $('.a-nextc',el).addEventListener('click',()=>goTo(next?.id));
+    const replay=$('.a-tour',el);if(replay)replay.addEventListener('click',startTour);
+    const v=view(el,UI.down,r=>r.dataset.always?fin.title:c.layers.find(s=>s.id===r.dataset.stage).name,hooks);v.id=c.id;return v;
+  }
+  // A scroller and what the stepper needs to know about it.
+  function view(el, first, nameOf, hooks = {}) {
+    const v = { el, first, top: 0, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: nameOf(r), ...(hooks[r.dataset.stage] || {}) })) };
+    keepFocus(el);
+    el.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => el.addEventListener(t, e => { if (tour && !(e.target.closest && e.target.closest('.a-tour'))) stopTour(); }, { passive: true }));
+    return v;
+  }
+  function cMeasure(v) {
+    const sc = v.el, o = sc.getBoundingClientRect().top - sc.scrollTop;
+    v.rows.forEach(r => { const m = r.mark.getBoundingClientRect(); r.y = m.top + m.height / 2 - o; r.low = Math.max(...$$('.niche, .a-foot, .a-txt', r.el).map(x => x.getBoundingClientRect().bottom)) - o; if (r.fit) { const f = r.fit.getBoundingClientRect(); r.fit.style.setProperty('--fx', (m.left + m.width / 2 - f.left - f.width / 2).toFixed(1) + 'px'); r.fit.style.setProperty('--fy', (m.top + m.height / 2 - f.top - f.height / 2).toFixed(1) + 'px'); } });
+    v.max = sc.scrollHeight - sc.clientHeight; v.bedY = $('.a-bed', sc).getBoundingClientRect().top - o;
+    const at = y => clamp(Math.round(y - stick + PAST), 0, v.max), steps = v.rows.filter(r => !r.always), room = sc.clientHeight - (isPhone() ? 84 : 104);
+    const stops = steps.length ? steps : v.rows;
+    const pictureEnd = r => { if(!r.fit)return 0; const f=r.fit.getBoundingClientRect(), child=r.fit.firstElementChild; return f.top-o+(f.height+child.offsetHeight)/2; };
+    const clear = sc.clientHeight - (isPhone()?104:132) - 16;
+    v.stops = [0, ...stops.map(r => Math.min(v.max, Math.max(at(r.y), Math.round(r.low - room), Math.round(pictureEnd(r)-clear)))), v.max]; v.names = ['', ...stops.map(r => raw(r.name)), UI.bedrock];
+  }
+  function cUpdate() {
+    const v = cur; if (!v.stops) return; const st = v.el.scrollTop, line = st + stick + 2;
+    v.rows.forEach(r => { if (!r.on && r.y <= line) { r.on = true; r.el.classList.add('on'); if (r.hit && !tour) r.hit(); } });
+    const k = v.stops.reduce((a, s, i) => s <= st + 8 ? i : a, 0), end = k >= v.stops.length - 1 || st >= v.max - 4;
+    v.k = k; v.end = end;
+    goT.textContent = tour ? UI.stop : end ? UI.surface : st < 8 ? v.first : UI.next + v.names[k + 1];
+    go.dataset.n = end && !tour ? 'up' : 'down'; go.dataset.b = 'up'; goBack.disabled = st < 8;
+  }
+  function cStep(dir) {
+    const v = cur, st = v.el.scrollTop;
+    if (dir > 0) scrollTo(v.el, v.end ? 0 : v.stops[v.k + 1]);
+    else scrollTo(v.el, st > v.stops[v.k] + 8 ? v.stops[v.k] : v.stops[Math.max(0, v.k - 1)]);
+  }
+  const measure = v => v === idx ? hMeasure() : cMeasure(v);
+  function update() { if (cur) cur === idx ? hUpdate() : cUpdate(); }
+  function scrollTo(sc, top) { stopTour(); sc.scrollTo({ top, behavior: RM ? 'auto' : 'smooth' }); }
+
+  // The replay: from the first sketch back up to the surface, each layer doing its one move on the way.
+  function startTour() {
+    const v = cur, sc = v.el, order = v.rows.filter(r => !r.always).reverse(); stopTour();
+    if (RM) { sc.scrollTop = 0; return; }
+    let i = 0, tw = null, timer = 0;
+    const glide = (to, ms, done) => { const from = sc.scrollTop; tw = tween(ms, t => { sc.scrollTop = lerp(from, to, t); }, done); };
+    const next = () => { if (i >= order.length) { glide(0, 1500, () => { tour = null; go.classList.remove('touring'); update(); }); return; } const r = order[i++]; glide(v.stops[v.rows.filter(x => !x.always).indexOf(r) + 1], i === 1 ? 700 : 1100, () => { r.play && r.play(); timer = setTimeout(next, r.play ? 2100 : 1100); }); };
+    tour = { stop() { tw && tw.stop(); clearTimeout(timer); } }; go.classList.add('touring'); goT.textContent = UI.stop;
+    v.rows.forEach(r => r.rest && r.rest()); next();
+  }
+  function stopTour() { if (!tour) return; tour.stop(); cur.rows?.forEach(r=>r.stop&&r.stop()); tour = null; go.classList.remove('touring'); update(); }
+
+  function swap(to) {
+    const from=cur;stopTour();
+    const a=from===idx&&to!==idx? $(`.h-item[data-id="${to.id}"] .fit > img`,idx.el):null;
+    const r0=a?.getBoundingClientRect(),visible=r=>r&&r.width>40&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;
+    if(from)from.top=from.el.scrollTop;
+    const returning=to===idx, rowIndex=from&&returning?idx.items.findIndex(it=>it.id===from.id):-1;
+    cur=to;cas=returning?null:to;if(returning)pointerReady=performance.now()+(RM?0:380);
+    to.el.hidden=false;to.el.inert=false;to.el.classList.remove('out');setVh();
+    if(returning&&idx.dug&&rowIndex>=0){idx.hot=rowIndex;}
+    measure(to);
+    if(returning&&idx.dug&&rowIndex>=0){idx.k=Math.min(rowIndex,idx.n-1);idx.hot=rowIndex;place('none');}
+    to.el.scrollTop=returning?to.top:0;
+    if(from){from.el.inert=true;from.el.classList.add('out');setTimeout(()=>{if(cur!==from)from.el.hidden=true;from.el.classList.remove('out');},RM?0:360);}
+    if(!returning&&from){to.el.classList.remove('arrive');void to.el.offsetWidth;to.el.classList.add('arrive');}
+    update();
+    if(a&&visible(r0)&&!RM){const b=$(`[data-pic="${caseById(to.id).cover}"]`,to.el);const r1=b?.getBoundingClientRect();if(visible(r1))fly(a,b,r0,r1);}
+    to.el.focus({preventScroll:true});
+  }
+  function fly(a, b, r0, r1) {
+    const dx = r0.left - r1.left, dy = r0.top - r1.top, s = r0.width / r1.width;
+    a.style.visibility = 'hidden'; setTimeout(() => { a.style.visibility = ''; }, 420);
+    Object.assign(b.style, { transition: 'none', transformOrigin: '0 0', position: 'relative', zIndex: 30, willChange: 'transform' });
+    tween(760, t => { b.style.transform = `translate(${(dx * (1 - t)).toFixed(2)}px,${(dy * (1 - t)).toFixed(2)}px) scale(${lerp(s, 1, t).toFixed(4)})`; }, () => Object.assign(b.style, { transition: '', transform: '', transformOrigin: '', position: '', zIndex: '', willChange: '' }), QUART);
+  }
+  function setVh() { const h = root.clientHeight; root.style.setProperty('--vh', h + 'px'); stick = h * .42; }
+
+  return {
+    init(r) {
+      root=r;root.style.setProperty('--soil',soil);idx=buildIndex();
+      go=html(`<div class="go a-go" data-n="down" data-b="up"><button type="button" class="go-back" aria-label="${esc(UI.back)}">${ARR}</button><button type="button" class="go-next"><span class="go-t">${esc(UI.dig)}</span>${ARR}</button></div>`);
+      root.append(idx.el,html('<div class="a-scrim"></div>'),go);goT=$('.go-t',go);goBack=$('.go-back',go);
+      goBack.addEventListener('click',()=>{stopTour();cur===idx?hStep(-1):cStep(-1);});
+      go.addEventListener('wheel',e=>{if(e.ctrlKey||!cur)return;stopTour();cur.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();},{passive:false});
+      $('.go-next',go).addEventListener('click',()=>tour?stopTour():cur===idx?hStep(1):cStep(1));
+    },
+    show(id) {
+      let to=idx;
+      if(id){if(!cache.has(id)){const c=buildCase(caseById(id));cache.set(id,c);root.append(c.el);}to=cache.get(id);}
+      if(cur!==to)swap(to);else to.el.focus({preventScroll:true});
+    },
+    resize() {
+      if(!cur)return;
+      const v=cur,at=v.at,part=v.part,k=v.k;
+      setVh();measure(v);
+      if(v===idx)v.el.scrollTop=at===3?v.max:at===2?v.lowY||v.digY:at===1?v.digY:Math.round(part*v.digY);
+      else v.el.scrollTop=v.stops[Math.min(k,v.stops.length-1)];
+      update();
+    },
+    key(e) {
+      if(tour)stopTour();
+      if(e.key==='Escape'&&cur!==idx){goTo();return;}
+      if(cur!==idx||!idx.dug||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;
+      const dir=e.key==='ArrowRight'?1:-1;e.preventDefault();
+      if(idx.n>1)setK(idx.k+dir);
+      else{const h=clamp(idx.hot+dir,0,N-1);if(h!==idx.hot){idx.hot=h;place('side',460);}}
+    }
+  };
+}

@@ -1,0 +1,99 @@
+/* ---- Dig here, side by side: the top level ----
+   Layout: the first round's page (sky 58% of the panel, the X on the horizon, ground under it). Under the X the trail drops
+   to --ty, turns right, and the chests sit on it. .h-cam is "the world": the script only sets custom properties on .h-dig,
+   and the camera, the star and the dug line ride transforms with one easing, so nothing is laid out again while it moves.
+   Three rows: .t-row (the trench), .s-deck (the shafts), .u-row (the tunnel). --n is the number of chests. */
+.cx { --hx: calc(var(--gl) + 30px); --ty: 112px; --it: calc(var(--ty) + 41px); --strip: 80px; --io: cubic-bezier(.65, 0, .35, 1); --ww: 100%; --foot: 150px; --dmin: 560px; }
+@media (max-width: 719px) { .cx { --hx: calc(var(--gl) + 18px); --ty: 76px; --it: calc(var(--ty) + 30px); --foot: 116px; --dmin: 420px; } }
+
+.h-index .a-head { left: var(--gl); }
+.h-index .a-ground::before { display: none; }
+.h-index .a-bed { padding-left: var(--gl); }
+
+.h-dig { position: relative; z-index: 1; min-height: calc(var(--vh) - var(--strip)); background: var(--land); box-shadow: inset 0 1px 0 var(--paper); container-type: inline-size; overflow-x: clip; }
+.h-cam { position: relative; min-height: inherit; display: flow-root; transform: translateX(calc(var(--camx, 0px) + var(--drag, 0px))); transition: transform var(--tx, .95s) var(--io), opacity .3s; }
+.h-cam.drag { transition: none; }
+.h-cam.veil { opacity: 0; transition: transform var(--tx, .95s) var(--io), opacity .18s; }
+.h-cam::before { content: ""; position: absolute; z-index: -1; left: 0; top: 1px; bottom: 0; width: var(--ww); background: var(--soil) 0 0 / 420px 420px; pointer-events: none; }
+
+/* the X, its label and the last steps of the trail up to it */
+.h-cam > .a-x { left: var(--hx); }
+.h-cam > .a-xlab { left: calc(var(--hx) + 40px); bottom: calc(100% + 16px); white-space: nowrap; }
+.h-walk { position: absolute; left: 0; bottom: calc(100% + 5px); width: calc(var(--hx) - 36px); height: 4px; overflow: visible; }
+.h-walk line, .h-spine line, .h-trail line { stroke: var(--note); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0 9; }
+@media (max-width: 719px) { .h-cam > .a-xlab { left: calc(var(--hx) + 30px); bottom: calc(100% + 12px); } .h-walk { display: none; } .h-index .bury { width: 44px; height: 44px; } }
+
+/* the trail: down from the X, then along. The dug line and the star follow the script's numbers. */
+.h-path { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; }
+.h-path > * { position: absolute; }
+.h-spine { left: calc(var(--hx) - 2px); top: 0; width: 4px; height: calc(var(--ty) + 2px); overflow: visible; }
+.h-trail { left: calc(var(--hx) - 2px); top: calc(var(--ty) - 2px); width: calc(var(--tl) + 4px); height: 4px; overflow: visible; }
+.h-ring { left: calc(var(--hx) + var(--tl) - 7px); top: calc(var(--ty) - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--land); border: 1.1px solid var(--paper); }
+.h-dugv { left: calc(var(--hx) - 4px); top: 0; width: 9px; height: calc(var(--ty) - 4px); transform-origin: 50% 0; transform: scaleY(var(--qv, .33)); transition: transform var(--tv, .3s) var(--io) var(--dy, 0s); background: linear-gradient(90deg, var(--deep) 0 4px, var(--paper) 4px 5px, var(--deep) 5px); }
+.h-dugh { left: calc(var(--hx) + 5px); top: calc(var(--ty) - 4px); width: 100px; height: 9px; transform-origin: 0 50%; transform: scaleX(var(--qh, 0)); transition: transform var(--tx, .7s) var(--io) var(--dx, 0s); background: linear-gradient(var(--deep) 0 4px, var(--paper) 4px 5px, var(--deep) 5px); }
+/* the corner between the two */
+.h-path::after { content: ""; position: absolute; left: calc(var(--hx) - 4px); top: calc(var(--ty) - 4px); width: 9px; height: 9px; background: linear-gradient(var(--paper), var(--paper)) 4px 0 / 1px 5px no-repeat, linear-gradient(var(--paper), var(--paper)) 4px 4px / 5px 1px no-repeat, var(--deep); opacity: 0; transition: opacity 0s var(--dy, 0s); }
+.h-index.dug .h-path::after { opacity: 1; transition: opacity 0s .3s; }
+.h-star { z-index: 2; left: var(--hx); top: 0; width: 0; height: 0; transform: translateX(var(--px, 0px)); transition: transform var(--tx, .7s) var(--io) var(--dx, 0s); }
+.h-star > div { transform: translateY(var(--py, 36px)); transition: transform var(--tv, .3s) var(--io) var(--dy, 0s); }
+.h-star svg { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; overflow: visible; }
+.h-star path { fill: var(--red); stroke: var(--deep); stroke-width: 3; paint-order: stroke; stroke-linejoin: round; }
+.h-index.jump :is(.h-cam, .h-star, .h-star > div, .h-dugv, .h-dugh), .h-index.jump .h-path::after { transition: none !important; }
+
+/* a chest and what came out of it */
+.h-items { list-style: none; margin: 0; padding: 0; }
+.h-item .a-meta { flex-wrap: wrap; row-gap: 6px; } .h-item .a-meta .eyebrow { white-space: nowrap; }
+.h-item { position: relative; }
+.h-item > .a-chest { left: 0; top: calc(var(--ty) - var(--it) - 39px); margin: 0; }
+@media (max-width: 719px) { .h-item > .a-chest { left: -12px; top: calc(var(--ty) - var(--it) - 35px); } }
+.h-item :is(.a-meta, h2, .lede, .crafts, .pill) { transition: opacity .5s; }
+.h-item:not(.on) :is(.a-meta, h2) { opacity: .5; }
+.h-item:not(.on) :is(.lede, .crafts, .pill) { opacity: .3; }
+.h-item .fit { position: relative; }
+.h-item .fit > * { transition: transform .75s var(--ease), opacity .35s; }
+.h-item:not(.on) .fit > * { opacity: 0; transform: translate(var(--fx, 0px), var(--fy, 0px)) scale(.05); }
+.h-item:not(.on) .niche { background-color: transparent; } .h-item:not(.on) .niche::after { opacity: 1; }
+.h-item.on .a-open:hover .fit > img { transform: scale(1.02); }
+.h-item .fit > img { box-shadow: 0 14px 40px var(--tone-8); }
+
+/* ---- 1. the trench: every chest on one screen, in one long pit ---- */
+.h-trench { --tl: calc(100cqw - var(--gl) - var(--gr) - 37px); }
+.t-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(6, auto); padding: var(--it) var(--gr) 40px var(--gl); }
+.t-row > .h-item { display: grid; grid-row: span 6; grid-template-rows: subgrid; }
+.t-row .a-meta { margin: 0 28px 12px 0; }
+@media (min-width: 960px) { .t-row .a-meta { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-end; gap: 8px; } }   /* in narrow columns the date sits under the chip, in every column alike */
+.t-row h2 { font-size: clamp(22px, 1.6vw, 30px); line-height: 1.05; margin: 0 28px 18px 0; }
+.t-cell { position: relative; display: block; width: 100%; aspect-ratio: 1.6; max-height: var(--ch, none); padding: var(--cp, clamp(14px, 9%, 36px)); border: 0; background: none; }   /* --ch and --cp: the script's cap, when the row would not fit the window */
+.t-cell::before { content: ""; position: absolute; inset: 0; background: var(--deep); transform: scaleX(0); transform-origin: 0 50%; transition: transform .26s linear calc(.3s + var(--i) * .26s); }
+.h-index.been .t-cell::before { transform: scaleX(1); }
+.t-cell::after { content: ""; position: absolute; inset: 0; border: dashed var(--mid); border-width: 1px 0 1px 1px; transition: opacity .4s; pointer-events: none; }
+.t-row > .h-item:last-child .t-cell::after { border-right-width: 1px; }
+.h-item.on .t-cell::after { opacity: 0; }
+.t-div { position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px dashed var(--mid); }
+.t-row .lede { font-size: 17px; margin: 20px 28px 0 0; }
+.t-row .crafts { margin: 20px 28px 0 0; }
+.t-row .crafts li { flex: 1 1 0; width: auto; max-width: 72px; min-width: 0; }
+.t-row .pill { justify-self: start; margin-top: 22px; transition: opacity .5s, background-color .25s, color .25s, box-shadow .25s; }
+.t-row > .h-item:not(.cur) .pill { background-color: transparent; color: var(--paper); box-shadow: inset 0 0 0 1px var(--mid); }
+/* when the columns would be too narrow to read (under 230 px each; the script sets .track), the row is a track of cards,
+   moved by the stepper or a finger: three cards up, or four on a wide screen, two on a small tablet, one on a phone */
+.h-trench.track { --cw: calc((100cqw - var(--gl) - var(--gr) - 48px) / 3); --tl: calc(var(--n) * var(--cw) - 37px); --ww: calc(var(--n) * var(--cw) + 100cqw); }
+.h-trench.track .t-row { grid-template-columns: repeat(var(--n), var(--cw)); }
+.h-trench.track .h-dig { touch-action: pan-y; }
+@media (min-width: 1280px) { .h-trench.track { --cw: calc((100cqw - var(--gl) - var(--gr) - 48px) / 4); } }
+@media (max-width: 959px) { .h-trench.track { --cw: calc((100cqw - var(--gl) - var(--gr) - 48px) / 2); } }
+@media (max-width: 719px) {
+  .h-trench.track { --cw: calc(100cqw - var(--gl) - var(--gr) - 48px); }
+  .t-row .a-meta { margin: 0 16px 10px 0; } .t-row h2 { margin: 0 16px 14px 0; }
+  .t-cell { aspect-ratio: 1.9; }
+  .t-row .lede { font-size: 16px; margin: 16px 16px 0 0; } .t-row .crafts { margin: 16px 16px 0 0; } .t-row .pill { margin-top: 18px; }
+}
+
+/* a short window: less air above the chests, and the craft stripes wait for the opened case study
+   (the trench's pictures need no rule here: the script caps them when the row would not fit, see fitTrench) */
+@media (max-height: 760px) and (min-width: 960px) { .h-item .crafts { display: none; } }
+@media (max-height: 700px) and (min-width: 960px) { .cx { --ty: 85px; --foot: 128px; } }
+/* a short window at tablet widths, where the trench's columns or cards are narrow, or the open shaft is */
+@media (max-height: 900px) and (min-width: 720px) and (max-width: 1279px) { .h-trench { --ty: 85px; --it: 126px; } .h-trench .crafts { display: none; } }
+
+@media (max-width: 719px) { .h-item .crafts { display: none; } }
