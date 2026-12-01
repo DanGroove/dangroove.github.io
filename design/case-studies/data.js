@@ -382,7 +382,14 @@ const DATA = {
         "kind": "flyer",
         "pics": [
           "spa-cover-26",
-          "spa-s1"
+          "spa-s1",
+          "spa-anim"
+        ],
+        "clips": [
+          {
+            "at": 2,
+            "src": "spa-anim"
+          }
         ]
       }
     },
@@ -583,7 +590,19 @@ const DATA = {
       "scene": {
         "kind": "phone",
         "pics": [
-          "nbs-t1"
+          "nbs-t1",
+          "nbs-t4",
+          "nbs-t8"
+        ],
+        "clips": [
+          {
+            "at": 0,
+            "src": "nbs-w1"
+          },
+          {
+            "at": 1,
+            "src": "nbs-w4"
+          }
         ]
       }
     },
@@ -664,6 +683,12 @@ const DATA = {
         "kind": "laptop",
         "pics": [
           "mtm-final"
+        ],
+        "clips": [
+          {
+            "at": 0,
+            "src": "mtm-anim"
+          }
         ]
       }
     },
@@ -762,6 +787,12 @@ const DATA = {
         "kind": "tv",
         "pics": [
           "ltv-title"
+        ],
+        "clips": [
+          {
+            "at": 0,
+            "src": "ltv-title"
+          }
         ]
       }
     },
@@ -871,7 +902,10 @@ const DATA = {
         "kind": "monitor",
         "pics": [
           "hmc-home-top"
-        ]
+        ],
+        "page": {
+          "img": "hmc-home"
+        }
       }
     },
     {
@@ -960,7 +994,8 @@ const DATA = {
       "scene": {
         "kind": "report",
         "pics": [
-          "hmc-cover"
+          "hmc-cover",
+          "hmc-r1"
         ]
       }
     },

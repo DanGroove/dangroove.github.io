@@ -40,7 +40,7 @@ function makeDig() {
     const box = c => `<div class="a-chest">${chest()}${c.open===false?'':`<span class="a-burst">${burst}</span>`}</div>`;
     const meta = c => `<p class="a-meta">${chip(c)}<span class="eyebrow">${copy(c.when)}</span></p>`;
     const see = c => `<button type="button" class="pill a-open"${c.open===false?' aria-disabled="true"':''} aria-label="${esc(c.open===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}">${c.open===false?copy(UI.stillBuried):esc(UI.see)+' '+ARR}</button>`;
-    const rowPicture = c => c.scene ? scene(c.scene.kind,c.scene.pics.map((key,i)=>({...PICTURES[key],alt:i?'':raw(c.title),dataIm:true}))) : img(c.cover,c.title);
+    const rowPicture = c => c.scene ? scene(c.scene.kind,c.scene.pics.map((key,i)=>({...PICTURES[key],alt:i?'':raw(c.title),dataIm:true})),{clips:(c.scene.clips||[]).map(clip=>({...clip,src:'media/'+clip.src+'.mp4'})),page:c.scene.page?PICTURES[c.scene.page.img]:null}) : img(c.cover,c.title);
     const pic = (c, i) => `<button type="button" class="t-cell a-open${c.scene&&c.open!==false?' has-scene':''}" tabindex="-1" aria-label="${esc(c.open===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}"${c.open===false?' aria-disabled="true"':''}>${i ? '<i class="t-div"></i>' : ''}<span class="fit">${c.open===false?toCome('var(--pit-ar)'):rowPicture(c)}</span></button>`;
     const bed = `<p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${copy(UI.bedTitle)}</h2><p class="lede">${copy(UI.bedLine)}</p><div class="a-links"><button type="button" class="up a-stub">${esc(UI.work)} ${UPR}</button><button type="button" class="up a-stub">${esc(UI.talk)} ${UPR}</button></div>`;
     const row = `<ol class="h-items t-row">${rowCases.map((c,i)=>`<li class="h-item${c.open===false?' is-buried':''}" data-id="${esc(c.id)}" style="--i:${i}">${box(c)}${meta(c)}<h2 class="t800">${title(c)}</h2>${pic(c,i)}<p class="lede">${d(c.line)}</p>${craftList(c.crafts)}${see(c)}</li>`).join('')}</ol>`;
@@ -52,12 +52,14 @@ function makeDig() {
         <div class="h-path" aria-hidden="true"><svg class="h-spine"><line x1="2" y1="22" x2="2" y2="100%"/></svg><svg class="h-trail"><line x1="2" y1="2" x2="100%" y2="2"/></svg><i class="h-ring"></i><i class="h-dugv"></i><i class="h-dugh"></i><div class="h-star"><div><svg viewBox="-14 -14 28 28"><path d="${starD(0,0,12)}"/></svg></div></div></div>${row}
       </div><button type="button" class="h-edge h-edge-left" tabindex="-1" aria-hidden="true">${ARRB}</button><button type="button" class="h-edge h-edge-right" tabindex="-1" aria-hidden="true">${ARR}</button><div class="h-rail" aria-hidden="true"><div class="h-rail-track"><i></i></div></div></div><div class="a-bed"><div class="a-bed-in">${bed}</div></div></section></div>`);
     const v = { el, top:0, dig:$('.h-dig',el), cam:$('.h-cam',el), ground:$('.a-ground',el), spineEl:$('.h-spine',el), trailEl:$('.h-trail',el), row:$('.h-items',el),
-      edges:$$('.h-edge',el), rail:$('.h-rail',el), thumb:$('.h-rail-track i',el), gesture:false, frame:0, barRun:null, items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
+      sceneReady:0, edges:$$('.h-edge',el), rail:$('.h-rail',el), thumb:$('.h-rail-track i',el), gesture:false, frame:0, barRun:null, items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
       k:0, hot:0, at:0, part:0, dug:false, n:1, stops:[0], first:[0], names:[], X:[], d:0, hx:94, ty:112, strip:80, digY:0, max:0, bed:true };
     keepFocus(el);
-    el.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update();});},{passive:true});
+    el.addEventListener('scroll',()=>{restScenes(v);v.sceneReady=performance.now()+120;if(!raf)raf=requestAnimationFrame(()=>{raf=0;update();});},{passive:true});
     $$('.a-open',el).forEach(b=>b.addEventListener('click',()=>goTo(b.closest('.h-item').dataset.id)));
     v.items.forEach((it,i)=>{
+      const sc=$('.sc-scene',it.el);
+      if(sc)it.scene=bindScene(sc,{target:$('.t-cell',it.el),canStart:()=>!flight&&cur===v&&v.dug&&it.el.classList.contains('on')&&!v.gesture&&!v.cam.classList.contains('veil')&&performance.now()>=Math.max(pointerReady,v.sceneReady)&&Math.abs(cameraOffset(v)-v.stops[v.k])<.01});
       const point=e=>{
         if(v.gesture||e.pointerType!=='mouse'||performance.now()<pointerReady||(!e.movementX&&!e.movementY))return;
         if(needsTrack(v)&&!v.dug)return;
@@ -188,7 +190,9 @@ function makeDig() {
     // Read after style changes, before the next paint, including a pull's first frame.
     if(RM)tick();else v.frame=requestAnimationFrame(tick);
   }
+  function restScenes(v,immediate=false) { v.items.forEach(it=>{if(it.scene)it.scene.rest(immediate);}); }
   function beginPull(v) {
+    restScenes(v);
     if(v.barRun){v.barRun.stop();v.barRun=null;}
     v.items.forEach(it=>reveal(it.el));v.cam.classList.add('drag');v.el.classList.add('pulling');followCamera(v);
   }
@@ -266,6 +270,7 @@ function makeDig() {
   //   down: straight down the spine, then along   up: back along, then up   side: along the trail   none: at once
   function place(mode = 'side', ms = 700) {
     const v = idx, st = v.dig.style, jump = mode === 'none';
+    if(Math.abs(cameraOffset(v)-(v.stops[v.k]||0))>.01)restScenes(v);
     if (jump) v.el.classList.add('jump');
     const at = v.first[v.k], hot = v.hot;
     v.items.forEach((it,i)=>{it.el.classList.toggle('cur',i===hot);if(jump)it.el.classList.toggle('left-out',v.n>1&&i<at);else if(i>=at)reveal(it.el);});
@@ -454,6 +459,7 @@ function makeDig() {
     const visible=r=>r&&r.width>40&&r.corners.every(p=>p.x>=0&&p.y>=0&&p.x<=root.clientWidth&&p.y<=root.clientHeight);
     const a=cv&&!RM?(returning?$('[data-cover]',from.el):rowImage(cv.id)):null,r0=a?coverPlane(a):null;
     if(from)from.top=from.el.scrollTop;
+    restScenes(idx,true);
     const cold=returning&&!rowSeen&&cv,rowIndex=returning&&cv?idx.items.findIndex(it=>it.id===cv.id):-1;
     cur=to;cas=returning?null:to;if(returning)pointerReady=performance.now()+(RM?0:380);
     to.el.hidden=false;to.el.inert=false;to.el.classList.remove('out');setVh();
@@ -489,11 +495,12 @@ function makeDig() {
   }
   function fly(from,to,start,end) {
     const copy=from.cloneNode();copy.removeAttribute('data-im');copy.removeAttribute('data-scene-cover');copy.removeAttribute('data-cover');copy.className='cover-flight';copy.alt='';copy.setAttribute('aria-hidden','true');
-    const av=from.style.visibility,bv=to.style.visibility;
+    const a=from.closest('[data-scene-face]')||from.closest('.sc-media')||from,b=to.closest('[data-scene-face]')||to.closest('.sc-media')||to,av=a.style.visibility,bv=b.style.visibility;
+    const screens=[from.closest('.sc-screen'),to.closest('.sc-screen')].filter(Boolean);screens.forEach(screen=>screen.classList.add('sc-vacant'));
     Object.assign(copy.style,{width:start.nw+'px',height:start.nh+'px'});
     const draw=t=>{copy.style.transform=`translate(${lerp(start.x,end.x,t)}px,${lerp(start.y,end.y,t)}px) rotate(${lerp(start.angle,end.angle,t)}deg) scale(${lerp(start.width,end.width,t)/start.nw},${lerp(start.height,end.height,t)/start.nh})`;};
-    const clear=()=>{from.style.visibility=av;to.style.visibility=bv;copy.remove();flight=null;};
-    draw(0);from.style.visibility='hidden';to.style.visibility='hidden';root.append(copy);
+    const clear=()=>{a.style.visibility=av;b.style.visibility=bv;screens.forEach(screen=>screen.classList.remove('sc-vacant'));copy.remove();flight=null;};
+    draw(0);a.style.visibility='hidden';b.style.visibility='hidden';root.append(copy);
     const run=tween(760,draw,clear,QUART);flight={stop(){run.stop();clear();}};
   }
   function setVh() { const h = root.clientHeight; root.style.setProperty('--vh', h + 'px'); stick = h * .42; }
@@ -515,6 +522,7 @@ function makeDig() {
     resize() {
       if(!cur)return;
       if(flight)flight.stop();
+      restScenes(idx,true);
       if(ZOOM)ZOOM.close(true);
       const v=cur,at=v.at,part=v.part,k=v.k,on=v.on,end=v.end,frac=v.frac;
       setVh();measure(v);

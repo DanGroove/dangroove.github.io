@@ -1,65 +1,72 @@
-/* Classic script. API: scene(kind, [{ src: "relative/path.webp", alt: "..." }]).
-   flyer: [cover, spread]; cards: [front logo, back logo]; others: [screen/cover].
-   Load scenes.css and inherit the colour tokens from data.js. */
+/* Classic scene module. Pictures and optional clips/page come from the case record. */
 (function (global) {
   "use strict";
-
-  function escapeAttribute(value) {
-    return value.replace(/[&<>"']/g, function (character) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+  function attr(value) { return String(value).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  global.scene = function (kind, pics, options) {
+    options = options || {};
+    var counts = {flyer:3,phone:3,laptop:1,tv:1,monitor:1,report:2,cards:2};
+    if (!counts[kind] || !Array.isArray(pics) || pics.length !== counts[kind]) throw new TypeError("Invalid scene pictures: " + kind);
+    var images = pics.map(function (p, i) {
+      var size = p.width && p.height ? ' width="'+p.width+'" height="'+p.height+'"' : '';
+      return '<img src="'+attr(p.src)+'" alt="'+attr(p.alt)+'"'+size+(p.dataIm?' data-im':'')+(i===0?' data-scene-cover':'')+' decoding="async" draggable="false">';
     });
-  }
-
-  global.scene = function (kind, pics) {
-    var counts = { flyer: 2, phone: 1, laptop: 1, tv: 1, monitor: 1, report: 1, cards: 2 };
-    if (!Object.prototype.hasOwnProperty.call(counts, kind)) {
-      throw new TypeError("Unknown scene kind: " + kind);
+    function media(i) {
+      var clip = (options.clips || []).find(function (c) { return c.at === i; });
+      var page = kind === 'monitor' && options.page ? ' data-sc-page="'+attr(JSON.stringify(options.page))+'"' : '';
+      return '<div class="sc-media"'+page+'>'+images[i]+(clip?'<video data-sc-clip data-src="'+attr(clip.src)+'" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>':'')+'</div>';
     }
-    if (!Array.isArray(pics) || pics.length !== counts[kind]) {
-      throw new TypeError(kind + " requires " + counts[kind] + " picture(s).");
+    function phone(i, post) {
+      var inside = post ? '<div class="sc-post"><div class="sc-post-head" aria-hidden="true"><i></i><b></b><b></b></div><div class="sc-post-image">'+media(i)+'</div><div class="sc-post-marks" aria-hidden="true"><i></i><i></i><i></i></div></div>' : media(i);
+      return '<div class="sc-frame sc-phone'+(post?' sc-post-phone':'')+'"><div class="sc-screen">'+inside+'</div><span class="sc-phone-camera" aria-hidden="true"></span><span class="sc-phone-home" aria-hidden="true"></span></div>';
     }
-    var pictures = pics.map(function (pic, index) {
-      if (!pic || typeof pic.src !== "string" || !pic.src || typeof pic.alt !== "string") {
-        throw new TypeError("Each scene picture requires a src and an alt string.");
-      }
-      var size = pic.width && pic.height ? ' width="' + pic.width + '" height="' + pic.height + '"' : '';
-      return '<img src="' + escapeAttribute(pic.src) + '" alt="' + escapeAttribute(pic.alt) + '"' + size + (pic.dataIm ? ' data-im' : '') + (index === 0 ? ' data-scene-cover' : '') + ' decoding="async" draggable="false">';
-    });
     var markup;
+    if (kind === 'flyer') markup = '<div class="sc-object sc-flyer"><div class="sc-sheet sc-flyer-spread">'+images[1]+'</div><div class="sc-sheet sc-flyer-cover" data-scene-face>'+images[0]+'</div>'+phone(2,true)+'</div>';
+    if (kind === 'phone') markup = '<div class="sc-object sc-phones">'+phone(0)+phone(1)+phone(2)+'</div>';
+    if (kind === 'laptop') markup = '<div class="sc-object sc-laptop"><div class="sc-frame sc-laptop-display"><div class="sc-screen">'+media(0)+'</div><span class="sc-laptop-camera" aria-hidden="true"></span></div><div class="sc-laptop-base" aria-hidden="true"></div></div>';
+    if (kind === 'tv') markup = '<div class="sc-object sc-tv"><div class="sc-frame sc-tv-display"><div class="sc-screen">'+media(0)+'</div></div><div class="sc-tv-neck" aria-hidden="true"></div><div class="sc-frame sc-tv-foot" aria-hidden="true"></div></div>';
+    if (kind === 'monitor') markup = '<div class="sc-object sc-monitor"><div class="sc-frame sc-monitor-display"><div class="sc-screen">'+media(0)+'</div></div><div class="sc-monitor-neck" aria-hidden="true"></div><div class="sc-frame sc-monitor-foot" aria-hidden="true"></div></div>';
+    if (kind === 'report') markup = '<div class="sc-object sc-report"><div class="sc-sheet sc-report-open">'+images[1]+'</div><div class="sc-sheet sc-report-book" data-scene-face>'+images[0]+'</div></div>';
+    if (kind === 'cards') markup = '<div class="sc-object sc-cards"><div class="sc-sheet sc-card sc-card-back">'+images[1]+'</div><div class="sc-sheet sc-card sc-card-front" data-scene-face>'+images[0]+'</div></div>';
+    return '<div class="sc-scene sc-scene--'+kind+'" data-scene="'+kind+'"><span class="sc-contact" aria-hidden="true"></span>'+markup+'</div>';
+  };
 
-    switch (kind) {
-      case "flyer":
-        markup = '<div class="sc-object sc-flyer">' +
-          '<div class="sc-sheet sc-flyer-spread">' + pictures[1] + '</div>' +
-          '<div class="sc-sheet sc-flyer-cover">' + pictures[0] + '</div></div>';
-        break;
-      case "phone":
-        markup = '<div class="sc-object sc-frame sc-phone"><div class="sc-screen">' + pictures[0] + '</div>' +
-          '<span class="sc-phone-camera" aria-hidden="true"></span><span class="sc-phone-home" aria-hidden="true"></span></div>';
-        break;
-      case "laptop":
-        markup = '<div class="sc-object sc-laptop"><div class="sc-frame sc-laptop-display">' +
-          '<div class="sc-screen">' + pictures[0] + '</div><span class="sc-laptop-camera" aria-hidden="true"></span></div>' +
-          '<div class="sc-laptop-base" aria-hidden="true"></div></div>';
-        break;
-      case "tv":
-        markup = '<div class="sc-object sc-tv"><div class="sc-frame sc-tv-display"><div class="sc-screen">' + pictures[0] + '</div></div>' +
-          '<div class="sc-tv-neck" aria-hidden="true"></div><div class="sc-frame sc-tv-foot" aria-hidden="true"></div></div>';
-        break;
-      case "monitor":
-        markup = '<div class="sc-object sc-monitor"><div class="sc-frame sc-monitor-display"><div class="sc-screen">' + pictures[0] + '</div></div>' +
-          '<div class="sc-monitor-neck" aria-hidden="true"></div><div class="sc-frame sc-monitor-foot" aria-hidden="true"></div></div>';
-        break;
-      case "report":
-        markup = '<div class="sc-object sc-report"><div class="sc-sheet sc-report-book">' + pictures[0] + '</div></div>';
-        break;
-      case "cards":
-        markup = '<div class="sc-object sc-cards"><div class="sc-sheet sc-card sc-card-back">' + pictures[1] + '</div>' +
-          '<div class="sc-sheet sc-card sc-card-front">' + pictures[0] + '</div></div>';
-        break;
+  global.bindScene = function (root, options) {
+    options = options || {};
+    var target = options.target || root.parentElement, active = false, generation = 0, pageImage = null;
+    var fine = matchMedia('(hover: hover) and (pointer: fine)'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    var clips = Array.from(root.querySelectorAll('[data-sc-clip]'));
+    clips.forEach(function (v) { v.muted = true; v.defaultMuted = true; });
+    function startClip(v, turn) {
+      clearTimeout(v.scReset);v.pause();try { v.currentTime = 0; } catch (_) {}
+      if (!v.hasAttribute('src')) v.src = v.dataset.src;
+      function ready() { if(active && generation === turn) v.classList.add('sc-ready'); }
+      var playing = v.play();
+      if (playing) playing.then(function () { if(!active || generation !== turn){v.pause();return;} if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(ready);else if(v.readyState>=2)ready();else v.addEventListener('loadeddata',ready,{once:true}); }).catch(function () {});
     }
-
-    return '<div class="sc-scene sc-scene--' + kind + '" data-scene="' + kind + '">' +
-      '<span class="sc-contact" aria-hidden="true"></span>' + markup + '</div>';
+    function rollPage() {
+      var holder = root.querySelector('[data-sc-page]');if (!holder) return;
+      if (!pageImage) {
+        var data = JSON.parse(holder.dataset.scPage);pageImage = new Image();pageImage.className='sc-page-image';pageImage.alt='';pageImage.draggable=false;pageImage.setAttribute('data-im','');
+        if(data.width){pageImage.width=data.width;pageImage.height=data.height;}
+        pageImage.onload=function(){pageImage.classList.add('in');pageImage.style.opacity='1';pageImage.style.transition='none';pageImage.style.transform='translateY(0px)';void pageImage.offsetWidth;requestAnimationFrame(function(){if(active)rollPage();});};holder.append(pageImage);pageImage.src=data.src;return;
+      }
+      if (!pageImage.complete || !pageImage.naturalWidth) return;
+      var box = getComputedStyle(holder), distance = Math.max(0,parseFloat(box.width)/pageImage.naturalWidth*pageImage.naturalHeight-parseFloat(box.height));
+      pageImage.style.transition='transform 4s var(--ease), opacity .2s';pageImage.style.transform='translateY(-'+distance+'px)';
+    }
+    function start() {
+      if(active || !fine.matches || reduce.matches || options.canStart && !options.canStart()) return;
+      active=true;generation++;root.classList.add('sc-active');clips.forEach(function(v){startClip(v,generation);});rollPage();
+    }
+    function rest(immediate) {
+      active=false;generation++;if(immediate)root.classList.add('sc-rest');root.classList.remove('sc-active');
+      clips.forEach(function(v){clearTimeout(v.scReset);v.classList.remove('sc-ready');v.pause();var reset=function(){try{v.currentTime=0;}catch(_){}};if(immediate)reset();else v.scReset=setTimeout(reset,200);});
+      if(pageImage){pageImage.style.transition=immediate?'none':'transform .6s var(--ease), opacity .2s';pageImage.style.transform='translateY(0px)';}
+      if(immediate){void root.offsetWidth;root.classList.remove('sc-rest');}
+    }
+    target.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'&&(e.movementX||e.movementY))start();});
+    target.addEventListener('pointerleave',function(){rest(false);});
+    fine.addEventListener('change',function(){rest(true);});reduce.addEventListener('change',function(){rest(true);});
+    return {rest:rest,get active(){return active;}};
   };
 }(window));

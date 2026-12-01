@@ -729,3 +729,71 @@ Five row pictures: [shots-2d/1416x900-dig.png](/tmp/claude-0/-home-user/70de7998
 Flight strips: [shots-2d/flight-spadina.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2d/flight-spadina.png), [shots-2d/flight-buildings.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2d/flight-buildings.png).
 
 Raw numbers: [2d-summary.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-summary.json), [2d-scenes-geometry-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-scenes-geometry-final.json), [2d-scenes-flights-review.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-scenes-flights-review.json), [2d-row-comparison.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-row-comparison.json), [2d-quick.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-quick.json), [2d-perf-before-controlled.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-perf-before-controlled.json), [2d-perf-after-controlled.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-perf-after-controlled.json), [2d-syntax-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-syntax-final.json), [2d-static-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2d-static-final.json).
+
+## Part 2e - scene revisions and hover
+
+The scene records now add Spadina's post phone, weeks 4 and 8 beside week 1, and the open annual report. The TV uses the available inner height including its stand. The other three scenes retain their resting geometry. No project copy, row stop or case-study layout was changed.
+
+| Files changed | Contents |
+| --- | --- |
+| data.js | Revised picture arrays; five clip sources by picture index; full-home-page key for the monitor. |
+| scenes/scenes.js; scenes/scenes.css | Compound scenes, neutral post chrome, hover controller, lazy muted clips, page scroll and transform/opacity states. |
+| scenes/demo.html | Uses DATA records, chest/kind captions and the same hover controller; visible heading removed. |
+| src/30-dig.js; css/h.css | Stationary-row/real-movement guards, reset on row motion, current-transform flight and whole-paper-object hiding; remove unconditional hover scaling. |
+| tools/scenes-hover.mjs; tools/scenes-check.mjs | Requested clip, quiet-motion, wheel, screenshot and rest/hover flight probes. |
+| BUILD.md; ignored dist/ outputs | This record, packed pages and before-2e.html for the frame-time comparison. |
+
+Pictures and hover media stay in each record's scene field. clips uses [{ at: pictureIndex, src: mediaKey }]; page uses { img: mediaKey }. The first pic remains cover, and the existing importer retains these fields. The packer already discovers their keys. No new media files or colours were needed.
+
+Hover requires a fine mouse pointer, real pointer movement and a stationary row. It is blocked during a pull, camera/veil movement, scroll and cover flight. Movement resets active scenes; opening captures the current cover plane before resetting. Clips have no src before first hover, keep the still until a video frame is ready, fade over 0.2 s, pause on leave and reset after the fade. Paper/card motion uses 0.5 s; the monitor uses 4 s down and 0.6 s back. Touch and reduced motion retain stills. Only transform and opacity animate; scenes use no filter.
+
+Whole paper faces, their page edges and their shadows are hidden for the cover flight. Device media is hidden inside its frame, leaving glass visible. Both are restored in the same callback that removes the copy.
+
+### Section 5 quick checks
+
+| Check | Number |
+| --- | --- |
+| Node syntax / packed static | 55 syntax checks, 0 syntax errors; 0 static errors, source media files, colour literals outside data or forbidden-word hits |
+| Row pictures before hover | 13/13 loaded at both 1416x900 and 412x730; 0 MP4 requests |
+| Review pictures | Three row images at scale 2; seven 560x350 rest/hover pairs in scenes-hover.png |
+| Clips | 5/5 advanced currentTime within 216 ms and paused/returned to 0 on leave; 0 video error codes |
+| Touch / reduced motion | 0 active scenes, 0 playing clips, 0 video sources and 0 MP4 requests in both checks |
+| Resting-pointer wheel step | Camera stop 0 -> 1; 0 active scenes during motion, 0 incoming clip requests |
+| Cover flights | 4 round trips (both projects, resting and hovered); 281 sampled copy frames, 0 blank-face frames, 0 playing clips under the veil |
+| Seven-chest row audit | 11 sizes, 97 stops; 0 fit flags and 0 label/scroll/track/geometry changes against 2d |
+| quick-2c.mjs | 12 observations, 855 frames; 0 flags/errors |
+
+| Hover clip | Start bound ms | Leave result |
+| --- | --- | --- |
+| spa-anim | 67 | paused, time 0 |
+| nbs-w1 and nbs-w4 | 216 | both paused, time 0 |
+| mtm-anim | 143 | paused, time 0 |
+| ltv-title | 163 | paused, time 0 |
+
+The monitor reached within 0.23 px of the probe's bottom and returned to 0 after leave. An initial 1.48 px endpoint discrepancy was corrected by using fractional computed dimensions.
+
+| Flight | Departure corner error px | Home corner error px |
+| --- | --- | --- |
+| spadina / rest | 0.0006 | 0.0006 |
+| spadina / hover | 0.0008 | 0.0006 |
+| buildings / rest | 0.0005 | 0.0005 |
+| buildings / hover | 0.0005 | 0.0005 |
+
+Corner measurements include the cover's turn and screen contain insets. The strips include resting and hovered departures/returns. They target 60 ms intervals using the nearest compositor frames, with actual times labelled; exact cadence was unavailable (maximum deviation 20.8643 ms).
+
+| One edge move at 1416x900 | Frames | Median ms | 95th percentile ms | Maximum ms | Intervals over 25 ms |
+| --- | --- | --- | --- | --- | --- |
+| Saved 2d page | 85 | 16.7 | 16.7 | 16.8 | 0 |
+| 2e page | 85 | 16.7 | 16.7 | 16.8 | 0 |
+
+These were single moves run sequentially without screenshot recording, not a broader performance result. Earlier concurrent diagnostic samples remain in RUN/out/.
+
+### Remaining observations and review files
+
+Behavior assertions have 0 final flags. The media checks nevertheless recorded 7 MP4 net::ERR_ABORTED events: 2 in clip checks, 2 in the demo, 1 in the wheel check and 2 in flights, on spa-anim and nbs-w1. The affected runners exit 1. All five clips advanced and paused as measured above, with 0 other browser/page/request errors. The zero-failed-request requirement remains unmet; the cancellation entries are retained rather than suppressed.
+
+Only section 5 checks were run: no other chest-count matrix, regress runs or full case-study audit. Both pages were repacked with --media "$RUN/ref2/media": case-studies.html 236368 bytes, preview-body.html 236193 bytes (review on). The 57 pictures and 10 clips remain relative media files. All test browsers/contexts are closed; no server was started.
+
+Review pictures: [shots-2e/row-1416-stop0.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2e/row-1416-stop0.png), [shots-2e/row-1416-last.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2e/row-1416-last.png), [shots-2e/row-412-stop0.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2e/row-412-stop0.png), [shots-2e/scenes-hover.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2e/scenes-hover.png), [shots-2e/flight-spadina.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2e/flight-spadina.png), [shots-2e/flight-buildings.png](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/shots-2e/flight-buildings.png).
+
+Raw numbers: [2e-summary.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-summary.json), [2e-scene-clips.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-scene-clips.json), [2e-scene-demo-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-scene-demo-final.json), [2e-scene-wheel.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-scene-wheel.json), [2e-scene-quiet.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-scene-quiet.json), [2e-scenes-flights-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-scenes-flights-final.json), [2e-row-comparison.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-row-comparison.json), [2e-quick.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-quick.json), [2e-syntax.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-syntax.json), [2e-static.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-static.json), [2e-perf-before-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-perf-before-final.json), [2e-perf-after-final.json](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2e-perf-after-final.json).

@@ -8,6 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="scenes.css">
   <style>
+    :root { --ease:cubic-bezier(.2,.8,.2,1); }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--land); color: var(--paper); font: 14px/1.5 system-ui, sans-serif; }
     main { padding: 48px 48px 64px; max-width: 1600px; margin: auto; }
@@ -48,9 +49,6 @@
 </head>
 <body>
   <main>
-    <header>
-      <h1>Scenes for the row's pictures (draft)</h1>
-    </header>
     <section id="row-review" aria-label="Scenes at 280 by 175 pixels">
       <div class="row-window" tabindex="0" role="region" aria-label="Seven scenes in a horizontally scrolling row">
         <div class="row-track" id="row-track"></div>
@@ -71,34 +69,12 @@
       document.documentElement.style.setProperty("--" + name, DATA.tokens[name]);
     });
 
-    var examples = [
-      { chest: "spadina", kind: "flyer", pics: [
-        { src: "../dist/media/spa-cover-26.webp", alt: "39 Spadina Road flyer cover" },
-        { src: "../dist/media/spa-s1.webp", alt: "Open flyer spread: an aerial view of Spadina and the property's ideal uses" }
-      ] },
-      { chest: "buildings", kind: "phone", pics: [
-        { src: "../dist/media/nbs-t1.webp", alt: "Week 1 of the weekly buildings video series, on a phone" }
-      ] },
-      { chest: "move", kind: "laptop", pics: [
-        { src: "../dist/media/mtm-final.webp", alt: "Five Make the Move careers cards, centred on a laptop screen" }
-      ] },
-      { chest: "lennietv", kind: "tv", pics: [
-        { src: "../dist/media/ltv-title.webp", alt: "Top performers title from the May and June 2026 office screen show" }
-      ] },
-      { chest: "hmc-website", kind: "monitor", pics: [
-        { src: "../dist/media/hmc-home-top.webp", alt: "HMC Connections home page design on a desktop monitor" }
-      ] },
-      { chest: "hmc-report", kind: "report", pics: [
-        { src: "../dist/media/hmc-cover.webp", alt: "HMC Connections annual report cover, with bound pages beneath" }
-      ] },
-      { chest: "oneburlington", kind: "cards", pics: [
-        { src: "../dist/media/obu-mark.webp", alt: "OneBurlington red and blue 1B logo on the front business card" },
-        { src: "../dist/media/obu-r4.webp", alt: "OneBurlington round 4 green and blue logo on the rear business card" }
-      ] }
-    ];
+    var examples = DATA.CASES.map(function (c) {
+      return {chest:c.id,kind:c.scene.kind,pics:c.scene.pics.map(function(key,i){return {src:"../dist/media/"+key+".webp",alt:i?"":c.title};}),options:{clips:(c.scene.clips||[]).map(function(clip){return {at:clip.at,src:"../dist/media/"+clip.src+".mp4"};}),page:c.scene.page?{src:"../dist/media/"+c.scene.page.img+".webp"}:null}};
+    });
 
     function exampleCard(example, size) {
-      return '<figure class="' + size + '-card"><div class="pit">' + scene(example.kind, example.pics) +
+      return '<figure class="' + size + '-card"><div class="pit">' + scene(example.kind, example.pics, example.options) +
         '</div><figcaption><b>' + example.chest + '</b><span>' + example.kind + '</span></figcaption></figure>';
     }
     document.getElementById("row-track").innerHTML = examples.map(function (example) { return exampleCard(example, "row"); }).join("");
@@ -111,6 +87,7 @@
     } else if (capture === "large") {
       document.body.classList.add("capture-large");
     }
+    document.querySelectorAll(".sc-scene").forEach(function(root){bindScene(root);});
   </script>
 </body>
 </html>
