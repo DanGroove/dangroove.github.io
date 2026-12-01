@@ -155,7 +155,8 @@ function wFlip(L) {
     if (!decoded.has(im)) decoded.set(im, (im.complete ? Promise.resolve() : new Promise(resolve => { im.addEventListener('load', resolve, { once: true }); im.addEventListener('error', resolve, { once: true }); })).then(() => im.decode().catch(() => {})));
     return decoded.get(im);
   };
-  const ahead = k => { for (let j = Math.max(0, k - 1); j <= Math.min(n - 1, k + 1); j++) loaded(j); };
+  // Decode ahead while the booklet arrives, keeping decode work out of a turn.
+  const ahead = () => { for (let j = 0; j < n; j++) loaded(j); };
   const paint = k => { pgs.forEach((p, j) => p.classList.toggle('cur', j === k)); cap.textContent = `${P[k][0]}${UI.pageSeparator}${k + 1}${UI.of}${n}`; dots.forEach((x, j) => x.classList.toggle('on', j === k)); ends(prev, next, k, n); root.dataset.page = k; ahead(k); };
   const picture = (k, side, cls) => {
     const el = html(`<div class="${cls} ${side}" data-page="${k}" data-half="${side}"></div>`), im = pictures[k].cloneNode();
@@ -218,7 +219,13 @@ function wFlip(L) {
     let ended = false;
     const finish = () => { if (ended) return; ended = true; clocks.forEach(clock => clock.cancel()); shown = to; paint(to); root.classList.remove('turning'); pgs[from].classList.remove('turn-end'); pgs[to].classList.remove('turn-end'); overlay.remove(); active = null; done(); };
     active = { finish }; paint(to);
-    const motion = (el, frames) => { const clock = el.animate(frames, timing); clocks.push(clock); return clock; };
+    const motion = (el, frames) => {
+      const keys = Object.keys(frames[0]).filter(k => k !== 'offset');
+      const same = (a, b) => keys.every(k => a[k] === b[k]);
+      // Preserve the animation and its layers; only redundant interior samples are removed.
+      const lean = frames.filter((f, j) => !j || j === frames.length - 1 || !same(f, frames[j - 1]) || !same(f, frames[j + 1]));
+      const clock = el.animate(lean, timing); clocks.push(clock); return clock;
+    };
     const slide = cover.left - box.left - pageWidth;
     motion(book, poses.map(p => ({ offset: p.q, transform: `translateX(${closed ? slide * (1 - p.p) : 0}px)` })));
     motion(leaf, poses.map(p => ({ offset: p.q, transform: `translateX(${pageWidth}px) scale(${closed ? lerp(cover.width / pageWidth, 1, p.p) : 1},${closed ? lerp(cover.height / box.height, 1, p.p) : 1})` })));
