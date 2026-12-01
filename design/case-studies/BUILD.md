@@ -806,3 +806,51 @@ PDF-face correction: data.js now names spa-page-1 as the closed face; scene/rend
 Full Spadina artwork correction: data.js now uses spa-page-1 and spa-page-25 throughout the cover, final cut, booklet, comparison and scene (1546x2001, ratio 0.7726136932); the scene flies the whole page without a crop overlay. Both pages repacked (238223 / 238048 bytes); 58 syntax checks and the packed check have 0 errors. At 1416x900 the surface, booklet cover and comparison loaded the full 2001 px pages; the out/home flight recorded 70 frames, 0 blank faces, scene corner errors 0.000649 / 0.000649 px and 0 browser/request errors. Requested pictures are shots-2e/spadina-case-cover.png and spadina-case-compare.png; the strip is spadina-full-page-flight.png; raw results are 2e-spadina-artwork.json and 2e-spadina-full-page-flight.json in RUN/out/. The two old crop files remain unused and undeleted, declared by dist/retained-media.json and counted by pack/check (67 referenced files plus 2 retained); no broader tests run, browsers closed.
 
 Whole annual report spreads: data.js replaces every hmc-r2/r3/r4 reference with its -whole file and ratio 1.545595054095827 (2000x1294); the report layer already used this ratio. css/widgets.css constrains the booklet grid to its measured column, fixing a 57.06 px caption-driven overflow found on touch. tools/hmc-report-whole.mjs checked all 5 pages at 1416x900 by mouse and 412x730 by touch: 10 loaded pages, naturalWidth 1545 for the cover and 2000 for every spread, 0 final flags/browser/request errors; all spreads draw at 627.75x406.140625 px / 304x196.6875 px, maximum natural-shape width error 0.021059 px and height error 0.013625 px. Saved RUN/out/shots-2e/hmc-report-whole-1416.png and hmc-report-whole-412.png; raw measurements, syntax and packed checks are RUN/out/hmc-report-whole{,-syntax,-static}.json. All 61 syntax checks and the packed check have 0 errors; both pages repacked (238313 / 238138 bytes). Old hmc-r2/r3/r4 files remain unused and undeleted in the retained-media inventory (67 referenced media plus 5 retained including the prior Spadina crops); no wider checks run, browsers closed.
+
+
+## Part 2f - paper turns and finished clips
+
+Changed data.js, src/20-widgets.js and css/widgets.css; added tools/book-turns.mjs, tools/book-input-2f.mjs and tools/media-2f.mjs. Both packed pages and the ignored media inventory were rebuilt with --media "$RUN/ref2/media".
+
+The flip registry entry now puts a rigid, two-sided leaf over the original resting sheets: cover opening and closing slide by one quarter of the spread, spread turns hinge at the spine, and each face takes its half from the original picture. The 800 ms duration and 2.5-box-width perspective are in data.layout; motion uses the page's --ease. Only transforms and opacity animate. Gradients use existing colour tokens for the leaf, cast shadow and resting gutter. Adjacent images are decoded ahead; a pending image keeps the preceding spread visible and retains input. A new press finishes the active turn before starting the next. Zoom and rest jump to whole sheets, the replay chains its two turns, and reduced motion creates no leaf or slide.
+
+The building-series scene uses weeks 1, 4 and 7, with a clip on all three phones. Spadina's layer and scene phone use spa-anim-full; the layer names its 28-second duration and keeps the existing poster. The old spa-anim.mp4 remains unused and undeleted in dist/media/.
+
+| Quick check | Measured result |
+| --- | --- |
+| Syntax and packed check | 64 syntax checks, 0 syntax errors; packed check 0 errors |
+| Desktop turns, both booklets | 8 captured turns: cover to first to second and back; maximum resting-box difference from the saved part 2e baseline 0 px |
+| Touch turn at 412x730 | 1 captured finger swipe; first spread reached |
+| All sampled turning faces | 639 frames, 0 blank faces, 0 filter use |
+| Mid-turn face mapping | 18 faces; source-half crop error 0 px; maximum drawn-image shape error 0.1651 px |
+| Rapid input, zoom and keys | Both booklets: two Next presses ended on spread 2; whole-spread zoom and zoom browsing; 0 flags |
+| Loading and mid-turn input | Held spa-s2 while pressing Next: request retained and spread 2 reached; a mid-turn page press opened the whole first spread; 0 flags |
+| Reduced motion | Both booklets: 2 Next presses, 0 turning leaves |
+| Replay | HMC: 2 sequential turns, ending on spread 2; 0 flags |
+| Frame intervals, one turn without recording | 48 frames; median 16.7 ms, p95 16.8 ms, maximum 16.8 ms; 0 intervals over 25 ms |
+| Three scene phones | All 3 clocks advanced within 172 ms from file and 246 ms from local HTTP; week 7 duration 18.201517 s |
+| Whole Spadina clip | Scene and case duration 28 s in both runs; scene clock exceeded 27 s and looped, case ended at 28 s; 0 playback flags |
+| Lazy clips | 0 MP4 requests before the first hover on the row or first press in the case study, in both media runs |
+| Default row audit | 11 sizes, 97 stops; star offset error at most 0.04 px, dug-line error at most 0.04 px, trail-height error 0 px; 0 browser/request errors |
+| tools/quick-2c.mjs | 12 observations, 845 frames, 0 flags/errors; maximum thumb tracking error 0.000050 px; 0 translucent chest frames |
+
+The row audit retains four pre-"Keep digging" button/fade overlaps. The next press clears them; these entries are marked pending by the existing audit, whose exit code is 0.
+
+| Window | First dig scroll | Button bottom minus fade top | Scroll after Keep digging | Button bottom minus fade top after Keep digging |
+| --- | --- | --- | --- | --- |
+| 1440x780 | 372 | 116.19 | 504 | -15.81 |
+| 1366x650 | 340 | 101.17 | 457 | -15.83 |
+| 1280x720 | 340 | 124.47 | 480 | -15.53 |
+| 375x600 | 348 | 78.61 | 443 | -16.39 |
+
+The 11 audited windows have 3, 9, 10, 10, 10, 9, 9, 9, 9, 9 and 10 stops respectively at 1920x950, 1440x900, 1440x780, 1366x650, 1280x720, 1024x768, 1000x850, 768x1024, 412x730, 390x844 and 375x600.
+
+Two MP4 net::ERR_ABORTED events remain in each media run: nbs-w1 and nbs-w7, from file and from the local range server (4 events across 2 runs). Both media runners exit 1 on those request events, despite advancing all three phone clocks and reaching the full Spadina end. There were 0 other page/console/request errors. The zero-failed-request requirement remains unmet; no cancellation was filtered out. No changes to the scene player were made in this part.
+
+Review strips are RUN/out/shots-2f/turn-spadina.png, turn-hmc.png and turn-412.png. They target 60 ms intervals using the nearest compositor frames, with actual elapsed times labelled; maximum deviation is 18.4051 ms, so exact 60 ms capture was not available. The first column shows the preceding rest frame. No other chest-count matrix, nine-run regression or 21-size case audit was run.
+
+Raw records in RUN/out/: 2f-before.json, 2f-book-turns.json, 2f-book-summary.json, 2f-book-input.json, 2f-media-file.json, 2f-media-http.json, 2f-row-matrix.json, 2f-row-stops.txt, 2f-syntax.json and 2f-static.json. The quick-2c records and its pictures are in RUN/out/2f-quick/. To repeat the new checks: node tools/book-turns.mjs; node tools/book-input-2f.mjs; node tools/media-2f.mjs (also MEDIA_HTTP=1); PHASE=2f COUNTS=7 NO_SHOTS=1 node tools/matrix.mjs; PHASE=2f node tools/quick-2c.mjs, from design/case-studies/. The turn checker reads the saved baseline in RUN/out/2f-before.json.
+
+Packed sizes: case-studies.html 243629 bytes; preview-body.html 243454 bytes (review on); 57 referenced pictures and 11 clips, 66881035 media bytes. The inventory has 68 referenced and 6 retained unused files; no file was deleted. All test browser contexts, browser processes and the local server were closed.
+
+Turn easing update: data.layout.flipEase is cubic-bezier(.45, 0, .25, 1), shared by leaf rotation, shading, shadow and cover slide; flipTurn stays 800 ms. All 64 syntax checks and the packed check have 0 errors; tools/book-turns.mjs recorded 9 turns, 649 frames, 0 blank faces, 0 px resting drift, 0 flags and 0 browser/request errors. Cover Y rotations at 120/240/360/480 ms are -8.9/-49.9/-115.3/-153.5 deg for both booklets, interpolated between adjacent real browser frames using the animation clock; raw values are in RUN/out/2f-ease-summary.json. Replaced shots-2f/turn-spadina.png, turn-hmc.png and turn-412.png (60 ms targets, maximum compositor-frame deviation 25.9771 ms). Repacked both pages: 243641 / 243466 bytes; no other checks rerun, browser closed.

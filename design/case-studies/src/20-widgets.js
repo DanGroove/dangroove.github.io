@@ -140,31 +140,85 @@ function wWipe(L) {
 }
 
 // ---------- A booklet ----------
-// One page or spread at a time. The bar pages through it; pressing a page looks closer.
+// The resting sheets are also the zoom targets. A temporary, noninteractive leaf uses the same images during a turn.
 function wFlip(L) {
   const P = L.pages, n = P.length;
   const root = html(`<div class="w-flip" style="--ar:${L.ar}">
-    <div class="w-flip-view">${P.map(([cap, k, par], i) => `<div class="w-pg${i ? '' : ' cur'}"><button type="button" class="w-sheet zm-it" style="--par:${par};--sw:${(Math.min(1, par / L.ar) * 100).toFixed(3)}%" tabindex="-1" aria-label="${UI.look}${esc(L.what)}${UI.commaSeparator}${esc(cap)}" aria-expanded="false">${img(k, `${L.what}${UI.captionSeparator}${cap}`)}</button></div>`).join('')}</div>
+    <div class="w-flip-view">${P.map(([cap, k, par], i) => `<div class="w-pg${i ? ' spread' : ' cur'}"><button type="button" class="w-sheet zm-it" style="--par:${par};--sw:${(Math.min(1, par / L.ar) * 100).toFixed(3)}%" tabindex="-1" aria-label="${UI.look}${esc(L.what)}${UI.commaSeparator}${esc(cap)}" aria-expanded="false">${img(k, `${L.what}${UI.captionSeparator}${cap}`)}</button></div>`).join('')}</div>
     <div class="w-pager"><button type="button" class="w-rb ghost w-prev" aria-label="${esc(UI.prevPage)}">${ARRB}</button><span class="w-cap" aria-live="polite"></span><span class="w-dots" aria-hidden="true">${P.map(() => '<i></i>').join('')}</span><button type="button" class="w-rb ghost w-grow" aria-label="${esc(UI.growPage)}">${ICON.grow}</button><button type="button" class="w-rb ghost w-next" aria-label="${esc(UI.nextPage)}">${ARR}</button></div></div>`);
   const view = $('.w-flip-view', root), pgs = $$('.w-pg', root), sheets = $$('.w-sheet', root), cap = $('.w-cap', root), dots = $$('.w-dots i', root), prev = $('.w-prev', root), next = $('.w-next', root);
-  let i = 0, timers = [];
-  const go = k => { i = clamp(k, 0, n - 1); pgs.forEach((p, j) => p.classList.toggle('cur', j === i)); cap.textContent = `${P[i][0]}${UI.pageSeparator}${i + 1}${UI.of}${n}`; dots.forEach((x, j) => x.classList.toggle('on', j === i)); ends(prev, next, i, n); };
-  const z = zoomable(root, sheets.map((el, j) => ({ el, lift: pgs[j], cap: `${L.what}${UI.captionSeparator}${P[j][0]}`, max: 2000 })), { onShow: go, fade: true, home: $('.w-grow', root) });
-  prev.addEventListener('click', () => go(i - 1)); next.addEventListener('click', () => go(i + 1));
-  $('.w-grow', root).addEventListener('click', () => z.open(i));
-  sheets.forEach((s, j) => s.addEventListener('click', () => z.toggle(j)));
-  root.addEventListener('keydown', e => { if (z.at >= 0 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; go(i + (e.key === 'ArrowRight' ? 1 : -1)); e.preventDefault(); e.stopPropagation(); });
+  const pictures = sheets.map(s => $('img', s)), decoded = new WeakMap();
+  let i = 0, shown = 0, active = null, waiting = null, queue = [], replay = 0;
+  const loaded = j => {
+    const im = pictures[j]; if (!im) return Promise.resolve();
+    im.loading = 'eager';
+    if (!decoded.has(im)) decoded.set(im, (im.complete ? Promise.resolve() : new Promise(resolve => { im.addEventListener('load', resolve, { once: true }); im.addEventListener('error', resolve, { once: true }); })).then(() => im.decode().catch(() => {})));
+    return decoded.get(im);
+  };
+  const ahead = k => { for (let j = Math.max(0, k - 1); j <= Math.min(n - 1, k + 1); j++) loaded(j); };
+  const paint = k => { pgs.forEach((p, j) => p.classList.toggle('cur', j === k)); cap.textContent = `${P[k][0]}${UI.pageSeparator}${k + 1}${UI.of}${n}`; dots.forEach((x, j) => x.classList.toggle('on', j === k)); ends(prev, next, k, n); root.dataset.page = k; ahead(k); };
+  const picture = (k, side, cls) => {
+    const el = html(`<div class="${cls} ${side}" data-page="${k}" data-half="${side}"></div>`), im = pictures[k].cloneNode();
+    im.removeAttribute('data-im'); im.removeAttribute('style'); im.className = ''; im.alt = ''; el.append(im); return el;
+  };
+  function turn(from, to, done) {
+    const forward = to > from, low = Math.min(from, to), high = Math.max(from, to), closed = low === 0;
+    const overlay = html('<div class="w-turn" aria-hidden="true"><div class="w-turn-book"><div class="w-turn-cast"></div><div class="w-turn-leaf"></div></div></div>');
+    const book = $('.w-turn-book', overlay), leaf = $('.w-turn-leaf', overlay), cast = $('.w-turn-cast', overlay);
+    if (!closed) book.prepend(picture(low, 'left', 'w-turn-under'));
+    book.insertBefore(picture(high, 'right', 'w-turn-under'), cast);
+    leaf.append(picture(low, closed ? 'full' : 'right', 'w-turn-face w-turn-front'), picture(high, 'left', 'w-turn-face w-turn-back'));
+    $$('.w-turn-face', leaf).forEach(face => face.append(html('<span class="w-turn-tone"></span>')));
+    overlay.style.perspective = view.clientWidth * DATA.layout.flipPerspective + 'px';
+    view.append(overlay); root.classList.add('turning');
+    const timing = { duration: DATA.layout.flipTurn, easing: DATA.layout.flipEase, fill: 'both' }, clocks = [];
+    let ended = false;
+    const finish = () => { if (ended) return; ended = true; clocks.forEach(clock => clock.cancel()); shown = to; paint(to); root.classList.remove('turning'); overlay.remove(); active = null; done(); };
+    active = { finish }; paint(to);
+    const motion = (el, frames) => { const clock = el.animate(frames, timing); clocks.push(clock); return clock; };
+    motion(book, { transform: closed ? (forward ? ['translateX(-25%)', 'translateX(0%)'] : ['translateX(0%)', 'translateX(-25%)']) : ['translateX(0%)', 'translateX(0%)'] });
+    motion(cast, { opacity: [0, .55, 0] });
+    $$('.w-turn-tone', leaf).forEach(tone => motion(tone, { opacity: [0, .6, 0] }));
+    motion(leaf, { transform: forward ? ['rotateY(0deg)', 'rotateY(-180deg)'] : ['rotateY(-180deg)', 'rotateY(0deg)'] }).onfinish = finish;
+  }
+  async function drain() {
+    if (waiting || active || !queue.length) return;
+    const entry = queue.shift(); waiting = entry;
+    await Promise.all([loaded(shown), loaded(entry.to)]);
+    if (waiting !== entry) return; waiting = null;
+    const done = () => { entry.resolve(); drain(); };
+    if (RM || Math.abs(entry.to - shown) !== 1 || queue.length) { shown = entry.to; paint(shown); done(); }
+    else turn(shown, entry.to, done);
+  }
+  const go = k => {
+    const to = clamp(k, 0, n - 1); if (to === i) return Promise.resolve();
+    if (active) active.finish(); i = to;
+    return new Promise(resolve => { queue.push({ to, resolve }); drain(); });
+  };
+  const jump = k => {
+    if (active) active.finish();
+    if (waiting) { waiting.resolve(); waiting = null; }
+    queue.forEach(e => e.resolve()); queue = []; i = shown = clamp(k, 0, n - 1); paint(i);
+  };
+  const z = zoomable(root, sheets.map((el, j) => ({ el, lift: pgs[j], cap: `${L.what}${UI.captionSeparator}${P[j][0]}`, max: 2000 })), { onShow: jump, fade: true, home: $('.w-grow', root) });
+  const step = dir => { replay++; go(i + dir); };
+  const grow = () => { replay++; jump(i); z.open(i); };
+  prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
+  $('.w-grow', root).addEventListener('click', grow);
+  sheets.forEach((s, j) => s.addEventListener('click', () => { if (z.at >= 0) z.toggle(j); else grow(); }));
+  view.addEventListener('click', e => { if (active && e.target === view) grow(); });
+  root.addEventListener('keydown', e => { if (z.at >= 0 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; step(e.key === 'ArrowRight' ? 1 : -1); e.preventDefault(); e.stopPropagation(); });
   // a finger sideways turns the page
   let g = null, swipedAt = 0;
   view.addEventListener('pointerdown', e => { g = z.at < 0 && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null; });
-  view.addEventListener('pointerup', e => { if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g = null; if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.3) { swipedAt = performance.now(); go(i + (dx < 0 ? 1 : -1)); } });
+  view.addEventListener('pointerup', e => { if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g = null; if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.3) { swipedAt = performance.now(); step(dx < 0 ? 1 : -1); } });
   view.addEventListener('pointercancel', () => { g = null; });
   view.addEventListener('click', e => { if (performance.now() - swipedAt < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
-  root.play = () => { go(1); timers.push(setTimeout(() => go(2), 1300)); };
-  root.rest = () => { timers.forEach(clearTimeout); timers = []; go(0); };
-  root.stop = () => { timers.forEach(clearTimeout); timers = []; z.close(true); };
+  root.play = () => { jump(0); const token = ++replay; go(1).then(() => { if (token === replay) go(2); }); };
+  root.rest = () => { replay++; jump(0); };
+  root.stop = () => { replay++; jump(i); z.close(true); };
   root.hold = 2900;
-  go(0);
+  paint(0);
   return root;
 }
 

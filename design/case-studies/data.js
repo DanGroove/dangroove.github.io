@@ -110,7 +110,10 @@ const DATA = {
     "finalRatio": 2.39,
     "finalGap": 4.72,
     "mapBox": 1.66,
-    "flipBox": 2.3
+    "flipBox": 2.3,
+    "flipTurn": 800,
+    "flipEase": "cubic-bezier(.45, 0, .25, 1)",
+    "flipPerspective": 2.5
   },
   "apps": {
     "ps": "Ps",
@@ -348,11 +351,11 @@ const DATA = {
           "narp": 0.95,
           "clips": [
             {
-              "src": "spa-anim",
+              "src": "spa-anim-full",
               "poster": "spa-anim",
               "ar": 1,
-              "len": 20,
-              "cap": "The first 20 seconds of 28"
+              "len": 28,
+              "cap": "Square, 28 seconds"
             }
           ]
         },
@@ -388,7 +391,7 @@ const DATA = {
         "clips": [
           {
             "at": 2,
-            "src": "spa-anim"
+            "src": "spa-anim-full"
           }
         ]
       }
@@ -592,7 +595,7 @@ const DATA = {
         "pics": [
           "nbs-t1",
           "nbs-t4",
-          "nbs-t8"
+          "nbs-t7"
         ],
         "clips": [
           {
@@ -602,6 +605,10 @@ const DATA = {
           {
             "at": 1,
             "src": "nbs-w4"
+          },
+          {
+            "at": 2,
+            "src": "nbs-w7"
           }
         ]
       }
