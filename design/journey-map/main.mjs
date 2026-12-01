@@ -12,9 +12,12 @@ import { JOURNEY, stepsBuild, stepsBootStyles, stepsFrame, stepsResize, stepsPro
 import { depthBuild, depthBuildSteps, depthBootStyles, depthResize, depthFrame, depthLook, depthInvalidate, novaPress } from './depth.mjs';
 import { exploreBuild, exploreResize, exploreApply, exploreActive, exploreReduced } from './explore.mjs';
 
+// Set by join.mjs on the joined page only (the real hero in the stage): frame(st, moved, P) returns false to leave the star
+// canvas alone, options for starsFrame, or nothing for the map's own rule; resize(w, h) follows the map's resize.
 export const JOIN = { leave: null, frame: null, resize: null, reduce: null, heroStart: false, finish: null };
 // Build the shell before join places the hero and boot first yields.
 function* mainBuild() {
+// The walked trail is built once; only its current short piece is dashed.
 const mainDonePieces = () => {
   const length = 40, out = []; let pts = [TRAIL[0]], acc = 0, u0 = 0;
   for (let i = 1; i < TRAIL.length; i++) {
@@ -51,6 +54,7 @@ MAIN.innerHTML = `<h1 class="sr">${COPY.title}</h1><section class="trip" id="tri
 </div></section><div class="rm-cards" id="rmcards"></div><div class="tl" id="tl"></div>`;
 
 const $ = id => document.getElementById(id);
+// L2: the base (sea, land, coasts and the land's marks before the tree) gets its own svg right under svg#map.
 {
   const NS = 'http://www.w3.org/2000/svg', det = $('b-detail'), kids = [...det.children], yi = kids.findIndex(k => k.classList.contains('ygg'));
   const base = document.createElementNS(NS, 'svg'); base.id = 'map-base'; base.setAttribute('class', 'map map-base'); base.setAttribute('aria-hidden', 'true');
@@ -59,22 +63,33 @@ const $ = id => document.getElementById(id);
   const detail = document.createElementNS(NS, 'g'); detail.id = 'b-rest-detail'; rest.appendChild(detail);
   if (yi >= 0) kids.slice(yi).forEach(k => detail.appendChild(k));
   camB.appendChild($('b-all')); $('cam').prepend(rest); $('map').before(base);
+  // One layer for the whole map (pinch recheck, 2026-11-27): Chrome split svg#map into layers by where its art sat and joined
+  // them mid-move, and each new layer was blank for a frame (the ash, stop names and finds dropping out in the phone films).
+  // An invisible rect under it all, as far as the art reaches, keeps it one layer at every camera.
   const cover = document.createElementNS(NS, 'rect'), pad = MAP.w;
   Object.entries({ id: 'map-cover', x: -pad, y: -pad / 2, width: MAP.w + 2 * pad, height: MAP.h + pad, fill: C.black, 'fill-opacity': 0, 'pointer-events': 'none' }).forEach(([k, v]) => cover.setAttribute(k, v));
   $('cam').prepend(cover);
+  // L5 (2026-11-27): the names and trail, then the finds and the X, get svgs of their own over svg#map in div#map-stack, so
+  // their writes on every frame of a move no longer redraw the map (phone-p27: it repainted nearly every frame of Set out).
+  // The stack takes the fade (faded one by one, the trail showed through the longship); each keeps a cover to stay one layer.
   const stack = document.createElement('div'); stack.id = 'map-stack'; $('map').before(stack); stack.appendChild($('map'));
   for (const id of ['live', 'finds', 'anim']) {
     const svg = document.createElementNS(NS, 'svg'), cam = document.createElementNS(NS, 'g'), inner = cover.cloneNode();
     svg.id = 'map-' + id; svg.setAttribute('class', 'map'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('pointer-events', 'none');
     cam.id = 'cam-' + id; inner.id = 'map-' + id + '-cover'; cam.appendChild(inner); svg.appendChild(cam); stack.appendChild(svg);
   }
+  // Part 17k (lag): each map layer has a 1 px rect off the screen's corner at alpha .001, which tripRasters flips to have a
+  // layer drawn at a glide's destination while it moved drawn again at its true scale at rest, without moving anything.
   for (const svg of [$('map'), $('map-live'), $('map-finds'), $('map-anim')]) {
     const poke = document.createElementNS(NS, 'rect');
     Object.entries({ class: 'raster-poke', x: -10, y: -10, width: 1, height: 1, fill: C.black, 'fill-opacity': .001, 'aria-hidden': 'true', 'pointer-events': 'none' }).forEach(([k, v]) => poke.setAttribute(k, v));
     svg.appendChild(poke);
   }
+  // Part 17f (lag spikes, 2026-11-28): the compass lines are no longer an svg of their own above the veil: tripVeil draws them
+  // in the veil's canvas from #wf-lines, which stays in the veil's defs as their model.
 }
 const SVG = $('map'), CANVAS = $('stars'), TLEL = $('tl'), MAP_STACK = $('map-stack'), MAP_SVGS = [SVG, $('map-live'), $('map-finds'), $('map-anim')];
+// timeline sits in the stage overlay so it can become the footer rule; in reduced motion it is a sticky jump menu
 const FTWORLD = document.createElement('div'); FTWORLD.id = 'ft-world'; $('stage').querySelector('.ov').appendChild(FTWORLD); FTWORLD.append($('ft'), TLEL);
 
 let P = 0, dirty = true;
@@ -120,20 +135,29 @@ const mainXStrokes = [...SVG.querySelectorAll('.fx-red')];
 
 yield; stepsBuild({ stage: $('stage'), rm: false, resize, joinedTop: () => JOIN.heroStart, reducedGo: id => { if (id === 'top') window.scrollTo({top:0,behavior:'instant'}); else goStop(id === 'map' ? -1 : id === 'end' ? STOPS.length : STOPS.findIndex(s=>s.id===id)); } });
 yield; yield* findsBuildSteps(SVG, $('pop'), $('sheet'), { style: { set opacity(v) { $('b-all').style.opacity = v; $('b-rest').style.opacity = v; const live = $('live-rest'); if (live) live.style.opacity = v; } } }, RM);
+// The same six markers move in screen space, so their type never needs to be
+// resized and rasterized on every camera frame. No marker is copied.
+// Part 17c: 96 px marker svgs, viewBox centred on the map spot, moved by CSS in an HTML layer (no SVG layout per move).
 const mainMarkerLayer = document.createElement('div'), MAIN_MARK_R = 48; mainMarkerLayer.className = 'marker-layer';
 $('stage').querySelector('.ov').appendChild(mainMarkerLayer);
 const mainMarkers = FINDS.filter(f => f.n).map(f => { const el = $('mk-' + f.id), place = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), R = MAIN_MARK_R; place.setAttribute('width', 2 * R); place.setAttribute('height', 2 * R); place.setAttribute('viewBox', `${f.mark[0] - R} ${f.mark[1] - R} ${2 * R} ${2 * R}`); el.dataset.screen = 'true'; place.appendChild(el); mainMarkerLayer.appendChild(place); return { el, place, at: f.mark, transform: '' }; });
+// COMB-T: the moved HMC chest's ink remains reachable where numbered marker padding overlaps it.
 const mainHmcHit=document.createElement('div');mainHmcHit.className='hmc1-screen-hit find hit';mainHmcHit.dataset.findProxy='hoard-hmc1';mainHmcHit.setAttribute('aria-hidden','true');$('stage').querySelector('.ov').appendChild(mainHmcHit);
 for(const type of ['pointerdown','pointermove','pointerup','pointercancel','click'])mainHmcHit.addEventListener(type,e=>{e.stopPropagation();const target=$('f-hoard-hmc1');if(type==='click')target.dispatchEvent(new MouseEvent(type,{bubbles:true,detail:e.detail,clientX:e.clientX,clientY:e.clientY}));else target.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,button:e.button,buttons:e.buttons}));});
+// L5's moves follow the builds above, which look inside svg#map. The names keep their order (tier 2, tier 1, the subs).
 {
   const NS = 'http://www.w3.org/2000/svg', rest = document.createElementNS(NS, 'g'), detail = document.createElementNS(NS, 'g');
   rest.id = 'live-rest'; detail.id = 'live-detail'; rest.appendChild(detail);
+  // Part 17j: the legend's symbols join its words, which a pinch resizes every frame (svg#map then redrew). Chrome lines a
+  // layer's raster up with the screen's pixels only if it holds text, and the legend's "1" was svg#map's only text: a dot
+  // under the legend's band (hidden by it) keeps the map's art as crisp at rest.
   const band = $('b-rest-detail').querySelector('.legend-symbol')?.previousElementSibling?.previousElementSibling, dot = document.createElementNS(NS, 'text');
   Object.entries({ class: 'px-text', x: 300, y: 866, 'font-size': 4, fill: band?.getAttribute('fill') || C.ink, 'aria-hidden': 'true' }).forEach(([k, v]) => dot.setAttribute(k, v)); dot.textContent = '.'; band?.before(dot);
   detail.append(...[...$('b-rest-detail').children].filter(el => el.matches('.map-tier2, .legend-symbol, .map-tier1, .map-subs')));
   $('cam-live').append(rest, $('trail-done'), $('trail-pieces'));
   $('cam-finds').append($('finds'), $('fxg')); $('cam-finds').setAttribute('pointer-events', 'visiblePainted');
 }
+// COMB-R: retain live objects and original hit groups; only their ink moves to the idle raster.
 {
   const NS = 'http://www.w3.org/2000/svg', copies = new Map(), destination = $('cam-anim'); FD.animCopies = [];
   const parent = source => {
@@ -149,6 +173,7 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','clic
   const ink = '.bc-glow,.bc-light,.bc-flame,#f-beacon > g > path,#f-beacon > g > rect:not(.hit),.ls-rock,.hd-glint,#f-bits,.yg-rat,.yg-eagle,.rv-a,.rv-b,.rv-gifts,.jg-head,.jg-file,.jf-name,.rs-trace,.wl-rip,.ash-crown-surface,.ash-effects,#hn-rings,#bc-notes,.hm-lift,.hm-spark,.wf-needle,.wf-runes,.wf-arm,.wf-all,.wf-hub';
   for (const node of document.querySelectorAll(ink)) { if (node.closest('#map-anim')) continue; parent(node.parentElement).appendChild(node); }
 }
+// COMB-S: split the looping ink after its first pose has been placed.
 {
   FD.buildIdleLayers=()=>{
     const NS='http://www.w3.org/2000/svg';FD.idleLayers=[];
@@ -169,6 +194,7 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','clic
       const q={el,cam,node,owner,actor:FD.list[owner]||FD.list.hoards?.items.find(o=>o.id===owner),chain,box:[box.x-pad,box.y-pad,box.x+box.width+pad,box.y+box.height+pad],time:FD.now,dt:0,running:false,visible:true,bits:node.id==='f-bits',loop:picked.has(node),pad,contentKey:node.childElementCount+'/'+node.textContent};
       el.__jmIdle=q;if(q.trail)node.__jmTrail=q;for(const e of[node,...node.querySelectorAll('*')])e.__jmIdle=q;FD.idleLayers.push(q);
     }
+    // S3: one clipped trail SVG avoids a composited surface for every short segment.
     {
       const node=$('trail-pieces'),el=document.createElementNS(NS,'svg'),cam=document.createElementNS(NS,'g');
       el.id='live-piece-0';el.setAttribute('class','map idle-layer live-piece');el.setAttribute('data-idle','trail');el.setAttribute('aria-hidden','true');el.setAttribute('pointer-events','none');el.appendChild(cam);cam.appendChild(node);$('map-live').after(el);
@@ -189,7 +215,8 @@ function mainPlaceChestHit(st) {
 }
 function mainPlaceMarkers(st) {
   mainPlaceChestHit(st);
-  // Part 17i: markers move on whole device pixels on their own layers.
+  // Part 17i: each marker svg is its own layer (map.css), moved without being rastered again (five markers were rastered
+  // on every frame of a glide); it sits on whole device pixels, so its one raster is never resampled.
   const dpr = globalThis.devicePixelRatio || 1, snap = v => Math.round(v * dpr) / dpr;
   mainMarkers.forEach(m => { const p = toScreen(st, m.at), transform = `translate(${snap(p[0] - MAIN_MARK_R)}px,${snap(p[1] - MAIN_MARK_R)}px)`; if (m.transform !== transform) { m.transform = transform; m.place.style.transform = transform; } });
   const opacity = String(smooth(.5, 1, st.handoffT) * Number(MAP_STACK.style.opacity || 1)); if (mainMarkerLayer.style.opacity !== opacity) mainMarkerLayer.style.opacity = opacity;
@@ -273,8 +300,9 @@ function* mainFrameSteps(ts, sliced = false) {
   if (JOIN.leave) JOIN.leave(P);
   if (RM) { findsFrame(time, FIXED);mainPlaceChestHit(FIXED);tripVeil(FIXED); const jr = JOIN.frame && JOIN.frame(FIXED, true, P); if (jr) starsFrame(0, FIXED, [.5, .5], { ...jr, still: true }); raf = requestAnimationFrame(frame); return; }
   const st = tripState(P); st.frameDt = dt;
-  // F2: first clear every map layer under the opaque hero, then skip its frames.
-  // Load, resize and returning to the top each require that clearing frame.
+  // Under the opaque hero the map's frame is skipped (F2), but only once a full frame has put every map layer in its hero
+  // state (shields, cards, footer, mini-map, timeline, explore): after a load or a resize, and after a cut or a glide back
+  // to the top, where the map's last frame would otherwise stay drawn over the hero.
   if (JOIN.heroStart && P < mainHeroEnd && mainHeroTidy) {
     const jo=JOIN.frame(st,true,P);
     if(jo!==false)starsFrame(time,st,PTR,jo||{});

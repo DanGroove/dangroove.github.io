@@ -1533,3 +1533,114 @@ Two things for part 17s-c:
   silently, and a renamed marker would cut the wrong text. The pack gets guards that stop it.
 Codex's stray play.mjs.orig (from applying its patch) was removed. The hero patch (O/hero-load.patch, also in the shared
 folder as part17sb-hero-load.patch) goes to the hero's thread after the phone retest.
+
+## Part 17s-c
+
+Kept all four items under Claude's final corrected bars: the Next fill paints over the ink at z-index 1; the phone hero's preview switch has no background while keeping its words, rule and position; all 44 removed comments are restored; both packers have data/marker guards. Browser and phone review remain with Claude.
+
+O is S/codex/r17sc, with S = /tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad. Before any source edit, the starting 17s-b sources were packed with node tools/pack.mjs && node tools/pack-joined.mjs, then copied to O/m-ref.html and O/j-ref.html. Those references survived both interruptions and were never replaced. PART17SC.md and its addendum were read and not edited; the later corrected bars came from Claude's instruction in the thread.
+
+Item 1, rejected first trial. The exact will-change:transform rule on .go-next .go-t and .arr changed the rest raster. At 411 x 750 / 2.625, Next's map / hmc1 / end crops differed by 2653 / 3620 / 242 pixels over 3. Independent unchanged-reference controls matched exactly. A walk using Next presses reproduced the same failures, so this was not a jump-only effect. Its desktop map-start busiest 17 ms window also rose from 245 to 254. O/rest-pixels.json, O/rest-walk-411-2.625/comparison.json, O/css-study-411 and O/layers-summary.json contain that evidence; O/m-candidate.html and O/j-candidate.html preserve the rejected build. No word/arrow will-change rule is retained.
+
+Item 1, retained fix. map.css now has html:not(.rm) .go-fill { z-index: 1; } beside 17i's fill layer rule. The light stays at z-index 2. The addendum's full four-line comment above .go-fill is retained word for word. Reduced motion is unchanged.
+
+The raw v2 frame pairs first looked different from 17s-b after the fill reached the ink. The reference itself regroups then: at 411 x 750, f0103 from map (scaleX about .436) and f0094 from hmc1 (about .371). Its top/bottom partial device rows change from their rest blend to paper and the arrow head changes, about 2050 pixels and up to 86. The fix keeps its rest raster. Thus comparison with the reference is used before the reference's first changed picture; afterwards the fix is checked against its own rest picture with the fill over the covered columns. The initial contrary assessment used the superseded frame bar; no tolerance was relaxed from the final 3 / 6 limits.
+
+At map f0103, an uncovered top-row pixel is (172, 171, 169) at reference rest, (247, 246, 243) in the reference frame, and (172, 171, 169) in the fix. At hmc1 f0094, an uncovered top-row pixel is (172, 171, 169) at reference rest, (247, 246, 243) in the reference frame, and (172, 171, 169) in the fix. Full sampled top/bottom values are in O/v4-regroup-colours.json.
+
+Every move frame was rendered and captured at 60 Hz. Button pictures are in O/v4-frames-{411-2.625,412-2.625,1920-1,1920-2}/{before,after}/{map,hmc1}/*.png; corrected-comparison.json is the per-frame pixel rollup in each size folder. The earlier trial pictures Claude reviewed remain in O/v2-frames-411. P is the paper pixel from the fix's rest capture; F is a covered, ink-free pixel in the fix, (215,214,211), with P=(247,246,243). Since F=.14 I+.86 P, the covered rest pixel R is predicted by F+.86(R-P), rounded to pixel channels. The comparison covers the rounded button surface; its exterior is background. Only the moving fill's edge columns are omitted from that surface. Words/arrow have visible DOM geometry and nonzero dark ink in every frame. The composite check applies after the reference's first changed picture; when no such picture exists, the whole move is compared with 17s-b.
+
+| Size / DPR | Start | Captured move frames | First reference picture >3 | Pixels >3 before it | Composite maximum / pixels >6 |
+| --- | --- | ---: | --- | ---: | --- |
+| 411 / 2.625 | map | 238 | f0103 | 0 | 6 / 0 |
+| 411 / 2.625 | hmc1 | 255 | f0094 | 0 | 6 / 0 |
+| 412 / 2.625 | map | 238 | f0104 | 0 | 6 / 0 |
+| 412 / 2.625 | hmc1 | 255 | f0094 | 0 | 6 / 0 |
+| 1920 / 1 | map | 229 | none; entire move matches | 0 | not needed |
+| 1920 / 1 | hmc1 | 244 | none; entire move matches | 0 | not needed |
+| 1920 / 2 | map | 229 | none; entire move matches | 0 | not needed |
+| 1920 / 2 | hmc1 | 244 | none; entire move matches | 0 | not needed |
+
+The map and hmc1 rest records also match. The full final rest matrix below adds end and explore at all four sizes on both pages. An early desktop DPR 1 analysis wrongly applied the composite branch when the reference never changed; its moving rounded-corner background is not a rest image. That overbroad diagnostic is preserved, but the final desktop check is the required whole-move comparison with 17s-b (0 over 3 throughout).
+
+Per-frame layer ownership is recorded after every screenshot. At load/rest the fix and reference have the same button layers. Both add the existing press-light layer on the press; the fix adds no extra layer and has no later ink regrouping. The reference replaces the light-owned paint group with a span.go-t-owned group at the frames below. The arrow is not listed as a separate owner in these captures. Every owner addition/removal, including the shared light, is in O/v4-frames-*/{before,after}/{map,hmc1}/frames.json and button-layer-changes.json.
+
+| Size / DPR | Start | 17s-b owner changes after rest | Fix owner changes after rest |
+| --- | --- | --- | --- |
+| 411 / 2.625 | map | f0001: +i.go-light; f0103: +span.go-t, -i.go-light; f0237: -span.go-t | f0001: +i.go-light; f0237: -i.go-light |
+| 411 / 2.625 | hmc1 | f0001: +i.go-light; f0094: +span.go-t, -i.go-light; f0254: -span.go-t | f0001: +i.go-light; f0254: -i.go-light |
+| 412 / 2.625 | map | f0001: +i.go-light; f0104: +span.go-t, -i.go-light; f0237: -span.go-t | f0001: +i.go-light; f0237: -i.go-light |
+| 412 / 2.625 | hmc1 | f0001: +i.go-light; f0094: +span.go-t, -i.go-light; f0254: -span.go-t | f0001: +i.go-light; f0254: -i.go-light |
+| 1920 / 1 | map | f0001: +i.go-light; f0092: +span.go-t, -i.go-light; f0228: -span.go-t | f0001: +i.go-light; f0228: -i.go-light |
+| 1920 / 1 | hmc1 | f0001: +i.go-light; f0072: +span.go-t, -i.go-light; f0243: -span.go-t | f0001: +i.go-light; f0243: -i.go-light |
+| 1920 / 2 | map | f0001: +i.go-light; f0092: +span.go-t, -i.go-light; f0228: -span.go-t | f0001: +i.go-light; f0228: -i.go-light |
+| 1920 / 2 | hmc1 | f0001: +i.go-light; f0072: +span.go-t, -i.go-light; f0243: -span.go-t | f0001: +i.go-light; f0243: -i.go-light |
+
+The lr-layers runs use next:hmc1 and next:map, WIN=8000, HZ=240 at 1920 x 950 / 2, HZ=60 at 411 x 750 / 2.625, and the inherited SPARSE=17 latest-virtual-stamp mapping. All page-error lists are empty. Each worse initial cell was run once more on both builds. Values are 17s-b / fix, without selecting a preferred run.
+
+| Size | Start / run | Tiles | Busiest 17 ms | Windows >80 | Windows >120 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1920 | hmc1 / initial | 9889 / 9887 | 202 / 190 | 42 / 43 | 13 / 12 |
+| 1920 | hmc1 / repeat | 9889 / 9887 | 202 / 202 | 42 / 42 | 13 / 13 |
+| 1920 | map / initial | 11406 / 11404 | 246 / 246 | 16 / 15 | 5 / 5 |
+| 411 | hmc1 / initial | 1717 / 1716 | 58 / 75 | 0 / 0 | 0 / 0 |
+| 411 | hmc1 / repeat | 1720 / 1718 | 74 / 75 | 0 / 0 | 0 / 0 |
+| 411 | map / initial | 1545 / 1555 | 65 / 55 | 0 / 0 | 0 / 0 |
+| 411 | map / repeat | 1548 / 1559 | 52 / 55 | 0 / 0 | 0 / 0 |
+
+The desktop hmc1 extra >80 window disappeared on repeat; all SVG-owner tile totals matched and the button saved two tiles. Phone hmc1's repeated total also saves two tiles, with the one-tile peak difference coming from map/live/finds work falling into different 17 ms windows. Phone map-start totals were higher by 10 and 11: map-base contributed +9 and +13, while span.go-t and #go each saved one. The same seven base raster bookings occur; the reference itself shifts 13 tiles between two bookings across its runs.
+
+To isolate that persistent base difference, one test-only copy of the final bundle removed only the z-index rule. It recorded 1561 total tiles, 181 in map-base, busiest 51 and zero windows over 80/120. The fix's repeat recorded 1559 total and the same 181 base tiles. Thus the higher base allocation also occurs without the fill rule, and with matching base work the rule saves exactly two button tiles. I retained the fix under the noise provision on that control, rather than attributing the base initialization/cache variation to the fill. All original, repeat and control numbers remain in O/v4-layer-noise-summary.json, O/v4-base-map-detail.json and O/v4-css-off-control-summary.json. Full initial/final lists and 17 ms windows are in O/v4-layers-lists.md and O/v4-layers-*.json. Peak layer counts are unchanged in each pair; no new per-frame raster owner is introduced by the fix.
+
+Item 2. The max-width:640px joined-active-hero .jm-review rule keeps left:8px; top:54px; transform:none and adds background:transparent. Words, rule, font and hit area are retained. The map-side background is unchanged. The initial display:none trial was removed. No relocation was needed.
+
+The six-app SHOW lengths sum to 101.49089474781469 seconds at PACE=1. Samples are every 100 ms through loader/entrance, then every 250 ms across a full loop. Word boxes use DOM text ranges; the rule box is the actual Depth border, expanded by 1 CSS px. A test-only packed copy suppresses only the field-star renderer argument and loader-star point canvas to tell art from stars. App geometry, labels, floor, sparks and ordinary DOM/SVG ink remain. The shown/hidden comparisons use normal rendering at the same frozen clock time.
+
+| Hero size / DPR | Samples | Non-star art pixels >3 in boxes | Shown/hidden pixels >3 outside boxes |
+| --- | ---: | ---: | ---: |
+| 360 x 780 / 3 | 501 | 0 | not required |
+| 411 x 750 / 2.625 | 502 | 0 | 0 |
+| 412 x 800 / 2.625 | 502 | 0 | 0 |
+| 640 x 900 / 2 | 501 | 0 | not required |
+
+The test copy skips only intermediate GL draws between requested snapshots, retaining logical scene, entrance, label and star updates. Its normal output matched all 192 shared frames of the unsuppressed-render control exactly (O/hero-render-control.json). The completed hero checks were retained as Claude instructed; partial/interrupted runs are not counted. O/v3-hero-{360,411,412,640} contain summary.json, comparison.json, all *-art.png crops and the 411/412 *-shown.png / *-hidden.png full images. No hero-copy file was edited. At all four sizes, native Depth presses from hero and map change the real VIEW.depth from 1 to 0; a second press restores aria-pressed. The original comb-b-layout-test.mjs --behaviour reports empty hero overlap lists at all eight sizes: 1440x900, 1280x720, 1024x600, 820x1180, 412x730, 390x844, 360x640 and 844x390. Its required overlap assertions pass. The full command exits 1 on six counter visibility assertions at 1440, 1280 and 820: build-up/blast count visibility and Explore count opacity, with no overlap failures. Those results remain in O/comb-b-layout-v4.out; the full command is not counted as passing. The same command against saved 17s-b also exits 1, on 8 counter visibility assertions, with all eight overlap lists empty. That path-only copy and its full results are O/comb-b-layout-reference.mjs and O/comb-b-layout-reference.out. No counter behavior was edited. Counter logic is outside the allowed edits.
+
+Final map preservation. Both delivered pages at 411 x 750 / 2.625, 412 x 915 / 2.625, and 1920 x 950 / 1 and / 2 have identical normalized stage DOM, root values/classes, canvas sizes, progress, mode and movement state at map, hmc1, end and explore. All 32 picture pairs have 0 pixels over 3; maximum channel difference is 0. This also supplies item 1's full rest bar. The probes use 17s-b's accepted cadences: phones 100 ms, desktop DPR 1 and standalone DPR 2 at 60 Hz, joined DPR 2 at 100 ms. Calendar construction is fixed to November 30, random values are seeded, animation time is virtual, and idle geometry has the same finite deterministic read budget as 17s-b. These tests make no timing measurements. The first final matrix had one difference: standalone 1920 x 950 / 2 at hmc1, 14 pixels over 3 (maximum 16) at a Yggdrasil trunk knot, device bounds x=62..82, y=1489..1536, with all DOM values equal. The first attempt to repeat this case was interrupted and is not counted. The complete second repeat used the same unmodified 60 Hz probe and compared all four beats again at the same threshold. Those four pairs match, so the final matrix uses that complete repeat and the other seven complete cases. The original 14-pixel result is preserved in O/v3-map-matrix-comparison.json and O/v4-map-hmc1-d2-diagnostic.json; it was not treated as within tolerance. Pictures and values are under O/v3-rest-{map,joined}-*/{before,after}-{map,hmc1,end,explore}.{png,json}, with the repeated standalone desktop DPR 2 case in O/v4-rest-map-1920-2-repeat2. O/v4-map-matrix-comparison.json is the final rollup.
+
+Item 3. All 44 removed comments are restored word for word above their code: 31 in main.mjs and 13 in join.mjs. New boot/yield information and the cue-replacement detail remain. Non-comment code in both files is unchanged. The comment-only build costs +1760 / +1438 / +1764 gzip bytes (runtime / map / joined), measured before the CSS changes. Budget limits rise by 1.72 / 1.41 / 1.73 KB, each measured cost rounded up to 0.01 KB, 4.86 KB in all. O/source-audit.json and the source patches provide the audit.
+
+Item 4. Both packers reject a function, undefined, symbol (including symbol keys), non-finite number, negative zero, non-plain object or an object reached twice anywhere in the exports. They require a deep-strict-equal JSON round trip and exactly one of each ash marker in the right order. These checks run before output writes. Test-only data/packer copies fired 34 expected errors, including the required nested function and renamed marker; duplicate markers, cycles/sharing and lossy round trips were exercised too (O/guard-fixtures, O/guard-test.json). Guard-only output initially matched the saved 17s-b pages byte for byte. The final with/without-guard copies match both delivered pages and joined.html byte for byte (O/guard-output-equality-final.json, O/v4-guard-byte-check.out). The guards add no delivered bytes.
+
+Final gzip is 237.00 / 349.80 / 597.58 KB, below 237.13 / 353.12 / 601.11 KB. Beyond restored comments, items 1/2 cost 77 / 89 / 89 bytes, 255 bytes in all (under 0.3 KB). They use existing headroom, with no further budget rise; item 4 costs zero. tools/check.mjs has dated notes for each retained item.
+
+The final build was repacked with node tools/pack.mjs && node tools/pack-joined.mjs, then check.mjs and the final-build tests26.sh run passed. All 12 summary entries are 0 in S/p56/t26/summary.txt and O/v4-tests26-summary.txt. The copied test loader changes local paths, browser launch flags and explicit profile cleanup only; assertions/tolerances are unchanged. No finds-test pin update was needed. joined.html remains byte-identical to the starting development page.
+
+The scope audit checks every protected source hash, the 44 restored lines, unchanged non-comment main/join code and Claude's brief against its resume hash. Only the permitted CSS, comments, packer guards, budget notes/limits, generated pages and this append are retained. All new probes and records are in O; tests26 writes its authorized S/p56/t26 folder. Probes/tests ran one at a time with timeouts. No git, installs, external network, agents or explicit filesystem cleanup were used. Failed and partial trial artifacts remain for review. These are Linux Chromium measurements; browser and phone review remain with Claude.
+
+**Review (Claude): kept.** All four items as Codex left them (two container restarts stopped the run at about 01:13Z
+and 02:01Z; it was resumed in the same Codex session both times, and stopped once on purpose at 02:55Z to correct
+item 1's frame bar).
+- Item 1: the briefed rule (the words and arrow on layers) moved their rest raster, so the addendum (406deaf) put the
+  fill over the words instead. Claude's check of the v2 frames at 411 x 750 found the first frame bar was wrong: 17s-b
+  itself regroups when the fill reaches the words (f0094 at hmc1, f0103 at map; the button's top and bottom device rows
+  turn from (172,171,169) to paper and the arrow head shifts, about 2,050 pixels, up to 86, until the arrival), while the
+  fix keeps its rest look with the fill over it (within 6). On Dan's Galaxy S24 Ultra (pass F, 03:56-03:59Z, run D's
+  film script and presses): m17sb blanked the words and arrow for one frame on each hmc1 press (2 of 2), m17sb with
+  `.go-fill { z-index: 1 }` on neither (0 of 2); the map presses could not be judged (the band held no words).
+- Item 2: Claude's runs of Codex's hero probe at two shorter phone viewers, 412 x 700 and 412 x 640 on 2.625 (501 and
+  502 samples over the loader, entrance and a full 101.49 s loop): 0 non-star art pixels in the word and rule boxes,
+  0 shown/hidden pixels outside them. Real taps on Depth on the phone hero toggle it (aria-pressed true, false, true);
+  the box is transparent at left 8px, top 54px. Before/after picture of the window's corner:
+  /mnt/project-files/journey-page/corner/corner-before-after-17sc.png.
+- Item 3: each of the 44 removed lines is back as a whole line, with its indentation, above its code.
+- Item 4: guards read; they run before any write and the pages are byte for byte the same.
+- Real-input walks of the final joined page (review17sb/walk-joined.cjs: an early swipe or wheel, the hero, Start,
+  Next through every stop with each card closed by its X, Explore, zoom, drag, zoom out), phone 411 x 750 on 2.625 by
+  touch and desktop 1920 x 950 by mouse: no page errors, the same 26 states as the 17s-b walks.
+- Phone run E (the load retest of 17s-b, 03:55-03:56Z, six interleaved loads, j-ref = 161cb81 against j17sb = bbc7c58):
+  gaps over 50 ms before the loader end 4/3/3 against 2/2/1; the map and hero module-evaluation stalls (146-225 and
+  123-192 ms) are gone; the longest main-thread task left is a 50-71 ms TimerFire at +2.2 to 2.5 s; the one WebGL flush
+  as the hero enters (+3.5 to 4.2 s) is 175-200 ms against 129-148 ms (the deferred GL work lands in it). The hero patch
+  went to the hero's thread with that note.
+- Open, not from this part: comb-b-layout-test's full command fails its counter visibility assertions on 17s-b too
+  (8 on 17s-b, 6 here, at 1440, 1280 and 820); its overlap checks pass.

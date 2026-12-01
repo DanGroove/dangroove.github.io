@@ -287,9 +287,10 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .go-next { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 16px; min-width: 230px; height: var(--go-h); padding: 0 44px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 700; }
 .go-next .arr { position: absolute; right: 20px; transition: transform var(--go-reveal); }
 .go-t { position: relative; }
-/* The timeline's track and head move on every frame of a move: each is its own layer, moved without a raster. The Next fill
-   redraws its small bar instead: as a layer of its own, the words and arrow got new layers the moment it grew under them
-   mid-move, blank for a frame ("Next: Mohawk" in the phone films, pinch recheck 2026-11-27). */
+/* The timeline's track and head move on their own layers, moved without a raster. As a layer of its own the Next fill
+   gave the words and arrow new layers the moment it grew under them mid-move, blank for a frame on the phone ("Next:
+   Mohawk", pinch recheck 2026-11-27; again after 17i, m17r films 2026-11-30), so it paints over them (part 17s-c): it is
+   their own colour, so the pixels are the same. */
 .go-fill { position: absolute; inset: 0; background: var(--ink); opacity: .14; transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
 .go-next:hover .arr { transform: translateX(2px); }
 .go-next:active { transform: scale(.97); }
@@ -601,7 +602,8 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 @media (max-width: 640px) { html:has(.stop[data-state="open"], .stop[data-state="moving"]) .tl-count-screen { translate: 0 48px; } }
 .tl-count-screen, .marker-layer { opacity: 0; }
 .jm-nova-away .tl-count-screen { opacity: 0 !important; pointer-events: none; transition: opacity .18s; }
-@media (max-width: 640px) { .jm-joined:has([data-hero]:not(.jm-away)) .jm-review { left: 8px; top: 54px; transform: none; } }
+/* Part 17s-c, 2026-12-01: the phone preview words and rule keep their place without covering hero art. */
+@media (max-width: 640px) { .jm-joined:has([data-hero]:not(.jm-away)) .jm-review { left: 8px; top: 54px; transform: none; background: transparent; } }
 .rm #nova, .rm .fx-hit { display: none; }
 .rm .pop, .rm .sheet, .rm .sheet-dismiss { position: fixed; }
 .rm .tl { position: fixed; left: 0; right: 0; padding-bottom: env(safe-area-inset-bottom); } .rm .ft-in { padding-bottom: 80px; } @media (max-width: 640px) { .rm .tl { height: calc(44px + env(safe-area-inset-bottom)); } }
@@ -675,6 +677,7 @@ html:not(.rm) .st-traveller { will-change: transform, opacity; }
 /* Part 17i: the Next button's fill and each numbered marker have their own layers, so a move no longer repaints the bar
    (the fill's scaleX) or rasters the markers again (their translate) on every frame. */
 html:not(.rm) .go-fill, html:not(.rm) .marker-layer > svg { will-change: transform; }
+html:not(.rm) .go-fill { z-index: 1; }
 
 /* COMB-S S3: bounded cached shadow paint, and the head's own 14 px paint clip. */
 html:not(.rm) .c-shadow, html:not(.rm) .c-sh { will-change: transform, opacity; }

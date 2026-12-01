@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { pageMarkup, TAKE, ROOT as HERO_ROOT, LOADER_CSS, LOADER_SKIP, LOADER_SCRIPT } from '../hero-copy/design/journey-hero/take-2/tools/page.mjs';
 import { pack } from '../hero-copy/design/journey-hero/take-2/tools/preview.mjs';
 
@@ -14,6 +15,33 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => readFileSync(join(ROOT, p), 'utf8');
 const dataUri = (abs, mime) => `data:${mime};base64,` + readFileSync(abs).toString('base64');
 const MIME = { png: 'image/png', jpg: 'image/jpeg' };
+
+// Part 17s-c, 2026-12-01: refuse data that JSON would silently change or discard.
+const liveData = { ...DATA }, dataObjects = new WeakSet();
+const checkData = (value, path) => {
+  const fail = reason => { throw new Error('data.mjs: ' + path + ': ' + reason); };
+  const type = typeof value;
+  if (['function', 'undefined', 'symbol', 'bigint'].includes(type)) fail('unsupported ' + type);
+  if (type === 'number' && (!Number.isFinite(value) || Object.is(value, -0))) fail('non-finite number or negative zero');
+  if (value === null || type !== 'object') return;
+  const proto = Object.getPrototypeOf(value);
+  if (Array.isArray(value) ? proto !== Array.prototype : proto !== Object.prototype && proto !== null) fail('non-plain object');
+  if (dataObjects.has(value)) fail('object reached twice');
+  dataObjects.add(value);
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key === 'symbol') fail('symbol key');
+    checkData(value[key], path + '[' + JSON.stringify(key) + ']');
+  }
+};
+checkData(liveData, 'exports');
+if (!isDeepStrictEqual(JSON.parse(JSON.stringify(liveData)), liveData)) throw new Error('data.mjs: JSON round trip differs from live exports');
+const ashSource = read('data.mjs'), ashMarkers = ['  drawing: (() => {', '// lift: how far'];
+for (const marker of ashMarkers) {
+  const count = ashSource.split(marker).length - 1;
+  if (count !== 1) throw new Error('data.mjs: ash marker ' + JSON.stringify(marker) + ' must appear exactly once (found ' + count + ')');
+}
+if (ashSource.indexOf(ashMarkers[0]) >= ashSource.indexOf(ashMarkers[1])) throw new Error('data.mjs: ash markers are out of order');
+
 const OUTFIT = join(HERO_ROOT, 'public/holding/fonts/outfit-latin-wght-normal.woff2');
 
 // the hero section, exactly as the copy's page has it (with its loader inside it); the loader's style, skip switch and script
