@@ -140,7 +140,7 @@ function wWipe(L) {
 }
 
 // ---------- A booklet ----------
-// The resting sheets are also the zoom targets. A temporary, noninteractive leaf uses the same images during a turn.
+// Resting sheets remain the zoom targets. A temporary chain of narrow strips bends the same artwork during a turn.
 function wFlip(L) {
   const P = L.pages, n = P.length;
   const root = html(`<div class="w-flip" style="--ar:${L.ar}">
@@ -167,9 +167,33 @@ function wFlip(L) {
     const book = $('.w-turn-book', overlay), leaf = $('.w-turn-leaf', overlay), cast = $('.w-turn-cast', overlay);
     if (!closed) book.prepend(picture(low, 'left', 'w-turn-under'));
     book.insertBefore(picture(high, 'right', 'w-turn-under'), cast);
-    leaf.append(picture(low, closed ? 'full' : 'right', 'w-turn-face w-turn-front'), picture(high, 'left', 'w-turn-face w-turn-back'));
-    $$('.w-turn-face', leaf).forEach(face => face.append(html('<span class="w-turn-tone"></span>')));
-    overlay.style.perspective = view.clientWidth * DATA.layout.flipPerspective + 'px';
+    const count = DATA.layout.flipStrips, bleed = DATA.layout.flipOverlap, box = view.getBoundingClientRect(), pageWidth = box.width / 2, step = pageWidth / count;
+    overlay.style.perspective = box.width * DATA.layout.flipPerspective + 'px';
+    overlay.style.setProperty('--flip-bleed', bleed + 'px');
+    const slices = [], tones = []; let parent = leaf;
+    for (let j = 0; j < count; j++) {
+      const strip = html(`<div class="w-turn-strip" data-slice="${j}"></div>`); strip.style.width = step + 'px'; parent.append(strip); parent = strip; slices.push(strip);
+      for (const [back, page, side] of [[false, low, closed ? 'full' : 'right'], [true, high, 'left']]) {
+        // A back face's texture runs from the free edge towards the spine after the leaf turns over.
+        const part = back ? count - 1 - j : j, imageWidth = side === 'full' ? pageWidth : pageWidth * 2;
+        const face = html(`<div class="w-turn-face w-turn-${back ? 'back' : 'front'}" data-page="${page}" data-half="${side}"><span class="w-turn-tone"></span></div>`);
+        face.style.backgroundImage = `url("${pictures[page].src}")`;
+        face.style.backgroundSize = `${imageWidth}px ${box.height}px`;
+        face.style.backgroundPosition = `${-(part * step + (side === 'right' ? pageWidth : 0) - bleed / 2)}px 0px`;
+        strip.append(face); tones.push({ el: face.firstElementChild, j, back });
+      }
+    }
+    // Constant curvature across the leaf: the free edge leads during lift and trails during landing.
+    // The sine vanishes at both flat ends; neighbouring facets differ by at most about five degrees.
+    const poses = Array.from({ length: DATA.layout.flipSamples + 1 }, (_, f) => {
+      const q = f / DATA.layout.flipSamples, p = forward ? q : 1 - q, bend = DATA.layout.flipBend * Math.sin(2 * Math.PI * p);
+      const angles = slices.map((_, j) => -180 * p + bend * (.5 - j / (count - 1)));
+      let x = 0, z = 0;
+      angles.forEach(a => { const rad = a * Math.PI / 180; x += step * Math.cos(rad); z -= step * Math.sin(rad); });
+      const lift = clamp(z / pageWidth, 0, 1), distance = box.width * DATA.layout.flipPerspective;
+      return { angles, edge: x * distance / (distance - z), softness: .6 + 2.4 * lift, shadow: .38 * Math.sin(Math.PI * p) * (1 - .65 * lift) };
+    });
+    cast.style.width = pageWidth * .1 + 'px';
     view.append(overlay); root.classList.add('turning');
     const timing = { duration: DATA.layout.flipTurn, easing: DATA.layout.flipEase, fill: 'both' }, clocks = [];
     let ended = false;
@@ -177,9 +201,9 @@ function wFlip(L) {
     active = { finish }; paint(to);
     const motion = (el, frames) => { const clock = el.animate(frames, timing); clocks.push(clock); return clock; };
     motion(book, { transform: closed ? (forward ? ['translateX(-25%)', 'translateX(0%)'] : ['translateX(0%)', 'translateX(-25%)']) : ['translateX(0%)', 'translateX(0%)'] });
-    motion(cast, { opacity: [0, .55, 0] });
-    $$('.w-turn-tone', leaf).forEach(tone => motion(tone, { opacity: [0, .6, 0] }));
-    motion(leaf, { transform: forward ? ['rotateY(0deg)', 'rotateY(-180deg)'] : ['rotateY(-180deg)', 'rotateY(0deg)'] }).onfinish = finish;
+    motion(cast, poses.map(p => ({ transform: `translateX(${p.edge - pageWidth * .05}px) scaleX(${p.softness})`, opacity: p.shadow })));
+    tones.forEach(({ el, j, back }) => motion(el, poses.map(p => ({ opacity: .5 * (1 - Math.max(0, Math.cos(p.angles[j] * Math.PI / 180) * (back ? -1 : 1))) }))));
+    slices.forEach((strip, j) => { const clock = motion(strip, poses.map(p => ({ transform: `rotateY(${p.angles[j] - (j ? p.angles[j - 1] : 0)}deg)` }))); if (!j) clock.onfinish = finish; });
   }
   async function drain() {
     if (waiting || active || !queue.length) return;

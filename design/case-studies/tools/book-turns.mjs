@@ -11,8 +11,10 @@ async function arrive(c,id,stage){await c.p.goto(URL+query(7)+'#'+id);await wait
 async function watch(p,s){await p.evaluate(s=>{
  window.bookAudit={turns:[],frames:[]};const root=document.querySelector(s),read=()=>{
   const turn=root.querySelector('.w-turn');if(!turn)return;
-  const leaf=turn.querySelector('.w-turn-leaf'),matrix=new DOMMatrix(getComputedStyle(leaf).transform),animation=leaf.getAnimations()[0];
-  window.bookAudit.frames.push({time:performance.now(),epoch:Date.now(),animationTime:animation?.currentTime,angleDegrees:Math.atan2(matrix.m31,matrix.m11)*180/Math.PI,blank:[...turn.querySelectorAll('img')].filter(im=>!im.complete||!im.naturalWidth).length,angle:matrix.m11,filter:[turn,...turn.querySelectorAll('*')].some(el=>getComputedStyle(el).filter!=='none')});
+  const strips=[...turn.querySelectorAll('.w-turn-strip')],matrix=new DOMMatrix(getComputedStyle(strips[0]).transform),animation=strips[0].getAnimations()[0];
+  const local=strips.map(strip=>{const m=new DOMMatrix(getComputedStyle(strip).transform);return Math.atan2(m.m31,m.m11)*180/Math.PI;}),spine=local[0],edge=local.reduce((a,b)=>a+b,0),images=[...root.querySelectorAll('.w-pg img')];
+  const blank=[...turn.querySelectorAll('img')].filter(im=>!im.complete||!im.naturalWidth).length+[...turn.querySelectorAll('.w-turn-face')].filter(face=>{const im=images[Number(face.dataset.page)];return !im?.complete||!im.naturalWidth||getComputedStyle(face).backgroundImage==='none';}).length;
+  window.bookAudit.frames.push({time:performance.now(),epoch:Date.now(),animationTime:animation?.currentTime,angleDegrees:spine,spineAngle:spine,edgeAngle:edge,bend:edge-spine,blank,angle:matrix.m11,chain:strips.length===12&&strips.every((strip,j)=>getComputedStyle(strip).overflow==='visible'&&getComputedStyle(strip).transformStyle==='preserve-3d'&&(j===0||strip.parentElement===strips[j-1])),filter:[turn,...turn.querySelectorAll('*')].some(el=>getComputedStyle(el).filter!=='none')});
  };
  const observer=new MutationObserver(es=>{for(const e of es)for(const el of e.addedNodes)if(el.nodeType===1&&el.matches('.w-turn')){const record={epoch:Date.now(),start:performance.now(),end:null};window.bookAudit.turns.push(record);const tick=()=>{if(el.isConnected){read();requestAnimationFrame(tick);}else record.end=performance.now();};requestAnimationFrame(tick);}});observer.observe(root,{childList:true,subtree:true});
  },s);}
@@ -24,20 +26,20 @@ async function capture(p,s,name,action,from,to){
  await wait(p,100);const start=Date.now();await action();
  await p.waitForSelector(s+'.turning',{timeout:2500});await wait(p,340);
  const faces=await p.locator(s+' .w-turn').evaluate(el=>[...el.querySelectorAll('.w-turn-face')].map(face=>{
-  const im=face.querySelector('img'),cs=getComputedStyle(im),pane=getComputedStyle(face),iw=parseFloat(cs.width),left=parseFloat(cs.left),fw=parseFloat(pane.width);
-  return {src:im.getAttribute('src'),side:face.dataset.half,page:Number(face.dataset.page),width:fw,height:parseFloat(pane.height),imageWidth:iw,imageHeight:parseFloat(cs.height),left,naturalWidth:im.naturalWidth,naturalHeight:im.naturalHeight,sourceX:-left/iw*im.naturalWidth,sourceWidth:fw/iw*im.naturalWidth};
+  const root=el.closest('.w-flip'),im=root.querySelectorAll('.w-pg img')[Number(face.dataset.page)],cs=getComputedStyle(face),strip=face.parentElement,iw=parseFloat(cs.backgroundSize),ih=parseFloat(cs.backgroundSize.split(' ')[1]),left=parseFloat(cs.backgroundPositionX),bleed=parseFloat(cs.width)-parseFloat(getComputedStyle(strip).width),pageWidth=root.querySelector('.w-flip-view').getBoundingClientRect().width/2,count=el.querySelectorAll('.w-turn-strip').length;
+  return {src:im.getAttribute('src'),side:face.dataset.half,page:Number(face.dataset.page),slice:Number(strip.dataset.slice),back:face.classList.contains('w-turn-back'),count,width:parseFloat(cs.width),height:parseFloat(cs.height),imageWidth:iw,imageHeight:ih,left,naturalWidth:im.naturalWidth,naturalHeight:im.naturalHeight,sourceX:(-left-parseFloat(cs.left))/iw*im.naturalWidth,sourceWidth:(pageWidth/count)/iw*im.naturalWidth,bleed};
  }));
  await wait(p,650);await cdp.send('Page.stopScreencast');await cdp.detach();
  const audit=await p.evaluate(()=>window.bookAudit),turn=audit.turns.at(-1),samples=[];
  const before=frames.filter(f=>f.epoch<(turn?.epoch||start)).at(-1)||frames[0];
- for(const target of [0,...Array.from({length:14},(_,i)=>(i+1)*60)]){
+ for(const target of [0,...Array.from({length:Math.ceil(DATA.layout.flipTurn/60)+1},(_,i)=>(i+1)*60)]){
   const f=target===0?before:frames.reduce((a,b)=>Math.abs(b.epoch-turn.epoch-target)<Math.abs(a.epoch-turn.epoch-target)?b:a);
   const file=name+'-'+String(target).padStart(3,'0')+'.jpg';fs.writeFileSync(path.join(folder,file),Buffer.from(f.data,'base64'));samples.push({target,time:f.epoch-turn.epoch,file});
  }
  const pages=DATA.CASES.find(c=>c.id===(name.startsWith('hmc')?'hmc-report':'spadina')).layers.find(l=>l.kind==='flip').pages,low=Math.min(from,to),high=Math.max(from,to);
  const expected=[[low,low===0?'full':'right'],[high,'left']];
  faces.forEach((f,j)=>{
-  const [page,side]=expected[j],x=side==='right'?f.naturalWidth/2:0,w=side==='full'?f.naturalWidth:f.naturalWidth/2;
+  const [page,side]=expected[f.back?1:0],w=(side==='full'?f.naturalWidth:f.naturalWidth/2)/f.count,x=(side==='right'?f.naturalWidth/2:0)+(f.back?f.count-1-f.slice:f.slice)*w;
   f.cropError=Math.max(Math.abs(f.sourceX-x),Math.abs(f.sourceWidth-w));f.shapeError=Math.abs(f.imageWidth-f.imageHeight*f.naturalWidth/f.naturalHeight);
   check(f.src.endsWith('/'+pages[page][1]+'.webp')&&f.side===side,name+' face '+j+' artwork');check(f.cropError<=.5&&f.shapeError<=.5,name+' face '+j+' source half');
  });
@@ -57,7 +59,7 @@ try{
    const pages=DATA.CASES.find(c=>c.id===id).layers.find(l=>l.kind==='flip').pages;check(zoom.src.endsWith(pages[2][1]+'.webp'),label+' zoom whole second spread');check(await p.locator(s+' .w-turn').count()===0,label+' no turn under zoom');await p.keyboard.press('Escape');await wait(p,650);
    // Browsing in zoom jumps without turning; keys on the booklet still turn one spread.
    await click(p,s+' .w-grow');await wait(p,600);await p.keyboard.press('ArrowRight');await wait(p,600);check(await p.locator(s).getAttribute('data-page')==='3',label+' zoom browse');check(await p.locator(s+' .w-turn').count()===0,label+' zoom jump no turn');await p.keyboard.press('Escape');await wait(p,650);await p.keyboard.press('ArrowLeft');await wait(p,1000);check(await p.locator(s).getAttribute('data-page')==='2',label+' booklet key');
-   const audit=await p.evaluate(()=>window.bookAudit);check(audit.frames.every(f=>!f.blank&&!f.filter),label+' loaded faces without filter');records.push({test:'input',label,zoom,audit});
+   const audit=await p.evaluate(()=>window.bookAudit);check(audit.frames.every(f=>!f.blank&&!f.filter&&f.chain&&Math.abs(f.bend)<=60),label+' loaded curved faces without filter');records.push({test:'input',label,zoom,audit});
   }finally{errors.push(...c.errors);await c.ctx.close();}
  }
  const c=await open(browser,412,730,7,{hasTouch:true,isMobile:true}),p=c.p,s=selector('flyer');

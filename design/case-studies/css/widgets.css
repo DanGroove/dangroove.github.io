@@ -44,7 +44,7 @@ img[data-im].in { opacity: 1; }
 .w-bar svg { width: 16px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .w-wipe.drag .w-bar i { transform: scale(.9); }
 
-/* ---- a booklet: resting sheets keep their boxes; a rigid, two-sided leaf turns above them ---- */
+/* ---- a booklet: resting sheets keep their boxes; chained strips bend the turning leaf ---- */
 .w-flip { --bar: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .w-flip-view { position: relative; aspect-ratio: var(--ar); touch-action: pan-y; }
 .w-pg { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; opacity: 0; visibility: hidden; }
@@ -55,16 +55,17 @@ img[data-im].in { opacity: 1; }
 .w-pg.spread .w-sheet::after { content: ""; position: absolute; top: 0; bottom: 0; left: 48.5%; width: 3%; background: linear-gradient(90deg, transparent, var(--tone-18), transparent); opacity: .35; pointer-events: none; }
 .w-turn { position: absolute; inset: 0; pointer-events: none; }
 .w-turn-book { position: absolute; inset: 0; transform-style: preserve-3d; }
-.w-turn-under, .w-turn-face { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; }
+.w-turn-under { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; }
 .w-turn-under.left { left: 0; } .w-turn-under.right { left: 50%; }
-.w-turn-under img, .w-turn-face img { position: absolute; top: 0; left: 0; width: 200%; max-width: none; height: 100%; }
-.w-turn-under.right img, .w-turn-face.right img { left: -100%; }
-.w-turn-face.full img { width: 100%; object-fit: contain; }
+.w-turn-under img { position: absolute; top: 0; left: 0; width: 200%; max-width: none; height: 100%; }
+.w-turn-under.right img { left: -100%; }
 .w-turn-leaf { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; }
-.w-turn-face { inset: 0; width: 100%; backface-visibility: hidden; }
+.w-turn-strip { position: absolute; left: 100%; top: 0; height: 100%; transform-origin: left center; transform-style: preserve-3d; overflow: visible; }
+.w-turn-leaf > .w-turn-strip { left: 0; }
+.w-turn-face { position: absolute; left: calc(var(--flip-bleed) / -2); top: 0; width: calc(100% + var(--flip-bleed)); height: 100%; backface-visibility: hidden; overflow: hidden; background-repeat: no-repeat; }
 .w-turn-back { transform: rotateY(180deg); }
-.w-turn-tone { position: absolute; inset: 0; background: linear-gradient(90deg, var(--tone-8), transparent); opacity: 0; }
-.w-turn-cast { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 25%, var(--tone-8) 50%, transparent 75%); opacity: 0; }
+.w-turn-tone { position: absolute; inset: 0; background: var(--tone-8); opacity: 0; }
+.w-turn-cast { position: absolute; left: 50%; top: 0; height: 100%; background: linear-gradient(90deg, transparent, var(--tone-8), transparent); opacity: 0; }
 .w-pager { display: flex; align-items: center; gap: 10px; height: 34px; }
 .w-pager .w-rb { width: 34px; height: 34px; }
 .w-cap { flex: 1; min-width: 0; padding-left: 4px; font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--note); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

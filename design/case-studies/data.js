@@ -111,9 +111,13 @@ const DATA = {
     "finalGap": 4.72,
     "mapBox": 1.66,
     "flipBox": 2.3,
-    "flipTurn": 800,
+    "flipTurn": 900,
     "flipEase": "cubic-bezier(.45, 0, .25, 1)",
-    "flipPerspective": 2.5
+    "flipPerspective": 2.5,
+    "flipStrips": 12,
+    "flipBend": 56,
+    "flipSamples": 60,
+    "flipOverlap": 1.2
   },
   "apps": {
     "ps": "Ps",
