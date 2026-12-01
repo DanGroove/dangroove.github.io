@@ -3826,3 +3826,15 @@ The first standalone entrance run and first full suite exposed the stale delayed
 No requested runtime item or prescribed check is left out. Reviewer agents were omitted as explicitly forbidden; no independent design approval is claimed. No git, install, network request, site build or deployment ran. PresentationEngine and E: were not accessed. Only the allowed take-2 files and ignored .scratch files were written. Every Edge context started by these checks closes in finally; final process, source and ASCII audits are recorded beside the evidence. All added Markdown text is ASCII, with the preceding BUILD record preserved.
 
 [Full report](.scratch/codex-round19r-report.md), [final suite](.scratch/l16/checks-final.log), [browser evidence](.scratch/l16/after-browser.json).
+
+## Load slices from the journey map (part 17s-b)
+
+Brought in on 2026-12-01 from the journey map's copy of the hero (commit bbc7c58 on claude/project-thread-30j5nf, built there by Codex), applied unchanged as /mnt/project-files/journey-map-lag-tools/part17sb-hero-load.patch. Every change is marked `// LOAD:`. Dan asked for the page-load frame drops on his phone to be fixed, the hero's too (2026-11-30).
+
+- `stage.mjs`: `handTime` returns a straight route's exact peak without sampling it first; `exitBursts` and `popBursts` can sample one pose per boot slice (`{ yieldFrame }`), and stay synchronous without it.
+- `sq.mjs`: `createRenderer(canvas, { defer: true })` links each GL program in its own browser task and polls `KHR_parallel_shader_compile` before reading uniforms; `prepare()` finishes it. Without `defer` the renderer is built synchronously as before.
+- `play.mjs`: the player uses the deferred renderer, prepares it and samples the bursts in slices before the fonts step; `buildings.lastState` is installed after `prepare()`. The boot gates and clocks are unchanged.
+
+Measured by the map thread: the hero's frames identical (324 pictures, 601 frames of state); on Dan's phone (6 interleaved loads) the hero module's 123 to 192 ms evaluation stall is gone and loader stalls over 50 ms dropped from 3 or 4 per load to 1 or 2. Left: one WebGL flush as the hero enters, 175 to 200 ms (was 129 to 148 ms), where the deferred GL work now lands.
+
+Checked in the cloud on the hero's own source: every Node part of `tools/checks.mjs` passes; `l16-checks.mjs` and `l15-checks.mjs` pass in Chromium (run from a scratch folder whose relative Edge path points at Chromium); 13 held frames at 1440 x 900 match version 45 up to the run-to-run noise of the same build. `l14-browser-checks.mjs` cannot load its second page in the cloud and fails the same way on version 45, so the full browser suite waits for the PC.

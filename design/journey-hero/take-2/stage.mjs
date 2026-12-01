@@ -714,10 +714,12 @@ function alongPath(points, p) {
 export const HAND_PAGE = { S: 103.6, limit: 1500 };
 function handTime(route) {
   const page = ([x, y]) => [0, 1].map(k => HAND_PAGE.S * U * dot3([HOME.r, HOME.u][k], [x, y, 0])), n = 1000;
+  // LOAD: a straight route always overwrote all 1000 samples with this exact result.
+  if (!route.curve && !route.path) { const [a, b] = [page(route.from), page(route.to)]; return 1.875 * Math.hypot(b[0] - a[0], b[1] - a[1]) / HAND_PAGE.limit; }
   let peak = 0, last = page(actionPoint(route, 0));
   for (let i = 1; i <= n; i++) { const p = page(actionPoint(route, HAND(i / n))); peak = Math.max(peak, Math.hypot(p[0] - last[0], p[1] - last[1]) * n); last = p; }
   // A straight route's exact peak is 1.875 times its length; the sampled one is never above it.
-  if (!route.curve && !route.path) { const [a, b] = [page(route.from), page(route.to)]; peak = 1.875 * Math.hypot(b[0] - a[0], b[1] - a[1]); }
+
   return peak / HAND_PAGE.limit;
 }
 function pathLength(points) { let d = 0; for (let i = 1; i < points.length; i++) d += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]); return d; }
@@ -1930,31 +1932,40 @@ function separateFaces(P) {
 }
 export function frameAt(t, o = {}) { const { i, at } = sceneAt(t); return build(i, at, o); }
 // Pure event metadata: centres come from the same resting ball as exportOut, without a mutable review cache.
-export function exitBursts() {
-  return SHOW.flatMap((scene, i) => {
-    if (!['id', 'pr', 'ae', 'fig'].includes(scene.key)) return [];
+// LOAD: the same event order, with a boot yield after each sampled pose.
+async function burstCollect(steps, yieldFrame) { const out = []; for (const rows of steps) { out.push(...rows); await yieldFrame(); } return out; }
+export function exitBursts({ yieldFrame } = {}) {
+  const steps = exitBurstSteps(); return yieldFrame ? burstCollect(steps, yieldFrame) : [...steps].flat();
+}
+function* exitBurstSteps() {
+  for (const [i, scene] of SHOW.entries()) {
+    if (!['id', 'pr', 'ae', 'fig'].includes(scene.key)) continue;
     const at = starts[i] + playbackSpans(SCRIPTS[scene.key]).off[0] + exitBeats().burst * PACE;
     const ball = frameAt(at - 1e-6 * PACE).find(pc => pc.morph === 'ball' && pc.where === 'floor');
-    return [{ key: scene.key, at, centre: [ball.p[0], BALL_PATH.size / 2 * EXIT.swellTo, ball.p[2]] }];
-  });
+    yield [{ key: scene.key, at, centre: [ball.p[0], BALL_PATH.size / 2 * EXIT.swellTo, ball.p[2]] }];
+  }
 }
 // Sample the last pre-cut pose, rather than accumulating mutable spots during playback.
 // The snapshot is independent of seeks and of later geometry, such as the opening laptop lid.
-export function popBursts() {
-  return SHOW.flatMap((scene, i) => {
-    if (!['id', 'pr', 'ae', 'fig'].includes(scene.key)) return [];
+// LOAD: each part's pre-cut pose is independent of the other samples.
+export function popBursts({ yieldFrame } = {}) {
+  const steps = popBurstSteps(); return yieldFrame ? burstCollect(steps, yieldFrame) : [...steps].flat();
+}
+function* popBurstSteps() {
+  for (const [i, scene] of SHOW.entries()) {
+    if (!['id', 'pr', 'ae', 'fig'].includes(scene.key)) continue;
     const key = scene.key, s = SCRIPTS[key], a = action(s, 'export').start, { off } = playbackSpans(s);
-    return ['in', 'out'].flatMap(direction => [0, 1, 2].flatMap(part => {
+    for (const direction of ['in', 'out']) for (const part of [0, 1, 2]) {
       const at = starts[i] + (direction === 'in' ? a + (ballBeats(key, part).wipe + POP.at * BALL.become) * PACE
         : off[0] + (part * EXIT.stagger + POP.at * EXIT.wipe) * PACE);
       const pieces = frameAt(at - 1e-8 * PACE).filter(pc => pc.assetPart === part), units = new Map();
       for (const pc of pieces) { if (!units.has(pc.assetUnit)) units.set(pc.assetUnit, []); units.get(pc.assetUnit).push(pc); }
-      return [...units].map(([unit, pieces]) => {
+      yield [...units].map(([unit, pieces]) => {
         const b = objectBlock(pieces);
         return { key, direction, part, unit, at, centre: [b.p[0], b.p[1] + b.s[2], b.p[2]], hx: b.s[0], hz: b.s[1] };
       });
-    }));
-  });
+    }
+  }
 }
 export const SCENES = SHOW.map((scene, i) => (o = {}) => frameAt(starts[i] + scene.still, o));
 export const CRAFT = SHOW.map(scene => scene.craft);
