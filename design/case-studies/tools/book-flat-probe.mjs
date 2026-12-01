@@ -1,17 +1,22 @@
-// Pause every turn animation either side of the inner hand-offs (eased progress .02 and .98) and of the ends,
-// 0.5 ms apart, so any changed pixel is a pop rather than motion.
+// Pause every turn animation through the 30 ms flat windows and either side of their hand-offs,
+// 0.5 ms apart. --covers compares front opening/closing with back closing/opening.
 import fs from 'node:fs';
 import path from 'node:path';
-import {chromium,open,next,wait,URL,query} from '/home/user/dangroove.github.io/design/case-studies/tools/drive.mjs';
-const OUTD=process.argv[2];fs.mkdirSync(OUTD,{recursive:true});
-const browser=await chromium.launch(),log=[];
+import {chromium,open,next,wait,URL,query,DATA} from '/home/user/dangroove.github.io/design/case-studies/tools/drive.mjs';
+const OUTD=process.argv[2], covers=process.argv.includes('--covers');fs.mkdirSync(OUTD,{recursive:true});
+const browser=await chromium.launch(),log=[],errors=[];
 try{
  for(const [w,h] of [[1416,900],[412,730]])for(const [id,stage] of [['spadina','flyer'],['hmc-report','report']]){
   const c=await open(browser,w,h,7);const p=c.p,s=`.a-case:not([hidden]) .a-row[data-stage="${stage}"] .w-flip`;
-  await p.goto(URL+query(7)+'#'+id);await wait(p,450);for(let j=0;j<(id==='spadina'?2:1);j++)await next(p,1500);
+  await p.goto(URL+query(7)+'#'+id);await wait(p,450);for(let j=0;j<(DATA.CASES.find(c=>c.id===id).layers.findIndex(l=>l.id===stage)+1);j++)await next(p,1500);
   await p.waitForFunction(s=>[...document.querySelectorAll(s+' img')].every(im=>im.complete&&im.naturalWidth),s);
   await p.mouse.move(2,2);
-  for(const [from,to,btn] of [[0,1,'next'],[1,2,'next'],[2,1,'prev'],[1,0,'prev']]){
+  const n=DATA.CASES.find(c=>c.id===id).layers.find(l=>l.id===stage).pages.length;
+  const turns=covers?[[0,1,'next'],[1,0,'prev'],[n-2,n-1,'next'],[n-1,n-2,'prev']]:[[0,1,'next'],[1,2,'next'],[2,1,'prev'],[1,0,'prev']];
+  for(const [from,to,btn] of turns){
+   const at=Number(await p.locator(s).getAttribute('data-page'));
+   for(let j=at;j<from;j++){const b=await p.locator(s+' .w-next').boundingBox();if(w<720)await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);else await p.mouse.click(b.x+b.width/2,b.y+b.height/2);await wait(p,1050);}
+
    const r=await p.locator(s+' .w-'+btn).boundingBox();
    if(w<720)await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);else{await p.mouse.click(r.x+r.width/2,r.y+r.height/2);await p.mouse.move(2,2);}
    await p.waitForSelector(s+'.turning',{timeout:2500});
@@ -23,11 +28,14 @@ try{
      await p.evaluate(t=>{window.__an.forEach(a=>{a.currentTime=t;});},T+dt);await p.waitForTimeout(80);
      await p.screenshot({path:path.join(OUTD,`${id}-${w}-${from}${to}-q${q}-${k}.png`),clip});
     }
-    log.push({id,w,turn:`${from}-${to}`,q,T:Math.round(T*100)/100,anims:view.n});
+    const pager=await p.locator(s+' .w-pager').boundingBox();
+    log.push({id,w,turn:`${from}-${to}`,type:Math.min(from,to)===0?'front':'back',q,T:Math.round(T*100)/100,anims:view.n,clip,pager});
    }
    await p.evaluate(()=>window.__an.forEach(a=>a.play()));await wait(p,1300);
   }
-  await c.ctx.close();
+  await c.ctx.close();errors.push(...c.errors);
  }
 }finally{await browser.close();}
-fs.writeFileSync(path.join(OUTD,'swap-log.json'),JSON.stringify(log,null,1));console.log(log.length,'points');
+fs.writeFileSync(path.join(OUTD,'swap-log.json'),JSON.stringify(log,null,1));
+fs.writeFileSync(path.join(OUTD,'swap-errors.json'),JSON.stringify({errors,browserClosed:true},null,2)+'\n');
+console.log(log.length,'points;',errors.length,'errors');if(errors.length)process.exitCode=1;

@@ -125,7 +125,9 @@ const DATA = {
     "id": "Id",
     "ae": "Ae",
     "pr": "Pr",
-    "xd": "Xd"
+    "xd": "Xd",
+    "dr": "Dr",
+    "hs": "Hs"
   },
   "ui": {
     "title": "Case studies",
@@ -225,7 +227,10 @@ const DATA = {
     "commaSeparator": ", ",
     "percent": "%",
     "timeSeparator": ":",
-    "timeSlash": " / "
+    "timeSlash": " / ",
+    "watchSteps": "Watch it come together, step by step",
+    "similar": "Similar work",
+    "flyerFor": "The flyer for "
   },
   "CASES": [
     {
@@ -239,14 +244,14 @@ const DATA = {
         1,
         1
       ],
-      "line": "I gave this listing a 12-page flyer, a 28-second animation and its pictures for the web.",
+      "line": "I gave this listing a 12-page flyer, a web listing, gallery images and a 28-second animation.",
       "cover": "spa-page-1",
       "coverAr": 0.7726136931534233,
-      "role": "Flyer layout and graphics, listing animation, website and HubSpot images",
-      "tools": "InDesign, After Effects, Photoshop",
-      "formats": "12-page flyer, 28-second square animation, website and HubSpot images",
+      "role": "Flyer layout and graphics, gallery images, web listing in Drupal, listing animation",
+      "tools": "InDesign, Photoshop, Drupal, After Effects",
+      "formats": "12-page flyer, 13 gallery images, web listing, 28-second square animation",
       "final": {
-        "text": "One building, three ways to see it: on paper, in motion and online.",
+        "text": "One listing from start to finish: on paper, on the web and in motion.",
         "items": [
           {
             "k": "page",
@@ -257,47 +262,31 @@ const DATA = {
             "alt": "The flyer, cover"
           },
           {
+            "k": "win",
+            "img": "spa-listing-top",
+            "ar": 1.6,
+            "h": 1,
+            "alt": "The web listing on Lennard\u2019s website, top of the page"
+          },
+          {
             "k": "page",
             "img": "spa-anim-details",
             "ar": 1,
             "h": 0.66,
             "alt": "A frame of the listing animation: the property details"
-          },
-          {
-            "k": "page",
-            "img": "spa-web",
-            "ar": 2,
-            "h": 0.42,
-            "alt": "The website image: an aerial with the station and the parking marked"
           }
         ]
       },
       "layers": [
         {
-          "id": "web",
-          "name": "Made for the web",
-          "app": "ps",
-          "tool": "Photoshop",
-          "when": "August 2026",
-          "title": "Made for the web.",
-          "part": "I made the image",
-          "text": "I cut the aerial down for the listing\u2019s web gallery and marked the station and the parking nearby.",
-          "kind": "pic",
-          "img": "spa-web",
-          "ar": 2,
-          "alt": "An aerial of the building with Spadina Station and the parking marked",
-          "nar": 1.6,
-          "narp": 1.5
-        },
-        {
           "id": "flyer",
-          "name": "The flyer, updated",
+          "name": "The flyer",
           "app": "id",
           "tool": "InDesign",
           "when": "June 2026",
-          "title": "The flyer, updated.",
+          "title": "The flyer.",
           "part": "I laid it out and updated it",
-          "text": "Here\u2019s the flyer as it is today. Flip through the cover, the aerials, the area map, the floor plans and the photo gallery.",
+          "text": "Here\u2019s the flyer as it is today. Flip through it from the cover to the back cover.",
           "kind": "flip",
           "what": "Flyer",
           "ar": 1.5444015444015444,
@@ -338,7 +327,109 @@ const DATA = {
               "Photo gallery",
               "spa-s6",
               1.5444015444015444
+            ],
+            [
+              "Back cover",
+              "spa-page-12",
+              0.7726136931534233
             ]
+          ],
+          "backCover": true
+        },
+        {
+          "id": "gallery",
+          "name": "The gallery images",
+          "app": "ps",
+          "tool": "Photoshop",
+          "when": "May 2026",
+          "title": "The gallery images.",
+          "part": "I prepared all thirteen",
+          "text": "Before the listing went up, I cropped every gallery image to fit and added the outlines, street names and transit and parking markers.",
+          "kind": "set",
+          "wide": 1,
+          "tar": 2,
+          "cols": 4,
+          "colsP": 2,
+          "noun": "images",
+          "nar": 2.8,
+          "narp": 0.8,
+          "tiles": [
+            {
+              "img": "spa-g01",
+              "cap": "Main exterior"
+            },
+            {
+              "img": "spa-g02",
+              "cap": "Aerial with the CN Tower"
+            },
+            {
+              "img": "spa-g03",
+              "cap": "Classroom 1"
+            },
+            {
+              "img": "spa-g04",
+              "cap": "Classroom 2"
+            },
+            {
+              "img": "spa-g05",
+              "cap": "Classroom 3"
+            },
+            {
+              "img": "spa-g06",
+              "cap": "Classroom 4"
+            },
+            {
+              "img": "spa-g07",
+              "cap": "Kitchen"
+            },
+            {
+              "img": "spa-g08",
+              "cap": "Music room"
+            },
+            {
+              "img": "spa-g09",
+              "cap": "Room with a fireplace"
+            },
+            {
+              "img": "spa-g10",
+              "cap": "Teacher room"
+            },
+            {
+              "img": "spa-g11",
+              "cap": "Aerial with transit and parking"
+            },
+            {
+              "img": "spa-g12",
+              "cap": "Aerial with transit and parking, closer"
+            },
+            {
+              "img": "spa-g13",
+              "cap": "Aerial with the outline"
+            }
+          ]
+        },
+        {
+          "id": "listing",
+          "name": "The web listing",
+          "app": "dr",
+          "tool": "Drupal",
+          "when": "May 2026",
+          "title": "The web listing.",
+          "part": "I built it in Drupal and prepared everything that went on it",
+          "text": "I built the listing page on Lennard\u2019s website in Drupal. Here\u2019s the whole page, captured as it looks today.",
+          "kind": "long",
+          "wide": "tall",
+          "what": "Web listing",
+          "nar": 1.85,
+          "nart": 1.3,
+          "narp": 0.8,
+          "pages": [
+            {
+              "name": "Listing page",
+              "img": "spa-listing",
+              "w": 1440,
+              "h": 2152
+            }
           ]
         },
         {
@@ -362,27 +453,6 @@ const DATA = {
               "cap": "Square, 28 seconds"
             }
           ]
-        },
-        {
-          "id": "first",
-          "name": "Where it started",
-          "app": "id",
-          "tool": "InDesign",
-          "when": "April 2025",
-          "title": "Where it started.",
-          "part": "I laid this one out too",
-          "text": "This is the first cover I made, back in April 2025, next to the one in use now. Drag across to compare.",
-          "kind": "wipe",
-          "a": "spa-page-25",
-          "b": "spa-page-1",
-          "ar": 0.7726136931534233,
-          "la": "April 2025",
-          "lb": "June 2026",
-          "what": "the first flyer cover with the current one",
-          "altA": "The first flyer cover, April 2025",
-          "altB": "The current flyer cover, June 2026",
-          "nar": 1.02,
-          "narp": 0.95
         }
       ],
       "scene": {
@@ -396,6 +466,53 @@ const DATA = {
           {
             "at": 2,
             "src": "spa-anim-full"
+          }
+        ]
+      },
+      "order": "process",
+      "similar": {
+        "title": "Same process, more listings.",
+        "text": "I\u2019ve done the same for a lot of Lennard\u2019s listings: the flyer, the web listing and the HubSpot images. Here are eight more.",
+        "items": [
+          {
+            "img": "sim-149-verobeach",
+            "ar": 0.7733419188667096,
+            "name": "149 Verobeach Boulevard"
+          },
+          {
+            "img": "sim-210-vaughan",
+            "ar": 0.7733419188667096,
+            "name": "210 Vaughan Road"
+          },
+          {
+            "img": "sim-2486-dunwin",
+            "ar": 1.2930890924229808,
+            "name": "2486\u20132488 Dunwin Drive, Mississauga"
+          },
+          {
+            "img": "sim-324-dundas",
+            "ar": 0.7733419188667096,
+            "name": "324\u2013326 Dundas Street W"
+          },
+          {
+            "img": "sim-141-adelaide",
+            "ar": 0.7733419188667096,
+            "name": "141 Adelaide Street W"
+          },
+          {
+            "img": "sim-2352-yonge",
+            "ar": 0.7733419188667096,
+            "name": "2352 Yonge Street"
+          },
+          {
+            "img": "sim-174-spadina-ave",
+            "ar": 0.7733419188667096,
+            "name": "174 Spadina Avenue"
+          },
+          {
+            "img": "sim-1270-central-pkwy",
+            "ar": 0.7733419188667096,
+            "name": "1270 Central Parkway W, Mississauga"
           }
         ]
       }
@@ -998,8 +1115,14 @@ const DATA = {
               "Employment support",
               "hmc-r4-whole",
               1.545595054095827
+            ],
+            [
+              "Back cover",
+              "hmc-back",
+              0.7725
             ]
-          ]
+          ],
+          "backCover": true
         }
       ],
       "scene": {

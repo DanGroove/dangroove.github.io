@@ -144,7 +144,7 @@ function wWipe(L) {
 function wFlip(L) {
   const P = L.pages, n = P.length;
   const root = html(`<div class="w-flip" style="--ar:${L.ar}">
-    <div class="w-flip-view">${P.map(([cap, k, par], i) => `<div class="w-pg${i ? ' spread' : ' cur'}"><button type="button" class="w-sheet zm-it" style="--par:${par};--sw:${(Math.min(1, par / L.ar) * 100).toFixed(3)}%" tabindex="-1" aria-label="${UI.look}${esc(L.what)}${UI.commaSeparator}${esc(cap)}" aria-expanded="false">${img(k, `${L.what}${UI.captionSeparator}${cap}`)}</button></div>`).join('')}</div>
+    <div class="w-flip-view">${P.map(([cap, k, par], i) => `<div class="w-pg${i && !(L.backCover && i === n - 1) ? ' spread' : ''}${i ? '' : ' cur'}"><button type="button" class="w-sheet zm-it" style="--par:${par};--sw:${(Math.min(1, par / L.ar) * 100).toFixed(3)}%" tabindex="-1" aria-label="${UI.look}${esc(L.what)}${UI.commaSeparator}${esc(cap)}" aria-expanded="false">${img(k, `${L.what}${UI.captionSeparator}${cap}`)}</button></div>`).join('')}</div>
     <div class="w-pager"><button type="button" class="w-rb ghost w-prev" aria-label="${esc(UI.prevPage)}">${ARRB}</button><span class="w-cap" aria-live="polite"></span><span class="w-dots" aria-hidden="true">${P.map(() => '<i></i>').join('')}</span><button type="button" class="w-rb ghost w-grow" aria-label="${esc(UI.growPage)}">${ICON.grow}</button><button type="button" class="w-rb ghost w-next" aria-label="${esc(UI.nextPage)}">${ARR}</button></div></div>`);
   const view = $('.w-flip-view', root), pgs = $$('.w-pg', root), sheets = $$('.w-sheet', root), cap = $('.w-cap', root), dots = $$('.w-dots i', root), prev = $('.w-prev', root), next = $('.w-next', root);
   const pictures = sheets.map(s => $('img', s)), decoded = new WeakMap();
@@ -163,12 +163,12 @@ function wFlip(L) {
     im.removeAttribute('data-im'); im.removeAttribute('style'); im.className = ''; im.alt = ''; el.append(im); return el;
   };
   function turn(from, to, done) {
-    const forward = to > from, low = Math.min(from, to), high = Math.max(from, to), closed = low === 0;
+    const forward = to > from, low = Math.min(from, to), high = Math.max(from, to), frontCover = low === 0, backCover = !!L.backCover && high === n - 1, closed = frontCover || backCover;
     const overlay = html('<div class="w-turn" aria-hidden="true"><div class="w-turn-shadow"></div><div class="w-turn-shadow w-turn-cover-shadow"></div><div class="w-turn-book"><div class="w-turn-cast"></div><div class="w-turn-leaf"></div></div></div>');
     const book = $('.w-turn-book', overlay), leaf = $('.w-turn-leaf', overlay), cast = $('.w-turn-cast', overlay), shadow = $('.w-turn-shadow', overlay), coverShadow = $('.w-turn-cover-shadow', overlay);
-    if (!closed) book.prepend(picture(low, 'left', 'w-turn-under'));
-    book.insertBefore(picture(high, 'right', 'w-turn-under'), cast);
-    const count = DATA.layout.flipStrips, bleed = DATA.layout.flipOverlap, viewBox = view.getBoundingClientRect(), box = sheets[high].getBoundingClientRect(), cover = sheets[0].getBoundingClientRect(), pageWidth = box.width / 2, step = pageWidth / count;
+    if (!frontCover) book.prepend(picture(low, 'left', 'w-turn-under'));
+    if (!backCover) book.insertBefore(picture(high, 'right', 'w-turn-under'), cast);
+    const count = DATA.layout.flipStrips, bleed = DATA.layout.flipOverlap, viewBox = view.getBoundingClientRect(), box = sheets[backCover ? low : high].getBoundingClientRect(), cover = sheets[backCover ? n - 1 : 0].getBoundingClientRect(), pageWidth = box.width / 2, step = pageWidth / count;
     Object.assign(overlay.style, { inset: 'auto', left: box.left - viewBox.left + 'px', top: box.top - viewBox.top + 'px', width: box.width + 'px', height: box.height + 'px' });
     overlay.style.perspective = box.width * DATA.layout.flipPerspective + 'px';
     overlay.style.setProperty('--flip-bleed', bleed + 'px');
@@ -179,13 +179,14 @@ function wFlip(L) {
     $$('.w-turn-under', book).forEach(el => gutter(el, box.width * .485));
     for (let j = 0; j < count; j++) {
       const strip = html(`<div class="w-turn-strip" data-slice="${j}"></div>`); strip.style.width = step + 'px'; parent.append(strip); parent = strip; slices.push(strip);
-      for (const [back, page, side] of [[false, low, closed ? 'full' : 'right'], [true, high, 'left']]) {
+      for (const [back, page, side] of [[false, low, frontCover ? 'full' : 'right'], [true, high, backCover ? 'full' : 'left']]) {
         // A back face's texture runs from the free edge towards the spine after the leaf turns over.
         const part = back ? count - 1 - j : j, imageWidth = side === 'full' ? pageWidth : pageWidth * 2;
-        const a = j || back || !closed ? bleed / 2 : 0, b = j < count - 1 ? bleed / 2 : 0;
+        const a = j || (back ? !backCover : !frontCover) ? bleed / 2 : 0, b = j < count - 1 ? bleed / 2 : 0;
         const face = html(`<div class="w-turn-face w-turn-${back ? 'back' : 'front'}" data-page="${page}" data-half="${side}"><span class="w-turn-tone"></span></div>`);
         face.style.left = -a + 'px'; face.style.width = step + a + b + 'px';
-        if (!j && !back && closed) face.style.borderRadius = '2px 0 0 2px';
+        if (!j && !back && frontCover) face.style.borderRadius = '2px 0 0 2px';
+        if (!j && back && backCover) face.style.borderRadius = '0 2px 2px 0';
         if (j === count - 1) face.style.borderRadius = back ? '2px 0 0 2px' : '0 2px 2px 0';
         face.style.backgroundImage = `url("${pictures[page].src}")`;
         face.style.backgroundSize = `${imageWidth}px ${box.height}px`;
@@ -195,7 +196,7 @@ function wFlip(L) {
         Object.assign(raster.style, { width: rasterWidth + 'px', height: rasterHeight + 'px', left: face.style.backgroundPosition.split(' ')[0], transform: `scale(${imageWidth / rasterWidth},${box.height / rasterHeight}) translateZ(.001px)` });
         face.style.backgroundImage = 'none'; face.insertBefore(raster, face.firstChild);
         strip.append(face); faces.push(face); tones.push({ el: $('.w-turn-tone', face), j, back });
-        if (!j && (back || !closed)) gutter(face, (back ? step + b : a) - box.width * .015);
+        if (!j && (back ? !backCover : !frontCover)) gutter(face, (back ? step + b : a) - box.width * .015);
       }
     }
     // Keyframe offsets use eased progress. Define the flat windows in real milliseconds,
@@ -205,13 +206,16 @@ function wFlip(L) {
     const ease = t => { let lo = 0, hi = 1; for (let j = 0; j < 36; j++) { const u = (lo + hi) / 2; if (cubic(u, x1, x2) < t) lo = u; else hi = u; } return t <= 0 ? 0 : t >= 1 ? 1 : cubic((lo + hi) / 2, y1, y2); };
     const times = [...new Set([flat + .25, flat + .5, flat + 1, duration - flat - 1, duration - flat - .5, duration - flat - .25, ...Array.from({ length: DATA.layout.flipSamples + 1 }, (_, f) => f * duration / DATA.layout.flipSamples), ...Array.from({ length: 13 }, (_, f) => f * flat / 12), ...Array.from({ length: 13 }, (_, f) => duration - flat + f * flat / 12)])].sort((a, b) => a - b);
     const poses = times.map(time => {
-      const q = ease(time / duration), progress = ease(clamp((time - flat) / (duration - 2 * flat), 0, 1)), p = forward ? progress : 1 - progress, bend = DATA.layout.flipBend * Math.sin(2 * Math.PI * p);
+      const q = ease(time / duration), sampled = ease(clamp((time - flat) / (duration - 2 * flat), 0, 1));
+      // The back cover's two cancelling image scales need an exact flat endpoint, not a residual 3D tilt.
+      const progress = backCover && sampled < .000001 ? 0 : backCover && sampled > .999999 ? 1 : sampled;
+      const p = forward ? progress : 1 - progress, bend = DATA.layout.flipBend * Math.sin(2 * Math.PI * p);
       const start = 1 - clamp(time / flat, 0, 1), end = clamp((time - (duration - flat)) / flat, 0, 1), ink = 1 - start - end;
       const angles = slices.map((_, j) => -180 * p + bend * (.5 - j / (count - 1)));
       let x = 0, z = 0;
       angles.forEach(a => { const rad = a * Math.PI / 180; x += step * Math.cos(rad); z -= step * Math.sin(rad); });
       const lift = clamp(z / pageWidth, 0, 1), distance = box.width * DATA.layout.flipPerspective;
-      return { q, p, start, end, ink, angles, edge: x * distance / (distance - z), softness: .6 + 2.4 * lift, shadow: time <= flat || time >= duration - flat ? 0 : .38 * Math.sin(Math.PI * p) * (1 - .65 * lift), flat: time <= flat || time >= duration - flat };
+      return { q, p, open: frontCover ? p : backCover ? 1 - p : 1, start, end, ink, angles, edge: x * distance / (distance - z), softness: .6 + 2.4 * lift, shadow: time <= flat || time >= duration - flat ? 0 : .38 * Math.sin(Math.PI * p) * (1 - .65 * lift), flat: time <= flat || time >= duration - flat };
     });
     cast.style.width = pageWidth * .1 + 'px';
     view.append(overlay); pgs[from].classList.add('turn-end'); pgs[to].classList.add('turn-end'); root.classList.add('turning');
@@ -226,18 +230,18 @@ function wFlip(L) {
       const lean = frames.filter((f, j) => !j || j === frames.length - 1 || !same(f, frames[j - 1]) || !same(f, frames[j + 1]));
       const clock = el.animate(lean, timing); clocks.push(clock); return clock;
     };
-    const slide = cover.left - box.left - pageWidth;
-    motion(book, poses.map(p => ({ offset: p.q, transform: `translateX(${closed ? slide * (1 - p.p) : 0}px)` })));
-    motion(leaf, poses.map(p => ({ offset: p.q, transform: `translateX(${pageWidth}px) scale(${closed ? lerp(cover.width / pageWidth, 1, p.p) : 1},${closed ? lerp(cover.height / box.height, 1, p.p) : 1})` })));
+    const slide = frontCover ? cover.left - box.left - pageWidth : cover.right - box.left - pageWidth;
+    motion(book, poses.map(p => ({ offset: p.q, transform: `translateX(${frontCover ? slide * (1 - p.p) : backCover ? slide * p.p : 0}px)` })));
+    motion(leaf, poses.map(p => ({ offset: p.q, transform: `translateX(${pageWidth}px) scale(${closed ? lerp(cover.width / pageWidth, 1, p.open) : 1},${closed ? lerp(cover.height / box.height, 1, p.open) : 1})` })));
     // Keep an opaque flat backing while the curved raster enters or leaves; two fading sheets would dim the artwork.
     motion(pgs[from], poses.map(p => ({ offset: p.q, opacity: p.start })));
     motion(pgs[to], poses.map(p => ({ offset: p.q, opacity: p.end })));
     motion(overlay, poses.map(p => ({ offset: p.q, opacity: p.ink })));
     // A page directly beneath the flat leaf must not bleed through its antialiased outline.
     $$('.w-turn-under', book).forEach(el => motion(el, poses.map(p => ({ offset: p.q, opacity: clamp((el.classList.contains('right') ? p.p : 1 - p.p) / .02, 0, 1) }))));
-    motion(shadow, poses.map(p => ({ offset: p.q, opacity: closed ? p.p : 1, transform: `translate(${closed ? (cover.left - box.left) * (1 - p.p) : 0}px,${closed ? (cover.top - box.top) * (1 - p.p) : 0}px) scale(${closed ? lerp(cover.width / box.width, 1, p.p) : 1},${closed ? lerp(cover.height / box.height, 1, p.p) : 1})` })));
-    motion(coverShadow, poses.map(p => ({ offset: p.q, opacity: closed ? 1 - p.p : 0, transform: `translate(${(box.left - cover.left) * p.p}px,${(box.top - cover.top) * p.p}px) scale(${lerp(1, box.width / cover.width, p.p)},${lerp(1, box.height / cover.height, p.p)})` })));
-    gutters.forEach(el => motion(el, poses.map(p => ({ offset: p.q, opacity: .35 * (closed ? p.p : 1) }))));
+    motion(shadow, poses.map(p => ({ offset: p.q, opacity: p.open, transform: `translate(${closed ? (cover.left - box.left) * (1 - p.open) : 0}px,${closed ? (cover.top - box.top) * (1 - p.open) : 0}px) scale(${closed ? lerp(cover.width / box.width, 1, p.open) : 1},${closed ? lerp(cover.height / box.height, 1, p.open) : 1})` })));
+    motion(coverShadow, poses.map(p => { const t = closed ? p.open : p.p; return { offset: p.q, opacity: closed ? 1 - p.open : 0, transform: `translate(${(box.left - cover.left) * t}px,${(box.top - cover.top) * t}px) scale(${lerp(1, box.width / cover.width, t)},${lerp(1, box.height / cover.height, t)})` }; }));
+    gutters.forEach(el => motion(el, poses.map(p => ({ offset: p.q, opacity: .35 * p.open }))));
     motion(cast, poses.map(p => ({ offset: p.q, transform: `translateX(${p.edge - pageWidth * .05}px) scaleX(${p.softness})`, opacity: p.shadow })));
     tones.forEach(({ el, j, back }) => motion(el, poses.map(p => { const facing = Math.cos(p.angles[j] * Math.PI / 180) * (back ? -1 : 1); return { offset: p.q, opacity: facing > 0 ? .5 * (1 - facing) : 0 }; })));
     slices.forEach((strip, j) => { strip.style.left = '0px'; const clock = motion(strip, poses.map(p => ({ offset: p.q, transform: `translateX(${j ? step : 0}px) rotateY(${p.angles[j] - (j ? p.angles[j - 1] : 0)}deg)` }))); if (!j) clock.onfinish = finish; });
@@ -376,13 +380,30 @@ function wSet(L) {
   return root;
 }
 
+// Related covers keep a common printed height, with their addresses underneath.
+function wSimilar(S) {
+  const T = S.items, root = html(`<div class="w-similar" style="--columns:${T.map(t => t.ar + 'fr').join(' ')};--max-ar:${Math.max(...T.map(t => t.ar))}"><div class="w-similar-grid">${T.map((t, i) => `<figure><button type="button" class="w-similar-tile zm-it" style="--iar:${t.ar}" tabindex="${i ? -1 : 0}" aria-label="${esc(UI.look + t.name)}" aria-expanded="false">${img(t.img, UI.flyerFor + t.name)}</button><figcaption>${esc(t.name)}</figcaption></figure>`).join('')}</div></div>`);
+  const tiles = $$('.w-similar-tile', root), rove = to => tiles.forEach((b, i) => { b.tabIndex = i === to ? 0 : -1; });
+  const z = zoomable(root, tiles.map((el, i) => ({ el, cap: T[i].name, max: 2000 })), { onShow: rove });
+  tiles.forEach((b, i) => b.addEventListener('click', () => z.toggle(i)));
+  $('.w-similar-grid', root).addEventListener('keydown', e => {
+    if (z.at >= 0) return;
+    const i = tiles.indexOf(document.activeElement), cols = isCompact() ? 2 : T.length;
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + cols, ArrowUp: i - cols, Home: 0, End: T.length - 1 }[e.key];
+    if (i < 0 || to === undefined || to < 0 || to >= T.length) return;
+    e.preventDefault(); e.stopPropagation(); rove(to); tiles[to].focus({ preventScroll: true });
+  });
+  root.stop = () => z.close(true);
+  return root;
+}
+
 // ---------- A long web page ----------
 // A browser frame with the page in it. The page moves by its scroll bar, a drag, the arrow keys or the button under it.
 // The wheel and a finger on the page are left alone: they still move the case study.
 function wLong(L) {
   const P = L.pages;
   const root = html(`<div class="w-long"><div class="w-win">
-      <div class="w-win-bar"><i></i><i></i><i></i><div class="w-seg" role="tablist" aria-label="${esc(UI.whichPage)}">${P.map((p, i) => `<button type="button" role="tab" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${p.name}</button>`).join('')}</div></div>
+      <div class="w-win-bar"><i></i><i></i><i></i>${P.length === 1 ? `<span class="w-win-name">${esc(P[0].name)}</span>` : `<div class="w-seg" role="tablist" aria-label="${esc(UI.whichPage)}">${P.map((p, i) => `<button type="button" role="tab" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${p.name}</button>`).join('')}</div>`}</div>
       <div class="w-long-view">${P.map((p, i) => `<img class="w-long-img${i ? '' : ' on'}" ${i ? 'data-' : ''}src="${src(p.img)}" alt="${L.what}${UI.captionSeparator}${p.name}${UI.fullLength}" style="--par:${p.w / p.h}" draggable="false" decoding="async">`).join('')}
         <div class="w-long-rail" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${esc(UI.movePage)}"><i></i></div></div></div>
     <div class="w-long-bar"><button type="button" class="pill ghost sm w-long-go"><span>${esc(UI.scrollPage)}</span>${ARR}</button><span class="w-note w-long-pos"></span></div></div>`);

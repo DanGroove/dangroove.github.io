@@ -357,8 +357,11 @@ function makeDig() {
         </div></li></ol></div>
         <div class="a-bed a-fade"><div class="a-bed-in"><i class="a-end"></i><p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${esc(UI.brief)}</h2><p class="lede">${d(c.brief || UI.briefBlank)}</p>
           <div class="a-took"><p class="eyebrow">${esc(UI.took)}</p><p>${d(UI.tookBlank)}</p></div>
-          <div class="a-acts">${L.length ? `<button type="button" class="pill a-tour">${esc(UI.watch)} ${ARR}</button>` : ''}<button type="button" class="pill ghost a-nextc">${esc(nextc ? UI.nextChest + nick(nextc) : UI.all)} ${ARR}</button></div></div></div>
+          <div class="a-acts">${L.length ? `<button type="button" class="pill a-tour">${esc(c.order === 'process' ? UI.watchSteps : UI.watch)} ${ARR}</button>` : ''}<button type="button" class="pill ghost a-nextc">${esc(nextc ? UI.nextChest + nick(nextc) : UI.all)} ${ARR}</button></div></div></div>
+        ${c.similar ? `<section class="a-similar a-fade" data-stage="similar"><p class="eyebrow">${esc(UI.similar)}</p><h2 class="t800">${esc(c.similar.title)}</h2><p class="lede">${d(c.similar.text)}</p><div class="a-similar-pieces"></div></section>` : ''}
       </section></div>`);
+    let related;
+    if (c.similar) { related = wSimilar(c.similar); $('.a-similar-pieces', el).append(related); }
     const fin = evidence({kind:'final',items:c.final.items}); $('.a-cfinal', el).append(fin);
     [...fin.children].forEach(x => { if (!x.hasAttribute('data-fly')) x.classList.add('a-fade'); });       // the cover's own frame arrives by flying in (see swap)
     const list = $('.a-rows', el), hooks = {};
@@ -370,7 +373,7 @@ function makeDig() {
       $('.fit', li).append(w); list.append(li);
       hooks[s.id] = { hit: w.hint ? () => setTimeout(w.hint, RM ? 0 : 700) : null, play: w.play, rest: w.rest, pause: w.pause, stop: w.stop, hold: w.hold };
     });
-    const v = { el, id: c.id, top: 0, first: UI.down, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: (L.find(s => s.id === r.dataset.stage) || {}).name || '', ...(hooks[r.dataset.stage] || {}) })) };
+    const v = { el, id: c.id, process: c.order === 'process', similar: $('.a-similar', el), related, top: 0, first: UI.down, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: (L.find(s => s.id === r.dataset.stage) || {}).name || '', ...(hooks[r.dataset.stage] || {}) })) };
     keepFocus(el); el.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, {passive:true});
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => el.addEventListener(t, e => { if (tour && !(e.target.closest && e.target.closest('.a-tour'))) stopTour(); }, { passive: true }));
     $('.a-back', el).addEventListener('click', () => goTo(''));
@@ -400,7 +403,9 @@ function makeDig() {
       // The minimum pit can use the remaining clear room above the actual bar on a small phone.
       return wanted > ceiling && r.low - r.high <= buttonTop - head - 2 ? ceiling : wanted;
     };
-    v.stops = [0, ...steps.map(stop), v.max]; v.names = ['', ...steps.map(r => r.name), UI.bedrock];
+    const bedrock = v.similar ? clamp(Math.round($('.a-bed', sc).getBoundingClientRect().bottom - o - sc.clientHeight), 0, v.max) : v.max;
+    v.stops = [0, ...steps.map(stop), bedrock]; v.names = ['', ...steps.map(r => r.name), UI.bedrock];
+    if (v.similar) { v.stops.push(clamp(Math.round(v.similar.getBoundingClientRect().top - o - head), bedrock, v.max)); v.names.push(UI.similar); }
   }
   function cUpdate() {
     const v = cur; if (!v.stops) return; const st = v.el.scrollTop, line = st + stick + 2;
@@ -437,7 +442,7 @@ function makeDig() {
   // With reduced motion the page does not glide between the layers: it cuts from one to the next, and waits on each as long.
   function startTour() {
     const v = cur; if (!v || v === idx) return;
-    const sc = v.el, steps = v.rows.filter(r => !r.always), order = steps.slice().reverse(); stopTour();
+    const sc = v.el, steps = v.rows.filter(r => !r.always), order = v.process ? steps.slice() : steps.slice().reverse(); stopTour();
     let i = 0, tw = null, timer = 0, last = null;
     const glide = (to, ms, done) => { const from = sc.scrollTop; tw = tween(ms, t => { sc.scrollTop = lerp(from, to, t); }, done); };
     const next = () => {
@@ -454,7 +459,7 @@ function makeDig() {
   function swap(to) {
     if(flight)flight.stop();
     const from=cur;stopTour();if(ZOOM)ZOOM.close(true);
-    if(from&&from!==idx)from.rows.forEach(r=>r.stop&&r.stop());
+    if(from&&from!==idx){from.rows.forEach(r=>r.stop&&r.stop());from.related?.stop();}
     const returning=to===idx,cv=returning?from:from===idx?to:null;
     const rowImage=id=>$(`.h-item[data-id="${id}"] [data-scene-cover], .h-item[data-id="${id}"] .fit > img`,idx.el);
     const visible=r=>r&&r.width>40&&r.corners.every(p=>p.x>=0&&p.y>=0&&p.x<=root.clientWidth&&p.y<=root.clientHeight);
@@ -528,7 +533,7 @@ function makeDig() {
       const v=cur,at=v.at,part=v.part,k=v.k,on=v.on,end=v.end,frac=v.frac;
       setVh();measure(v);
       if(v===idx)v.el.scrollTop=at===3?v.max:at===2?v.lowY||v.digY:at===1?v.digY:Math.round(part*v.digY);
-      else { const j=Math.min(k||0,v.stops.length-1), s0=v.stops[j],s1=v.stops[Math.min(j+1,v.stops.length-1)];v.el.scrollTop=end?v.max:on?s0:Math.round(lerp(s0,s1,frac||0)); }
+      else { const j=Math.min(k||0,v.stops.length-1), s0=v.stops[j],s1=v.stops[Math.min(j+1,v.stops.length-1)];v.el.scrollTop=end?v.stops[v.stops.length-1]:on?s0:Math.round(lerp(s0,s1,frac||0)); }
       update();
     },
     key(e) {

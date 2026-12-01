@@ -8,7 +8,7 @@ try{
  try{
   let release;const held=new Promise(resolve=>{release=resolve;});
   await p.route('**/spa-s2.webp',async route=>{await held;await route.continue();});
-  await p.goto(URL+query(7)+'#spadina');await wait(p,400);await next(p,1500);await next(p,1500);
+  await p.goto(URL+query(7)+'#spadina');await wait(p,400);await next(p,1500);
   await click(p,s+' .w-next');await wait(p,100);await click(p,s+' .w-next');await wait(p,250);
   const waiting=await p.locator(s).evaluate(el=>({page:el.dataset.page,turn:!!el.querySelector('.w-turn'),shown:el.querySelector('.w-pg.cur img').getAttribute('src')}));
   check(waiting.page==='1'&&!waiting.turn,'pending page keeps first spread');release();await wait(p,1100);

@@ -860,3 +860,77 @@ Paper bend update: data.layout now sets a 900 ms turn, 12 strips, 56 deg maximum
 Flat handover update: src/20-widgets.js and css/widgets.css now use measured sheet boxes and a pixel-valued cover slide, remove bleed from outer edges, carry the matching gutter and moving sheet shadow through the turn, and set cast/shading to zero at flat endpoints. The original sheets own those endpoints; permanent opacity layers prevent raster changes when the curved overlay starts or goes. tools/book-turns.mjs checks the revised outer slices; new tools/book-handover.mjs and tools/handover-pixels.py capture and compare lossless real-input frames. Both booklets, four turn types and 1416x900 mouse / 412x730 touch give 32 endpoint pairs with 0 pixels changing by more than 4 levels; no differences remain above threshold. Maximum difference is 2 levels on the phone HMC cover. The [per-pair table](/tmp/claude-0/-home-user/70de7998-f368-53df-8c76-0f06aab4ad3e/scratchpad/codex/p1/out/2f-handover-report.md) defines the picture-plus-shadow region and masks only changing pager controls/ink. All 65 JavaScript syntax checks and the packed check have 0 errors; the booklet rerun has 9 captured turns, 723 frames, 0 blanks, 0 observed seams and 0 px resting drift. Updated the three review strips; raw PNG pairs and measurements are in RUN/out/shots-2f/handover/ and 2f-handover-pixels.json. Both pages repacked (249253 / 249078 bytes); only requested quick checks run, browsers closed.
 
 Hold-flat/performance follow-up (2f5-2f6): the accepted 30 ms flat windows remain unchanged (the supplied 2f5 result was 383/416 zero-change pairs, maximum 12 levels). This build decodes all booklet pages ahead and removes only identical interior keyframe samples; image promotion, geometry, cross-fades and wording are retained. Two isolated DPR 2 frame-probe runs each have 888 intervals, median 16.7 ms, p95 16.8 ms, worst 33.3 ms and 4 intervals over 25 ms (3 in each first round, 1 in each later round). Mid-turn cover: 117 layers / 20.4 CSS megapixels; spread: 122 / 22.53, so both performance targets remain open. The final paused flat probe captured 416 pairs, 377 with no pixel over 4 levels, maximum 100; it uses the same pause times without the extra 80 ms screenshot delay. Book-turns has 17 records, 9 captured turns, 570 sampled frames, 0 blanks, 0 px resting drift, 0 observed seams and 0 assertions/errors; book-input-2f has 0 failures/errors. The concurrent screencast handover rerun captured 32 pairs with 119770 pixels over 4 levels, maximum 231; first captured overlay frames were 18-65 ms after insertion, so it did not establish the requested zero endpoint differences and needs an isolated rerun. Layer/background alternatives were reverted after pixel differences. The packed check and 61 script plus 2 source HTML inline syntax checks have 0 errors; data.js is byte-identical. Both pages are repacked: 252896 / 252721 bytes. Final logs are RUN/out/2f7-*.json and 2f7-final-*.log. No matrices were run. All test browsers closed.
+
+## Part 2g - back covers and Spadina process order
+
+Spadina now has flyer, gallery, listing and animation layers in process order, a forward replay and Similar work after bedrock. Both booklets end on their back covers. ROW, layout values, tokens and existing UI/app words are unchanged. Other case records are unchanged except for the HMC back-cover page. The separate DPR 2 first-turn performance work was not attempted.
+
+Files changed:
+
+| Files | Change |
+| --- | --- |
+| data.js | Copy, process order, back-cover flags/pages, gallery/listing/related data, Dr/Hs and UI labels. |
+| src/20-widgets.js; src/30-dig.js | Back-cover geometry, single-page window title, related covers, process replay and additional stop. |
+| css/base.css; css/widgets.css; css/a.css | Neutral app tiles and new section/window layouts. |
+| tools/book-flat-probe.mjs; book-turns.mjs; book-input-2f.mjs | Data-order arrival, cover comparisons, error collection and current-sheet drift measurement. |
+| tools/back-covers.mjs; back-strips.py; flat-pixels.py; part2g.mjs | Captures, strips, pixel counts and new-flow checks. |
+| BUILD.md | This record. |
+
+New optional fields are `order: "process"`, `similar: { title, text, items: [{ img, ar, name }] }`, and booklet `backCover: true`. Later content revisions can replace these data records. The scenes still use front covers. Spadina first/web media remain unused in dist. Gallery captions also supply alt/closer-look text; related covers show addresses and use UI.flyerFor for alt text. Single-page windows show the page name without tabs or an address.
+
+The new back-cover geometry reuses the existing bend, 900 ms turn, 30 ms flat windows, cross-fade and shadow boxes. Only new back turns normalize eased values within 0.000001 of flat to exactly flat, removing residual tilt through their cancelling image scales. Existing front/spread models are unchanged.
+
+Repack with `node design/case-studies/tools/pack.mjs --media "$RUN/ref2/media"`. Run the named checks below sequentially. The cover probe command is `node design/case-studies/tools/book-flat-probe.mjs "$RUN/out/2g-flat-final" --covers`, followed by `python3 design/case-studies/tools/flat-pixels.py "$RUN/out/2g-flat-final"`. All timed browser checks ran one at a time, at DPR 1.
+
+| Check | Measurements |
+| --- | --- |
+| Syntax/static | 63 JS files, 4 inline blocks including both packed pages, 5 Python tools: 0 syntax errors. check.mjs on both packed files: 0 errors, 0 colour literals outside data, 0 forbidden words, 0 source media files. |
+| back-covers.mjs | 8 turns, 380 sampled frames, 0 blank faces, 0 assertions/errors. All four resting back-cover centres match the front covers by 0 px. Captions finish at 8 of 8 and 6 of 6. |
+| book-turns.mjs | 17 records, 9 captured turns, 630 samples, 0 blanks, 0 px drift against the current unturned target sheets, 0 assertions/errors. The earlier 2f positions differ by at most 0.5 px, retained as legacyDelta. |
+| book-input-2f.mjs | 4 records: delayed artwork, mid-turn closer look, frame sample and replay; 0 assertions/errors. |
+| part2g.mjs | 10 records, 0 assertions/errors. Both contents/replays follow process order and return to scroll 0; all 13 gallery images and eight related covers open and browse at both sizes. |
+| quick-2c.mjs | 12 observations, 874 frame samples, 0 flags/errors, 0 chest-opacity misses; maximum thumb/camera error 0.00005117 px. |
+
+Paused comparisons use the same 26 times per turn and 0.5 ms pairs. The table excludes the pager; all raw results remain in 2g-flat-pixels.json. The probe recorded 0 console, page, request or outside-folder errors.
+
+| Book | Viewport | Front zero / pairs | Front max level | Back zero / pairs | Back pixels over 4 | Back max level |
+| --- | --- | --- | --- | --- | --- | --- |
+| spadina | 1416x900 | 50/52 | 11 | 52/52 | 0 | 3 |
+| spadina | 412x730 | 50/52 | 12 | 52/52 | 0 | 3 |
+| hmc-report | 1416x900 | 48/52 | 8 | 52/52 | 0 | 4 |
+| hmc-report | 412x730 | 44/52 | 11 | 52/52 | 0 | 3 |
+
+Back images: 208/208 pairs have no pixel over 4 levels. Combined front/back: 400/416 with the pager excluded (maximum 12 levels), 399/416 raw (maximum 80). 1 phone back-opening pair contains the pressed pager-button change: 199 pixels, maximum 80 levels. No back-cover image pixel exceeds 4 levels.
+
+Gallery columns are 4 desktop / 2 phone. Related-cover heights span 156.546875-156.5625 px at 1416 and 119.84375-119.859375 px at 412. The listing reaches its full-page bottom with errors -0.046875 / +0.296875 px; naturalWidth is 1440 in both.
+
+| Spadina stop | 1416x900 scroll | 412x730 scroll | Next label |
+| --- | --- | --- | --- |
+| flyer | 1052 | 1293 | Next: The gallery images |
+| gallery | 1940 | 2078 | Next: The web listing |
+| listing | 2939 | 2864 | Next: The listing, in motion |
+| anim | 3737 | 3622 | Next: Bedrock |
+| bedrock | 4399 | 4211 | Next: Similar work |
+| similar | 5078 | 4933 | Back to the surface |
+
+The seven-chest audit (`PHASE=2g COUNTS=7 WORKERS=1 NO_SHOTS=1 node design/case-studies/tools/matrix.mjs`) has 97 stops, 0 non-pending flags and 0 browser errors. The four initial Keep digging states put buttons into the fade as listed; the next stop brings them clear and the bar stays hidden until clear.
+
+| Viewport | Stops | Non-pending flags | Button overlap before Keep digging, px |
+| --- | --- | --- | --- |
+| 1920x950 | 3 | 0 | - |
+| 1440x900 | 9 | 0 | - |
+| 1440x780 | 10 | 0 | 116.19 |
+| 1366x650 | 10 | 0 | 101.17 |
+| 1280x720 | 10 | 0 | 124.47 |
+| 1024x768 | 9 | 0 | - |
+| 1000x850 | 9 | 0 | - |
+| 768x1024 | 9 | 0 | - |
+| 412x730 | 9 | 0 | - |
+| 390x844 | 9 | 0 | - |
+| 375x600 | 10 | 0 | 78.61 |
+
+Maximum row star error: 0.04 px; dug-line error: 0.04 px. Row audit and quick check each requested 0 MP4s. All recorded console/page/request errors are 0.
+
+Packed files: case-studies.html 262392 bytes; preview-body.html 262217 bytes (review on). Media: 80 referenced WebPs and 11 clips, 74550377 bytes; 8 unused files retained. The font stays inlined. Review pictures: 12 PNGs and 80 raw JPEGs in RUN/out/shots-2g/, including back-spadina.png, back-hmc.png and each new section at both sizes. Check numbers and per-turn/per-stop records are indexed by RUN/out/2g-summary.json.
+
+All section 6 checks ran. No broader case matrix, other chest counts, broad regression suite or DPR 2 first-turn work ran. The phone Similar work section extends below one window and scrolls; its last step starts at the heading. No Git, installs, network fetches, deletes, symlinks or other agents were used. All browser contexts and processes from these checks closed.

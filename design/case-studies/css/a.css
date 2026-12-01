@@ -166,3 +166,10 @@
   .a-toc .app { grid-area: a; } .a-toc button span:nth-of-type(2) { grid-area: n; } .a-toc button span:last-of-type { grid-area: w; font-size: 12px; } .a-toc button .arr { grid-area: r; }
   .a-bed { padding-bottom: 120px; }
 }
+
+/* A case may finish with related printed work after its brief. */
+.a-similar { padding: var(--rt) var(--gr) 150px var(--cl); background: var(--deep); border-top: 1px solid var(--mid); }
+.a-similar > .eyebrow { margin-bottom: 18px; }
+.a-similar h2 { font-size: clamp(30px, 3.5vw, 52px); margin-bottom: 16px; }
+.a-similar > .lede { max-width: 38em; margin-bottom: 36px; }
+@media (max-width: 719px) { .a-similar { padding-bottom: 120px; } }

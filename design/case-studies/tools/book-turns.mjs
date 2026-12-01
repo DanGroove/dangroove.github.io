@@ -7,7 +7,7 @@ const baseline=JSON.parse(fs.readFileSync(path.join(OUT,'2f-before.json'),'utf8'
 const records=[],failures=[],errors=[],browser=await chromium.launch();
 const check=(ok,message)=>{if(!ok)failures.push(message);};
 const selector=stage=>`.a-case:not([hidden]) .a-row[data-stage="${stage}"] .w-flip`;
-async function arrive(c,id,stage){await c.p.goto(URL+query(7)+'#'+id);await wait(c.p,450);for(let j=0;j<(id==='spadina'?2:1);j++)await next(c.p,1500);await c.p.waitForFunction(s=>[...document.querySelectorAll(s+' img')].every(im=>im.complete&&im.naturalWidth>0),selector(stage));}
+async function arrive(c,id,stage){await c.p.goto(URL+query(7)+'#'+id);await wait(c.p,450);for(let j=0;j<(DATA.CASES.find(c=>c.id===id).layers.findIndex(l=>l.id===stage)+1);j++)await next(c.p,1500);await c.p.waitForFunction(s=>[...document.querySelectorAll(s+' img')].every(im=>im.complete&&im.naturalWidth>0),selector(stage));}
 async function watch(p,s){await p.evaluate(s=>{
  window.bookAudit={turns:[],frames:[]};const root=document.querySelector(s),read=()=>{
   const turn=root.querySelector('.w-turn');if(!turn)return;
@@ -20,6 +20,7 @@ async function watch(p,s){await p.evaluate(s=>{
  },s);}
 async function box(p,s){return p.locator(s+' .w-pg.cur img').boundingBox();}
 async function capture(p,s,name,action,from,to){
+ const expectedRest=await p.locator(s).evaluate((root,to)=>{const r=root.querySelectorAll('.w-pg img')[to].getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},to);
  const cdp=await p.context().newCDPSession(p),frames=[];
  cdp.on('Page.screencastFrame',e=>{frames.push({epoch:e.metadata.timestamp*1000,data:e.data});cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId}).catch(()=>{});});
  await cdp.send('Page.startScreencast',{format:'jpeg',quality:92,maxWidth:p.viewportSize().width,maxHeight:p.viewportSize().height,everyNthFrame:1});
@@ -44,9 +45,9 @@ async function capture(p,s,name,action,from,to){
   f.cropError=Math.max(Math.abs(f.sourceX-x),Math.abs(f.sourceWidth-w));f.shapeError=Math.abs(f.imageWidth-f.imageHeight*f.naturalWidth/f.naturalHeight);
   check(f.src.endsWith('/'+pages[page][1]+'.webp')&&f.side===side,name+' face '+j+' artwork');check(f.cropError<=.5&&f.shapeError<=.5,name+' face '+j+' source half');
  });
- const rest=await box(p,s),base=baseline.find(b=>b.id===(name.startsWith('hmc')?'hmc-report':'spadina')&&b.page===to),restError=base&&p.viewportSize().width===1416?Math.max(...['x','y','width','height'].map(k=>Math.abs(rest[k]-base.box[k]))):null;
+ const rest=await box(p,s),base=baseline.find(b=>b.id===(name.startsWith('hmc')?'hmc-report':'spadina')&&b.page===to),legacyDelta=base&&p.viewportSize().width===1416?Math.max(...['x','y','width','height'].map(k=>Math.abs(rest[k]-base.box[k]))):null,restError=Math.max(...['x','y','width','height'].map(k=>Math.abs(rest[k]-expectedRest[k])));
  if(restError!==null)check(restError<=.5,name+' resting box');check(!(await p.locator(s+' .w-turn').count()),name+' turn ends');
- records.push({test:'turn',name,from,to,turn,rest,restError,faces,samples});
+ records.push({test:'turn',name,from,to,turn,rest,expectedRest,restError,legacyDelta,faces,samples});
 }
 try{
  for(const[id,stage,label]of [['spadina','flyer','spadina'],['hmc-report','report','hmc']]){
