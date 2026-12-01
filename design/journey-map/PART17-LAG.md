@@ -1644,3 +1644,243 @@ item 1's frame bar).
   went to the hero's thread with that note.
 - Open, not from this part: comb-b-layout-test's full command fails its counter visibility assertions on 17s-b too
   (8 on 17s-b, 6 here, at 1440, 1280 and 820); its overlap checks pass.
+
+## Part 17t
+
+Desktop DPR >= 2 gets seven native name SVGs and one shared words SVG. Phones, reduced motion and lower DPR keep the original writer. trip.mjs adds tripLiveBuild, tripLiveFrame and tripLiveRestore; tripLabels routes name fades to the owning SVG and the common small-word fade to map-live. tripApply preserves the old label targets/easing and displayed geometry. Every drawing outside .8 to 1.136 renews in that frame, including all simultaneous crossings; a free slot renews the most overdue soft-band drawing. Content edits renew at the current native camera. CSS matrices preserve the old writer's boxes between renewals. Native rest drawings receive the tiny 17k paint change.
+
+main.mjs runs native-only rest work separately from the original moved condition. Keeping that condition matters to the canvas sampling clock. The X name alone gets a transparent cover to prevent an extra label-anchor backing. Leaving L restores the original nodes/order/styles, removes its SVGs/style sheet and invalidates cached label transforms: the legacy writer changes those transforms directly while L is inactive.
+
+O below is S/codex/r17t. The initial sources were packed before edits; j-ref.html/m-ref.html and start/ retain the starting pages and sources. Injecting m-ref produced a page byte-identical to the supplied n17sc-g.html. Both final dist pages were built only with the required pack commands. The final repack is byte-identical to the D pages used for pictures and word tests. No hero-copy file changed.
+
+A passed geometry/bands and reduced raster work, but added 13 layers in Mohawk, over the limit of 12. Smaller SVG viewports, removing transform hints and hiding rest pokes did not reduce that count. Covers around local ink only moved the extra chunk to an ancestor. A full cover merged it; applying one to the X reduced the aligned maximum to 12. B then passed the raster/layer bars, but Back from Laurier at 4500/7000 had 547/374 pixels over 3, maximum 4, across the background. Its word rest queue had prolonged main's moved path. C separates that queue, fixing the canvas sampling difference. A viewport lifecycle test then found stale native scale attributes after a phone crossing; D clears their cached writes on leave. D passes four such crossings.
+
+The primary interleaved matrix below is C: reference/C/reference/C for each move, 1920 x 950 at DPR 2, HZ=240, SPARSE=17, BUCKETS=700, WIN=8000 for Mohawk. D differs only inside the leave routine. d-motion-equivalence.json verifies main and all trip source outside that routine are unchanged. The final D word probes record zero exit-cache calls in all four profiled moves. Thus the measured moving code is unchanged; the complete matrix was not repeated solely for that exit-only fix. These are software Chromium RasterTask tiles/ms and 17 ms virtual-clock windows, not PC fps. Total tiles include the trace's work outside the bucket inventory. All-word tile accounting below uses the complete sparse inventory, including every new SVG and separate label chunk. The original probe printed only its top 20 full layer totals; that initially omitted 250 word tiles in pinches and 77 in Mohawk. Corrected candidate word milliseconds are printed-only lower bounds. Pinches have one trace tile outside the bucket inventory with unrecorded ownership, so the all-word tile total is bounded by one tile. Mohawk has no out-of-bucket tile. The total tiles, peaks and threshold counts were complete throughout; no spike result changes. Original derived top-20 tables are retained alongside the correction.
+
+| Page and move | Tiles | Peak 17 ms | >80 | >120 | Raster ms | map-live tiles/ms | All words tiles/ms | Peak layers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| n17sc-240-next-hmc1-1 | 9887 | 202 | 42 | 13 | 1537 | 6107/543.9 | 6107/543.9 | 106 |
+| n17sc-240-next-hmc1-2 | 9887 | 202 | 42 | 13 | 1479 | 6107/502.7 | 6107/502.7 | 106 |
+| n17sc-240-pinch-1 | 16965 | 195 | 82 | 12 | 4821 | 11497/3788.9 | 11497/3788.9 | 112 |
+| n17sc-240-pinch-2 | 16960 | 195 | 82 | 12 | 4964 | 11497/3846.2 | 11497/3846.2 | 112 |
+| n17tc-240-next-hmc1-1 | 7977 | 183 | 28 | 7 | 1502 | 3994/404.1 | 4197/>=435.7 | 118 |
+| n17tc-240-next-hmc1-2 | 7973 | 161 | 28 | 7 | 1497 | 3994/400.3 | 4193/>=434.7 | 118 |
+| n17tc-240-pinch-1 | 11868 | 146 | 22 | 2 | 3431 | 235/151.7 | 6401..6402/>=2253.5 | 120 |
+| n17tc-240-pinch-2 | 11870 | 146 | 22 | 2 | 3748 | 235/188.6 | 6401..6402/>=2445.6 | 120 |
+
+| Drawing bucket tiles | Pinches 1 | Pinches 2 | Mohawk 1 | Mohawk 2 |
+| --- | ---: | ---: | ---: | ---: |
+| map-live | 235 | 235 | 3994 | 3994 |
+| map-words | 5656 | 5656 | 57 | 53 |
+| name-0 | 68 | 68 | 21 | 21 |
+| name-1 | 82 | 82 | 36 | 36 |
+| name-2 | 59 | 59 | 21 | 21 |
+| name-3 | 64 | 64 | 28 | 28 |
+| name-4 | 64 | 64 | 33 | 33 |
+| name-5 | 45 | 45 | 0 | 0 |
+| name-6 | 110 | 110 | 0 | 0 |
+| label chunks | 18 | 18 | 7 | 7 |
+
+These rows include every new SVG, including zero raster tiles for off-screen names. The pinch trace has one additional tile outside all buckets, of unrecorded ownership; the full word totals are therefore 6401..6402. Mohawk word totals 4197/4193 are complete. Candidate word milliseconds in the primary table are lower bounds from the top-20 rows, not complete word timings.
+
+The aligned added-layer maxima are 10 in both pinches and 12 in both Mohawk runs; absolute peaks are 120 and 118 respectively (references 112 and 106). Map/sky bookings match on all 6120 paired virtual frames. Per-frame records, layer owners, top windows and complete totals are in cohort-c/.
+
+Shown/drawn bands and renewal frames follow. Pinch/Mohawk columns use the second rendered C run; opening/Set out use the seeded 240 Hz logical-frame records. Complete per-frame data and both rendered repeats remain in O. D has the same camera code and also passes the four final 60 Hz word/band records.
+
+| Drawing | Pinches, 1140 frames | Opening, 1920 frames | Set out, 1920 frames | Mohawk, 1920 frames |
+| --- | --- | --- | --- | --- |
+| map-words | 1.000000..1.130589; 1114 | 1.000000..1.000000; 443 | 1.000000..1.073683; 387 | 0.929360..1.070042; 17 |
+| name-0 | 0.800159..1.133743; 42 | 0.802033..1.075807; 15 | 0.859345..1.090291; 21 | 0.928964..1.071476; 17 |
+| name-1 | 0.800197..1.134265; 40 | 0.800390..1.069029; 16 | 0.857917..1.090199; 21 | 0.927296..1.071416; 17 |
+| name-2 | 0.800596..1.135143; 40 | 0.802846..1.069654; 16 | 0.856476..1.090101; 21 | 0.907422..1.069919; 16 |
+| name-3 | 0.800960..1.134265; 39 | 0.802530..1.068090; 16 | 0.855021..1.089996; 21 | 0.906879..1.069706; 16 |
+| name-4 | 0.800273..1.134262; 43 | 0.801678..1.068309; 16 | 0.853553..1.089885; 21 | 0.906350..1.069410; 16 |
+| name-5 | 0.800148..1.135224; 39 | 0.801269..1.058380; 14 | 0.852071..1.089766; 21 | 0.905836..1.070114; 16 |
+| name-6 | 0.801887..1.135783; 37 | 0.801465..1.069183; 13 | 0.812752..1.089640; 21 | 0.905336..1.074315; 16 |
+
+Each cell is min..max; native renewal frames. Renewals include camera/content changes and rest pokes; CSS opacity alone is not counted.
+
+Bars and limits:
+
+- Band: no violations in any recorded drawing/frame, including invisible drawings. The four 240 Hz logical cases and both rendered pinch/Mohawk pairs are retained, with final-D 60 Hz records as well.
+- Rest: one uninterrupted original interact2 invocation, SCEN=opening,explore,back, on 17s-c/D at 1920 x 950 / 2. All 14 required rest pictures have 0 pixels over 3; maximum channel difference 2. All 32 pairs and cmpdir output are in rest-d-d2/.
+- Mid-move: inspected the five highest-difference native crop pairs and explore-in-6/12/18. The selected differences lie on word edges; no missing, displaced, pixelated or blurred word was observed in those crops. The largest pair is opening-1300, 856 pixels over 3, maximum 140. Crops and contact sheets remain in O; this is not a browser signoff.
+- Words: final D, four cases, 1814 frames and 175958 element/frame comparisons. Maximum box difference .000488281 px, size .005951142 percent, opacity .000484; fill/stroke opacity differences 0. No failed comparison. The comparator's numerical assertions/tolerances are unchanged.
+- Fewer spikes: C's unchanged moving code passes both pinch pairs in total tiles and both thresholds. Every measured primary candidate peak is below its session's larger reference, and its >120 count is no higher. See the table and D-equivalence qualification above.
+- 60 Hz sharpness: two fresh 17s-c sweeps, then D/D2, all 15 moves each. All 150 candidate layer cells match an allowed reference state; unmatched 0, missing 0. Only the brief's listed text records supply allowed states. The supplied script runs at DPR 1, where L is inactive; final-D 2x rest pictures check the new drawings separately.
+- Raster rules: tripRasters, including 17m bookings and 17l no-turn landing, is byte-identical to the starting source. The required raster/idle suites pass. map.css retains 17q's hints; the 17r minimap code is unchanged.
+- Layers: maximum aligned addition 12 in the primary records; peak absolute count 120. The X cover is included, and separate label-anchor layers count too.
+- Lifecycle: 12 paired media cycles across desktop 2x, phone and desktop 1x restore the same original nodes, homes, ids and normalized inline declarations as 17s-c at each matching phase. No duplicate id. An initial comparison with the very first reduced-motion state failed on 17s-c's mode-history scale values too; it was replaced by the exact paired-reference comparison, not a looser tolerance. D additionally passes four desktop/phone viewport crossings with correct native label scale on every re-entry.
+- Phones/1x: the source guard is !VIEW.phone, !st.reduced, handoff complete and DPR >= 2. The inactive helper is not called; the original transforms/fades are selected. Source audit verifies the guard and unchanged protected files. No phone/1x picture run was substituted for this check.
+- Tests: bash S/p56/tests26.sh on the final build: all 12 exit 0, with the copied Linux loader only adapting browser/artifact paths and retaining profiles. finds, explore, steps, check, comb-r-compass, comb-s-raster, comb-s-idle, comb-t-words, comb-t-legend, comb-t-ash, comb-t-beacon, comb-t-spatial. Summary in S/p56/t26/summary.txt and O/tests26-final-summary.txt.
+
+The runtime budget alone rises 237.13 -> 239.55 KB, +2.42 KB across all limits. Actual gzip is 239.54 / 352.37 / 599.96 KB (runtime / standalone / joined); page limits stay 353.12 / 601.11. No explanatory comment was removed. The only source pin re-recorded is trip.mjs, 44379659, after finds-test stopped there; its dated note and the budget notes are retained. No functional assertion or pixel tolerance changed.
+
+Only trip.mjs, main.mjs, the permitted tool pin/budget lines and dated notes, generated pages and this append change in the project. Other allowed runtime files, including map.css, match start/. Browser probes/tests ran one at a time with timeouts. No git, installs, external network, agents or explicit filesystem cleanup was used. An early rejected-A reference text log was overwritten by the B runner's reused filename; its derived statistics, layer totals/top windows and original camera record survive. Remaining A reference logs were copied before overwrite; all C references/candidates use a separate cohort directory and are complete.
+
+Additional final-D collection, after all required tests: one fresh reference/D pair for pinch, next-hmc1. These completed pairs pass the spike, layer, booking and band checks. They supplement the full C matrix; they do not constitute a twice-per-move D matrix. Logs and per-frame data are in O/cohort-d-spot/.
+
+| Page and move | Tiles | Peak 17 ms | >80 | >120 | Raster ms | map-live tiles/ms | All words tiles/ms | Peak layers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| n17sc-240-pinch-1 | 16966 | 195 | 82 | 12 | 4757 | 11497/3703.0 | 11497/3703.0 | 112 |
+| n17td-240-pinch-1 | 11868 | 146 | 22 | 2 | 3576 | 235/163.8 | 6401..6402/>=2376.9 | 120 |
+| n17sc-240-next-hmc1-1 | 9887 | 189 | 43 | 12 | 1689 | 6107/568.9 | 6107/568.9 | 106 |
+| n17td-240-next-hmc1-1 | 7973 | 183 | 29 | 6 | 1453 | 3994/360.4 | 4193/418.8 | 118 |
+
+Direct-D shown/drawn ranges and renewal frames:
+
+| Drawing | pinch | next-hmc1 |
+| --- | --- | --- |
+| map-words | 1.000000..1.130589; 1114 | 0.929360..1.070042; 17 |
+| name-0 | 0.800159..1.133743; 42 | 0.928964..1.071476; 17 |
+| name-1 | 0.800197..1.134265; 40 | 0.927296..1.071416; 17 |
+| name-2 | 0.800596..1.135143; 40 | 0.907422..1.069919; 16 |
+| name-3 | 0.800960..1.134265; 39 | 0.906879..1.069706; 16 |
+| name-4 | 0.800273..1.134262; 43 | 0.906350..1.069410; 16 |
+| name-5 | 0.800148..1.135224; 39 | 0.905836..1.070114; 16 |
+| name-6 | 0.801887..1.135783; 37 | 0.905336..1.074315; 16 |
+
+Direct-D maximum aligned added layers: pinch 10, next-hmc1 12. Bookings differ on 0 paired frames.
+
+Not completed within the task budget: a full repeated D-only primary raster matrix after the exit-only cleanup, the optional opening/Set out/Back raster matrix, 60 Hz pinch/glide raster pairs, and compass/live-piece attribution or fixes. C moving-source equivalence and final-D functional/picture checks are recorded above; no optional performance gain is claimed.
+
+Browser/PC review remains with Claude. No hardware-fps or visual signoff is made.
+
+### Part 17t, after review
+
+E is left out. Its optional rendered opening pair failed two bars: peak window 139 -> 154 (+10.79 percent, above the 5 percent allowance), and maximum clock-aligned added layers 13 (limit 12). Per the instruction, trip.mjs, main.mjs and the permitted tool pin/budget files were restored byte-for-byte from this round's start-of-D copy, then packed and tested. Claude's TRIP_EL import remains. Both final offline pages exactly match this round's D m-ref.html/j-ref.html. The known D halo/trail paint-order issue therefore remains in the retained build.
+
+Trial E changed tripLiveBuild's insertion from live.after(svg) to live.before(svg), with a comment explaining why names and halos must stay below the dotted trail. Tier 2 stayed in map-live above the names. No other runtime change was made. Before editing, D was packed and its sources/pages were copied to O/start and O/m-ref.html,j-ref.html, where O is S/codex/r17t/review-e. E's tested sources/pages and tool notes remain in trip-e-tested.mjs, main-e-tested.mjs, m-e-tested.html, j-e-tested.html, check-e-tested.mjs and finds-test-e-tested.mjs. n17te/n17te2 remain the E probe-page copies, not the retained project build.
+
+The full primary matrix was rerun against 17s-c: reference/E/reference/E for each move, 1920 x 950 at DPR 2, HZ=240, SPARSE=17, BUCKETS=700, WIN=8000 for Mohawk, TOP=500. These are software Chromium RasterTask tiles/ms and 17 ms virtual-clock windows, not hardware fps. Every layer total is retained, including each new SVG and separate label chunk.
+
+| Page and move | Tiles | Peak 17 ms | >80 | >120 | Raster ms | map-live tiles/ms | All words tiles/ms | Peak layers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| n17sc-240-next-hmc1-1 | 9887 | 202 | 43 | 12 | 1537 | 6107/491.7 | 6107/491.7 | 106 |
+| n17sc-240-next-hmc1-2 | 9887 | 202 | 42 | 13 | 1521 | 6107/536.6 | 6107/536.6 | 106 |
+| n17sc-240-pinch-1 | 16966 | 195 | 82 | 12 | 5039 | 11497/3931.0 | 11497/3931.0 | 112 |
+| n17sc-240-pinch-2 | 16967 | 195 | 83 | 12 | 5288 | 11497/4108.8 | 11497/4108.8 | 112 |
+| n17te-240-next-hmc1-1 | 7973 | 183 | 28 | 7 | 1405 | 3994/393.4 | 4193/451.6 | 118 |
+| n17te-240-next-hmc1-2 | 7973 | 183 | 29 | 6 | 1460 | 3994/391.5 | 4193/460.0 | 118 |
+| n17te-240-pinch-1 | 11876 | 146 | 22 | 2 | 3798 | 235/172.0 | 6401/2641.2 | 120 |
+| n17te-240-pinch-2 | 11866 | 146 | 22 | 2 | 3636 | 235/155.7 | 6401/2510.4 | 120 |
+
+Both primary pinch pairs passed total tiles and both thresholds. All four primary candidates passed the peak and >120 limits. Their aligned added-layer maxima were 10 in pinches and 12 in Mohawk; absolute peaks 120/118 versus 112/106. All 6120 paired frames had identical map/sky bookings and zero native-band violations. The optional opening below prevents retaining E despite those primary passes.
+
+| Drawing tiles / ms | Pinch 1 | Pinch 2 | Mohawk 1 | Mohawk 2 |
+| --- | ---: | ---: | ---: | ---: |
+| map-live | 235/172.0 | 235/155.7 | 3994/393.4 | 3994/391.5 |
+| map-words | 5656/2264.4 | 5656/2153.9 | 53/5.6 | 53/6.1 |
+| name-0 | 68/23.7 | 68/23.7 | 21/8.5 | 21/8.3 |
+| name-1 | 82/34.5 | 82/38.4 | 36/16.9 | 36/19.9 |
+| name-2 | 59/26.5 | 59/21.0 | 21/6.7 | 21/11.2 |
+| name-3 | 64/30.5 | 64/32.4 | 28/10.3 | 28/9.2 |
+| name-4 | 64/26.3 | 64/22.6 | 33/7.9 | 33/9.7 |
+| name-5 | 45/17.3 | 45/22.2 | 0/0.0 | 0/0.0 |
+| name-6 | 110/40.2 | 110/35.7 | 0/0.0 | 0/0.0 |
+| label chunks | 18/5.8 | 18/4.8 | 7/2.3 | 7/4.1 |
+
+Every layer total was printed (TOP=500). Separate label chunks are included in all-word totals; 0 means no raster work for that drawing in the trace. Raster milliseconds are rounded as printed by the trace summarizer.
+
+Required shown/drawn ranges and native renewal frames:
+
+| Drawing | pinch, 1140 frames | next-end, 1920 frames | next-map, 1920 frames | next-hmc1, 1920 frames |
+| --- | --- | --- | --- | --- |
+| map-words | 1.000000..1.130589; 1114 | 1.000000..1.000000; 443 | 1.000000..1.073683; 387 | 0.929360..1.070042; 17 |
+| name-0 | 0.800159..1.133743; 42 | 0.802033..1.075807; 15 | 0.859345..1.090291; 21 | 0.928964..1.071476; 17 |
+| name-1 | 0.800197..1.134265; 40 | 0.800390..1.069029; 16 | 0.857917..1.090199; 21 | 0.927296..1.071416; 17 |
+| name-2 | 0.800596..1.135143; 40 | 0.802846..1.069654; 16 | 0.856476..1.090101; 21 | 0.907422..1.069919; 16 |
+| name-3 | 0.800960..1.134265; 39 | 0.802530..1.068090; 16 | 0.855021..1.089996; 21 | 0.906879..1.069706; 16 |
+| name-4 | 0.800273..1.134262; 43 | 0.801678..1.068309; 16 | 0.853553..1.089885; 21 | 0.906350..1.069410; 16 |
+| name-5 | 0.800148..1.135224; 39 | 0.801269..1.058380; 14 | 0.852071..1.089766; 21 | 0.905836..1.070114; 16 |
+| name-6 | 0.801887..1.135783; 37 | 0.801465..1.069183; 13 | 0.812752..1.089640; 21 | 0.905336..1.074315; 16 |
+
+Each cell is min..max; native renewal frames. Pinch/Mohawk use rendered repeat 2; opening/Set out use seeded logical 240 Hz records. Both rendered repeats remain in cohort-e/.
+
+Optional rendered opening, one completed same-session reference/E pair:
+
+| Page and move | Tiles | Peak 17 ms | >80 | >120 | Raster ms | map-live tiles/ms | All words tiles/ms | Peak layers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| n17sc-240-next-end-1 | 12471 | 139 | 6 | 2 | 2888 | 2994/1164.9 | 2994/1164.9 | 117 |
+| n17te-240-next-end-1 | 12214 | 154 | 3 | 2 | 2712 | 172/47.0 | 2737/1117.6 | 125 |
+
+E's opening had fewer total tiles (12471 -> 12214) and fewer >80 windows (6 -> 3), with >120 unchanged at 2. Its peak 154 exceeded the allowed 145.95, and aligned added layers reached 13. Absolute peaks were reference 117/E 125. Both 1920-frame booking records match; every drawing remains inside the band. The added-layer peak is clock-aligned, so it is not merely the difference between absolute maxima.
+
+| Drawing | next-end, 1920 frames |
+| --- | --- |
+| map-words | 1.000000..1.000000; 445 |
+| name-0 | 0.802033..1.075964; 15 |
+| name-1 | 0.800390..1.069029; 16 |
+| name-2 | 0.802846..1.069654; 16 |
+| name-3 | 0.802530..1.068090; 16 |
+| name-4 | 0.801678..1.068309; 16 |
+| name-5 | 0.801269..1.058519; 14 |
+| name-6 | 0.801465..1.069183; 14 |
+
+Each cell is min..max; native renewal frames in the optional rendered pair.
+
+Opening collection note: the first 600 s whole-pair cap expired after the reference completed and before E produced a trace. That empty partial E output is preserved as -interrupted.txt and supplies no metric. E alone was rerun unchanged under a 480 s cap against the completed same-session reference. The retry completed, and its failed limits above caused restoration. No assertion or tolerance changed.
+
+Bar results for the measured E trial:
+
+- Band: pass in both rendered primary repeats, seeded logical opening/Set out, four word records and the rendered optional opening. Zero recorded violations, including invisible drawings.
+
+- Original rest: one uninterrupted interact2 SCEN=opening,explore,back at 1920 x 950 / 2. All 14 required rest pairs have 0 pixels over 3; maximum difference 2. All 32 pairs, cmpdir and crops are in rest-e-d2/.
+
+- Claude rest scenes: copied interact17t.cjs, SCEN=drag,wheel,deep,resize,stops. All 21 required rest pairs have 0 pixels over 3; maximum difference 3. All six stop zoom-in/out pairs are present. All 44 pairs, cmpdir and crops are in review-e-d2/.
+
+- Paint-order case, pixels over 3 / maximum channel difference (D is Claude's review measurement):
+
+| Case | D | E |
+| --- | ---: | ---: |
+| resize-back-2000 | 20 / 189 | 0 / 0 |
+
+- Mid-move: inspected the five largest differences from each session side by side, with native crops and full-frame boards, plus original explore-in-6/12/18 regardless of rank. Observations and paths follow below; no browser signoff is made.
+
+- Words: pass, four cases / 1814 frames / 168278 element-frame comparisons. Maximum box difference 0.000488281 px, size 0.005951141 percent, opacity 0.000484; fill/stroke opacity differences 0. Numerical tolerances unchanged.
+
+- Fewer spikes: primary passes; optional opening fails the 5 percent peak limit. Overall fail; E left out.
+
+- Layers: primary maximum addition 12; optional opening 13. Overall fail; E left out.
+
+- Raster rules: tripRasters and map bookings unchanged from D; all paired records agree. Raster/idle suites pass on E and restored D. Opacity/minimap hints and map.css were unchanged.
+
+- Lifecycle: pass, 12 fresh paired media cycles and four desktop/phone viewport crossings. Original nodes, homes, ids and normalized returned declarations match reference histories; native label scales match on re-entry, no duplicate ids.
+
+- st60/phones/1x: st60 skipped under the addendum's allowance. source-audit-e.json proves the only trial runtime change was inside tripLiveBuild behind the unchanged desktop DPR >= 2 / non-reduced / completed-handoff guard. Main retained Claude's import fix throughout.
+
+- Tests: the clean E tests26 run has all 12 exit 0, preserved in tests26-clean-e-summary.txt. After restoration, the original tests26 script was run again on D and all 12 exit 0, in tests26-restored-d-summary.txt and S/p56/t26/summary.txt. The Linux loader only adapts browser/artifact paths and retains profiles; assertions are unchanged.
+
+Original scene inspection: viewed all five highest-difference native side-by-side crops and the full-frame board in rest-e-d2/. The five are opening-1300 (856 pixels over 3, max140), explore-out-after300 (472,max99), explore-out-18 (155,max50), explore-in-12 (144,max87), opening-1000 (129,max50). Observed differences lie on word/legend edges, including the title, name labels, X subline and legend glyphs. The inspected words occupy the same positions and remain readable; no missing, displaced, pixelated or blurred word was observed in those crops. Explore-in-6/12/18 were also viewed as native pairs and full-frame boards regardless of rank: in-6 has0pixels>3/max0, in-12 is in the topfive, in-18 has0pixels>3/max1. Paths: rest-e-d2/mid-*.png, board-five.png, board-required.png. These observations do not replace Claude's browser review.
+
+Claude scene inspection: viewed all five highest-difference native side-by-side crops and the full-frame board in review-e-d2/. Cases: wheel-in-6 (1099 pixels over3,max139), wheel-out-after300 (515,max93), deep-out-30 (145,max24), wheel-out-6 (140,max46), deep-out-after300 (113,max135). The inspected differences are on title/name/legend edges and marker-ring edges; no missing, displaced, pixelated or blurred word was observed in the selected crops or boards. The resize-back-2000 pair and board were viewed: the full images are identical (0pixels>3,max0), including the Lennard/trail overlap implicated in the review. Paths: review-e-d2/mid-*.png, board-five.png, board-resize-back-2000.png. All21requiredrests have0pixels>3; the maximum rest difference is3. This records the observed images and threshold result, without a visual signoff.
+
+Trial E used runtime limit 239.58 KB (+2.45 KB over 17s-c), with measured runtime/map/joined gzip 239.57/352.40/600.00 KB, and trip pin 2676509251. Its permitted dated notes and pin were archived, then restored with D. Final D uses runtime limit 239.55 KB and trip pin 44379659; measured gzip 239.54/352.37/599.96 KB. Page limits remain 353.12/601.11. Every pre-existing explanatory comment is retained; the trial's new explanation survives in its source snapshot.
+
+Not run: optional 240 Hz Set out and Back from Laurier pairs, and the actual desktop DPR 2-to-1-to-2 crossing. Time was reserved for restoring D, its full test suite and this report after the opening failed. No result is inferred from media/viewport crossings for DPR changes.
+
+Record corrections: D's earlier prose total 175958 word comparisons was an arithmetic error; its unchanged raw summaries total 168278 (36278, 46560, 42720, 42720), the same as E. Set out and Mohawk have 89 inventory nodes rather than 97. D's raw records were not edited. A finds preflight was briefly overlapped with the first E tests26 start; that preflight completed, the first suite was preserved in tests26-first/, then the full E suite was rerun alone with explicit completion checks. The post-restoration D suite also ran alone. Raster and screenshot probes were serial; see seriality-note.txt.
+
+Claude's supplied review measurements, not rerun here (tiles / peak / >80 / >120): hand-off 17s-c 14391/175/46/31, D 14412/176/47/31, patched order 14412/175/47/31. Five mouse drags: 17s-c 5124/55/0/0, patched order 5153/51/0/0. They are separate from the new E cohort.
+
+Retained project sources/tools exactly match this round's start D, including Claude's import. The offline pages were restored only by the required pack commands; this report is append-only. Hero copy was not changed. All new measurement records are in O apart from the named E probe pages and prescribed tests26 output; STATE-NOW.md was updated as required. No git, installs, external network, agents or explicit cleanup was used. Browser review remains with Claude; no visual or hardware-fps signoff is made.
+
+**Review (Claude): left out; the runtime stays 17s-c's (a423e08).** Neither build meets the bars, so nothing of 17t's
+runtime is committed. E's change against 17s-c is saved as /mnt/project-files/journey-map-lag-tools/r17t/e-17t.patch
+(D's as final-17t.patch and wt-17t-d-plus-import.patch beside it).
+- D failed my review by real input: main.mjs called TRIP_EL without importing it (the module-form index.html threw in
+  every rest frame; the packed pages were not affected), and the eight word svgs went in after map-live and
+  live-piece-0, so the names' halos painted over the dotted trail (after a resize, Lennard's notch: 20 pixels over 3,
+  max 189). E (`live.before(svg)`) put the trail back on top and every rest picture of mine was identical, but E's
+  opening raised the largest window from 139 to 154 tiles (+10.8 %) and added 13 layers at the start of the move.
+- Why the opening's window grew (S/review17t/mut17t.cjs on n17te, every write under the word drawings, frame by frame):
+  at the start of the move the seven names are rewritten once (their explore anchors and the halo tspans), which
+  17s-c also pays in map-live. map-words, though, is rewritten in 446 of the opening's 720 frames: (1) fades written in
+  tiny steps every frame: g.map-title from 0 (7e-08, 5.7e-07, ...), the X sub-label's g.label-anchor, and the
+  legend's g.lg, g.mk, g.legend-symbol and path.legend-symbol from 0.15 (0.150002, 0.150004, ...); (2) from 871 ms, the
+  legend's layout: label-scale scale() and the translate of the same groups, rewritten every frame as the camera's
+  scale changes. Each write rasters map-words again: 24 of the 154 tiles in the largest window, 2,737 tiles over the
+  opening and 5,656 in the pinches. In 17s-c the same writes repaint map-live.
+- At the peak the extra layers are exactly the eight word svgs; the 13 is the clock-aligned count at the start of the
+  opening (70 to 83).
+- Next: Part 17t-b, E with map-words left alone while the camera moves, and the opening inside the bars.
