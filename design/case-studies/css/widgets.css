@@ -45,7 +45,7 @@ img[data-im].in { opacity: 1; }
 .w-wipe.drag .w-bar i { transform: scale(.9); }
 
 /* ---- a booklet: the pages lie on top of each other and turn by fading, so a page can grow without anything cutting it off ---- */
-.w-flip { --bar: 48px; display: grid; gap: 14px; }
+.w-flip { --bar: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .w-flip-view { position: relative; aspect-ratio: var(--ar); touch-action: pan-y; }
 .w-pg { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
 .w-pg.cur { opacity: 1; visibility: visible; transition: opacity .35s; }

@@ -975,18 +975,18 @@ const DATA = {
             ],
             [
               "Community settlement",
-              "hmc-r2",
-              1.7969451931716083
+              "hmc-r2-whole",
+              1.545595054095827
             ],
             [
               "Language program",
-              "hmc-r3",
-              1.7969451931716083
+              "hmc-r3-whole",
+              1.545595054095827
             ],
             [
               "Employment support",
-              "hmc-r4",
-              1.7969451931716083
+              "hmc-r4-whole",
+              1.545595054095827
             ]
           ]
         }
