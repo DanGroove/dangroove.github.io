@@ -703,3 +703,6 @@ html:not(.rm) .st-btn { contain: layout paint; overflow-clip-margin: 4px; }
 /* Part 17q, 2026-11-30: the opening fades these on their own backings. The footer's fade otherwise repaints the full
    overlap layer Chrome attributes to the empty timeline tip. */
 .jm-explore:not(.rm) .ft-in, .jm-explore:not(.rm) .tl-base { will-change: opacity; }
+
+/* Part 17s-b: raster the years at their rest scale, independent of boot compositing. */
+html:not(.rm) .tl-ticks { transform: translateZ(0); }

@@ -15,12 +15,16 @@ function cardsStyle(el, key, value) {
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 export const arrowSvg = '<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4l-4 4"/></svg>';
 
-export function cardsBuild(container, onGo, rm = false) {
-  CD.onGo = onGo; CD.rm = rm;
+export function cardsBootStyles() {
   const root = document.documentElement;
   Object.entries({ hit: CARD_CLOSE.hit, inset: CARD_CLOSE.inset, icon: CARD_CLOSE.icon, stroke: CARD_CLOSE.stroke }).forEach(([k, v]) => root.style.setProperty('--card-close-' + k, v + 'px'));
   const Q = WORLD.card; Object.entries({ 'card-panel-radius': Q.panelRadius, 'card-panel-pad': Q.panelPad, 'card-crafts': Q.crafts, 'card-title': Q.title, 'card-title-gap': Q.titleGap, 'card-foot-gap': Q.footGap, 'card-foot-margin': Q.footMargin }).forEach(([k, v]) => root.style.setProperty('--' + k, v + 'px')); root.style.setProperty('--card-title-weight', Q.titleWeight);
-  STOPS.forEach((s, i) => {
+}
+export function cardsBuild(...args) { for (const q of cardsBuildSteps(...args)) {} }
+export function * cardsBuildSteps(container, onGo, rm = false) {
+  CD.onGo = onGo; CD.rm = rm;
+  cardsBootStyles();
+  for (const [i, s] of STOPS.entries()) {
     const p = PALETTES[s.palette], cp = s.copy, a = document.createElement('article');
     a.className = `stop lay-${p.layout}${p.panel ? ' has-panel' : ''}`; a.id = `stop-${s.id}`; a.setAttribute('aria-labelledby', `h-${s.id}`);
     const vars = { '--g': p.ground, '--tx': p.text, '--sub': p.sub, '--btn': p.button, '--btx': p.buttonText, '--pill': p.pill, '--ptx': p.pillText, '--band': p.band, '--hd': p.headline, '--mk': p.mark, '--hair': p.hairline };
@@ -59,20 +63,23 @@ export function cardsBuild(container, onGo, rm = false) {
     container.appendChild(a);
     const tail = a.querySelector('.c-tail');
     CD.list.push({ el: a, travellerRing, card: a.querySelector('.c-card'), shadowBox: a.querySelector('.c-shadow'), tail, face: a.querySelector('.face'), shadow: a.querySelector('.c-sh'), inn: a.querySelector('.c-in'), btn: a.querySelector('.st-btn'), fill: a.querySelector('.st-fill'), boss: a.querySelector('.st-boss-paint'), glow: a.querySelector('.st-glow'), mini: document.getElementById('mini')?.querySelectorAll('.mm-stop')[i], stop: s, state: '', paint: 0, tilt: [0, 0, 0, 0] });
-  });
+    yield;
+  }
 }
-export function cardsResize(steps = false) {
+export function cardsResize(steps = false) { for (const q of cardsResizeSteps(steps)) {} }
+export function * cardsResizeSteps(steps = false) {
   CD.steps = steps;
   CD.W = tripCardPlace(0, steps).w;
   const review = document.querySelector('[data-review]'), reviewFloor = review && !review.hidden && getComputedStyle(review).display !== 'none' ? review.getBoundingClientRect().bottom + CARD_TAIL.reviewGap : WORLD.card.gap;
-  CD.list.forEach((c, i) => {
+  for (const [i, c] of CD.list.entries()) {
     c.W = CD.W; c.el.style.width = c.W + 'px'; c.el.style.height = '0px'; c.card.style.width = c.W + 'px'; c.card.style.height = 'auto'; c.face.style.position = 'relative'; c.inn.style.minHeight = '0';
     c.el.classList.toggle('c-compact', VIEW.phone || VIEW.h <= 720);
     c.H = c.inn.scrollHeight; c.shadowBox.style.width = c.W + 'px'; c.shadowBox.style.height = c.H + 'px';
     c.place = tripCardPlace(c.H, steps, reviewFloor);
     VIEW.cards[i] = c.place; c.card.style.height = c.H + 'px'; cardsDepthConfig(c);
     // Layout is observed only at resize/fonts/image boundaries, never in the frame callback.
-  });
+    yield;
+  }
 }
 function cardsDepthConfig(c) {
   const cfg = DEPTH.card, lift = !!VIEW.depth && !VIEW.phone;

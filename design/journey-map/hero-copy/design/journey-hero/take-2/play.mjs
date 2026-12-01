@@ -19,11 +19,13 @@ const hero = document.querySelector('[data-hero]');
 const canvas = hero.querySelector('[data-art]'), stage = hero.querySelector('[data-stage-box]');
 const crafts = [...hero.querySelectorAll('[data-craft]')], pause = hero.querySelector('[data-pause]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const renderer = createRenderer(canvas), cam = makeCamera(num('yaw', 0), num('pitch', 0));
+// LOAD: GL setup is prepared in boot slices after all event/state closures exist.
+const renderer = createRenderer(canvas, { defer: true }), cam = makeCamera(num('yaw', 0), num('pitch', 0));
 const callouts = createCallouts(hero);
 const layout = createPageLayout(hero, stage, callouts);
 const starts = SHOW.map((_, i) => SHOW.slice(0, i).reduce((sum, scene) => sum + scene.len, 0));
-const stills = [2, 3, 4, 5], bursts = [...exitBursts(), ...popBursts()];
+// LOAD: pose metadata is filled in order before fonts/atlas/frame readiness can be published.
+const stills = [2, 3, 4, 5], bursts = [];
 
 const need = sceneEnvelope(SCENES, corners, dot, cam);
 const wrap = t => ((t % LOOP) + LOOP) % LOOP;
@@ -163,7 +165,7 @@ function seek(time) {
   stopped = true; t = wrap(time); schedule();
   if (ready) draw();
 }
-if (renderer.buildings) renderer.buildings.lastState = id => renderer.buildings.readPlan(buildingLastState(id));
+// LOAD: install building lastState after deferred renderer preparation below.
 window.__hero = { buildings: renderer.buildings, seek, measure, entrance: hold, get loading() { return loading; }, get entering() { return intro ? intro.time : null; }, get t() { return t; }, get callouts() { return callouts.layout; }, get view() { return lastView; }, get pieces() { const pieces = frameNow(); return intro || (loading && !reduced.matches) ? liftPieces(pieces, entranceAt(intro?.time ?? 0).screen) : pieces; }, get layout() { return layout.metrics; }, crafts: p => craftWipe.hold(p), get craftWipe() { return craftWipe.state; }, get name() { return { live: nameReact.live, open: nameReact.open, lift: nameReact.letters.map(l => l.y) }; }, get stars() { return stars && { holding: stars.holding, radius: stars.radius, fraction: stars.fraction, awake: stars.field?.awake ?? false, count: stars.field?.stars.length ?? 0, offsets: stars.field && Array.from(stars.field.offsets), flags: stars.field && Array.from(stars.field.flags), weights: stars.field && Array.from(stars.field.weights), alpha: stars.field && Array.from(stars.field.alpha), mixes: stars.field && Array.from(stars.field.mixes), mark: stars.mark }; }, LOOP, SHOW };
 
 function choose(craft) {
@@ -229,6 +231,11 @@ function watchName() {
 name.addEventListener('animationstart', watchName);
 
 schedule();
+// LOAD: preserve the boot gates and clocks; only the work between them yields to browser tasks.
+await renderer.prepare?.();
+if (renderer.buildings) renderer.buildings.lastState = id => renderer.buildings.readPlan(buildingLastState(id));
+const bootYield = renderer.prepare ? () => new Promise(resolve => setTimeout(resolve, 0)) : null;
+bursts.push(...await exitBursts({ yieldFrame: bootYield }), ...await popBursts({ yieldFrame: bootYield }));
 await fontsReady();
 await document.fonts.ready;
 // The review/reduced page says Play. Measure that actual label before creating any homes.

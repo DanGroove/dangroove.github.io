@@ -81,7 +81,8 @@ assert.equal(sourceDigest('trip.mjs'), 2740003252, 'trip.mjs changed'); // COMB-
 // DIPLOMA-B, 2026-11-30: replace the diploma note with editable trail-note copy and geometry references.
 assert.equal(sourceDigest('data.mjs'), 979713311, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
 // Part 17b (lag), 2026-11-28: the live DEPTH check every 16th frame and the sea rings' path built without per-point arrays.
-assert.equal(sourceDigest('depth.mjs'), 1392745253, 'depth.mjs changed'); // COMB-P authorized changes and the part 13 review fixes (2026-11-26); Preview 28: Skoll and Hati chase across the full width at every size again (2026-11-27).
+// Part 17s-b, 2026-11-30: ordered cloud-build slices and early boot properties; drawing/data pins unchanged.
+assert.equal(sourceDigest('depth.mjs'), 3818675396, 'depth.mjs changed'); // COMB-P authorized changes and the part 13 review fixes (2026-11-26); Preview 28: Skoll and Hati chase across the full width at every size again (2026-11-27).
 console.log('ok: COMB-D camera/labels/tripS digests recorded; depth source remains pinned');
 const levels = [0, 0.1, 0.25, 0.5, 0.75, 1];
 const mapP = BEATS.find(b => b.id === 'map').P, stopP = BEATS.find(b => b.id === STOPS[2].id).P, leg = SEQ.find(q => q.kind === 'leg' && q.i === 2), legP = leg.a + leg.len / 2;

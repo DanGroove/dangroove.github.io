@@ -102,11 +102,12 @@ const campus = () => `<rect class="g" x="-22" y="-14" width="28" height="14"/><r
 const dock = () => `<rect class="g" x="0" y="-3" width="44" height="5"/><path class="l" d="M6 2v6M18 2v6M30 2v6M42 2v6M10 -3V-17M24 -3V-17M38 -3V-17"/><path class="pf" d="M10 -17l8 2.5l-8 2.5zM24 -17l8 2.5l-8 2.5zM38 -17l8 2.5l-8 2.5z"/>`;
 const boat = () => `<path class="g" d="M-9 -1q9 8 18 0z"/><path class="l" d="M0 -1V-18"/><path class="o" d="M1.5 -17L10 -4H1.5Z"/>`;
 export const toronto = () => MAP.toronto.drawing;
-const shore = (P, seed) => {
+const shore = function* (P, seed) {
   const r=rnd(seed),n=P.length,batches=[];let ar2=0;
   for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];ar2+=a[0]*b[1]-b[0]*a[1];}
   const sg=ar2>0?1:-1;
   for(let i=0;i<n;i++){
+    if (!(i % 8)) yield;
     const a=P[i],b=P[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
     for(let j=0;j<3;j++){
       const d=4+Math.pow(r(),1.7)*30,t=r(),x=a[0]+dx*t+sg*dy/L*d,y=a[1]+dy*t-sg*dx/L*d;
@@ -219,7 +220,9 @@ export const mapDefs = () => `<defs>
 export const stoneDefs = () => `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="stoneGlow"><stop offset="0" stop-color="${C.paper}" stop-opacity=".5"/><stop offset="1" stop-color="${C.paper}" stop-opacity="0"/></radialGradient></defs></svg>`;
 
 // The whole map. Returns the inner of the camera group.
-export function bigMap() {
+// Part 17s, 2026-11-30: one ordered drawing, consumed synchronously or in boot slices.
+export function bigMap() { const it = bigMapSteps(); let q; do { q = it.next(); } while (!q.done); return q.value; }
+export function * bigMapSteps() {
   const r = rnd(11); let s = '', top = '', top2 = '';  const LB = []; GROVE.length = 0;
   const lab = (x, y, t, o = {}) => { const sz = o.s || 8, w = t.length * (sz * .56 + (o.ls || 0)), x1 = o.a == 'end' ? x - w : o.a == 'middle' ? x - w / 2 : x; LB.push([x1 - 3, y - sz - 2, x1 + w + 3, y + 3]); return svgText(x, y, t, { ...o, h: 1 }); };
   const W = MAP.waypoints;
@@ -250,7 +253,7 @@ export function bigMap() {
   let rh = ''; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + .2; rh += `M92 716L${n1(92 + Math.cos(a) * 1200)} ${n1(716 + Math.sin(a) * 1200)}`; }
   let sea = `<g clip-path="url(#neat)"><path d="${rh}" stroke="${C.paper}" stroke-opacity=".07" stroke-width=".7" fill="none"/>`;
   [[40, 200], [52, 300], [36, 560], [150, 640], [60, 610], [536, 300], [548, 420], [552, 600], [520, 690], [250, 630], [340, 622], [120, 790], [540, 780], [380, 100], [330, 70], [560, 170], [40, 420]].forEach(p => sea += wave(p[0], p[1]));
-  sea += shore(COAST_A, 5) + shore(COAST_B, 6) + jormungandr() + '</g>';
+  sea += (yield* shore(COAST_A, 5)) + (yield* shore(COAST_B, 6)) + jormungandr() + '</g>';
   let fill = '', coast = '';
   [[COAST_A, 'cA'], [COAST_B, 'cB']].forEach(([P, id]) => { const d = pathD(P, 1); fill += `<path d="${d}" fill="none" stroke="${C.paper}" class="coast-ticks" data-weight="12" stroke-opacity=".38" stroke-width="12" stroke-dasharray=".7 2.5" vector-effect="non-scaling-stroke"/><path d="${d}" fill="${C.land}"/><path d="${d}" fill="none" stroke="${C.landEdge}" stroke-width="12" clip-path="url(#${id})"/>`; coast += `<path class="coast" d="${d}" fill="none" stroke="${C.paper}" stroke-width="1.2" stroke-opacity=".9" vector-effect="non-scaling-stroke"/>`; });
 
@@ -264,8 +267,8 @@ export function bigMap() {
   // trees
   const near = (x, y, P, d) => P.some(p => Math.hypot(p[0] - x, p[1] - y) < d), SP = spline([[214, 212], [240, 196], [262, 176]], 0, 6);
   const KEEP = [[300, 392, 46], [370, 330, 26], [372, 368, 16], [404, 300, 16], [250, 506, 22], [208, 262, 14], [452, 556, 14], [456, 184, 26], [256, 768, 16], [228, 724, 14], [134, 200, 26], [470, 520, 70], [442, 418, 16], [413, 454, 16], [410, 495, 16], [432, 533, 16]], tr = []; // last four: the old beacon notes, kept so the groves (and treeNudges' indices) never reseed
-  const grove = (cx, cy, rx, ry, n) => { for (let i = 0, k = 0; i < 500 && k < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()), x = cx + Math.cos(a) * d * rx, y = cy + Math.sin(a) * d * ry; if (![[x, y], [x - 8, y], [x + 8, y], [x, y - 15], [x, y + 6]].every(onLand)) continue; if (near(x, y - 5, TRAIL, 11) || near(x, y - 5, SP, 9)) continue; if (LB.some(b => x > b[0] - 5 && x < b[2] + 5 && y > b[1] - 2 && y < b[3] + 13)) continue; if (!yggClear([x, y], YGG.clearance + YGG.groveReach) || inWorldBox([x, y], MAP.toronto.box, YGG.groveReach)) continue; if (KEEP.some(c => Math.hypot(c[0] - x, c[1] - y) < c[2])) continue; if (tr.some(t => Math.hypot(t[0] - x, t[1] - y) < 9)) continue; tr.push([x, y, 3 + r() * 1.6, r() < .45]); k++; } };
-  grove(318, 186, 90, 38, 36); grove(392, 372, 36, 46, 10); grove(424, 536, 56, 28, 9); grove(352, 782, 46, 13, 6); grove(190, 498, 36, 16, 5);
+  const grove = function* (cx, cy, rx, ry, n) { for (let i = 0, k = 0; i < 500 && k < n; i++) { if (!(i % 8)) yield; const a = r() * 6.283, d = Math.sqrt(r()), x = cx + Math.cos(a) * d * rx, y = cy + Math.sin(a) * d * ry; if (![[x, y], [x - 8, y], [x + 8, y], [x, y - 15], [x, y + 6]].every(onLand)) continue; if (near(x, y - 5, TRAIL, 11) || near(x, y - 5, SP, 9)) continue; if (LB.some(b => x > b[0] - 5 && x < b[2] + 5 && y > b[1] - 2 && y < b[3] + 13)) continue; if (!yggClear([x, y], YGG.clearance + YGG.groveReach) || inWorldBox([x, y], MAP.toronto.box, YGG.groveReach)) continue; if (KEEP.some(c => Math.hypot(c[0] - x, c[1] - y) < c[2])) continue; if (tr.some(t => Math.hypot(t[0] - x, t[1] - y) < 9)) continue; tr.push([x, y, 3 + r() * 1.6, r() < .45]); k++; } };
+  yield* grove(318, 186, 90, 38, 36); yield* grove(392, 372, 36, 46, 10); yield* grove(424, 536, 56, 28, 9); yield* grove(352, 782, 46, 13, 6); yield* grove(190, 498, 36, 16, 5);
   // Move only the three audited pines, preserving the seeded inventory and density.
   for (const [i, dx, dy] of MAP.treeNudges) { tr[i][0] += dx; tr[i][1] += dy; }
   for (const i of [...MAP.treeDrops].sort((a, b) => b - a)) tr.splice(i, 1);
@@ -297,6 +300,7 @@ export function bigMap() {
   s += `<rect x="14.5" y="14.5" width="571" height="871" fill="none" stroke="${C.paper}" stroke-opacity=".35"/><rect x="18" y="18" width="564" height="864" fill="none" stroke="${C.paper}" class="frame-ticks" data-weight="5" stroke-opacity=".28" stroke-width="5" stroke-dasharray="1 15" vector-effect="non-scaling-stroke"/><rect x="22.5" y="22.5" width="555" height="855" fill="none" stroke="${C.paper}" stroke-opacity=".2"/>`;
   s += knot(36, 36) + knot(564, 36) + knot(36, 864) + knot(564, 864);
 
+  yield;
   // finds
   const F = Object.fromEntries(FINDS.map(f => [f.id, f]));
   let fd = '';

@@ -85,22 +85,28 @@ function depthWolfDrawing(name) {
   return '<g class="sky-bob">'+leg('front','farFront')+leg('hind','farHind')+'<path '+outline+' d="'+w.body+'"/>'+leg('hind')+leg('front')+w.lines.map(d=>line(d,.7,.5)).join('')+w.marks.map(d=>line(d,name==='skoll'?1.1:.9,name==='skoll'?1:.85)).join('')+'<path fill="'+colour+'" d="'+w.eye+'"/></g>';
 }
 
-export function depthBuild(deep, air, sky, rm) {
+export function depthBootStyles() {
+  document.documentElement.style.setProperty('--depth-rule', DEPTH.review.rule + 'px'); document.documentElement.style.setProperty('--depth-gap', DEPTH.review.gap + 'px');
+}
+export function depthBuild(...args) { for (const q of depthBuildSteps(...args)) {} }
+export function * depthBuildSteps(deep, air, sky, rm) {
   Object.assign(DP, { deep, air, sky, rm, dc: deep.getContext('2d'), ac: air.getContext('2d') });
   DP.fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const media = window.matchMedia('(hover: hover) and (pointer: fine)');
   media.addEventListener('change', e => { DP.fine = e.matches; DP.force = true; });
-  depthConfigure();
+  yield* depthConfigureSteps();
   DP.tuning = JSON.stringify(DEPTH);
 }
-function depthConfigure() {
+function depthConfigure() { for (const q of depthConfigureSteps()) {} }
+function* depthConfigureSteps() {
   // Runs at build or in a configuration microtask, outside the animation callback.
-  document.documentElement.style.setProperty('--depth-rule', DEPTH.review.rule + 'px'); document.documentElement.style.setProperty('--depth-gap', DEPTH.review.gap + 'px');
+  depthBootStyles();
   const key = JSON.stringify([DEPTH.clouds.list.map(c => c[3]), DEPTH.drawings, DEPTH.field.sprite, DEPTH.field.spriteMid, DEPTH.field.spriteAlpha]);
   if (key !== DP.config) {
     DP.config = key;
     DP.clouds.forEach(c => c.el.remove()); DP.birds.forEach(b => { b.el.remove(); b.lead.el.remove(); for (const o of [b.glow,b.motes]) o?.el.remove(); });
-    DP.clouds = DEPTH.clouds.list.map((row, i) => depthSkyObject('cloud-'+i, depthCloudDrawing(DEPTH.drawings.clouds[row[3]-1])));
+    DP.clouds = [];
+    for (const [i, row] of DEPTH.clouds.list.entries()) { DP.clouds.push(depthSkyObject('cloud-'+i, depthCloudDrawing(DEPTH.drawings.clouds[row[3]-1]))); yield; }
     DP.birds = ['skoll', 'hati'].map(name => {
       const d = DEPTH.drawings[name === 'skoll' ? 'sun' : 'moon'];
       const R = DEPTH.wolves.sunR, colour = name === 'skoll' ? C.warm : C.paper;

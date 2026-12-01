@@ -24,10 +24,11 @@ function findPlain(value, seen = new Set()) {
   if (Object.getPrototypeOf(value) !== Object.prototype) return undefined;
   return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, findPlain(v, seen)]).filter(([k, v]) => v !== undefined));
 }
-export function findsBuild(svg, pop, sheet, base, rm) {
+export function findsBuild(...args) { for (const q of findsBuildSteps(...args)) {} }
+export function * findsBuildSteps(svg, pop, sheet, base, rm) {
   findKitBuild(svg, pop, sheet, base, rm);
   const builders = { wayfinder: findWay, hoards: findHoards, ravens: findRavens, serpent: findSerpent, beacon: findBeacon, runestone: findRune, hammer: findHammer, mist: findMist, horn: findHorn, ash: findAsh, longship: findShip };
-  Object.entries(builders).forEach(([id, build]) => { const o = build(svg); o.el ??= svg.querySelector('#f-' + id); o.stage ??= 'rest'; o.kept ??= false; FD.list[id] = o; });
+  for (const [id, build] of Object.entries(builders)) { const o = build(svg); o.el ??= svg.querySelector('#f-' + id); o.stage ??= 'rest'; o.kept ??= false; FD.list[id] = o; yield; }
   for (const o of [...Object.values(FD.list), ...FD.list.hoards.items]) {
     if (o.id === 'hoards') continue; o.el.tabIndex=-1; attr(o.el,'aria-hidden',true);
     o.hit = findSvg('circle', { class: 'hit touch-hit', r: .01 }); o.el.insertBefore ? o.el.insertBefore(o.hit, o.el.firstChild) : o.el.appendChild(o.hit); if(o.id==='ash')attr(o.hit,'pointer-events','none');

@@ -27,13 +27,16 @@ export function footnameMeasure(layer = exploreTransform()) {
   FN.left = a[0]; FN.top = a[1]; FN.box = { left: a[0], top: a[1], right: z[0], bottom: z[1] };
   FN.em = parseFloat(window.getComputedStyle(FN.line).fontSize) || FOOT_NAME.fallbackEm;
   const range = document.createRange(); let inkTop = Infinity, inkBottom = -Infinity;
+  const placements = [];
   FN.letters.forEach((letter, i) => {
     range.setStart(FN.text, i); range.setEnd(FN.text, i + 1);
     const r = range.getBoundingClientRect(), p = exploreLayerInverse([r.left, r.top], layer), q = exploreLayerInverse([r.right, r.bottom], layer);
     letter.cx = (p[0] + q[0]) / 2; letter.cy = (p[1] + q[1]) / 2;
-    letter.els.forEach(el => el.style.left = (p[0] - FN.left).toFixed(3) + 'px');
+    placements.push([letter, (p[0] - FN.left).toFixed(3) + 'px']);
     inkTop = Math.min(inkTop, p[1] - FN.top); inkBottom = Math.max(inkBottom, q[1] - FN.top);
   });
+  // Part 17s: read the whole name before writing any letter's left edge.
+  for (const [letter, left] of placements) letter.els.forEach(el => el.style.left = left);
   FN.ink = { top: inkTop, bottom: inkBottom };
 }
 function footnameQueueMeasure() {

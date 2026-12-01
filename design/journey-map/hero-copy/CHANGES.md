@@ -30,3 +30,13 @@ Outside this folder, `design/journey-map/tools/pack-joined.mjs` now puts the loa
 ## Refresh to `fca16c6` (2026-11-25)
 
 The copy was refreshed from `3232c60` to `fca16c6` (round 19, L16: the loader's stars pour in as one stream instead of two batches). Among the copied files only `design/journey-hero/take-2/loader-stars.mjs` changed in the source, and it is now `fca16c6`'s byte for byte (`loaderAt` launches the stars on the loader's own clock; progress keeps its real shares and only the formed mark waits for readiness). `play.mjs` and `stars.mjs` keep their `// JOIN:` changes above unchanged.
+
+## Load drops (part 17s-b)
+
+2026-11-30. These additions are marked `// LOAD:`. The JOIN changes above remain. The patch against the hero's own source is in `S/codex/r17sb/hero-load.patch` and applies to a copied tree with `patch -p1`.
+
+| File | Kept change | Purpose |
+| --- | --- | --- |
+| `design/journey-hero/take-2/stage.mjs` | `handTime` returns the existing exact result before sampling a straight route. `exitBursts` and `popBursts` share ordered generators and optionally yield after each sampled pose. Their default API stays synchronous. | Remove discarded straight-route samples and spread boot metadata work between tasks. |
+| `design/journey-hero/take-2/sq.mjs` | `program` can defer link-status and uniform reads. `createRenderer` optionally exposes `prepare`, which consumes renderer construction steps and polls parallel shader completion between tasks. | Spread renderer setup and avoid waiting for linking in the module's initial task. |
+| `design/journey-hero/take-2/play.mjs` | Prepare the renderer and install building state before collecting burst metadata with boot yields. Keep the existing fonts, atlas, first-frame, loader and entrance gates. | Use the deferred setup while publishing readiness at the existing gates. |

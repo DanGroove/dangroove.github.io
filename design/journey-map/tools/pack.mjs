@@ -3,6 +3,9 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { WATER } from '../trip.mjs';
+import * as DATA from '../data.mjs';
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FONT = join(ROOT, '..', '..', 'public', 'holding', 'fonts', 'outfit-latin-wght-normal.woff2');
 const read = p => readFileSync(join(ROOT, p), 'utf8');
@@ -15,7 +18,22 @@ const order = [], seen = new Set();
 const visit = f => { if (seen.has(f)) return; seen.add(f); for (const m of read(f).matchAll(IMPORT)) visit(m[1]); order.push(f); };
 visit('main.mjs');
 
-let js = order.map(f => `// ---- ${f} ----\n` + read(f).replace(IMPORT, '').replace(/^export\s+(const|let|function|class)\s/gm, '$1 ')).join('\n');
+// Part 17s-b: precompute plain data; keep the compact ash generator and share each image.
+const mapValues = { ...DATA, YGG: { ...DATA.YGG } }, mapImages = {}, imageKeys = Object.create(null);
+for (const key of ['drawing', 'trunk', 'canopy']) delete mapValues.YGG[key];
+JSON.stringify(DATA, (_, v) => {
+  if (typeof v === 'string' && /^assets\/[\w/.-]+\.(png|jpg)$/.test(v)) { const key = imageKeys[v] ?? (imageKeys[v] = '@' + Object.keys(imageKeys).length); mapImages[key] = dataUri(join(ROOT, v), MIME[v.endsWith('.jpg') ? 'jpg' : 'png']); }
+  return v;
+});
+const mapData = JSON.stringify(mapValues, (_, v) => typeof v === 'string' && imageKeys[v] || v), imageData = JSON.stringify(mapImages);
+if (/<\/script/i.test(mapData + imageData)) throw new Error('map data contains a closing script tag');
+const dataSource = read('data.mjs');
+const ash = dataSource.slice(dataSource.indexOf('  drawing: (() => {'), dataSource.indexOf('// lift: how far')).replace('  drawing:', 'YGG.drawing =').replace(/\n};\nYGG.canopy/, ';\nYGG.canopy');
+const dataDecl = ('const _mi=Object.assign(Object.create(null),JSON.parse(document.getElementById("map-images").textContent));\nconst {' + Object.keys(mapValues).join(',') + '}=JSON.parse(document.getElementById("map-data").textContent,(k,v)=>typeof v==="string"&&_mi[v]||v);\n' + ash).replace(/\n$/, '');
+const dataScript = `<script type="application/json" id="map-images">${imageData}</script>\n<script type="application/json" id="map-data">${mapData}</script>\n`;
+let js = order.map(f => `// ---- ${f} ----\n` + (f === 'data.mjs' ? dataDecl : read(f).replace(IMPORT, '').replace(/^export\s+(const|let|function|class)\s/gm, '$1 '))).join('\n');
+// Part 17s-b: embed the exact water crossings without their boot-time land walk.
+js = js.replace(/const WATER = \(\(\) => \{[^\n]+\}\)\(\);/, 'const WATER = ' + JSON.stringify(WATER) + ';');
 if (/^\s*(import|export)\s/m.test(js)) throw new Error('an import or export line was left in the packed script');
 js = js.replace(/(['"`])(assets\/[\w\/.-]+\.(png|jpg))\1/g, (m, q, p, ext) => q + dataUri(join(ROOT, p), MIME[ext]) + q);
 if (/<\/script/i.test(js)) throw new Error('script contains a closing script tag');
@@ -23,7 +41,7 @@ if (/<\/script/i.test(js)) throw new Error('script contains a closing script tag
 let css = read('map.css').replace(/url\(\.\.\/\.\.\/public\/holding\/fonts\/outfit-latin-wght-normal\.woff2\)/, () => `url(${dataUri(FONT, 'font/woff2')})`);
 let html = read('index.html')
   .replace('<link rel="stylesheet" href="map.css">', () => `<style>\n${css}\n</style>`)
-  .replace('<script type="module" src="main.mjs"></script>', () => `<script type="module">\n${js}\n</script>`);
+  .replace('<script type="module" src="main.mjs"></script>', () => `${dataScript}<script type="module">\n${js}\n</script>`);
 
 const banned = ['src="http', 'url(http', '@import', 'fetch(', 'mailto:', 'href="http'];
 const hits = banned.filter(b => html.includes(b));

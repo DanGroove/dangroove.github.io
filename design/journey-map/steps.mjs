@@ -287,7 +287,7 @@ export function stepsResize() {
   if (VIEW.phone) { const boxes = stepsExploreBoxes(VIEW.w, VIEW.h); SC.root.style.setProperty('--phone-exploreTop', (boxes.top[2] - boxes.top[0]) + 'px'); }
   if (SC.restoreP !== null) {
     SC.P = SC.restoreP; SC.restoreP = null;
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' });
   } else if (SC.rm) stepsReadScroll();
   stepsButtons();
 }
@@ -434,6 +434,15 @@ function stepsKey(e) {
   if (act && stepsHeld()) { e.preventDefault(); return; }
   if (act) { e.preventDefault(); if (backSpace) e.stopImmediatePropagation(); act(); }
 }
+export function stepsBootStyles(root, size = null) {
+  const vars = { 'go-h': STEPS.nav.h + 'px', 'go-gap': STEPS.nav.gap + 'px', 'go-bar': STEPS.nav.bar + 'px', 'go-reveal': STEPS.reveal + 's', 'go-top-pad': WORLD.card.topPad + 'px', 'go-top-pad-x': WORLD.card.topPadX + 'px' };
+  Object.entries(vars).forEach(([k, v]) => root.style.setProperty('--' + k, v));
+  Object.entries(STEPS.shine).forEach(([k, v]) => root.style.setProperty('--go-shine-' + k, v + (['time', 'reduced'].includes(k) ? 'ms' : k === 'glow' ? 'px' : '')));
+  Object.entries(EXPLORE.bar).forEach(([k, v]) => root.style.setProperty('--explore-' + k, v + 'px'));
+  Object.entries(PHONE_LAYOUT).forEach(([k, v]) => root.style.setProperty('--phone-' + k, v + 'px'));
+  if (size && size[0] <= CAMERA.phoneMax) { const boxes = stepsExploreBoxes(...size); root.style.setProperty('--phone-exploreTop', (boxes.top[2] - boxes.top[0]) + 'px'); }
+  root.classList.add('jm-steps');
+}
 export function stepsBuild({ stage, rm, joinedTop, reducedGo = null }) {
   SC.root = document.documentElement; SC.rm = rm; SC.joinedTop = joinedTop; SC.reducedGo = reducedGo;
   VIEW.depth = new URLSearchParams(window.location.search).get('depth') === '0' ? 0 : 1;
@@ -450,7 +459,9 @@ export function stepsBuild({ stage, rm, joinedTop, reducedGo = null }) {
   SC.go.innerHTML = `<button class="go-back" type="button" aria-label="${s.back.replace('{name}', s.names.top)}">${arrowSvg}<span></span></button><button class="go-next" type="button"><i class="go-fill" aria-hidden="true"></i><span class="go-t">${s.start}</span>${arrowSvg}</button><button class="go-top" type="button">${s.top}</button>`;
   SC.say = document.createElement('p'); SC.say.className = 'sr'; SC.say.id = 'go-say'; SC.say.setAttribute('role', 'status');
   SC.cover = document.createElement('div'); SC.cover.className = 'jm-cut'; SC.cover.hidden = true; SC.cover.setAttribute('aria-hidden', 'true');
-  stage.prepend(SC.go, SC.say, SC.cover);
+  // Part 17s-b: join has already placed the hero before sliced navigation is built.
+  const joinedHero = stage.querySelector(':scope > [data-hero]');
+  if (joinedHero) joinedHero.after(SC.go, SC.say, SC.cover); else stage.prepend(SC.go, SC.say, SC.cover);
   for (const button of SC.go.querySelectorAll('.go-next, .go-back')) {
     const light = document.createElement('i'); light.className = 'go-light'; light.setAttribute('aria-hidden', 'true'); button.appendChild(light);
   }
@@ -465,13 +476,10 @@ export function stepsBuild({ stage, rm, joinedTop, reducedGo = null }) {
   SC.review = document.createElement('div'); SC.review.className = 'jm-review'; SC.review.dataset.review = ''; SC.review.setAttribute('role', 'group'); SC.review.setAttribute('aria-label', s.review.label);
   SC.review.innerHTML = `<span>${s.review.label}</span><button type="button" data-depth aria-pressed="${!!VIEW.depth}">${s.review.depth}</button>`;
   SC.review.querySelector('[data-depth]').addEventListener('click', () => stepsSetDepth(!VIEW.depth)); document.body.appendChild(SC.review);
-  const vars = { 'go-h': STEPS.nav.h + 'px', 'go-gap': STEPS.nav.gap + 'px', 'go-bar': STEPS.nav.bar + 'px', 'go-reveal': STEPS.reveal + 's', 'go-top-pad': WORLD.card.topPad + 'px', 'go-top-pad-x': WORLD.card.topPadX + 'px' };
-  Object.entries(vars).forEach(([k, v]) => SC.root.style.setProperty('--' + k, v));
-  Object.entries(STEPS.shine).forEach(([k, v]) => SC.root.style.setProperty('--go-shine-' + k, v + (['time', 'reduced'].includes(k) ? 'ms' : k === 'glow' ? 'px' : '')));
-  Object.entries(EXPLORE.bar).forEach(([k, v]) => SC.root.style.setProperty('--explore-' + k, v + 'px'));
-  Object.entries(PHONE_LAYOUT).forEach(([k, v]) => SC.root.style.setProperty('--phone-' + k, v + 'px'));
+  stepsBootStyles(SC.root);
   stepsClasses(); stepsArrive();
-  if (SC.mode === 'steps') window.scrollTo({ top: 0, behavior: 'instant' });
+  // Part 17s: an already parked page needs no layout-forcing scrollTo during boot.
+  if (SC.mode === 'steps' && window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' });
   window.addEventListener('wheel', stepsBlockWheel, { passive: false }); window.addEventListener('keydown', stepsKey);
   window.addEventListener('keydown', e => { if (e.key === ' ' && e.shiftKey) stepsKey(e); }, true);
   window.addEventListener('pointerdown', e => { SC.root.classList.add('jm-pointer-focus'); SC.swallow = false; if (e.pointerType === 'touch') SC.pointerOwned = e.defaultPrevented || stepsTouchOwned(stepsTarget(e)); });

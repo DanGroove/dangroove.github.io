@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { pageMarkup, TAKE, ROOT as HERO_ROOT, LOADER_CSS, LOADER_SKIP, LOADER_SCRIPT } from '../hero-copy/design/journey-hero/take-2/tools/page.mjs';
 import { pack } from '../hero-copy/design/journey-hero/take-2/tools/preview.mjs';
 
+import { WATER } from '../trip.mjs';
+import * as DATA from '../data.mjs';
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => readFileSync(join(ROOT, p), 'utf8');
 const dataUri = (abs, mime) => `data:${mime};base64,` + readFileSync(abs).toString('base64');
@@ -49,7 +52,22 @@ const IMPORT = /^import\s*\{[^}]*\}\s*from\s*'\.\/([\w-]+\.mjs)';\s*$/gm;
 const order = [], seen = new Set();
 const visit = f => { if (seen.has(f)) return; seen.add(f); for (const m of read(f).matchAll(IMPORT)) visit(m[1]); order.push(f); };
 visit('join.mjs');
-let mapJs = order.map(f => `// ---- ${f} ----\n` + read(f).replace(IMPORT, '').replace(/^export\s+(const|let|function|class)\s/gm, '$1 ')).join('\n');
+// Part 17s-b: precompute plain data; keep the compact ash generator and share each image.
+const mapValues = { ...DATA, YGG: { ...DATA.YGG } }, mapImages = {}, imageKeys = Object.create(null);
+for (const key of ['drawing', 'trunk', 'canopy']) delete mapValues.YGG[key];
+JSON.stringify(DATA, (_, v) => {
+  if (typeof v === 'string' && /^assets\/[\w/.-]+\.(png|jpg)$/.test(v)) { const key = imageKeys[v] ?? (imageKeys[v] = '@' + Object.keys(imageKeys).length); mapImages[key] = dataUri(join(ROOT, v), MIME[v.endsWith('.jpg') ? 'jpg' : 'png']); }
+  return v;
+});
+const mapData = JSON.stringify(mapValues, (_, v) => typeof v === 'string' && imageKeys[v] || v), imageData = JSON.stringify(mapImages);
+if (/<\/script/i.test(mapData + imageData)) throw new Error('map data contains a closing script tag');
+const dataSource = read('data.mjs');
+const ash = dataSource.slice(dataSource.indexOf('  drawing: (() => {'), dataSource.indexOf('// lift: how far')).replace('  drawing:', 'YGG.drawing =').replace(/\n};\nYGG.canopy/, ';\nYGG.canopy');
+const dataDecl = ('const _mi=Object.assign(Object.create(null),JSON.parse(document.getElementById("map-images").textContent));\nconst {' + Object.keys(mapValues).join(',') + '}=JSON.parse(document.getElementById("map-data").textContent,(k,v)=>typeof v==="string"&&_mi[v]||v);\n' + ash).replace(/\n$/, '');
+const dataScript = `<script type="application/json" id="map-images">${imageData}</script>\n<script type="application/json" id="map-data">${mapData}</script>\n`;
+let mapJs = order.map(f => `// ---- ${f} ----\n` + (f === 'data.mjs' ? dataDecl : read(f).replace(IMPORT, '').replace(/^export\s+(const|let|function|class)\s/gm, '$1 '))).join('\n');
+// Part 17s-b: embed the exact water crossings without their boot-time land walk.
+mapJs = mapJs.replace(/const WATER = \(\(\) => \{[^\n]+\}\)\(\);/, 'const WATER = ' + JSON.stringify(WATER) + ';');
 if (/^\s*(import|export)\s/m.test(mapJs)) throw new Error('an import or export line was left in the packed map script');
 mapJs = mapJs.replace(/(['"`])(assets\/[\w\/.-]+\.(png|jpg))\1/g, (m, q, p, ext) => q + dataUri(join(ROOT, p), MIME[ext]) + q);
 const mapCss = read('map.css').replace(/url\(\.\.\/\.\.\/public\/holding\/fonts\/outfit-latin-wght-normal\.woff2\)/, () => `url(${dataUri(OUTFIT, 'font/woff2')})`);
@@ -62,7 +80,7 @@ for (const js of [mapJs, heroJs, LOADER_SCRIPT]) if (/<\/script/i.test(js)) thro
 
 const html = page(
   [mapCss, heroCss, read(TAKE_CSS), read('join.css')].map(c => `<style>\n${c}\n</style>`).join('\n') + '\n' + loaderHead,
-  `<main id="jm"></main>\n${cleanSection}\n<script>globalThis.__heroFonts=${JSON.stringify(faces)};</script>\n<script type="module">\n${mapJs}\n</script>\n${loaderBody}\n<script type="module">\n${heroJs}\n</script>`);
+  `<main id="jm"></main>\n${cleanSection}\n<script>globalThis.__heroFonts=${JSON.stringify(faces)};</script>\n${dataScript}<script type="module">\n${mapJs}\n</script>\n${loaderBody}\n<script type="module">\n${heroJs}\n</script>`);
 
 // the address rule: no mailto, no href with an address, no http address but the SVG and XLink namespaces
 const bare = html.replace(/data:[^'"`)]+/g, '');

@@ -258,32 +258,63 @@ void main() {
   o = vec4(vCol * a, a);
 }`;
 
-function program(gl, vs, fs) {
+// LOAD: deferred boot links before yielding; status/uniform reads wait for completion.
+function program(gl, vs, fs, defer = false) {
   const make = (type, src) => {
     const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + '\n' + src);
+    if (!defer && !gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + '\n' + src);
     return s;
   };
   const p = gl.createProgram();
   gl.attachShader(p, make(gl.VERTEX_SHADER, vs)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  const finish = () => {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   const u = {};
   for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace('[0]', '')] = gl.getUniformLocation(p, info.name); }
   return { p, u };
+  };
+  return defer ? Object.assign(finish, { p }) : finish();
 }
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norm = a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
 
-export function createRenderer(canvas, { shadowSize = 2048 } = {}) {
+// LOAD: the normal API is synchronous; the player prepares its renderer in separate browser tasks.
+export function createRenderer(canvas, { shadowSize = 2048, defer = false } = {}) {
+  const steps = rendererSteps(canvas, shadowSize, defer);
+  if (!defer) { let q; do { q = steps.next(); } while (!q.done); return q.value; }
+  let made; const buildings = {};
+  const api = { buildings, async prepare() {
+    let q;
+    do { await new Promise(resolve => setTimeout(resolve, 0)); q = steps.next(); } while (!q.done);
+    made = q.value;
+    for (const key of Object.keys(made.buildings)) Object.defineProperty(buildings, key, { enumerable: true, get: () => made.buildings[key], set: value => { made.buildings[key] = value; } });
+  } };
+  for (const key of ['draw','setAtlas','warm']) api[key] = (...args) => made[key](...args);
+  return api;
+}
+function* rendererSteps(canvas, shadowSize, defer) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true });
   if (!gl) throw new Error('no webgl2');
   // Query once before any queued drawing. getParameter here used to finish the GPU on every building update.
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const anisotropy = aniso ? Math.min(4, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
-  const piece = program(gl, VERT, FRAG), flat = program(gl, VERT, FRAG_FLAT), depth = program(gl, VERT, FRAG_NONE), floor = program(gl, VERT_FLOOR, FRAG_FLOOR);
-  const starProgram = program(gl, VERT_STARS, FRAG_STARS);
+  // LOAD: link in one slice, poll parallel completion without blocking, then read uniforms.
+  function* linked(vs, fs) {
+    const next = program(gl, vs, fs, defer);
+    if (!defer) return next;
+    yield;
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    while (parallel && !gl.getProgramParameter(next.p, parallel.COMPLETION_STATUS_KHR)) yield;
+    return next();
+  }
+  yield;
+  const piece = yield* linked(VERT, FRAG); yield;
+  const flat = yield* linked(VERT, FRAG_FLAT); yield;
+  const depth = yield* linked(VERT, FRAG_NONE); yield;
+  const floor = yield* linked(VERT_FLOOR, FRAG_FLOOR); yield;
+  const starProgram = yield* linked(VERT_STARS, FRAG_STARS); yield;
   // Round 8 (B1): the star field's buffers. Its look is uploaded when the field is made; offsets only when they change.
   function starBatch() {
   const starVao = gl.createVertexArray(), starLook = gl.createBuffer(), starOff = gl.createBuffer(), starFlag = gl.createBuffer(), starWeight = gl.createBuffer(), starMix = gl.createBuffer(), starTrail = gl.createBuffer();

@@ -1,19 +1,21 @@
 // Wires the journey map together: builds the stage, listens to scroll and resize, runs the one frame loop.
 import { COMB, FINDS, C, COPY, MAP, CAMERA, PALETTES, STOPS, STEPS, DEPTH, NOVA } from './data.mjs';
-import { bigMap, mapDefs, stoneDefs, pathD, TRAIL } from './art.mjs';
+import { bigMap, bigMapSteps, mapDefs, stoneDefs, pathD, TRAIL } from './art.mjs';
 import { tripBuild, tripResize, tripState, tripFocus, tripApply, tripVeil, tripMiniVisited, VIEW, SEQ, tripMeasureLabels, tripXCamera, toScreen, smooth } from './trip.mjs';
 import { starsBuild, starsResize, starsFrame, starsStill, starsTick, starsSkyVisible } from './stars.mjs';
-import { cardsBuild, cardsResize, cardsFrame, cardsList, cardsOverride, cardsClose, cardsReduced } from './cards.mjs';
+import { cardsBuild, cardsBuildSteps, cardsBootStyles, cardsResize, cardsResizeSteps, cardsFrame, cardsList, cardsOverride, cardsClose, cardsReduced } from './cards.mjs';
 import { tlBuild, tlResize, tlFrame, tlReduced, tlCurrent, tlSetCount } from './timeline.mjs';
 import { footerBuild, footerBuildX, footerResize, footerNovaResize, footerFrame, footerMotion } from './footer.mjs';
-import { findsBuild, findsFrame, findsPointer, findsCloseAll } from './finds.mjs';
+import { findsBuild, findsBuildSteps, findsFrame, findsPointer, findsCloseAll } from './finds.mjs';
 import { FD, findIdleBox } from './findkit.mjs';
-import { JOURNEY, stepsBuild, stepsFrame, stepsResize, stepsProgress, stepsPause, stepsFocusNow, stepsReduced } from './steps.mjs';
-import { depthBuild, depthResize, depthFrame, depthLook, depthInvalidate, novaPress } from './depth.mjs';
+import { JOURNEY, stepsBuild, stepsBootStyles, stepsFrame, stepsResize, stepsProgress, stepsPause, stepsFocusNow, stepsReduced } from './steps.mjs';
+import { depthBuild, depthBuildSteps, depthBootStyles, depthResize, depthFrame, depthLook, depthInvalidate, novaPress } from './depth.mjs';
 import { exploreBuild, exploreResize, exploreApply, exploreActive, exploreReduced } from './explore.mjs';
 
-// The walked trail is built once; only its current short piece is dashed.
-const DONE_PIECES = (() => {
+export const JOIN = { leave: null, frame: null, resize: null, reduce: null, heroStart: false, finish: null };
+// Build the shell before join places the hero and boot first yields.
+function* mainBuild() {
+const mainDonePieces = () => {
   const length = 40, out = []; let pts = [TRAIL[0]], acc = 0, u0 = 0;
   for (let i = 1; i < TRAIL.length; i++) {
     const a = TRAIL[i-1], b = TRAIL[i], seg = Math.hypot(b[0]-a[0],b[1]-a[1]); let t0 = 0;
@@ -24,22 +26,23 @@ const DONE_PIECES = (() => {
     acc+=seg*(1-t0); pts.push(b);
   }
   if (pts.length>1) out.push({pts,u0,u1:u0+acc}); return out;
-})();
+};
+const DONE_PIECES = mainSliced ? [] : mainDonePieces();
 
 let RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Set by join.mjs on the joined page only (the real hero in the stage): frame(st, moved, P) returns false to leave the star
-// canvas alone, options for starsFrame, or nothing for the map's own rule; resize(w, h) follows the map's resize.
-export const JOIN = { leave: null, frame: null, resize: null, reduce: null, heroStart: false };
+
 const ROOT = document.documentElement;
 Object.entries(C).forEach(([k, v]) => ROOT.style.setProperty('--' + k, v));
 if (RM) ROOT.classList.add('rm');
 document.title = COPY.docTitle;
 
+// Set inherited boot properties before inserting the large SVG.
+if (mainSliced) { depthBootStyles(); cardsBootStyles(); stepsBootStyles(ROOT, [innerWidth, innerHeight]); }
 const MAIN = document.getElementById('jm');
-const M = bigMap();
+const M = { sea: '', fill: '', coast: '', detail: '', finds: '' };
 MAIN.innerHTML = `<h1 class="sr">${COPY.title}</h1><section class="trip" id="trip" aria-label="${COPY.srMap}"><div class="stage" id="stage">
 <canvas id="deep" aria-hidden="true"></canvas>
-<svg id="map" class="map" role="group" aria-label="${COPY.srMap}">${mapDefs()}<g id="cam"><g id="b-all"><g id="b-sea">${M.sea}</g><g id="b-fill">${M.fill}</g><g id="b-coast">${M.coast}</g><g id="b-detail">${M.detail}</g></g><path id="trail-done" class="done" d="${pathD(TRAIL)}"/><g id="trail-pieces">${DONE_PIECES.map(q => `<path class="done-p" data-u0="${q.u0}" data-u1="${q.u1}" d="M${q.pts.map(p => p.join(' ')).join('L')}"/>`).join('')}</g><g id="finds">${M.finds}</g><g id="fxg" transform="translate(${MAP.x[0]} ${MAP.x[1]})"></g></g></svg>
+<svg id="map" class="map" role="group" aria-label="${COPY.srMap}">${mainSliced ? '' : mapDefs()}<g id="cam"><g id="b-all"><g id="b-sea">${M.sea}</g><g id="b-fill">${M.fill}</g><g id="b-coast">${M.coast}</g><g id="b-detail">${M.detail}</g></g><path id="trail-done" class="done" d="${mainSliced ? '' : pathD(TRAIL)}"/><g id="trail-pieces">${DONE_PIECES.map(q => `<path class="done-p" data-u0="${q.u0}" data-u1="${q.u1}" d="M${q.pts.map(p => p.join(' ')).join('L')}"/>`).join('')}</g><g id="finds">${M.finds}</g><g id="fxg" transform="translate(${MAP.x[0]} ${MAP.x[1]})"></g></g></svg>
 <canvas id="map-veil" class="map" aria-hidden="true"></canvas><svg id="map-veil-defs" aria-hidden="true" pointer-events="none" width="0" height="0"><defs><radialGradient id="veil-soft"><stop offset=".6" stop-color="black"/><stop offset="1" stop-color="black" stop-opacity="0"/></radialGradient><mask id="veil-mask" maskUnits="userSpaceOnUse"><rect id="veil-mask-frame" fill="white"/><g id="veil-holes"></g></mask><clipPath id="veil-lines-clip" clipPathUnits="userSpaceOnUse"><path id="veil-line-cuts" clip-rule="evenodd"/></clipPath><rect id="veil-fill" fill="${C.shade}" mask="url(#veil-mask)"/><g id="wf-lines" clip-path="url(#veil-lines-clip)" pointer-events="none"></g></defs></svg>
 <canvas id="nova" aria-hidden="true"></canvas><canvas id="stars" aria-hidden="true"></canvas>
 <canvas id="air" aria-hidden="true"></canvas><div id="sky" aria-hidden="true"></div>
@@ -48,7 +51,6 @@ MAIN.innerHTML = `<h1 class="sr">${COPY.title}</h1><section class="trip" id="tri
 </div></section><div class="rm-cards" id="rmcards"></div><div class="tl" id="tl"></div>`;
 
 const $ = id => document.getElementById(id);
-// L2: the base (sea, land, coasts and the land's marks before the tree) gets its own svg right under svg#map.
 {
   const NS = 'http://www.w3.org/2000/svg', det = $('b-detail'), kids = [...det.children], yi = kids.findIndex(k => k.classList.contains('ygg'));
   const base = document.createElementNS(NS, 'svg'); base.id = 'map-base'; base.setAttribute('class', 'map map-base'); base.setAttribute('aria-hidden', 'true');
@@ -57,33 +59,22 @@ const $ = id => document.getElementById(id);
   const detail = document.createElementNS(NS, 'g'); detail.id = 'b-rest-detail'; rest.appendChild(detail);
   if (yi >= 0) kids.slice(yi).forEach(k => detail.appendChild(k));
   camB.appendChild($('b-all')); $('cam').prepend(rest); $('map').before(base);
-  // One layer for the whole map (pinch recheck, 2026-11-27): Chrome split svg#map into layers by where its art sat and joined
-  // them mid-move, and each new layer was blank for a frame (the ash, stop names and finds dropping out in the phone films).
-  // An invisible rect under it all, as far as the art reaches, keeps it one layer at every camera.
   const cover = document.createElementNS(NS, 'rect'), pad = MAP.w;
   Object.entries({ id: 'map-cover', x: -pad, y: -pad / 2, width: MAP.w + 2 * pad, height: MAP.h + pad, fill: C.black, 'fill-opacity': 0, 'pointer-events': 'none' }).forEach(([k, v]) => cover.setAttribute(k, v));
   $('cam').prepend(cover);
-  // L5 (2026-11-27): the names and trail, then the finds and the X, get svgs of their own over svg#map in div#map-stack, so
-  // their writes on every frame of a move no longer redraw the map (phone-p27: it repainted nearly every frame of Set out).
-  // The stack takes the fade (faded one by one, the trail showed through the longship); each keeps a cover to stay one layer.
   const stack = document.createElement('div'); stack.id = 'map-stack'; $('map').before(stack); stack.appendChild($('map'));
   for (const id of ['live', 'finds', 'anim']) {
     const svg = document.createElementNS(NS, 'svg'), cam = document.createElementNS(NS, 'g'), inner = cover.cloneNode();
     svg.id = 'map-' + id; svg.setAttribute('class', 'map'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('pointer-events', 'none');
     cam.id = 'cam-' + id; inner.id = 'map-' + id + '-cover'; cam.appendChild(inner); svg.appendChild(cam); stack.appendChild(svg);
   }
-  // Part 17k (lag): each map layer has a 1 px rect off the screen's corner at alpha .001, which tripRasters flips to have a
-  // layer drawn at a glide's destination while it moved drawn again at its true scale at rest, without moving anything.
   for (const svg of [$('map'), $('map-live'), $('map-finds'), $('map-anim')]) {
     const poke = document.createElementNS(NS, 'rect');
     Object.entries({ class: 'raster-poke', x: -10, y: -10, width: 1, height: 1, fill: C.black, 'fill-opacity': .001, 'aria-hidden': 'true', 'pointer-events': 'none' }).forEach(([k, v]) => poke.setAttribute(k, v));
     svg.appendChild(poke);
   }
-  // Part 17f (lag spikes, 2026-11-28): the compass lines are no longer an svg of their own above the veil: tripVeil draws them
-  // in the veil's canvas from #wf-lines, which stays in the veil's defs as their model.
 }
 const SVG = $('map'), CANVAS = $('stars'), TLEL = $('tl'), MAP_STACK = $('map-stack'), MAP_SVGS = [SVG, $('map-live'), $('map-finds'), $('map-anim')];
-// timeline sits in the stage overlay so it can become the footer rule; in reduced motion it is a sticky jump menu
 const FTWORLD = document.createElement('div'); FTWORLD.id = 'ft-world'; $('stage').querySelector('.ov').appendChild(FTWORLD); FTWORLD.append($('ft'), TLEL);
 
 let P = 0, dirty = true;
@@ -91,6 +82,27 @@ let mainCurrent = 0, mainModeVersion = 0;
 const mainHeroEnd = SEQ.find(s=>s.kind==='handoff').a, mainMapStart = SEQ.find(s=>s.kind==='overview').a;
 const goStop = i => { mainCurrent = i; tlCurrent(Math.min(i, STOPS.length - 1), true); if (RM) { if (i < 0) { window.scrollTo({top:(JOIN.heroStart ? mainMapStart : 0)*VIEW.unit,behavior:'instant'}); return; } if (i >= STOPS.length) { $('ft').scrollIntoView({behavior:'auto',block:'start'}); return; } cardsList()[i].el.scrollIntoView({ behavior: 'auto', block: 'start' }); return; } JOURNEY.go(STOPS[i].id, { jump: exploreActive() }); };
 
+yield;
+if (mainSliced) {
+  SVG.insertAdjacentHTML('afterbegin', mapDefs());
+  DONE_PIECES.push(...mainDonePieces());
+  $('trail-done').setAttribute('d', pathD(TRAIL));
+  $('trail-pieces').innerHTML = DONE_PIECES.map(q => `<path class="done-p" data-u0="${q.u0}" data-u1="${q.u1}" d="M${q.pts.map(p => p.join(' ')).join('L')}"/>`).join('');
+  yield;
+}
+Object.assign(M, yield* bigMapSteps());
+const split = M.detail.indexOf('<g class="ygg"'); M.rest = M.detail.slice(split); M.detail = M.detail.slice(0, split);
+for (const [key, id] of [['sea','b-sea'],['fill','b-fill'],['coast','b-coast'],['detail','b-detail'],['rest','b-rest-detail'],['finds','finds']]) {
+  let level = 0, from = 0;
+  for (const match of M[key].matchAll(/<[^>]+>/g)) {
+    const tag = match[0];
+    if (tag.startsWith('</')) level--; else if (!tag.startsWith('<!') && !tag.endsWith('/>')) level++;
+    const end = match.index + tag.length;
+    if (!level && end - from >= 12000) { $(id).insertAdjacentHTML('beforeend', M[key].slice(from, end)); from = end; yield; }
+  }
+  $(id).insertAdjacentHTML('beforeend', M[key].slice(from)); yield;
+}
+yield;
 tripBuild({ svg: SVG, base: $('map-base'), camBase: $('cam-base'), rest: $('b-rest-detail'), cam: $('cam'), sea: $('b-sea'), fill: $('b-fill'), coastG: $('b-coast'), detail: $('b-detail'), finds: $('finds'), done: $('trail-done'), x: $('fxg'), caption: document.querySelector('.caption'), cue: document.querySelector('.cue'), mini: $('mini') });
 $('mini').querySelectorAll('.mm-stop').forEach(b => { const p = PALETTES[STOPS[+b.dataset.i].palette]; b.style.setProperty('--mk', p.mark); if (STOPS[+b.dataset.i].palette === 'interkom') { b.classList.add('mm-interkom'); b.style.setProperty('--shield-a', p.shield[1]); b.style.setProperty('--shield-b', p.shield[0]); } p.shield.forEach((v, j) => b.style.setProperty('--shield-' + 'abc'[j], v)); b.addEventListener('click', () => goStop(+b.dataset.i)); });
 $('mini').addEventListener('click', e => {
@@ -98,39 +110,30 @@ $('mini').addEventListener('click', e => {
   const r = $('mini').getBoundingClientRect(), distances = STOPS.map(s => { const p = MAP.waypoints[s.w]; return Math.hypot(e.clientX-r.left-p[0]/MAP.w*r.width,e.clientY-r.top-p[1]/MAP.h*r.height); });
   e.preventDefault(); e.stopImmediatePropagation(); goStop(distances.indexOf(Math.min(...distances)));
 }, true);
-starsBuild(CANVAS);
-depthBuild($('deep'), $('air'), $('sky'), RM);
-cardsBuild($('cards'), goStop, false);
+yield; starsBuild(CANVAS); yield;
+yield* depthBuildSteps($('deep'), $('air'), $('sky'), RM);
+yield* cardsBuildSteps($('cards'), goStop, false);
 cardsList().forEach(c => c.el.querySelectorAll('img').forEach(img => img.addEventListener('load', () => { if (!RM) { cardsResize(true); dirty = true; } })));
-tlBuild(TLEL, { jump: goStop, scrub: p => JOURNEY.set(p), moving: () => JOURNEY.moving }, false);
-footerBuild($('ft'), false); footerBuildX($('fxg'), false, $('nova'), $('nova-hit'));
+yield; tlBuild(TLEL, { jump: goStop, scrub: p => JOURNEY.set(p), moving: () => JOURNEY.moving }, false);
+yield; footerBuild($('ft'), false); yield; footerBuildX($('fxg'), false, $('nova'), $('nova-hit'));
 const mainXStrokes = [...SVG.querySelectorAll('.fx-red')];
 
-stepsBuild({ stage: $('stage'), rm: false, resize, joinedTop: () => JOIN.heroStart, reducedGo: id => { if (id === 'top') window.scrollTo({top:0,behavior:'instant'}); else goStop(id === 'map' ? -1 : id === 'end' ? STOPS.length : STOPS.findIndex(s=>s.id===id)); } });
-findsBuild(SVG, $('pop'), $('sheet'), { style: { set opacity(v) { $('b-all').style.opacity = v; $('b-rest').style.opacity = v; const live = $('live-rest'); if (live) live.style.opacity = v; } } }, RM);
-// The same six markers move in screen space, so their type never needs to be
-// resized and rasterized on every camera frame. No marker is copied.
-// Part 17c: 96 px marker svgs, viewBox centred on the map spot, moved by CSS in an HTML layer (no SVG layout per move).
+yield; stepsBuild({ stage: $('stage'), rm: false, resize, joinedTop: () => JOIN.heroStart, reducedGo: id => { if (id === 'top') window.scrollTo({top:0,behavior:'instant'}); else goStop(id === 'map' ? -1 : id === 'end' ? STOPS.length : STOPS.findIndex(s=>s.id===id)); } });
+yield; yield* findsBuildSteps(SVG, $('pop'), $('sheet'), { style: { set opacity(v) { $('b-all').style.opacity = v; $('b-rest').style.opacity = v; const live = $('live-rest'); if (live) live.style.opacity = v; } } }, RM);
 const mainMarkerLayer = document.createElement('div'), MAIN_MARK_R = 48; mainMarkerLayer.className = 'marker-layer';
 $('stage').querySelector('.ov').appendChild(mainMarkerLayer);
 const mainMarkers = FINDS.filter(f => f.n).map(f => { const el = $('mk-' + f.id), place = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), R = MAIN_MARK_R; place.setAttribute('width', 2 * R); place.setAttribute('height', 2 * R); place.setAttribute('viewBox', `${f.mark[0] - R} ${f.mark[1] - R} ${2 * R} ${2 * R}`); el.dataset.screen = 'true'; place.appendChild(el); mainMarkerLayer.appendChild(place); return { el, place, at: f.mark, transform: '' }; });
-// COMB-T: the moved HMC chest's ink remains reachable where numbered marker padding overlaps it.
 const mainHmcHit=document.createElement('div');mainHmcHit.className='hmc1-screen-hit find hit';mainHmcHit.dataset.findProxy='hoard-hmc1';mainHmcHit.setAttribute('aria-hidden','true');$('stage').querySelector('.ov').appendChild(mainHmcHit);
 for(const type of ['pointerdown','pointermove','pointerup','pointercancel','click'])mainHmcHit.addEventListener(type,e=>{e.stopPropagation();const target=$('f-hoard-hmc1');if(type==='click')target.dispatchEvent(new MouseEvent(type,{bubbles:true,detail:e.detail,clientX:e.clientX,clientY:e.clientY}));else target.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,button:e.button,buttons:e.buttons}));});
-// L5's moves follow the builds above, which look inside svg#map. The names keep their order (tier 2, tier 1, the subs).
 {
   const NS = 'http://www.w3.org/2000/svg', rest = document.createElementNS(NS, 'g'), detail = document.createElementNS(NS, 'g');
   rest.id = 'live-rest'; detail.id = 'live-detail'; rest.appendChild(detail);
-  // Part 17j: the legend's symbols join its words, which a pinch resizes every frame (svg#map then redrew). Chrome lines a
-  // layer's raster up with the screen's pixels only if it holds text, and the legend's "1" was svg#map's only text: a dot
-  // under the legend's band (hidden by it) keeps the map's art as crisp at rest.
   const band = $('b-rest-detail').querySelector('.legend-symbol')?.previousElementSibling?.previousElementSibling, dot = document.createElementNS(NS, 'text');
   Object.entries({ class: 'px-text', x: 300, y: 866, 'font-size': 4, fill: band?.getAttribute('fill') || C.ink, 'aria-hidden': 'true' }).forEach(([k, v]) => dot.setAttribute(k, v)); dot.textContent = '.'; band?.before(dot);
   detail.append(...[...$('b-rest-detail').children].filter(el => el.matches('.map-tier2, .legend-symbol, .map-tier1, .map-subs')));
   $('cam-live').append(rest, $('trail-done'), $('trail-pieces'));
   $('cam-finds').append($('finds'), $('fxg')); $('cam-finds').setAttribute('pointer-events', 'visiblePainted');
 }
-// COMB-R: retain live objects and original hit groups; only their ink moves to the idle raster.
 {
   const NS = 'http://www.w3.org/2000/svg', copies = new Map(), destination = $('cam-anim'); FD.animCopies = [];
   const parent = source => {
@@ -146,7 +149,6 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','clic
   const ink = '.bc-glow,.bc-light,.bc-flame,#f-beacon > g > path,#f-beacon > g > rect:not(.hit),.ls-rock,.hd-glint,#f-bits,.yg-rat,.yg-eagle,.rv-a,.rv-b,.rv-gifts,.jg-head,.jg-file,.jf-name,.rs-trace,.wl-rip,.ash-crown-surface,.ash-effects,#hn-rings,#bc-notes,.hm-lift,.hm-spark,.wf-needle,.wf-runes,.wf-arm,.wf-all,.wf-hub';
   for (const node of document.querySelectorAll(ink)) { if (node.closest('#map-anim')) continue; parent(node.parentElement).appendChild(node); }
 }
-// COMB-S: split the looping ink after its first pose has been placed.
 {
   FD.buildIdleLayers=()=>{
     const NS='http://www.w3.org/2000/svg';FD.idleLayers=[];
@@ -167,7 +169,6 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','clic
       const q={el,cam,node,owner,actor:FD.list[owner]||FD.list.hoards?.items.find(o=>o.id===owner),chain,box:[box.x-pad,box.y-pad,box.x+box.width+pad,box.y+box.height+pad],time:FD.now,dt:0,running:false,visible:true,bits:node.id==='f-bits',loop:picked.has(node),pad,contentKey:node.childElementCount+'/'+node.textContent};
       el.__jmIdle=q;if(q.trail)node.__jmTrail=q;for(const e of[node,...node.querySelectorAll('*')])e.__jmIdle=q;FD.idleLayers.push(q);
     }
-    // S3: one clipped trail SVG avoids a composited surface for every short segment.
     {
       const node=$('trail-pieces'),el=document.createElementNS(NS,'svg'),cam=document.createElementNS(NS,'g');
       el.id='live-piece-0';el.setAttribute('class','map idle-layer live-piece');el.setAttribute('data-idle','trail');el.setAttribute('aria-hidden','true');el.setAttribute('pointer-events','none');el.appendChild(cam);cam.appendChild(node);$('map-live').after(el);
@@ -188,14 +189,13 @@ function mainPlaceChestHit(st) {
 }
 function mainPlaceMarkers(st) {
   mainPlaceChestHit(st);
-  // Part 17i: each marker svg is its own layer (map.css), moved without being rastered again (five markers were rastered
-  // on every frame of a glide); it sits on whole device pixels, so its one raster is never resampled.
+  // Part 17i: markers move on whole device pixels on their own layers.
   const dpr = globalThis.devicePixelRatio || 1, snap = v => Math.round(v * dpr) / dpr;
   mainMarkers.forEach(m => { const p = toScreen(st, m.at), transform = `translate(${snap(p[0] - MAIN_MARK_R)}px,${snap(p[1] - MAIN_MARK_R)}px)`; if (m.transform !== transform) { m.transform = transform; m.place.style.transform = transform; } });
   const opacity = String(smooth(.5, 1, st.handoffT) * Number(MAP_STACK.style.opacity || 1)); if (mainMarkerLayer.style.opacity !== opacity) mainMarkerLayer.style.opacity = opacity;
   const visible=Number(opacity)>0&&MAP_STACK.style.visibility!=='hidden'?'visible':'hidden'; if (mainMarkerLayer.style.visibility!==visible) mainMarkerLayer.style.visibility=visible;
 }
-exploreBuild({ stage: $('stage'), world: FTWORLD, journey: JOURNEY, rm: false });
+yield; exploreBuild({ stage: $('stage'), world: FTWORLD, journey: JOURNEY, rm: false });
 
 // Touch padding can overlap at the overview. Resolve it by the nearest drawing
 // before either target handles the press; keep native drag/pinch ownership.
@@ -232,19 +232,20 @@ document.addEventListener('dragstart', e => e.preventDefault(), true);
 // Escape folds the open card, but not while a find is still letting go of the camera (a quick second Escape after leaving a find).
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !RM && !JOURNEY.moving && !stepsFocusNow() && cardsClose()) e.preventDefault(); });
 
-function resize() {
+function resize() { for (const q of mainResizeSteps()) {} }
+function* mainResizeSteps() {
   const w = window.innerWidth, h = window.innerHeight, phone = w <= CAMERA.phoneMax;
   $('stage').style.height = h + 'px';
   const stepMode = !RM;
   const room = stepMode ? (phone ? STEPS.nav.bar : STEPS.nav.h + STEPS.nav.gap + 6) : 0;
   tripResize(w, h, RM ? 0 : (phone ? 44 : 56) + room);
   MAP_SVGS.forEach(svg => { svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); });
-  tripMeasureLabels(); starsResize(w, h);
+  tripMeasureLabels(); yield; starsResize(w, h); yield;
   footerNovaResize(w, h);
-  depthResize(w, h);
-  if (!RM) cardsResize(stepMode);
+  depthResize(w, h); yield;
+  if (!RM) yield* cardsResizeSteps(stepMode);
   if (FTWORLD) FTWORLD.style.transform = 'none';
-  const rule = footerResize();
+  const rule = footerResize(); yield;
   tlResize(RM ? null : rule);
   if (!RM) { $('trip').style.height = h + 'px'; exploreResize(); }
   stepsResize(); P = stepsProgress(); dirty = true; mainHeroTidy = false;
@@ -263,22 +264,25 @@ const PTR = [.5, .5];
 window.addEventListener('pointermove', e => { PTR[0] = e.clientX / VIEW.w; PTR[1] = e.clientY / VIEW.h; findsPointer(e.clientX, e.clientY); }, { passive: true });
 
 let raf = 0, lastP = -1, lastVisited = '', mainTs = null, mainSkyDraw = -Infinity, mainTuning = '', mainTuneN = 0, mainFocus = '', mainKeys = '', mainMapPending = false, mainHeroTidy = false;
-function frame(ts) {
+// Boot yields; live frames consume the same body without yielding.
+function frame(ts) { mainFrameSteps(ts).next(); }
+function* mainFrameSteps(ts, sliced = false) {
   const time = ts / 1000;
   const dt = mainTs === null ? 0 : Math.max(0, Math.min(STEPS.frameMax, (ts - mainTs) / 1000)); mainTs = ts;
   P = stepsFrame(ts);
   if (JOIN.leave) JOIN.leave(P);
   if (RM) { findsFrame(time, FIXED);mainPlaceChestHit(FIXED);tripVeil(FIXED); const jr = JOIN.frame && JOIN.frame(FIXED, true, P); if (jr) starsFrame(0, FIXED, [.5, .5], { ...jr, still: true }); raf = requestAnimationFrame(frame); return; }
   const st = tripState(P); st.frameDt = dt;
-  // Under the opaque hero the map's frame is skipped (F2), but only once a full frame has put every map layer in its hero
-  // state (shields, cards, footer, mini-map, timeline, explore): after a load or a resize, and after a cut or a glide back
-  // to the top, where the map's last frame would otherwise stay drawn over the hero.
+  // F2: first clear every map layer under the opaque hero, then skip its frames.
+  // Load, resize and returning to the top each require that clearing frame.
   if (JOIN.heroStart && P < mainHeroEnd && mainHeroTidy) {
     const jo=JOIN.frame(st,true,P);
     if(jo!==false)starsFrame(time,st,PTR,jo||{});
     dirty=true;raf=requestAnimationFrame(frame);return;
   }
+  if (sliced) yield;
   const f = stepsFocusNow(); if (f) tripFocus(st, f.view, f.k);
+  if (sliced) yield;
   const explored = exploreApply(st, dt), folded = cardsOverride(st, dt, JOURNEY.moving);
   if (f && f.k > 0) mainCurrent = -1; else if (!JOURNEY.moving && st.settleT >= 1 && !st.exploring) mainCurrent = STOPS.length; else if (!JOURNEY.moving && st.kind === 'hold') mainCurrent = st.i; else if (['hero','handoff','overview'].includes(st.kind)) mainCurrent = JOIN.heroStart && st.P < mainHeroEnd ? -2 : -1;
   st.visiting = JOURNEY.visiting;
@@ -297,28 +301,40 @@ function frame(ts) {
   mainFocus = focusKey;
   const aim = depthLook(dt, PTR);
   // The X's stroke follows the map's raster scale (st.rasterS, set by tripApply), so a move rewrites it only at a rebase.
-  if (moved) { mainMapPending = tripApply(st, f); const xp = toScreen(st, MAP.x); if (st.rushT === 0 && xp[0] >= 0 && xp[0] <= VIEW.w && xp[1] >= 0 && xp[1] <= VIEW.h) { const weight = String(3.6 * Math.min(1, tripXCamera().s / (st.rasterS || st.cam.s))); mainXStrokes.forEach(el => { if (el.getAttribute('stroke-width') !== weight) el.setAttribute('stroke-width', weight); }); } tlFrame(st); footerFrame(st); if (!JOIN.frame && CANVAS.style.opacity !== String(st.dim)) CANVAS.style.opacity = st.dim; lastP = P; mainTuning = tuning; dirty = false; const v = st.visited.join(); if (v !== lastVisited) { lastVisited = v; tripMiniVisited(st); } }
+  if (moved) { mainMapPending = tripApply(st, f); if (sliced) yield; const xp = toScreen(st, MAP.x); if (st.rushT === 0 && xp[0] >= 0 && xp[0] <= VIEW.w && xp[1] >= 0 && xp[1] <= VIEW.h) { const weight = String(3.6 * Math.min(1, tripXCamera().s / (st.rasterS || st.cam.s))); mainXStrokes.forEach(el => { if (el.getAttribute('stroke-width') !== weight) el.setAttribute('stroke-width', weight); }); } tlFrame(st); if (sliced) yield; footerFrame(st); if (sliced) yield; if (!JOIN.frame && CANVAS.style.opacity !== String(st.dim)) CANVAS.style.opacity = st.dim; lastP = P; mainTuning = tuning; dirty = false; const v = st.visited.join(); if (v !== lastVisited) { lastVisited = v; tripMiniVisited(st); } }
   if (moved) mainPlaceMarkers(st);
+  if (sliced) yield;
   const jo = JOIN.frame ? JOIN.frame(st, moved, P) : undefined;
   depthFrame(st, time, dt, PTR, aim, moved);
+  if (sliced) yield;
   footerMotion(time, dt, st, aim.look, moved);
+  if (sliced) yield;
   const starsChanged = starsTick(dt, st);
   const skyIdle = starsSkyVisible(st) && time - mainSkyDraw >= 1 / DEPTH.idleFps;
   if (jo !== false && (moved || starsChanged || st.handoffT < 1 || jo || aim.changed || skyIdle || st.blastT > 0)) {
     starsFrame(time, st, PTR, { ...(jo || {}), look: aim.look }); mainSkyDraw = time;
   }
+  if (sliced) yield;
   if (st.rushT > 0 && st.settleT < 1 && !RM) { const hit = $('nova-hit'), tab = st.blastT > 0 ? -1 : 0; if (hit.tabIndex !== tab) hit.tabIndex = tab; if (hit.getAttribute('aria-disabled') !== 'false') hit.setAttribute('aria-disabled', 'false'); if (hit.getAttribute('aria-label') !== COMB.novaSay) hit.setAttribute('aria-label', COMB.novaSay); }
   const shown=st.handoffT>=COMB.mapFindsIn,cardVisibility=shown?'':'hidden';
   if($('cards').style.visibility!==cardVisibility)$('cards').style.visibility=cardVisibility;
   if(shown){st.smallMoved=moved;cardsFrame(st, aim.look, PTR);findsFrame(time, st);mainPlaceChestHit(st);}
+  if (sliced) yield;
   tripVeil(st);
   mainHeroTidy = !!JOIN.heroStart && P < mainHeroEnd && !mainMapPending;
   raf = requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange', () => { stepsPause(); mainTs = null; if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) raf = requestAnimationFrame(frame); });
 document.fonts?.addEventListener('loadingdone', resize);
-const start = () => { if (RM) mainReduced(true, true); resize(); raf = requestAnimationFrame(frame); };
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+if (mainSliced) {
+  if (document.fonts?.ready) yield document.fonts.ready;
+  yield* mainResizeSteps();
+  const stamp = yield new Promise(resolve => requestAnimationFrame(resolve));
+  yield* mainFrameSteps(stamp ?? performance.now(), true);
+} else {
+  const start = () => { if (RM) mainReduced(true, true); resize(); raf = requestAnimationFrame(frame); };
+  if (document.fonts?.ready) document.fonts.ready.then(start); else start();
+}
 
 function mainReduced(on, initial = false) {
   const version=++mainModeVersion; mainHeroTidy = false;
@@ -343,3 +359,41 @@ function mainReduced(on, initial = false) {
 }
 window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => mainReduced(e.matches));
 window.addEventListener('scroll', () => { if (!RM) return; VIEW.stageTop = $('stage').getBoundingClientRect().top; const list = cardsList(); let near = 0, distance = Infinity; list.forEach((c,i) => { const d = Math.abs(c.el.getBoundingClientRect().top - VIEW.h / 3); if (d < distance) { distance = d; near = i; } }); mainCurrent = JOIN.heroStart && scrollY/VIEW.unit < mainHeroEnd ? -2 : VIEW.stageTop + VIEW.h > VIEW.h / 2 ? -1 : $('ft').getBoundingClientRect().top < VIEW.h / 2 ? STOPS.length : near; tlCurrent(Math.min(mainCurrent, STOPS.length - 1)); }, { passive: true });
+
+}
+// Finish synchronously before early input or the loader deadline can expose the map.
+const mainBoot = { it: mainBuild(), done: false, busy: false, force: false, value: undefined, events: ['resize','keydown','scroll','pointerdown','wheel'], timer: 0 };
+function mainUnhide() {
+  clearTimeout(mainBoot.timer);
+  for (const e of mainBoot.events) window.removeEventListener(e, mainFinish, true);
+  const el = document.querySelector('#stage > .ov'); el.style.visibility = '';
+  if (!el.getAttribute('style')) el.removeAttribute('style');
+}
+function mainFinish() {
+  if (mainBoot.done) return;
+  if (mainBoot.busy) { mainBoot.force = true; return; }
+  mainBoot.busy = true;
+  try { while (!mainBoot.done) mainBoot.done = mainBoot.it.next(mainBoot.value).done; }
+  finally { mainBoot.busy = false; }
+  mainUnhide();
+}
+JOIN.finish = mainFinish;
+const mainSliced = !!document.querySelector('[data-hero]') && !new URLSearchParams(location.search).has('t') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+mainBoot.it.next();
+if (!mainSliced) mainFinish();
+else {
+  document.querySelector('#stage > .ov').style.visibility = 'hidden';
+  for (const e of mainBoot.events) window.addEventListener(e, mainFinish, { capture: true });
+  mainBoot.timer = setTimeout(mainFinish, 15000);
+  const slice = () => {
+    if (mainBoot.done) return;
+    const now = performance.now(); mainBoot.busy = true;
+    let wait;
+    try { do { const q = mainBoot.it.next(mainBoot.value); mainBoot.value = undefined; mainBoot.done = q.done; if (q.value?.then) { wait = q.value; break; } } while (!mainBoot.done && performance.now() - now < 3); }
+    finally { mainBoot.busy = false; }
+    if (mainBoot.force) mainFinish();
+    if (!mainBoot.done) { if (wait) wait.then(value => { mainBoot.value = value; setTimeout(slice, 0); }); else setTimeout(slice, 0); }
+    else mainUnhide();
+  };
+  setTimeout(slice, 0);
+}

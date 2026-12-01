@@ -53,3 +53,6 @@
   .jm-joined .hero .hero-box { position: absolute; left: 52%; top: 68px; width: calc(48% - var(--gr)); height: calc(100% - 144px); min-height: 0; max-height: none; margin: 0; }
   .jm-joined .hero .hero-foot { position: absolute; left: var(--gl); right: var(--gr); bottom: 12px; margin: 0; padding: 0; }
 }
+
+/* Part 17s-b: the first map raster sees the complete hidden frame. */
+#jm[data-building] .map { opacity: 0 !important; }
