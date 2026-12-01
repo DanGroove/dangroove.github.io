@@ -1,0 +1,278 @@
+/* Scene material aliases, derived from data.js tokens. Move these into data.js
+   when the scenes are integrated. No image assets are used for the materials. */
+.sc-scene {
+  --sc-graphite: color-mix(in srgb, var(--ink) 78%, var(--mid));
+  --sc-edge: var(--mid);
+  --sc-sheet: var(--paper);
+  --sc-page-edge: var(--tone-14);
+  --sc-cast: var(--tone-18);
+  --sc-contact: var(--tone-8);
+  --sc-margin: 7.5cqw;
+  --sc-shadow-width: 70cqw;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.sc-scene *, .sc-scene *::before, .sc-scene *::after { box-sizing: border-box; }
+.sc-scene img { display: block; max-width: none; margin: 0; border: 0; }
+
+/* All dimensions refer to the scene container, including the shared inset and
+   floor. 100cqw x 62.5cqw leaves an 85cqw x 47.5cqw working area.
+   Contact shadows have the same falloff; only their footprint changes. */
+.sc-contact {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: calc(var(--sc-margin) - 1.1cqw);
+  width: var(--sc-shadow-width);
+  height: 2.2cqw;
+  transform: translateX(-48%);
+  border-radius: 50%;
+  background: var(--sc-contact);
+  filter: blur(1.5cqw);
+}
+.sc-object {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sc-margin);
+  transform: translateX(-50%);
+}
+.sc-frame {
+  background: linear-gradient(135deg, var(--sc-graphite), var(--ink));
+  box-shadow: inset 0 0 0 1px var(--sc-edge), .7cqw 1cqw 2.4cqw var(--sc-cast);
+}
+.sc-screen { overflow: hidden; background: var(--deep); }
+.sc-screen img { width: 100%; height: 100%; object-fit: cover; }
+.sc-sheet {
+  background: var(--sc-sheet);
+  outline: 1px solid var(--tone-9);
+  box-shadow: .55cqw .8cqw 1.8cqw var(--sc-cast);
+}
+.sc-sheet > img { width: 100%; height: auto; object-fit: contain; }
+
+/* A flat spread and a second, closed copy over its right-hand page.
+   The rotated cover's bounds (not just its unrotated edge) meet the floor. */
+.sc-flyer { width: 85cqw; height: 47.5cqw; }
+.sc-flyer-spread { position: absolute; left: 0; bottom: 0; width: 73.359073cqw; }
+.sc-flyer-spread::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: .25cqw;
+  background: var(--tone-13);
+  opacity: .45;
+}
+.sc-flyer-cover {
+  position: absolute;
+  right: 1.136cqw;
+  bottom: 1.003cqw;
+  width: 39.5cqw;
+  transform: rotate(-3deg);
+  box-shadow: .18cqw .22cqw 0 var(--sc-page-edge), .8cqw 1cqw 2.2cqw var(--tone-17);
+}
+
+/* A 9:19.5 handset; the whole 9:16 artwork sits between black letterboxes. */
+.sc-scene--phone { --sc-shadow-width: 27cqw; }
+.sc-phone {
+  height: 47.5cqw;
+  aspect-ratio: 9 / 19.5;
+  padding: .95cqw;
+  border-radius: 3.6cqw;
+}
+.sc-phone .sc-screen { width: 100%; height: 100%; border-radius: 2.75cqw; background: var(--piece-tone-3); }
+.sc-phone .sc-screen img { object-fit: contain; object-position: center; }
+.sc-phone::before {
+  content: "";
+  position: absolute;
+  right: -.35cqw;
+  top: 11cqw;
+  width: .35cqw;
+  height: 6cqw;
+  border-radius: 0 .3cqw .3cqw 0;
+  background: var(--sc-edge);
+}
+.sc-phone-camera {
+  position: absolute;
+  top: 1.5cqw;
+  left: 50%;
+  width: 2.8cqw;
+  height: .65cqw;
+  transform: translateX(-50%);
+  border-radius: 1cqw;
+  background: var(--deep);
+}
+.sc-phone-home {
+  position: absolute;
+  bottom: 1.65cqw;
+  left: 50%;
+  width: 5.5cqw;
+  height: .4cqw;
+  transform: translateX(-50%);
+  border-radius: 1cqw;
+  background: var(--paper);
+  opacity: .65;
+}
+
+/* Both computer displays have a true 16:10 image area. */
+.sc-laptop { width: 85cqw; height: 47.5cqw; }
+.sc-laptop-display {
+  position: absolute;
+  left: 50%;
+  bottom: 1.9cqw;
+  width: 72cqw;
+  padding: .8cqw;
+  transform: translateX(-50%);
+  border-radius: 1.25cqw 1.25cqw .25cqw .25cqw;
+}
+.sc-laptop .sc-screen { aspect-ratio: 16 / 10; background: var(--tone-1); border-radius: .45cqw; }
+.sc-laptop .sc-screen img { object-fit: contain; }
+.sc-laptop-camera {
+  position: absolute;
+  top: .25cqw;
+  left: calc(50% - .16cqw);
+  width: .32cqw;
+  height: .32cqw;
+  border-radius: 50%;
+  background: var(--mid);
+}
+.sc-laptop-base {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 1.9cqw;
+  border-top: 1px solid var(--mid);
+  border-radius: .2cqw .2cqw 2.2cqw 2.2cqw;
+  background: linear-gradient(var(--sc-graphite), var(--line));
+  box-shadow: .7cqw 1cqw 2.4cqw var(--sc-cast);
+}
+.sc-laptop-base::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 43%;
+  width: 14%;
+  height: .5cqw;
+  border-radius: 0 0 .5cqw .5cqw;
+  background: var(--ink);
+}
+
+.sc-scene--monitor { --sc-shadow-width: 33cqw; }
+.sc-monitor { width: 62.24cqw; height: 47.5cqw; }
+.sc-monitor-display {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  width: 100%;
+  padding: .8cqw;
+  border-radius: 1cqw;
+}
+.sc-monitor .sc-screen { aspect-ratio: 16 / 10; border-radius: .25cqw; }
+.sc-monitor-neck {
+  position: absolute;
+  bottom: 1cqw;
+  left: calc(50% - 3cqw);
+  width: 6cqw;
+  height: 9cqw;
+  background: linear-gradient(100deg, var(--sc-graphite), var(--ink));
+  border-left: 1px solid var(--mid);
+  border-right: 1px solid var(--line);
+}
+.sc-monitor-foot {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 11.5cqw);
+  width: 23cqw;
+  height: 1.2cqw;
+  border-radius: .6cqw .6cqw .3cqw .3cqw;
+}
+
+/* A smaller 16:9 TV on a low centre stand. Its 60.64cqw screen width
+   matches the monitor's; its foot stays on the shared inset floor. */
+.sc-scene--tv { --sc-shadow-width: 28cqw; }
+.sc-tv { width: 62.04cqw; height: 39.51cqw; }
+.sc-tv-display {
+  position: absolute;
+  z-index: 1;
+  bottom: 4cqw;
+  width: 100%;
+  padding: .7cqw;
+  border-radius: .7cqw;
+}
+.sc-tv .sc-screen { aspect-ratio: 16 / 9; border-radius: .12cqw; }
+.sc-tv-display::after {
+  content: "";
+  position: absolute;
+  bottom: .24cqw;
+  left: calc(50% - .7cqw);
+  width: 1.4cqw;
+  height: .16cqw;
+  background: var(--mid);
+}
+.sc-tv-neck {
+  position: absolute;
+  bottom: .8cqw;
+  left: calc(50% - 2cqw);
+  width: 4cqw;
+  height: 4cqw;
+  background: linear-gradient(100deg, var(--sc-graphite), var(--ink));
+  border-left: 1px solid var(--mid);
+}
+.sc-tv-foot {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 10cqw);
+  width: 20cqw;
+  height: 1cqw;
+  border-radius: .4cqw;
+}
+
+/* The page block sits behind the intact cover; only its right and bottom
+   edges show. A narrow binding shadow stays inside the cover's left edge. */
+.sc-scene--report { --sc-shadow-width: 43cqw; }
+.sc-report { width: 38cqw; height: 47.5cqw; }
+.sc-report-book {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25cqw;
+  width: 35.2cqw;
+  transform: translateX(-50%) rotate(-2deg);
+}
+.sc-report-book::before {
+  content: "";
+  position: absolute;
+  inset: .45cqw -.65cqw -.65cqw .45cqw;
+  background: repeating-linear-gradient(0deg, var(--sc-page-edge) 0 .17cqw, var(--sc-sheet) .17cqw .34cqw);
+  border-right: 1px solid var(--sc-page-edge);
+  box-shadow: .7cqw 1cqw 2.4cqw var(--sc-cast);
+}
+.sc-report-book > img { position: relative; }
+.sc-report-book::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: .85cqw;
+  background: linear-gradient(90deg, var(--tone-18), var(--tone-10));
+}
+
+/* 3.5:2 business cards. The square logo artwork stays centred and uncropped. */
+.sc-cards { width: 85cqw; height: 47.5cqw; }
+.sc-card {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 47cqw;
+  aspect-ratio: 3.5 / 2;
+  background: var(--tone-1);
+  border-radius: .2cqw;
+}
+.sc-card img { width: 23cqw; height: 23cqw; object-fit: contain; }
+/* Rear artwork ends at 35cqw; the front card starts at 38cqw, keeping
+   the entire rear logo and name clear while the paper corners overlap. */
+.sc-card-back { left: 0; top: 0; }
+.sc-card-front { right: 0; bottom: 0; box-shadow: .75cqw 1cqw 2cqw var(--tone-18); }

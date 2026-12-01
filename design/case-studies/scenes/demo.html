@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Scenes for the row's pictures (draft)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="scenes.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--land); color: var(--paper); font: 14px/1.5 system-ui, sans-serif; }
+    main { padding: 48px 48px 64px; max-width: 1600px; margin: auto; }
+    header { margin-bottom: 36px; }
+    h1 { margin: 0; font-size: 34px; font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
+    /* Copy of the opened .t-cell pit: flat --deep fill, square corners,
+       no texture. In the page its excavation outline disappears on opening. */
+    .pit { position: relative; background: var(--deep); }
+    .row-window { overflow-x: auto; scrollbar-color: var(--mid) var(--deep); scrollbar-width: thin; }
+    .row-track { display: flex; width: max-content; background: var(--deep); }
+    figure { margin: 0; }
+    .row-card { flex: 0 0 280px; width: 280px; }
+    .row-card .pit { width: 280px; height: 175px; }
+    .row-card figcaption { padding: 14px 16px 18px 0; background: var(--land); }
+    figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; color: var(--note); }
+    figcaption b { color: var(--paper); font-weight: 500; }
+    figcaption span { color: var(--dim); font-size: 12px; }
+    #large-review { margin-top: 64px; }
+    .large-grid { display: grid; grid-template-columns: repeat(2, 560px); gap: 30px 32px; justify-content: center; }
+    .large-card { width: 560px; }
+    .large-card .pit { width: 560px; height: 350px; }
+    .large-card figcaption { padding-top: 12px; }
+    .row-continuation { display: none; }
+    /* The actual row stays horizontal. The 1416px review capture exposes
+       its continuation below so all seven 280px scenes can be inspected. */
+    body.capture-row #large-review { display: none; }
+    body.capture-row .row-window { overflow: hidden; }
+    body.capture-row #row-track { width: 1120px; }
+    body.capture-row #row-track .row-card:nth-child(n+5) { display: none; }
+    body.capture-row .row-continuation { display: block; margin-top: 24px; }
+    body.capture-large #row-review { display: none; }
+    body.capture-large #large-review { margin-top: 0; }
+    @media (max-width: 1230px) {
+      main { padding: 32px 24px; }
+      .large-grid { justify-content: start; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Scenes for the row's pictures (draft)</h1>
+    </header>
+    <section id="row-review" aria-label="Scenes at 280 by 175 pixels">
+      <div class="row-window" tabindex="0" role="region" aria-label="Seven scenes in a horizontally scrolling row">
+        <div class="row-track" id="row-track"></div>
+      </div>
+      <div class="row-continuation">
+        <div class="row-track" id="row-continuation"></div>
+      </div>
+    </section>
+    <section id="large-review" aria-label="Scenes at 560 by 350 pixels">
+      <div class="large-grid" id="large-grid"></div>
+    </section>
+  </main>
+  <script src="../data.js"></script>
+  <script src="scenes.js"></script>
+  <script>
+    "use strict";
+    Object.keys(DATA.tokens).forEach(function (name) {
+      document.documentElement.style.setProperty("--" + name, DATA.tokens[name]);
+    });
+
+    var examples = [
+      { chest: "spadina", kind: "flyer", pics: [
+        { src: "../dist/media/spa-cover-26.webp", alt: "39 Spadina Road flyer cover" },
+        { src: "../dist/media/spa-s1.webp", alt: "Open flyer spread: an aerial view of Spadina and the property's ideal uses" }
+      ] },
+      { chest: "buildings", kind: "phone", pics: [
+        { src: "../dist/media/nbs-t1.webp", alt: "Week 1 of the weekly buildings video series, on a phone" }
+      ] },
+      { chest: "move", kind: "laptop", pics: [
+        { src: "../dist/media/mtm-final.webp", alt: "Five Make the Move careers cards, centred on a laptop screen" }
+      ] },
+      { chest: "lennietv", kind: "tv", pics: [
+        { src: "../dist/media/ltv-title.webp", alt: "Top performers title from the May and June 2026 office screen show" }
+      ] },
+      { chest: "hmc-website", kind: "monitor", pics: [
+        { src: "../dist/media/hmc-home-top.webp", alt: "HMC Connections home page design on a desktop monitor" }
+      ] },
+      { chest: "hmc-report", kind: "report", pics: [
+        { src: "../dist/media/hmc-cover.webp", alt: "HMC Connections annual report cover, with bound pages beneath" }
+      ] },
+      { chest: "oneburlington", kind: "cards", pics: [
+        { src: "../dist/media/obu-mark.webp", alt: "OneBurlington red and blue 1B logo on the front business card" },
+        { src: "../dist/media/obu-r4.webp", alt: "OneBurlington round 4 green and blue logo on the rear business card" }
+      ] }
+    ];
+
+    function exampleCard(example, size) {
+      return '<figure class="' + size + '-card"><div class="pit">' + scene(example.kind, example.pics) +
+        '</div><figcaption><b>' + example.chest + '</b><span>' + example.kind + '</span></figcaption></figure>';
+    }
+    document.getElementById("row-track").innerHTML = examples.map(function (example) { return exampleCard(example, "row"); }).join("");
+    document.getElementById("large-grid").innerHTML = examples.map(function (example) { return exampleCard(example, "large"); }).join("");
+
+    var capture = new URLSearchParams(window.location.search).get("capture");
+    if (capture === "row") {
+      document.body.classList.add("capture-row");
+      document.getElementById("row-continuation").innerHTML = examples.slice(4).map(function (example) { return exampleCard(example, "row"); }).join("");
+    } else if (capture === "large") {
+      document.body.classList.add("capture-large");
+    }
+  </script>
+</body>
+</html>
