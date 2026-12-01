@@ -125,13 +125,15 @@
 
 /* Opacity never changes while a chest moves through the window. */
 .h-item.opaque { transition:none; }
-/* The rail is fixed in the gap, outside the camera. Its hit box keeps clear of pictures. */
-.h-rail { position:absolute; z-index:7; left:var(--gl); right:var(--gr); opacity:0; pointer-events:none; transition:opacity .3s; touch-action:none; cursor:default; user-select:none; -webkit-user-select:none; }
+/* The rail follows the buttons below the camera and paints above the bottom fade. */
+.h-rail { position:absolute; z-index:20; height:28px; left:var(--gl); right:var(--gr); opacity:0; pointer-events:none; transition:opacity .3s; touch-action:none; cursor:default; user-select:none; -webkit-user-select:none; }
 .h-rail.on { opacity:1; pointer-events:auto; }
 .h-rail-track { position:absolute; left:0; right:0; top:calc(50% - 3px); height:6px; border-radius:99px; background:var(--row-rail); pointer-events:none; }
-.h-rail-track i { display:block; height:6px; border-radius:99px; background:var(--row-thumb); transition:background-color .15s; pointer-events:auto; cursor:grab; }
+.h-rail-track i { display:block; height:6px; border-radius:99px; background:var(--row-thumb); transition:background-color .15s; pointer-events:none; cursor:grab; }
 .h-rail:hover .h-rail-track i, .h-rail.drag .h-rail-track i { background:var(--row-thumb-active); }
-.h-index.pulling .h-rail.drag, .h-index.pulling .h-rail.drag * { cursor:grabbing !important; }
+.h-rail.drag, .h-rail.drag * { cursor:grabbing !important; }
 .h-trench.track.dug .h-rail { cursor:default; }
 .h-trench.track.dug .h-rail-track i { cursor:grab; }
 @media (pointer:coarse) { .h-rail::before { content:""; position:absolute; left:0; right:0; top:0; height:max(28px,100%); } }
+
+.h-rail.on .h-rail-track i { pointer-events:auto; }

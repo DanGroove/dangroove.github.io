@@ -116,7 +116,7 @@ function makeDig() {
     addEventListener('pointerup',end);addEventListener('pointercancel',end);
     v.dig.addEventListener('click',e=>{if(performance.now()-dragEnd<350){e.stopPropagation();e.preventDefault();}},true);
     v.dig.addEventListener('dragstart',e=>{if(v.n>1&&v.dug)e.preventDefault();});
-    v.dig.addEventListener('wheel',e=>{
+    const sideWheel=e=>{
       if(e.ctrlKey||v.n<2||!v.dug||cur!==v)return;
       const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY),side=horizontal||e.shiftKey&&e.deltaY;
       if(!side)return;e.preventDefault();
@@ -125,7 +125,9 @@ function makeDig() {
       if(v.gesture||now-wheelStep<420||!fresh)return;
       const j=clamp(v.k+Math.sign(d),0,v.n-1);
       if(j!==v.k){wheelStep=now;setK(j);}
-    },{passive:false});
+    };
+    v.dig.addEventListener('wheel',sideWheel,{passive:false});
+    v.rail.addEventListener('wheel',e=>{sideWheel(e);if(!e.defaultPrevented&&!e.ctrlKey){v.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();}},{passive:false});
     v.edges.forEach((button,i)=>{
       button.addEventListener('pointerdown',e=>e.preventDefault());
       button.addEventListener('click',()=>{if(cur===v&&v.n>1&&v.dug)setK(v.k+(i?1:-1));});
@@ -255,8 +257,7 @@ function makeDig() {
     v.items.forEach(it => { const c = it.chest.getBoundingClientRect(), f = it.fit.getBoundingClientRect(), p = it.fit.firstElementChild; it.fit.style.setProperty('--fx', (mid(c) - f.left - p.offsetLeft - p.offsetWidth / 2).toFixed(1) + 'px'); it.fit.style.setProperty('--fy', (c.top + c.height / 2 - f.top - p.offsetTop - p.offsetHeight / 2).toFixed(1) + 'px'); });
     const cell=v.row.querySelector('.t-cell').getBoundingClientRect(),dig=v.dig.getBoundingClientRect();
     v.dig.style.setProperty('--edge-y',(cell.top+cell.height/2-dig.top).toFixed(2)+'px');
-    const words=v.row.querySelector('.lede').getBoundingClientRect();
-    v.room=room;v.total=end;v.rail.style.top=(cell.bottom-dig.top)+'px';v.rail.style.height=(words.top-cell.bottom)+'px';
+    v.room=room;v.total=end;
     v.thumb.style.width=Math.max(32,room*room/end)+'px';
     place('none');
   }
@@ -413,7 +414,13 @@ function makeDig() {
   function updateEdges(){
     if(!idx)return;const v=idx,st=v.el.scrollTop,show=cur===v&&v.n>1&&v.dug&&st>=v.digY-8&&!atBed(v,st)&&matchMedia('(hover:hover) and (pointer:fine)').matches;
     const rowShow=cur===v&&v.n>1&&v.dug&&st>=v.digY-8&&!atBed(v,st);
-    v.rail.classList.toggle('on',rowShow);
+    let clear=false;
+    if(cur===v){
+      const bottom=Math.max(...v.items.map(it=>$('.pill',it.el).getBoundingClientRect().bottom)),top=bottom+14;
+      v.rail.style.top=(top-root.getBoundingClientRect().top)+'px';
+      clear=top+28<=Math.min(root.getBoundingClientRect().bottom,go.getBoundingClientRect().top-24);
+    }
+    v.rail.classList.toggle('on',rowShow&&clear);
     v.edges.forEach((button,i)=>{const on=show&&(i?v.k<v.n-1:v.k>0);button.classList.toggle('on',on);button.disabled=!on;});
   }
   function update() { if (cur) cur === idx ? hUpdate() : cUpdate(); updateEdges(); }
@@ -480,7 +487,7 @@ function makeDig() {
     init(r) {
       root=r;root.addEventListener('load', e => { if(e.target.matches?.('img[data-im]'))e.target.classList.add('in'); },true);root.style.setProperty('--soil',soil);idx=buildIndex();
       go=html(`<div class="go a-go" data-n="down" data-b="up"><button type="button" class="go-back" aria-label="${esc(UI.back)}">${ARR}</button><button type="button" class="go-next"><span class="go-t">${esc(UI.dig)}</span>${ARR}</button></div>`);
-      root.append(idx.el,html('<div class="a-scrim"></div>'),go);goT=$('.go-t',go);goBack=$('.go-back',go);
+      root.append(idx.el,html('<div class="a-scrim"></div>'),idx.rail,go);goT=$('.go-t',go);goBack=$('.go-back',go);
       goBack.addEventListener('click',()=>{stopTour();cur===idx?hStep(-1):cStep(-1);});
       go.addEventListener('wheel',e=>{if(e.ctrlKey||!cur)return;stopTour();cur.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();},{passive:false});
       $('.go-next',go).addEventListener('click',()=>tour?stopTour():cur===idx?hStep(1):cStep(1));
