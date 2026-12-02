@@ -457,19 +457,28 @@ const DATA = {
               "name": "April 2025",
               "img": "spa-email-2025-04",
               "w": 1360,
-              "h": 5634
+              "h": 5634,
+              "imgp": "spa-email-2025-04-p",
+              "wp": 1080,
+              "hp": 9894
             },
             {
               "name": "July 2025",
               "img": "spa-email-2025-07",
               "w": 1360,
-              "h": 5866
+              "h": 5866,
+              "imgp": "spa-email-2025-07-p",
+              "wp": 1080,
+              "hp": 10194
             },
             {
               "name": "April 2026",
               "img": "spa-email-2026-04",
               "w": 1360,
-              "h": 5994
+              "h": 5994,
+              "imgp": "spa-email-2026-04-p",
+              "wp": 1080,
+              "hp": 10806
             }
           ]
         },

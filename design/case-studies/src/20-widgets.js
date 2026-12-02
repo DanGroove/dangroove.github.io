@@ -412,7 +412,7 @@ function wLong(L) {
   const P = L.pages;
   const root = html(`<div class="w-long"><div class="w-win">
       <div class="w-win-bar"><i></i><i></i><i></i>${P.length === 1 ? `<span class="w-win-name">${esc(P[0].name)}</span>` : `<div class="w-seg" role="tablist" aria-label="${esc(UI.whichPage)}">${P.map((p, i) => `<button type="button" role="tab" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${p.name}</button>`).join('')}</div>`}</div>
-      <div class="w-long-view">${P.map((p, i) => `<img class="w-long-img${i ? '' : ' on'}" ${i ? 'data-' : ''}src="${src(p.img)}" alt="${L.what}${UI.captionSeparator}${p.name}${UI.fullLength}" style="--par:${p.w / p.h}" draggable="false" decoding="async">`).join('')}
+      <div class="w-long-view">${P.map((p, i) => `<img class="w-long-img${i ? '' : ' on'}" ${p.imgp ? '' : `${i ? 'data-' : ''}src="${src(p.img)}"`} alt="${L.what}${UI.captionSeparator}${p.name}${UI.fullLength}" style="--par:${p.w / p.h}" draggable="false" decoding="async">`).join('')}
         <div class="w-long-rail" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${esc(UI.movePage)}"><i></i></div></div></div>
     <div class="w-long-bar"><button type="button" class="pill ghost sm w-long-go"><span>${esc(UI.scrollPage)}</span>${ARR}</button><span class="w-note w-long-pos"></span></div></div>`);
   const view = $('.w-long-view', root), imgs = $$('.w-long-img', root), rail = $('.w-long-rail', root), thumb = rail.firstElementChild, tabs = $$('[role="tab"]', root), goBtn = $('.w-long-go', root), goT = goBtn.firstElementChild, pos = $('.w-long-pos', root);
@@ -425,7 +425,19 @@ function wLong(L) {
     thumb.style.transform = `translate3d(0,${((vh - th) * f).toFixed(1)}px,0)`;
     rail.setAttribute('aria-valuenow', Math.round(f * 100)); pos.textContent = `${P[k].name}${UI.pageSeparator}${Math.round(f * 100)}${UI.percent}`;
   };
-  const measure = () => { const f = max ? y / max : 0; vh = view.clientHeight; const ih = view.clientWidth / (P[k].w / P[k].h); max = Math.max(0, ih - vh); th = Math.max(28, vh * Math.min(1, vh / ih)); thumb.style.height = th + 'px'; rail.hidden = max <= 0; set(f * max); label(); };
+  const measure = () => {
+    const f = max ? y / max : 0, p = P[k], width = parseFloat(getComputedStyle(view).width) || 0;
+    // A responsive page waits for its own measured window, so its unused variant is never fetched.
+    if (p.imgp && width <= 0) return;
+    const narrow = !!p.imgp && width < 480, w = narrow ? p.wp : p.w, h = narrow ? p.hp : p.h;
+    if (p.imgp) {
+      const url = src(narrow ? p.imgp : p.img), im = imgs[k];
+      if (im.getAttribute('src') !== url) { halt(); im.style.setProperty('--par', w / h); im.src = url; }
+    }
+    vh = view.clientHeight; const ih = view.clientWidth / (w / h);
+    max = Math.max(0, ih - vh); th = Math.max(28, vh * Math.min(1, vh / ih));
+    thumb.style.height = th + 'px'; rail.hidden = max <= 0; set(f * max); label();
+  };
   const halt = () => { if (run) { run.stop(); run = null; } hinting = false; label(); };
   // (a move that is over at once, as with reduced motion, has ended before its handle comes back: it must not be kept as running)
   const glide = (to, ms, ease) => { halt(); const from = y; let over = false; const h = tween(ms, t => set(lerp(from, to, t)), () => { over = true; run = null; label(); }, ease); if (!over) run = h; label(); };

@@ -969,3 +969,28 @@ Pending first-dig observations before Keep digging: 1440x780: BUTTON+129 (button
 MP4 requests: row audit 0, quick check 0; both email-version runs also requested 0 MP4s. Page/console/failed/outside requests recorded 0 errors across the final runs. Both pages were packed with --media "$RUN/ref2/media": 265218 / 265043 bytes; 84 pictures and 11 clips total 77548783 media bytes. All client media stays in ignored dist/media/.
 
 Only section 3 checks ran, one browser job at a time. An initial combined input attempt was terminated before its report; the final four size/mode jobs completed. All requested checks completed; no broad regression, other chest-count audit, turn frame study or 21-size case audit ran. All completed test contexts/browsers closed. Raw records and the complete 98-stop row table are indexed by RUN/out/2h-summary.json and RUN/out/2h-row-stops.txt.
+
+### 2h2 - narrow email pictures
+
+Spadina's three email pages now carry imgp/wp/hp. The long widget chooses the current page's narrow picture below 480 px of untransformed layout width, waits for a measurable window before fetching, and switches back to the wide picture at 480 px or above. A variant change keeps the scroll fraction and stops any old roll. Unselected tabs remain lazy. Pages without imgp keep their original source attributes, dimensions and controls; the web listing and HMC data, all other widgets, the final lineup, wording and CSS are unchanged.
+
+Files: data.js; src/20-widgets.js; tools/pack.mjs (recognizes the imgp media key); tools/part2h.mjs (responsive expectations and short per-version runs); tools/email-responsive.mjs (real-input resize check); BUILD.md. No widget fork or media query was added.
+
+| Viewport | Picture width | Email column width | Source render scale | Maximum end alignment error |
+| --- | --- | --- | --- | --- |
+| 1416 px | 629.00 px | 555.00 px | 92.50 percent | 0.468750 px |
+| 412 px | 304.00 px | 287.11 px | 84.44 percent | 0.421875 px |
+
+The phone renders contain a 340 CSS px white email column inside their 360 CSS px picture (1020 of 1080 source pixels, measured from all three files). The wide picture contains 600 CSS px inside 680. Column measurements above exclude these raster margins.
+
+Checks ran sequentially: node --check on 65 source scripts and 2 packed blocks, and check.mjs, all with 0 errors. Part2h recorded 32 records, 6 complete version rolls to the end and back, 6 Next walks and 2 process replays, with 0 failures/errors. Click/tap and tab arrow keys used the matching assets and dimensions at both sizes. Phone rolls were separate short jobs; every version was checked.
+
+| Email variant requests | Wide | Narrow |
+| --- | --- | --- |
+| 1416 px runs | 4 | 0 |
+| 412 px touch runs | 0 | 10 |
+| Resize round trip | 1 | 1 |
+
+Only selected tabs fetched their pictures; desktop-only runs fetched 0 narrow files and phone-only runs 0 wide files. The one 1416 -> 412 -> 1416 resize switched wide -> narrow -> wide, kept its note at 37 percent, and changed the measured scroll fraction by at most 0.000128285 (0.012828 percentage points), with 0 failures/errors.
+
+Both pages repacked with --media "$RUN/ref2/media": 266299 / 266124 bytes; 87 pictures, 11 clips and 8 retained unused files, 80290593 referenced media bytes. The requested touch picture is RUN/out/shots-2h/spadina-email-narrow-412.png; the measurements and raw-input index are RUN/out/2h2-summary.json. All section 4 checks completed; no row matrix, broad regressions or turn-frame study ran. All browsers closed.

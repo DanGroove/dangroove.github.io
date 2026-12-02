@@ -3,15 +3,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {chromium,open,next,wait,label,DATA,UI,OUT,URL,query} from './drive.mjs';
 const folder=path.join(OUT,'shots-2h');fs.mkdirSync(folder,{recursive:true});
-const mode=process.env.MODE||'full',size=Number(process.env.SIZE)||0;
+const mode=process.env.MODE||'full',size=Number(process.env.SIZE)||0,tag=process.env.PHASE||'2h',pageOnly=process.env.PAGE===undefined?null:Number(process.env.PAGE);
+const suffix=`${size}-${mode}${pageOnly===null?'':'-page'+pageOnly}`;
 const browser=await chromium.launch(),records=[],failures=[],errors=[],requests=[];
-const record=v=>{records.push(v);fs.writeFileSync(path.join(OUT,`2h-input-${size}-${mode}-partial.json`),JSON.stringify({records,failures,errors},null,2)+'\n');};
+const record=v=>{records.push(v);fs.writeFileSync(path.join(OUT,`${tag}-input-${suffix}-partial.json`),JSON.stringify({records,failures,errors},null,2)+'\n');};
 const check=(ok,message)=>{if(!ok)failures.push(message);};
 const sc='.a-case:not([hidden])',email=sc+' [data-stage="email"] .w-long';
 const order=['flyer','gallery','listing','email','anim'];
 const read=p=>p.locator(email).evaluate(root=>{
  const R=e=>e.getBoundingClientRect().toJSON(),v=root.querySelector('.w-long-view'),im=root.querySelector('.w-long-img.on'),t=root.querySelector('[role="tab"][aria-selected="true"]'),rail=root.querySelector('.w-long-rail');
- return {name:t.textContent,src:im.getAttribute('src'),naturalWidth:im.naturalWidth,naturalHeight:im.naturalHeight,view:R(v),image:R(im),emailColumnWidth:R(im).width*600/680,y:-new DOMMatrixReadOnly(getComputedStyle(im).transform).m42,max:im.getBoundingClientRect().height-v.clientHeight,position:root.querySelector('.w-long-pos').textContent,button:root.querySelector('.w-long-go').textContent.trim(),state:root.querySelector('.w-long-go').dataset.s,percent:rail.getAttribute('aria-valuenow'),tabs:[...root.querySelectorAll('[role="tab"]')].map(e=>({name:e.textContent,box:R(e),scroll:e.scrollWidth,client:e.clientWidth})),bar:R(root.querySelector('.w-win-bar')),piece:R(root),pit:R(root.closest('.niche')),words:R(root.closest('.a-row').querySelector('.a-txt')),stepper:R(document.querySelector('.go'))};
+ return {name:t.textContent,src:im.getAttribute('src'),naturalWidth:im.naturalWidth,naturalHeight:im.naturalHeight,view:R(v),image:R(im),emailColumnWidth:R(im).width*(im.getAttribute('src')?.endsWith('-p.webp')?340/360:600/680),y:-new DOMMatrixReadOnly(getComputedStyle(im).transform).m42,max:im.getBoundingClientRect().height-v.clientHeight,position:root.querySelector('.w-long-pos').textContent,button:root.querySelector('.w-long-go').textContent.trim(),state:root.querySelector('.w-long-go').dataset.s,percent:rail.getAttribute('aria-valuenow'),tabs:[...root.querySelectorAll('[role="tab"]')].map(e=>({name:e.textContent,box:R(e),scroll:e.scrollWidth,client:e.clientWidth})),bar:R(root.querySelector('.w-win-bar')),piece:R(root),pit:R(root.closest('.niche')),words:R(root.closest('.a-row').querySelector('.a-txt')),stepper:R(document.querySelector('.go'))};
 });
 try{
  for(const [w,h]of[[1416,900],[412,730]].filter(([w])=>!size||w===size)){
@@ -35,13 +36,18 @@ try{
      check(initial.tabs.length===3&&initial.tabs.every(t=>t.box.left>=initial.bar.left&&t.box.right<=initial.bar.right+.5&&t.scroll<=t.client+1),w+' three tabs fit');
      check(Math.min(initial.words.top,initial.pit.top)>=0&&Math.max(initial.words.bottom,initial.pit.bottom)<=initial.stepper.top-1,w+' whole email layer above stepper');
      check(w<720?Math.abs(initial.view.width-initial.piece.width)<=.1:initial.view.width>=560&&initial.view.width<=680,w+' email window width');
-     record({test:'email arrival',w,h,initial,laterRequests:later});if(mode!=='walk')await p.screenshot({path:path.join(folder,`spadina-email-first-${w}.png`)});
+     record({test:'email arrival',w,h,initial,laterRequests:later});
+     if(tag==='2h2'&&w<720&&mode==='walk'){await press(email+' [role="tab"]:first-child');await wait(p,150);await p.screenshot({path:path.join(folder,'spadina-email-narrow-412.png')});}
+     if(mode!=='walk')await p.screenshot({path:path.join(folder,`spadina-email-first-${w}.png`)});
      if(mode!=='walk')for(let j=0;j<3;j++){
+      if(pageOnly!==null&&pageOnly!==j)continue;
+      const pending=DATA.CASES.find(c=>c.id==='spadina').layers.find(l=>l.id==='email').pages[j],narrow=initial.view.width<480&&!!pending.imgp,key=narrow?pending.imgp:pending.img;
+      if(j)check(!c.requests.some(url=>url.endsWith('/'+key+'.webp')),w+' '+pending.name+' stays lazy before its tab');
       if(j===1)await press(email+' [role="tab"]:nth-child(2)');
       if(j===2){await press(email+' [role="tab"]:nth-child(2)');await p.keyboard.press('ArrowRight');}
       const page=DATA.CASES.find(c=>c.id==='spadina').layers.find(l=>l.id==='email').pages[j];
-      await p.waitForFunction(({s,key})=>{const im=document.querySelector(s+' .w-long-img.on');return im?.getAttribute('src')?.endsWith(key+'.webp')&&im.naturalWidth>0;},{s:email,key:page.img});
-      await wait(p,350);const before=await read(p);check(before.name===page.name&&before.naturalWidth===page.w&&before.naturalHeight===page.h,w+' tab '+page.name+' own artwork');
+      await p.waitForFunction(({s,key})=>{const im=document.querySelector(s+' .w-long-img.on');return im?.getAttribute('src')?.endsWith(key+'.webp')&&im.naturalWidth>0;},{s:email,key});
+      await wait(p,350);const before=await read(p);check(before.name===page.name&&before.naturalWidth===(narrow?page.wp:page.w)&&before.naturalHeight===(narrow?page.hp:page.h),w+' tab '+page.name+' own artwork');
       check(before.position===page.name+UI.pageSeparator+'0'+UI.percent||j===0,w+' tab '+page.name+' note starts at top');
       await press(email+' .w-long-go');await wait(p,500);const moving=await read(p);check(moving.y>before.y+1&&moving.state==='run',w+' button rolls '+page.name);
       await p.waitForFunction(s=>document.querySelector(s+' .w-long-go')?.dataset.s==='end',email,{timeout:60000});
@@ -54,6 +60,7 @@ try{
      if(mode!=='walk'){await press(email+' [role="tab"]:nth-child(3)');await p.keyboard.press('ArrowLeft');await wait(p,350);check((await read(p)).name==='July 2025',w+' tabs left to July');await p.keyboard.press('ArrowLeft');await wait(p,350);check((await read(p)).name==='April 2025',w+' tabs left to April');}
     }
    }
+   const emailRequests=c.requests.filter(url=>/spa-email-\d{4}-\d{2}(?:-p)?\.webp$/.test(url)),wrong=emailRequests.filter(url=>w<720?!url.endsWith('-p.webp'):url.endsWith('-p.webp'));check(!wrong.length,w+' only the matching email variants fetched');record({test:'email requests',w,requests:emailRequests,wrong});
    check(stops.every((s,i)=>!i||s.scroll>stops[i-1].scroll+8),w+' distinct Next stops');record({test:'Next stops',w,stops});
    if(mode==='versions')continue;
    // Similar work is the last stop; return to the top, then reach bedrock for the process replay.
@@ -64,4 +71,4 @@ try{
   }finally{errors.push(...c.errors);requests.push(...c.requests);await c.ctx.close();}
  }
 }catch(e){errors.push(e.stack);}finally{await browser.close();}
-const result={records,failures,errors,requests,browserClosed:true};fs.writeFileSync(path.join(OUT,`2h-input-${size}-${mode}.json`),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({records:records.length,failures,errors}));if(failures.length||errors.length)process.exitCode=1;
+const result={records,failures,errors,requests,browserClosed:true};fs.writeFileSync(path.join(OUT,`${tag}-input-${suffix}.json`),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({records:records.length,failures,errors}));if(failures.length||errors.length)process.exitCode=1;
