@@ -230,6 +230,7 @@ const DATA = {
     "timeSlash": " / ",
     "watchSteps": "Watch it come together, step by step",
     "similar": "Similar work",
+    "similarEmails": "Their HubSpot emails",
     "flyerFor": "The flyer for "
   },
   "CASES": [
@@ -564,7 +565,41 @@ const DATA = {
             "ar": 0.7733419188667096,
             "name": "1270 Central Parkway W, Mississauga"
           }
-        ]
+        ],
+        "emails": {
+          "title": "Their HubSpot emails.",
+          "text": "Here are the emails I built in HubSpot for three of these listings.",
+          "what": "HubSpot email",
+          "pages": [
+            {
+              "name": "324 Dundas",
+              "img": "sim-email-324-dundas",
+              "w": 1360,
+              "h": 7048,
+              "imgp": "sim-email-324-dundas-p",
+              "wp": 1080,
+              "hp": 15846
+            },
+            {
+              "name": "141 Adelaide",
+              "img": "sim-email-141-adelaide",
+              "w": 1360,
+              "h": 7058,
+              "imgp": "sim-email-141-adelaide-p",
+              "wp": 1080,
+              "hp": 10845
+            },
+            {
+              "name": "1270 Central",
+              "img": "sim-email-1270-central",
+              "w": 1360,
+              "h": 7972,
+              "imgp": "sim-email-1270-central-p",
+              "wp": 1008,
+              "hp": 16346
+            }
+          ]
+        }
       }
     },
     {

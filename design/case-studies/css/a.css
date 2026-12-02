@@ -173,3 +173,16 @@
 .a-similar h2 { font-size: clamp(30px, 3.5vw, 52px); margin-bottom: 16px; }
 .a-similar > .lede { max-width: 38em; margin-bottom: 36px; }
 @media (max-width: 719px) { .a-similar { padding-bottom: 120px; } }
+
+/* Related emails have their own stop beneath the printed covers. */
+.a-similar-emails { margin-top: 72px; }
+.a-similar-emails h3 { font-size: clamp(26px, 3vw, 40px); line-height: 1.1; margin-bottom: 16px; }
+.a-similar-emails > .lede { max-width: 38em; margin-bottom: 28px; }
+.a-similar-email-box { width: min(100%, 640px); height: min(600px, calc(var(--vh) - 280px)); min-height: 240px; }
+.a-similar-emails .w-long { width: round(down, 100cqw, 1px); }
+@media (max-width: 719px) {
+  .a-similar-emails .w-win-bar > i { display: none; }
+  .a-similar-emails .w-win-bar { justify-content: center; padding-inline: 8px; }
+  .a-similar-emails .w-seg { margin-left: 0; }
+  .a-similar-emails .w-seg button { padding-inline: 8px; }
+}

@@ -994,3 +994,35 @@ Checks ran sequentially: node --check on 65 source scripts and 2 packed blocks, 
 Only selected tabs fetched their pictures; desktop-only runs fetched 0 narrow files and phone-only runs 0 wide files. The one 1416 -> 412 -> 1416 resize switched wide -> narrow -> wide, kept its note at 37 percent, and changed the measured scroll fraction by at most 0.000128285 (0.012828 percentage points), with 0 failures/errors.
 
 Both pages repacked with --media "$RUN/ref2/media": 266299 / 266124 bytes; 87 pictures, 11 clips and 8 retained unused files, 80290593 referenced media bytes. The requested touch picture is RUN/out/shots-2h/spadina-email-narrow-412.png; the measurements and raw-input index are RUN/out/2h2-summary.json. All section 4 checks completed; no row matrix, broad regressions or turn-frame study ran. All browsers closed.
+
+## Part 2i - Similar work emails
+
+Spadina's similar.emails data now holds the supplied heading, line and three wide/narrow email pairs, in covers order. One existing long-page widget sits below the eight covers, with a new UI.similarEmails label and Next stop; the following Next returns to the surface. The new section is outside the layer list, so the contents and replay remain unchanged. All 14 previous case-stop positions across the two review sizes are unchanged; the covers retain their earlier maximum-scroll clamp.
+
+Files changed: data.js; src/30-dig.js; css/a.css; tools/part2i.mjs; BUILD.md. The long-page widget, its shared CSS, the packer and row CSS are byte-identical. Existing data matches the previous build after removing the new similar.emails and UI label. The covers' closer look was opened and closed with real input at both sizes.
+
+The email box is at most 640 px wide; its height is min(600 px, window height - 280 px), with a 240 px minimum. Mobile tabs use 8 px side padding and omit only this window's three dots below 720 px. Width is rounded to whole CSS pixels for the existing widget's client-width measurement.
+
+| Viewport | Page area | Widget height | Widget bottom / fade top | First-email end alignment error |
+| --- | --- | --- | --- | --- |
+| 1416 px | 640.00 x 514.00 px | 600.00 px | 750.359 / 768.000 px | 0.296875 px |
+| 412 px | 328.00 x 364.00 px | 450.00 px | 609.641 / 626.000 px | 0.546875 px |
+
+Each tab loaded its own natural dimensions. Unselected tabs remained unfetched during the entire first-email roll and until their selection. Desktop click and tab arrow keys, and phone taps, selected all three. Both first emails rolled to 100 percent and back to 0 by the button.
+
+| Email variant requests | Wide | Narrow | Wrong-size requests |
+| --- | --- | --- | --- |
+| 1416 px | 3 | 0 | 0 |
+| 412 px | 0 | 3 | 0 |
+
+| Check, run sequentially | Numbers |
+| --- | --- |
+| node --check | 66 source scripts and 2 packed blocks; 0 errors |
+| check.mjs | 0 errors; 93 referenced pictures, 11 clips, 8 retained unused files; 0 media files in source |
+| part2i.mjs | 10 records; 2 Next walks, 6 email tabs, 2 full rolls, 2 covers closer checks; 0 failures/errors |
+| Seven-chest row audit | 11 sizes, 98 stops; 0 non-pending flags/errors; star/dug-line errors at most 0.04/0.04 px |
+| quick-2c.mjs | 12 observations, 869 sampled frames; 0 flags/errors |
+
+The row retains 5 flagged first-dig observations before Keep digging, with 0 flags at later stops; its stop counts and scroll positions match the 2h audit. Row, quick and new-email input runs requested 0/0/0 MP4s. All recorded page/console/request errors are 0.
+
+Both pages repacked with --media "$RUN/ref2/media": 269657 / 269482 bytes; referenced media totals 85753071 bytes. Review PNGs are RUN/out/shots-2i/similar-emails-1416.png and similar-emails-412.png. Measurements, request lists, scope checks and the complete row table are indexed by RUN/out/2i-summary.json and RUN/out/2i-row-stops.txt. Only section 3 checks ran; no other chest counts, broad regressions, turn-frame studies or 21-size case audit ran. All requested checks completed and all browsers closed.
