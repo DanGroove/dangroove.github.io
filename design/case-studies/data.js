@@ -244,14 +244,14 @@ const DATA = {
         1,
         1
       ],
-      "line": "I gave this listing a 12-page flyer, a web listing, gallery images and a 28-second animation.",
+      "line": "I gave this listing a 12-page flyer, gallery images, a web listing, a HubSpot email and a 28-second animation.",
       "cover": "spa-page-1",
       "coverAr": 0.7726136931534233,
-      "role": "Flyer layout and graphics, gallery images, web listing in Drupal, listing animation",
-      "tools": "InDesign, Photoshop, Drupal, After Effects",
-      "formats": "12-page flyer, 13 gallery images, web listing, 28-second square animation",
+      "role": "Flyer layout and graphics, gallery images, web listing in Drupal, HubSpot email, listing animation",
+      "tools": "InDesign, Photoshop, Drupal, HubSpot, After Effects",
+      "formats": "12-page flyer, 13 gallery images, web listing, HubSpot email in three versions, 28-second square animation",
       "final": {
-        "text": "One listing from start to finish: on paper, on the web and in motion.",
+        "text": "One listing from start to finish: on paper, on the web, in the inbox and in motion.",
         "items": [
           {
             "k": "page",
@@ -267,6 +267,12 @@ const DATA = {
             "ar": 1.6,
             "h": 1,
             "alt": "The web listing on Lennard\u2019s website, top of the page"
+          },
+          {
+            "k": "phone",
+            "img": "spa-email-phone",
+            "h": 1,
+            "alt": "The HubSpot email on a phone, top of the email"
           },
           {
             "k": "page",
@@ -430,6 +436,40 @@ const DATA = {
               "img": "spa-listing",
               "w": 1440,
               "h": 2152
+            }
+          ]
+        },
+        {
+          "id": "email",
+          "name": "The HubSpot email",
+          "app": "hs",
+          "tool": "HubSpot",
+          "when": "April 2025 to April 2026",
+          "title": "The HubSpot email.",
+          "part": "I built it in HubSpot and prepared its images",
+          "text": "I built the listing\u2019s email in HubSpot and kept it up to date as the listing changed: first as school space, then as office space, then with the price reduction. Here are all three versions.",
+          "kind": "long",
+          "what": "HubSpot email",
+          "nar": 1.15,
+          "narp": 0.8,
+          "pages": [
+            {
+              "name": "April 2025",
+              "img": "spa-email-2025-04",
+              "w": 1360,
+              "h": 5634
+            },
+            {
+              "name": "July 2025",
+              "img": "spa-email-2025-07",
+              "w": 1360,
+              "h": 5866
+            },
+            {
+              "name": "April 2026",
+              "img": "spa-email-2026-04",
+              "w": 1360,
+              "h": 5994
             }
           ]
         },

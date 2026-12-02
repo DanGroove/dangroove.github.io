@@ -940,3 +940,32 @@ Packed files: case-studies.html 262392 bytes; preview-body.html 262217 bytes (re
 All section 6 checks ran. No broader case matrix, other chest counts, broad regression suite or DPR 2 first-turn work ran. The phone Similar work section extends below one window and scrolls; its last step starts at the heading. No Git, installs, network fetches, deletes, symlinks or other agents were used. All browser contexts and processes from these checks closed.
 
 Gallery/date follow-up: the flyer is dated "April 2025 to June 2026" and the gallery "April 2025 to May 2026". The gallery uses 5 desktop / 3 compact columns with an opt-in widget measurement hook that derives the pit ratio from the grid, gaps and caption; the existing one-screen height limit remains. Tiles measure 204.77x102.38 px at 1416x900 and 94.64x47.31 px at 412x730; all 11 row-audit sizes fill a limiting edge within 0.078125 px, with centred final rows and the layer above the stepper. Checks ran sequentially: 63 JS files plus 4 inline blocks and both packed checks have 0 errors; part2g has 21 records and 0 failures/errors; the row has 97 stops with 0 non-pending flags/errors; quick-2c has 12 observations, 872 frames and 0 flags/errors. The replay observer now records stable arrivals rather than a layer passed during the initial glide. Both requested gallery PNGs were replaced, both pages repacked (263150 / 262975 bytes), and results are in RUN/out/2g-gallery-summary.json. All browsers closed.
+
+## Part 2h - the HubSpot email
+
+Spadina now includes the three HubSpot emails between the web listing and animation, with the supplied words, dates, Hs tile and My part line. The contents, Next stops and process replay follow flyer, gallery, listing, email and animation. The final lineup adds spa-email-phone between the listing and animation, at h: 1 (the same height as the flyer). Similar work, existing layers, other cases and the booklet turn JS/CSS are unchanged.
+
+Files changed: data.js; css/widgets.css; tools/part2h.mjs; tools/matrix.mjs (optional SIZES filter for short sequential audit batches); BUILD.md. Both ignored packed pages and their relative media inventory were updated. The existing long widget supplies tabs, lazy pictures, scrolling and replay without a widget fork. Email-only CSS rounds its window width down to whole CSS pixels, keeping its artwork aligned with the widget's client-width measurement; below 720 px, date-tab padding is 8 px. Layer sizing remains nar: 1.15, narp: 0.8.
+
+| Window | Page area width | Email column width | Tabs | Maximum bottom alignment error |
+| --- | --- | --- | --- | --- |
+| 1416x900 | 629.00 px | 555.00 px | 3, no wrap/clip | 0.468750 px |
+| 412x730 | 304.00 px | 268.24 px | 3, no wrap/clip | 0.359375 px |
+
+Each version loaded its own 1360 px picture, rolled to its full end (100 percent) and returned to the top (0 percent), by the button. Click/tap and tab arrow keys selected the versions; later pictures had 0 requests before selection. The Next walks visited all seven stops from flyer through Similar work; both replays visited all five layers in order, rolled the email and returned to scroll 0. Six PNGs show the first screen, email end and final lineup at both sizes in RUN/out/shots-2h/.
+
+| Check, run sequentially | Numbers |
+| --- | --- |
+| node --check | 64 source scripts and 2 packed blocks; 0 errors |
+| check.mjs | 0 errors; 84 pictures, 11 clips, 8 retained unused files; 0 media files in source |
+| part2h.mjs, per size and mode | 20 records, 6 version rolls, 4 Next walks and 2 replays; 0 failures, 0 errors |
+| Seven-chest row audit | 11 sizes, 98 stops; 0 non-pending flags, 0 errors; star/dug-line errors at most 0.04/0.04 px |
+| quick-2c.mjs | 12 observations, 875 sampled frames; 0 flags, 0 errors; maximum thumb/camera error 0.000069 px |
+
+The longer supplied row line adds a Keep digging stop at 1024x768 (9 stops before, 10 now); row fitting code is unchanged.
+
+Pending first-dig observations before Keep digging: 1440x780: BUTTON+129 (button 777.48, fade 648.00); 1366x650: BUTTON+119 (button 636.97, fade 518.00); 1280x720: BUTTON+124 (button 712.47, fade 588.00); 1024x768: BUTTON+64 (button 700.06, fade 636.00); 375x600: BUTTON+100 (button 595.75, fade 496.00). Later stops have 0 flags.
+
+MP4 requests: row audit 0, quick check 0; both email-version runs also requested 0 MP4s. Page/console/failed/outside requests recorded 0 errors across the final runs. Both pages were packed with --media "$RUN/ref2/media": 265218 / 265043 bytes; 84 pictures and 11 clips total 77548783 media bytes. All client media stays in ignored dist/media/.
+
+Only section 3 checks ran, one browser job at a time. An initial combined input attempt was terminated before its report; the final four size/mode jobs completed. All requested checks completed; no broad regression, other chest-count audit, turn frame study or 21-size case audit ran. All completed test contexts/browsers closed. Raw records and the complete 98-stop row table are indexed by RUN/out/2h-summary.json and RUN/out/2h-row-stops.txt.

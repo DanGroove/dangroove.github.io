@@ -2,7 +2,7 @@ import {chromium,open,next,label,shot,rowState,settleRow,write,UI} from './drive
 const sizes=[[1920,950],[1440,900],[1440,780],[1366,650],[1280,720],[1024,768],[1000,850],[768,1024],[412,730],[390,844],[375,600]];
 const browser=await chromium.launch(),results=[];
 try{
- const jobs=(process.env.COUNTS?process.env.COUNTS.split(',').map(Number):[3,4,5,6,7,8]).flatMap(n=>sizes.map(([w,h])=>({n,w,h})));
+ const jobs=(process.env.COUNTS?process.env.COUNTS.split(',').map(Number):[3,4,5,6,7,8]).flatMap(n=>sizes.filter(([w,h])=>!process.env.SIZES||process.env.SIZES.split(',').includes(w+'x'+h)).map(([w,h])=>({n,w,h})));
  let i=0;
  async function worker(){while(i<jobs.length){const {n,w,h}=jobs[i++],{ctx,p,errors,requests}=await open(browser,w,h,n),stops=[];
  try{for(let k=0;k<14;k++){
