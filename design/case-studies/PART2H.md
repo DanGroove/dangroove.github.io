@@ -67,3 +67,23 @@ Use these exactly (curly apostrophes as `’` escapes, as data.js stores them):
 
 Add a short part 2h section to `BUILD.md`, repack both pages as before (`--media "$RUN/ref2/media"`), leave git to
 me, and end with a five-line message: the files changed, each check and its numbers, anything you could not do.
+
+## 4. Follow-up 2h2: the phone version of each email in small windows
+
+My review of 2h at 412x730: the email window's page area is 304 px wide, so the 600 px desktop email shows at 45 %
+and its 16 px text at about 7 px. Emails reflow on phones, so small windows should show the email the way a phone
+shows it. New pictures in `RUN/ref2/media/`, each the email at 360 CSS px wide, full length, at 3x:
+`spa-email-2025-04-p` (1080x9894), `spa-email-2025-07-p` (1080x10194), `spa-email-2026-04-p` (1080x10806).
+
+- A long page may carry a narrow picture: `{ name, img, w, h, imgp, wp, hp }`. The window shows `imgp` whenever its
+  page area is narrower than 480 px, and `img` otherwise, deciding from its own measured width (not a media query) and
+  switching if a resize crosses 480 (the page keeps its scroll fraction).
+- Only the picture in use is fetched: on a phone the wide versions are never asked for, on a desktop the narrow ones
+  never are, and the other tabs stay lazy as now. Alt text, tabs, the note and the button behave as now.
+- Spadina's three email pages gain `imgp: "spa-email-2025-04-p", wp: 1080, hp: 9894`, and so on. The web listing and
+  the HMC page designs carry no narrow pictures and do not change.
+
+Checks: `node --check` and `check.mjs`; `tools/part2h.mjs` at 1416x900 and 412x730 with touch (at 412 the narrow
+pictures, each tab, rolled to the end and back, the email column's width; at 1416 as in 2h); one resize from 1416 to
+412 and back with the email in view (the picture swaps both ways and the note stays within 0 to 100 %); the requests
+for wide and narrow pictures at each size. One picture of the email at 412x730 in `RUN/out/shots-2h/`.
