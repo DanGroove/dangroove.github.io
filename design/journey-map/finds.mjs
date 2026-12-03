@@ -1,5 +1,6 @@
 // Eleven finds share the camera/life/overlay kit.
 import { FIND_COPY, FIND_PLAY, COMB } from './data.mjs';
+import { toScreen } from './trip.mjs';
 import { JOURNEY } from './steps.mjs';
 import { depthBeam } from './depth.mjs';
 import { FD, FIND_BY, findKitBuild, findKitFrame, findCapture, findPlace, findLife, closePop, closeSheet, findKitStyle, findHint, findSvg, attr, findScreen, findIdleFrame } from './findkit.mjs';
@@ -109,4 +110,14 @@ export function findsFrame(time, st) {
   if(!FD.idleLayers)FD.buildIdleLayers?.();
   FD.list.wayfinder?.compassFrame?.();
   findIdleFrame(st,false);
+}
+
+// B3: share drawn hits.
+export function findsHits(st) {
+  return [...Object.values(FD.list),...FD.list.hoards.items].filter(o=>o.id!=='hoards').map(o=>{
+    const boxes=st?[]:[...o.el.querySelectorAll('.hit:not(.touch-hit)')].map(e=>e.getBoundingClientRect()).filter(b=>b.width&&b.height);
+    let b=boxes.length?[Math.min(...boxes.map(b=>b.left)),Math.min(...boxes.map(b=>b.top)),Math.max(...boxes.map(b=>b.right)),Math.max(...boxes.map(b=>b.bottom))]:null;
+    const p=o.id==='ash'?[306,320]:findPlace(o.id);
+    return{el:o.el,id:o.id,b,p:st?toScreen(st,p):findScreen(p)};
+  }).filter(o=>st||o.b);
 }

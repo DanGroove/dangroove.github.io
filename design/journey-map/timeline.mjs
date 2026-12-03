@@ -2,7 +2,7 @@
 import { STOPS, PALETTES, COPY, FIND_PLAY } from './data.mjs';
 import { yearOf, DATE_NOW, progressForStop, progressForDate, holdStart, VIEW, smooth, lerp, easeIO } from './trip.mjs';
 
-const TL = { el: null, track: null, head: null, rows: null, fades: [], blocks: [], tip: null, count: null, trackW: 1, viewW: 1, sx: 1, dx: 0, dy: 0, ox: 0, oy: 0, val: '', drag: null, off: 0, rm: false };
+export const TL = { el: null, track: null, head: null, rows: null, fades: [], blocks: [], tip: null, count: null, trackW: 1, viewW: 1, sx: 1, dx: 0, dy: 0, ox: 0, oy: 0, val: '', drag: null, off: 0, rm: false };
 const tlWrites = new WeakMap();
 function tlStyle(el, key, value) {
   const text = String(value), cache = tlWrites.get(el) || {}, old = cache[key];
@@ -47,7 +47,8 @@ export function tlBuild(el, hooks, rm) {
   el.addEventListener('pointerdown', e => {
     e.preventDefault();
     el.focus({ preventScroll: true });
-    TL.drag = { x: e.clientX, moved: false, P: TL.lastP || 0, blk: e.target.closest('.tl-blk') };
+    // B1: lock a fitted drag to absolute dates.
+    TL.drag = { fitted: TL.trackW === TL.viewW, x: e.clientX, moved: false, P: TL.lastP || 0, blk: e.target.closest('.tl-blk') };
     el.setPointerCapture(e.pointerId);
   });
   el.addEventListener('pointermove', e => {
@@ -55,7 +56,7 @@ export function tlBuild(el, hooks, rm) {
     if (!d.moved && Math.abs(e.clientX - d.x) < 4) return; d.moved = true;
     if (!d.started) { d.started = true; TL.dateStart = TL.lastDate; }
     const r = TL.viewRect; let date;
-    if (VIEW.phone) date = TL.dateStart - (e.clientX - d.x) / TL.trackW * (DATE_NOW - Y0);
+    if (VIEW.phone && !d.fitted) date = TL.dateStart - (e.clientX - d.x) / TL.trackW * (DATE_NOW - Y0);
     else date = Y0 + (e.clientX - r.left) / TL.trackW * (DATE_NOW - Y0);
     TL.hooks.scrub(progressForDate(Math.max(Y0, Math.min(DATE_NOW, date))));
   });
@@ -94,7 +95,8 @@ export function tlResize(ruleRect) {
   if (ruleRect) {
     const b = TL.base.getBoundingClientRect(), er = el.getBoundingClientRect();
     TL.ox = b.left - er.left; TL.oy = b.top - er.top; el.style.transformOrigin = `${TL.ox}px ${TL.oy}px`;
-    TL.sx = ruleRect.width / b.width; TL.dx = ruleRect.left - b.left; TL.dy = ruleRect.top - b.top;
+    // B6: allow ink rounding.
+    TL.sx = (ruleRect.width + +matchMedia('(pointer:fine)').matches) / b.width; TL.dx = ruleRect.left - b.left; TL.dy = ruleRect.top - b.top;
   }
 }
 export function tlFrame(st) {
@@ -103,7 +105,8 @@ export function tlFrame(st) {
   const show = easeIO(smooth(0, .4, st.overviewT));
   const m = easeIO(smooth(.3, .85, st.settleT)), fade = (1 - st.cardOpen * TL_DIM) * (1 - smooth(0, .6, st.rushT));
   const sx = lerp(1, TL.sx, m);
-  tlStyle(TL.el, 'transform', `translate(${(TL.dx * m).toFixed(2)}px,${(TL.dy * m + (1 - show) * 80).toFixed(2)}px) scaleX(${sx.toFixed(4)})`);
+  // B6: reuse the pose.
+  TL.pose = `translate(${(TL.dx * m).toFixed(2)}px,${(TL.dy * m + (1 - show) * 80).toFixed(2)}px) scaleX(${sx.toFixed(4)})`;
   tlStyle(TL.el, 'opacity', show);
   const count = st.exploreK >= 1 ? show : st.exploreK > 0 || (st.kind === 'rush' && TL.hooks?.moving?.()) || st.rushT > 0 || st.blastT > 0 ? 0 : show;
   TL.fades.forEach(f => tlStyle(f, 'opacity', f === TL.count ? count : fade));
@@ -134,3 +137,4 @@ export function tlCurrent(i, force = false) {
   const b = TL.blocks.find(b => b.i === i)?.el; if (TL.rm && b) TL.view.scrollLeft = Math.max(0, b.offsetLeft - TL.viewW / 2);
   if (document.activeElement===TL.el) queueMicrotask(()=>tipFor(i,b));
 }
+

@@ -2,6 +2,7 @@
 import { C, COPY, MAP, NOVA, NOVA_CANVAS, DEPTH, FOOT_NAME, EXPLORE, CAMERA, PHONE_LAYOUT, STEPS, FRAME_PERF } from './data.mjs';
 import { rnd, n1, mapDefs } from './art.mjs';
 import { VIEW, SEQ, smooth, lerp, easeIO, clamp01, novaBuild, tripXCamera } from './trip.mjs';
+import { TL } from './timeline.mjs';
 import { JOURNEY } from './steps.mjs';
 import { novaRingRadius, novaFlare, novaPress, novaPrune, novaShare, NOVA_LIVE, depthLantern, depthLanternHeld } from './depth.mjs';
 import { footnameBuild, footnameMeasure, footnameReveal, footnameFrame } from './footname.mjs';
@@ -221,6 +222,8 @@ function footerGroup(ctx, alpha, paint, radius) {
 }
 export function footerMotion(time, dt, st, look, moved) {
   if (FT.rm) return;
+  // B6: share footer look.
+  if(moved||st.settleT)footerStyle(TL.el,'transform',`translate(${-look[0]*DEPTH.foot.text*st.settleT}px,${-look[1]*DEPTH.foot.text*st.settleT}px) `+TL.pose);
   footnameFrame(time, dt, [-look[0] * DEPTH.foot.text, -look[1] * DEPTH.foot.text]);
   NOVA_LIVE.time += dt;
   novaPrune();

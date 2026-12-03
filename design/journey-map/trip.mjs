@@ -468,12 +468,13 @@ export function tripMeasureLabels() {
     const text = r.el.querySelector('text'), row = r.row, pos = COMB.labels[row.stop];
     text.setAttribute('text-anchor', row.anchor || 'start');
     if (r.exploreMarkup && E.exploreOn) text.innerHTML = r.normalMarkup;
-    if (row.stop === 'x' && !row.stopSub) { text.textContent = COPY.xLabel; if(VIEW.h<=440&&VIEW.w>640)text.setAttribute('text-anchor','middle'); }
+    if (row.stop === 'x' && !row.stopSub) { text.textContent = COPY.xLabel; }
     // CRIT37-R1 A5: keep the caption below the skyline.
     if (row.stop === 'x' && row.stopSub) {
+      // B4: clear the X with start anchors.
       const short=VIEW.h<=440&&VIEW.w>640;
       text.innerHTML=short?['case studies','and everything else'].map((s,i)=>'<tspan x="0" dy="'+(i?4.2:0)+'">'+s+'</tspan>').join(''):COPY.xSub;
-      text.setAttribute('font-size',short?4:row.unit);text.setAttribute('text-anchor',short?'middle':'start');
+      text.setAttribute('font-size',short?4:row.unit);text.setAttribute('text-anchor','start');
     }
     r.base = pos ? [pos[0], pos[1] + (row.stopSub ? 18 : 0)] : [row.x, row.y];
     if (row.stop === 'x') r.base[1] = MAP.x[1] + (row.stopSub ? 14 : -4);
@@ -488,7 +489,7 @@ export function tripMeasureLabels() {
     if (row.stop === 'x' && row.stopSub) r.overview[1] = MAP.x[1] - 4 + 14 / VIEW.s0;
     // CRIT37-R1 A5: keep the X title off its coast.
     if (VIEW.h<=440&&VIEW.w>640&&row.stop==='x') {
-      r.overview=row.stopSub?[360,776]:[(VIEW.w*.23-VIEW.ox)/VIEW.s0,(286-VIEW.oy)/VIEW.s0];
+      r.overview=row.stopSub?[360-r.box.width*labelScale(row.kind,VIEW.s0)/2,776]:[(VIEW.w*.23-VIEW.ox)/VIEW.s0-r.box.width*labelScale(row.kind,VIEW.s0)/2,(286-VIEW.oy)/VIEW.s0];
     }
     if (VIEW.h <= 440 && VIEW.w > 640 && row.stop !== 'x') {
       const i = STOPS.findIndex(s => s.id === row.stop), left = i < 3;

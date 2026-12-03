@@ -58,8 +58,9 @@ export function findRavens(svg) {
   // CRIT37-R1 hand review A7: separate the reel/Close from all birds, tree and Huginn, including its outgoing node.
   // A find entered from explore can still have top controls; the reel clears their band too.
   // Keep Preview 37's fit; place its 9+45+8 px Close reserve in empty space.
-  o.sheetResize=()=>{const b=[el.querySelector('.rv-tree'),...birds.map(b=>b.g)].map(e=>e.getBoundingClientRect()),top=Math.min(...b.map(b=>b.top)),right=Math.max(...b.map(b=>b.right)),bottom=Math.max(...b.map(b=>b.bottom)),go=document.querySelector('.go').getBoundingClientRect(),ceiling=Math.max(48,document.querySelector('.jm-review').getBoundingClientRect().bottom+8,go.top<VIEW.h/2?go.bottom+8:0),short=VIEW.h<=440&&VIEW.w>640;
-    o.reelFit=Math.min(1,(Math.min(VIEW.w,VIEW.h)-FIND_PLAY.kit.sheet.edge)/R.reel.iris);const w=R.reel.width*o.reelFit,h=w*R.reel.ratio[1]/R.reel.ratio[0],above=top>=ceiling+h+62,floor=short?VIEW.h-8:Math.min(VIEW.h-8,go.top>=VIEW.h/2?go.top-8:VIEW.h-8);
+  o.sheetResize=()=>{const b=[el.querySelector('.rv-tree'),...birds.map(b=>b.g)].map(e=>e.getBoundingClientRect()),top=Math.min(...b.map(b=>b.top)),right=Math.max(...b.map(b=>b.right)),bottom=Math.max(...b.map(b=>b.bottom)),go=document.querySelector('.go').getBoundingClientRect(),ceiling=Math.max(VIEW.phone?FD.popCeiling||48:48,document.querySelector('.jm-review').getBoundingClientRect().bottom+8,go.top<VIEW.h/2?go.bottom+8:0),short=VIEW.h<=440&&VIEW.w>640;
+    // B7: reserve the full phone iris.
+    o.reelFit=Math.min(1,(Math.min(VIEW.w,VIEW.h)-FIND_PLAY.kit.sheet.edge)/R.reel.iris);const w=R.reel.width*o.reelFit,h=VIEW.phone?R.reel.iris*o.reelFit:w*R.reel.ratio[1]/R.reel.ratio[0],above=VIEW.phone||top>=ceiling+h+62,floor=short?VIEW.h-8:Math.min(VIEW.h-8,go.top>=VIEW.h/2?go.top-8:VIEW.h-8);
     o.reelX=above?VIEW.w/2:Math.min(VIEW.w-8-w/2,right+12+w/2);o.reelY=above?ceiling+h/2:Math.max(ceiling+h/2,Math.min(floor-54-h/2,(top+bottom)/2));};
   const reel = anchor => {
     // Grow in the clear band itself; growing from the gift crosses the raven on the way there.

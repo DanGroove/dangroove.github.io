@@ -133,7 +133,8 @@ export const COPY = {
 export const FINDS = [
   { id: 'wayfinder', n: 1, x: 102, y: 716, view: [250, 660, 150], viewPhone: [118, 716, 75, 0], mark: [148, 672], label: 'The wayfinder. Pick a craft to light up the stops that used it. Arrow keys turn it, Enter on the centre clears it.' },
   { id: 'hoards', n: 2, x: 366, y: 354, mark: [393, 347], label: 'Hoards. Five buried chests, each near a stop.' },
-  { id: 'ravens', n: 3, x: 440.5, y: 201.5, view: [442.5, 181.5, 42], mark: [462.5, 193.5], label: 'Huginn and Muninn, two ravens in a bare tree. Press to send the next raven for a thought or memory.' },
+  // B7: fit the phone iris.
+  { id: 'ravens', n: 3, x: 440.5, y: 201.5, view: [442.5, 181.5, 42], viewPhone: [442.5, 153.5, 46], mark: [462.5, 193.5], label: 'Huginn and Muninn, two ravens in a bare tree. Press to send the next raven for a thought or memory.' },
   { id: 'serpent', n: 4, x: 500, y: 101, view: [478, 96, 50], mark: [555, 71], label: 'J\u00f6rmungandr, the revision loop. Poke him.' },
   { id: 'beacon', n: 5, x: 516.4, y: 425.5, view: [474, 456, 100], mark: [545, 440], label: 'The beacon. Drag or arrows aim; Enter finds the next unread note.' },
   { id: 'runestone', n: 6, x: 250, y: 516, view: [250, 500, 40], mark: [270, 492], label: 'The rune stone. Press, rub, read, then flip the sheet.' },

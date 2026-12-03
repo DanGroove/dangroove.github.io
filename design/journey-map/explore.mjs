@@ -1,6 +1,6 @@
 // End-only camera. The geometry helpers are pure and can be imported by Node.
 import { EXPLORE, DEPTH, COPY, STEPS, CAMERA, COMB, FRAME_PERF } from './data.mjs';
-import { VIEW, tripState, lerp, clamp01, easeIO, smooth, TRIP_EL } from './trip.mjs';
+import { VIEW, tripState, lerp, clamp01, easeIO, smooth, TRIP_EL, labelScale } from './trip.mjs';
 import { cardsClose } from './cards.mjs';
 import { findPointerCancel, findPointerMove } from './findkit.mjs';
 
@@ -126,7 +126,8 @@ export function exploreResize() {
     if (EX.motion) EX.motion = { from: { ...EX.cam }, to: EX.active ? exploreFitCam() : { ...EX.end }, k0: EX.k, k1: EX.active ? 1 : 0, elapsed: 0, duration: EX.active ? EXPLORE.in : EXPLORE.out, footer0: EX.footer };
     exploreClearPointers(); EX.velocity = [0, 0];
   } else { EX.cam = { ...EX.end }; EX.target = { ...EX.end }; }
-  EX.changed = true;
+  // B5: fit the short key on resize.
+  EX.short=short;if(short){if(!EX.key){EX.key=EX.stage.appendChild(document.createElementNS('http://www.w3.org/2000/svg','svg'));EX.key.classList.add('explore-key');}EX.key.setAttribute('viewBox',[-VIEW.ox/VIEW.s0,-VIEW.oy/VIEW.s0,VIEW.w/VIEW.s0,VIEW.h/VIEW.s0].join(' '));EX.key.style.cssText='--key-scale:'+labelScale('legend',VIEW.s0)+';--key-marker:'+COMB.markerPx/(12.4*VIEW.s0);}exploreKey(); EX.changed = true;
 }
 function exploreTakeover() {
   if(EX.visit) { cardsClose(EX.visit.i); EX.visit.closed=true; }
@@ -211,6 +212,8 @@ function exploreGesture(dragged = false) {
 }
 export function exploreBuild({ stage, world, journey, rm }) {
   Object.assign(EX, { stage, world, journey, rm }); if (rm) return;
+  // B5: keep the key in its column.
+  window.addEventListener('jm-explore',exploreKey);
   window.addEventListener('pointerdown', e => { EX.touchInput = e.pointerType === 'touch'; }, { passive: true, capture: true });
   document.documentElement.style?.setProperty('--explore-row-delay', EXPLORE.rowDelay + 's');
   document.documentElement.style?.setProperty('--explore-row-fade', EXPLORE.rowFade + 's');
@@ -275,3 +278,6 @@ export function exploreBuild({ stage, world, journey, rm }) {
 }
 
 export function exploreReduced(on) { if (on) exploreReset(); EX.rm = on; }
+
+// B5: reuse nodes at entry/exit, never per frame.
+function exploreKey(){if(!EX.key)return;const on=EX.active&&EX.short;for(const {el:e} of [...TRIP_EL.legend,...TRIP_EL.symbols]){if(e.parentNode!==EX.key)e.keyHome=e.parentNode;const p=on?EX.key:e.keyHome;if(e.parentNode!==p)p.appendChild(e);}}

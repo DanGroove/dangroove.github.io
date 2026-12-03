@@ -6,7 +6,7 @@ import { starsBuild, starsResize, starsFrame, starsStill, starsTick, starsSkyVis
 import { cardsBuild, cardsBuildSteps, cardsBootStyles, cardsResize, cardsResizeSteps, cardsFrame, cardsList, cardsOverride, cardsClose, cardsReduced } from './cards.mjs';
 import { tlBuild, tlResize, tlFrame, tlReduced, tlCurrent, tlSetCount } from './timeline.mjs';
 import { footerBuild, footerBuildX, footerResize, footerNovaResize, footerFrame, footerMotion } from './footer.mjs';
-import { findsBuild, findsBuildSteps, findsFrame, findsPointer, findsCloseAll } from './finds.mjs';
+import { findsBuild, findsBuildSteps, findsFrame, findsPointer, findsCloseAll, findsHits } from './finds.mjs';
 import { FD, findIdleBox } from './findkit.mjs';
 import { JOURNEY, stepsBuild, stepsBootStyles, stepsFrame, stepsResize, stepsProgress, stepsPause, stepsFocusNow, stepsReduced, stepsScrub, stepsScrubEnd } from './steps.mjs';
 import { depthBuild, depthBuildSteps, depthBootStyles, depthResize, depthFrame, depthLook, depthInvalidate, novaPress } from './depth.mjs';
@@ -232,29 +232,26 @@ window.addEventListener('pointerdown', e => {
   mainTouchPick = null;
   if (RM || JOURNEY.moving || FD.sheetOwner || !FD.st || FD.st.exploring || e.target.closest?.('.pop,.go,.tl,.tl-count,[data-review]')) return;
   // CRIT37-R1 A5: preserve relocated marker input.
-  if (VIEW.h<=440&&VIEW.w>640&&e.target.closest?.('.mk')) return;
-  if (e.target.closest?.('.find') && !e.target.closest('.hit')) return;
-  const candidates = [...Object.values(FD.list), ...FD.list.hoards.items].filter(o => o.id !== 'hoards' && o.el.tabIndex === 0).map(o => ({ el: o.el, p: toScreen(FD.st, [o.x, o.y]) }));
-  if ($('nova-hit').getAttribute('aria-disabled') !== 'true') candidates.push({el:$('nova-hit'),p:toScreen(FD.st,MAP.x)});
-  cardsList().filter(c => !c.btn.inert && c.btn.tabIndex === 0).forEach(c => { const p = toScreen(FD.st, MAP.waypoints[c.stop.w]), stone = Math.max(14, Math.min(36, 10 * FD.st.cam.s)); candidates.push({ el: c.btn, p: [p[0], p[1] - stone / 2 - 3] }); });
-  const ranked = candidates.map(c => ({ ...c, d: Math.hypot(e.clientX-c.p[0],e.clientY-c.p[1]) })).filter(c => c.d <= COMB.target / 2).sort((a,b) => a.d-b.d);
-  const chest = ranked.find(c => c.el.id === 'f-hoard-lennard'), xHit = ranked.find(c => c.el.id === 'nova-hit');
-  const near = VIEW.h <= 440 && VIEW.w > 640 && chest && xHit && chest.d < xHit.d ? chest : ranked[0];
+  // B3: honour direct hits.
+  if(e.target.closest?.('.mk,button,[role=button]:not(.find)')||e.target.closest?.('.find')&&!e.target.closest('.touch-hit'))return;
+  // B3: overview ink can leave the tab frame.
+  const candidates=findsHits().filter(o=>o.el.tabIndex===0||FD.st.kind==='overview').map(o=>({...o,d:Math.hypot(Math.max(o.b[0]-e.clientX,e.clientX-o.b[2],0),Math.max(o.b[1]-e.clientY,e.clientY-o.b[3],0))}));
+  const near=candidates.filter(o=>o.d<=COMB.target/2).sort((a,b)=>a.d-b.d)[0];
   if (!near || near.el.contains(e.target)) return;
+  // B3: new tap.
+  near.el._focusBlocked=near.el._dragged=false;
   mainTouchPick = { el: near.el, x: e.clientX, y: e.clientY };
   e.preventDefault(); e.stopImmediatePropagation();
-  near.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: e.pointerId, pointerType: 'touch', clientX: e.clientX, clientY: e.clientY, button: 0, buttons: 1, isPrimary: e.isPrimary }));
 }, true);
 window.addEventListener('pointerup', e => {
-  const p = mainTouchPick; if (!p || !e.isTrusted) return; mainTouchPick = null;
-  e.preventDefault(); e.stopImmediatePropagation();
-  p.el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: e.pointerId, pointerType: 'touch', clientX: e.clientX, clientY: e.clientY }));
-  if (Math.hypot(e.clientX-p.x,e.clientY-p.y) <= 6) p.el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: e.clientX, clientY: e.clientY }));
+  // B3: judge raw taps before Chrome shifts its click.
+  const p = mainTouchPick; if (p && e.isTrusted && Math.hypot(e.clientX-p.x,e.clientY-p.y)>6) mainTouchPick=null;
 }, true);
 window.addEventListener('click', e => {
-  const p = mainTouchPick; mainTouchPick = null;
-  if (!e.isTrusted || !p || p.el.contains(e.target) || Math.hypot(e.clientX-p.x,e.clientY-p.y) > 6) return;
-  e.preventDefault(); e.stopImmediatePropagation(); p.el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: e.clientX, clientY: e.clientY }));
+  // B2: use the first hoard.
+  const p = VIEW.h<=440&&VIEW.w>640&&e.target.closest?.('#mk-hoards')?{el:FD.list.hoards.items[0].el,x:e.clientX,y:e.clientY}:mainTouchPick; mainTouchPick = null;
+  if (!e.isTrusted || !p) return;
+  e.preventDefault(); e.stopImmediatePropagation(); p.el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: p.x, clientY: p.y }));
 }, true);
 $('nova-hit')?.addEventListener('click', e => { const st = tripState(JOURNEY.P); if (st.rushT > 0 && st.settleT < 1) { e.stopImmediatePropagation(); novaPress(); } }, true);
 document.addEventListener('dragstart', e => e.preventDefault(), true);
@@ -278,8 +275,15 @@ function* mainResizeSteps() {
   MAP_SVGS.forEach(svg => { svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); });
   tripMeasureLabels();
   // CRIT37-R1 A5: keep targets apart.
-  const shortPins=[[-55,120],[-55,218],[55,120],[55,74],[55,218],[-55,266],[0,170]],overview=tripState(OVERVIEW_P);
-  mainMarkers.forEach((m,i)=>{const p=toScreen(overview,m.at);['x','y'].forEach((k,j)=>m.place.style.setProperty('--m'+k,(shortPins[i][j]+(j?0:w/2)-p[j])+'px'));});
+  // B2: marks stay near their finds.
+  if(h<=440&&w>640){
+    const overview=tripState(OVERVIEW_P),hits=findsHits(overview),placed=[];
+    for(const m of [mainMarkers.at(-1),...mainMarkers.slice(0,-1)]){
+      const own=hits.find(o=>o.id===(m.el.id==='mk-hoards'?'hoard-laurier':m.el.id.slice(3))),c=own.p,blocks=hits.filter(o=>o!==own).map(o=>[...o.p,23]).concat(placed.map(p=>[...p,48]));let at=c,score=Infinity;
+      const axes=[0,1].map(k=>[c[k],...blocks.flatMap(p=>[p[k]-p[2],p[k]+p[2]])]);for(const x of axes[0])for(const y of axes[1]){const d=Math.hypot(x-c[0],y-c[1]);if(d<score&&x>=w*.4&&x<=w*.65&&y>=23&&y<=h-90&&!blocks.some(p=>Math.abs(x-p[0])<p[2]&&Math.abs(y-p[1])<p[2])){at=[x,y];score=d;}}
+      placed.push(at);const p=toScreen(overview,m.at);['x','y'].forEach((k,j)=>m.place.style.setProperty('--m'+k,(at[j]-p[j])+'px'));
+    }
+  }
   yield; starsResize(w, h); yield;
   footerNovaResize(w, h);
   depthResize(w, h); yield;
