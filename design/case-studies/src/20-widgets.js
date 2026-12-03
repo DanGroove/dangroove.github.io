@@ -506,6 +506,21 @@ function wFinal(items) {
   new ResizeObserver(radius).observe(root);
   [...root.children].forEach(unit => { unit.classList.add('final-unit'); const im = $('img', unit); im.fetchPriority = 'high'; unit.ready = null; });
   root.load = () => Promise.all([...root.children].map(unit => unit.ready || (unit.ready = imageReady($('img', unit)).then(() => { unit.classList.add('ready'); }))));
+  const units=[...root.children],widths=units.map(el=>el.style.width);
+  root.layoutOpening=(room,stacked)=>{
+    root.classList.remove('final-stacked');root.style.removeProperty('width');root.style.removeProperty('height');
+    units.forEach((el,i)=>{el.style.width=widths[i];el.style.removeProperty('left');el.style.removeProperty('bottom');});
+    if(!stacked)return null;
+    const base=units.map(el=>{const r=el.getBoundingClientRect();return{w:r.width,h:r.height,pixels:Number($('img',el).getAttribute('width'))};}),column=root.parentElement.clientWidth,gap=root.getBoundingClientRect().width*G,H=Math.max(...base.map(it=>it.h));
+    const sharp=Math.max(1,Math.min(...base.map(it=>it.pixels/(3*it.w))));
+    const fit=rows=>{const heights=rows.map(row=>Math.max(...row.map(i=>base[i].h))),byWidth=Math.min(...rows.map(row=>(column-gap*(row.length-1))/row.reduce((sum,i)=>sum+base[i].w,0))),byHeight=(room-(rows.length-1)*12)/heights.reduce((a,b)=>a+b,0);return{rows,heights,scale:Math.max(0,Math.min(byWidth,byHeight,sharp))};};
+    let layout=fit([base.map((_,i)=>i)]);
+    if(base.length>=4&&H<room*.45){const half=Math.floor(base.length/2),candidate=fit([base.map((_,i)=>i).slice(0,half),base.map((_,i)=>i).slice(half)]);if(candidate.scale>layout.scale+.0001)layout=candidate;}
+    const {rows,heights,scale}=layout,height=heights.reduce((a,b)=>a+b,0)*scale+(rows.length-1)*12,rowWidths=rows.map(row=>row.reduce((sum,i)=>sum+base[i].w*scale,0)+gap*(row.length-1));
+    root.classList.add('final-stacked');root.style.width=Math.max(...rowWidths)+'px';root.style.height=height+'px';
+    let bottom=0;for(let r=rows.length-1;r>=0;r--){let left=0;rows[r].forEach(i=>{const el=units[i];el.style.width=base[i].w*scale+'px';el.style.left=left+'px';el.style.bottom=bottom+'px';left+=base[i].w*scale+gap;});bottom+=heights[r]*scale+12;}
+    radius();return{room,height,scale,rows:rows.length,baseHeight:H,sharp};
+  };
   return root;
 }
 

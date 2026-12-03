@@ -220,3 +220,8 @@ img[data-im].in { opacity: 1; }
 .no-widow, .pill-tail { white-space: nowrap; }
 
 .w-similar-grid figcaption > .caption-words { font-size: 14px; }
+
+@media (max-width: 959px) {
+  .w-final.final-stacked { display: block; aspect-ratio: auto; }
+  .w-final.final-stacked > .final-unit { position: absolute; }
+}

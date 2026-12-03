@@ -1139,3 +1139,70 @@ The booklet runs have separate OUT folders, 2k-books-base and 2k-books-new. All 
 Both pages were repacked with --media "$RUN/ref2/media": 292930 / 292755 bytes (full/body). Referenced media stays 85,753,071 bytes; no media was added to source and no file was deleted. The loading runs recorded 18 expected cancelled row-hover MP4 requests, separated from other request/page/console errors (0). All browser processes from the checks are closed.
 
 Final measurements are indexed in RUN/out/2k-summary.json. The six-size audits are 2k-audit-*-all-all.json; native-height comparisons are 2k-pits-*-2j.json and the summary's pitPairs; corrected gesture proofs are 2k-settle-*-full-new.json and 2k-keys-new.json. Opening and surface pictures are in shots-2k/. Earlier exploratory logs remain in OUT; the summary identifies the final runs. All requested part 2k checks completed. No broader regression matrix or 21-size case audit was run.
+
+## Part 2l - round 3 corrections
+
+Changed src/30-dig.js, src/20-widgets.js, css/a.css and css/widgets.css. New measurements are tools/part2l-*.mjs. data.js is byte-identical to 5a31d49; the turn renderer and long-page widget are unchanged. No scene or media changed. All browser jobs ran sequentially with real input.
+
+| Item | Change and measurements |
+| --- | --- |
+| 24 | The email gap grows only when its heading would enter the fade band. At all 13 specified profiles, no heading remains in the band. Six section resize comparisons now differ from fresh loads by 0 px in scroll position, scroll height and heading position. The stale value was the cached document origin: height resets can clamp scrollTop partway through cMeasure. Per-read origins replace it. |
+| 26 | Tab into a chest uses preventScroll, then the existing 300 ms page-ease glide to D. Pointer presses keep their origin. Focus follows the nearest camera stop. 48 focus observations at 1416, 1920 and 412: 0 flags/errors; D is 442, 546 and 351. Four click/tap trials at D and D + 80 move 0 px before flight. The home destination accounts for the return-to-D glide. |
+| 25 | Stacked openings wrap, scale and split spare room before painting, using known picture sizes. All 63 openings and 63 returns meet the opening bounds; 35 wide opening pairs have 0 changed pixels. All 42 out/home flight pairs have 0 empty frames, 0 missing covers, 0 px first-paint drift and 0 px post-flight jumps. Maximum landing error: 0.045 px. All 21 cold-load file/byte comparisons are unchanged; 21 cold-link flights home also record 0 flags/errors. |
+
+Item 24, heading top at the Similar stop (CSS pixels):
+
+| Size | Before | After | Fade top | Screen bottom |
+| --- | --- | --- | --- | --- |
+| 1416x900 | 658.391 | 658.391 | 768 | 900 |
+| 1920x1080 | 716.219 | 716.219 | 948 | 1080 |
+| 1366x768 | 648.516 | 776.516 | 636 | 768 |
+| 768x1024 | 1419.391 | 1419.391 | 892 | 1024 |
+| 412x730 | 1127.953 | 1127.953 | 626 | 730 |
+| 390x844 | 1093.703 | 1093.703 | 740 | 844 |
+| 1133x720 @1.25 | 612.813 | 728.813 | 588 | 720 |
+| 1024x768 | 592.797 | 592.797 | 636 | 768 |
+| 1280x720 | 633.188 | 728.188 | 588 | 720 |
+| 1280x800 | 632.891 | 808.891 | 668 | 800 |
+| 1440x900 | 662.797 | 662.797 | 768 | 900 |
+| 1536x864 | 659.125 | 659.125 | 732 | 864 |
+| 1600x900 | 669.328 | 669.328 | 768 | 900 |
+
+The frozen 1366 -> 1600 resize had max scroll 208 px short and the Similar eyebrow 78.203 px below its fresh-load position. Both differences are 0 now. The additional 20 stop-resize comparisons and 28 opening-resize comparisons record 0 flags/errors.
+
+Spadina opening sizes; the other cases use the same rule:
+
+| Size | Room | Rows | Piece height | Scale | Head drop | Lede gap |
+| --- | --- | --- | --- | --- | --- | --- |
+| 360x740 | 250.000 | 2 | 118.281 | 1.666 | 0.737 | 32.748 |
+| 375x667 | 236.625 | 2 | 112.297 | 1.500 | 0.000 | 32.016 |
+| 390x844 | 413.625 | 2 | 131.141 | 1.666 | 69.668 | 101.675 |
+| 412x730 | 299.625 | 2 | 140.578 | 1.666 | 3.244 | 35.241 |
+| 768x1024 | 514.797 | 2 | 246.859 | 1.666 | 4.529 | 36.549 |
+| 900x800 | 289.234 | 1 | 182.109 | 1.000 | 53.558 | 85.567 |
+| 959x800 | 286.688 | 1 | 197.281 | 1.000 | 44.698 | 76.708 |
+| 360x640 | 150.000 | 1 | 70.984 | 1.000 | 39.500 | 71.516 |
+| 390x664 | 233.625 | 2 | 110.813 | 1.408 | 0.000 | 32.016 |
+
+Across all stacked cases, 7 lineups grow and 21 shrink; each shrink has negative original spare room. HMC website at 375 has L = -0.516 px, so its 0.997 scale is allowed. Spadina at 360x640 stays in one row because its one-row height is 47.3 percent of the room, above the 45 percent wrap threshold. Minimum natural-width / (3 * drawn-width) for enlarged pieces: 1.178.
+
+Unchanged baseline limits were measured, not corrected outside the three items:
+
+- 11 stacked Surface case/size pairs have core boxes above the 8 px top limit, exactly as in the frozen page. Item 25 requires those stops to stay unchanged. Their top coordinates and frozen comparisons are in 2l-opening-final.json and 2l-summary.json.
+- At 1024x768, the email heading error is 3.359 px, its button clears the fade by 51.359 px, and its page area is 472 px wide. At 1280x720 and 1280x800 the page area is 556 px. These five item-19 limit misses match the frozen page. Only the gap was changed, as item 24 requires.
+- At 360x740 the email heading is 63.906 px and the button ends at 578.906 px, also identical to the frozen page. The extra stacked sweeps check (T) and (B); item 19 reference-height/48 px targets were checked at its thirteen specified profiles.
+
+| Other checks | Numbers |
+| --- | --- |
+| Stop sweep | 17 sizes, 748 opening/stop observations; 0 headings in the fade; 0 new flags/errors; inherited limits above retained |
+| Row audit | 98 stops, 0 non-pending flags/errors; 5 before Keep digging; scrolls/labels identical to part 2k |
+| quick-2c | 12 observations, 879 frames, 0 flags/errors |
+| Item 17 keys | 17 observations, 0 flags/errors |
+| Item 21 | 32 early-input observations, 0 flags/errors |
+| Opening/section resizes | 28 / 6 records, 0 new flags/errors |
+| node --check | 96 source/packed blocks, 0 errors |
+| check.mjs | 0 errors; 93 pictures, 11 clips, 8 retained unused files; 0 source media files |
+
+The 12 letterboxed home flights were re-measured against painted artwork rather than the larger img element box. No production change was made for that measurement correction. Booklet strips were not re-run: their renderer and CSS rules are unchanged, and the brief assigns those strips to round 4.
+
+Both pages repacked with --media "$RUN/ref2/media": 296657 / 296482 bytes (full/body). Referenced media remains 85,753,071 bytes. No required check is left unrun; the inherited limits above remain. Measurements and request lists are indexed by RUN/out/2l-summary.json; review pictures are in RUN/out/shots-2l/. All test browsers are closed.

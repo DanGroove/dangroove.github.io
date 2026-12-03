@@ -30,7 +30,7 @@ function makeDig() {
   const later = (fn, ms) => setTimeout(fn, RM ? 0 : ms);
   function keepFocus(el) {
     el.addEventListener('focusin',e=>{
-      if(focusRestoring||ZOOM||!e.target.matches(':focus-visible')||e.target===el)return;
+      if(focusRestoring||ZOOM||!e.target.matches(':focus-visible')||e.target===el||el===idx?.el&&e.target.matches('.h-item .pill'))return;
       const q=e.target.getBoundingClientRect(),fade=root.clientHeight-(isPhone()?104:132);
       if(q.bottom>fade-8)el.scrollTop+=q.bottom-fade+8;
       else if(q.top<8)el.scrollTop+=q.top-8;
@@ -52,9 +52,11 @@ function makeDig() {
         <div class="h-path" aria-hidden="true"><svg class="h-spine"><line x1="2" y1="22" x2="2" y2="100%"/></svg><svg class="h-trail"><line x1="2" y1="2" x2="100%" y2="2"/></svg><i class="h-ring"></i><i class="h-dugv"></i><i class="h-dugh"></i><div class="h-star"><div><svg viewBox="-14 -14 28 28"><path d="${starD(0,0,12)}"/></svg></div></div></div>${row}
       </div><button type="button" class="h-edge h-edge-left" tabindex="-1" aria-hidden="true">${ARRB}</button><button type="button" class="h-edge h-edge-right" tabindex="-1" aria-hidden="true">${ARR}</button><div class="h-rail" aria-hidden="true"><div class="h-rail-track"><i></i></div></div></div><div class="a-bed"><div class="a-bed-in">${bed}</div></div></section></div>`);
     const v = { el, top:0, dig:$('.h-dig',el), cam:$('.h-cam',el), ground:$('.a-ground',el), spineEl:$('.h-spine',el), trailEl:$('.h-trail',el), row:$('.h-items',el),
-      sceneReady:0, edges:$$('.h-edge',el), rail:$('.h-rail',el), thumb:$('.h-rail-track i',el), gesture:false, frame:0, barRun:null, items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
+      pointerChest:null, sceneReady:0, edges:$$('.h-edge',el), rail:$('.h-rail',el), thumb:$('.h-rail-track i',el), gesture:false, frame:0, barRun:null, items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
       k:0, hot:0, at:0, part:0, dug:false, n:1, stops:[0], first:[0], names:[], X:[], d:0, hx:94, ty:112, strip:80, digY:0, max:0, bed:true };
     keepFocus(el);
+    ['pointerdown','mousedown'].forEach(type=>el.addEventListener(type,e=>{v.pointerChest=e.target.closest('.h-item .pill');},{capture:true}));
+    el.addEventListener('click',()=>{v.pointerChest=null;},true);
     // Vertical input owns a gesture; camera and application moves do not.
     let vertical=null, idleTimer=0, verticalRun=null, program=false, held=false, touchHeld=false;
     const stopVertical=()=>{clearTimeout(idleTimer);if(verticalRun){verticalRun.stop();verticalRun=null;}vertical=null;};
@@ -111,13 +113,7 @@ function makeDig() {
       it.el.addEventListener('pointermove',point);
       it.el.addEventListener('focusin',e=>{
         if(focusRestoring)return;
-        if(e.target.matches(':focus-visible')){
-          if(v.n>1){
-            if(!v.dug&&v.el.scrollTop<v.digY*.5)v.el.scrollTop=v.digY;
-            hUpdate();
-          }
-          selectCurrent(i,true);
-        }
+        if(e.target.matches('.pill')&&e.target!==v.pointerChest)focusChest(i);
         else if(v.n<2)selectCurrent(i);
       });
     });
@@ -213,6 +209,10 @@ function makeDig() {
     if(Math.abs(j-old)>1)veil(()=>place('none'));
     else place('side',j===old?460:950);
     update();
+  }
+  function focusChest(i) {
+    if(Math.abs(idx.el.scrollTop-idx.digY)>.5)idx.verticalGlide(idx.digY);
+    selectCurrent(i,true);
   }
   // Restore incoming columns before the first moving frame; only hide outgoing ones after settling.
   function reveal(el) {
@@ -421,7 +421,7 @@ function makeDig() {
       const load = () => loading || (loading = Promise.resolve(loadPiece(w)).then(() => { ready = true; li.classList.add('piece-ready'); w.inert = false; if (li.classList.contains('on')) hit(); }));
       hooks[s.id] = { load, hit, play: w.play, rest: w.rest, pause: w.pause, stop: w.stop, hold: w.hold, measure: w.measure };
     });
-    const v = { el, id: c.id, process: c.order === 'process', similar: $('.a-similar', el), similarEmails: $('.a-similar-emails', el), related, relatedEmails, top: 0, first: UI.down, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: (L.find(s => s.id === r.dataset.stage) || {}).name || '', ...(hooks[r.dataset.stage] || {}) })) };
+    const v = { el, id: c.id, process: c.order === 'process', similar: $('.a-similar', el), similarEmails: $('.a-similar-emails', el), related, relatedEmails, final:fin, top: 0, first: UI.down, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: (L.find(s => s.id === r.dataset.stage) || {}).name || '', ...(hooks[r.dataset.stage] || {}) })) };
     const other = (box, w) => { if (!box || !w) return null; let loading; w.inert = true; return {el:box, load:()=>loading || (loading=Promise.resolve(loadPiece(w)).then(()=>{box.classList.add('piece-ready');w.inert=false;}))}; };
     const mediaRows = v.rows.filter(r=>!r.always);
     v.lazyStops = [null, null, ...mediaRows, null];
@@ -448,10 +448,14 @@ function makeDig() {
     v.related?.measure?.();
     sc.style.setProperty('--opening-ground',room+'px');sc.style.setProperty('--surface-padding',(H-room+8)+'px');
     if(v.similarEmails){v.similarEmails.style.marginTop='';$('.a-similar-email-box',v.similarEmails).style.height='';}
-    const o=sc.getBoundingClientRect().top-sc.scrollTop,doc=e=>{const q=e.getBoundingClientRect();return{top:q.top-o,bottom:q.bottom-o,height:q.height};};
+    const origin=()=>sc.getBoundingClientRect().top-sc.scrollTop,doc=e=>{const q=e.getBoundingClientRect(),o=origin();return{top:q.top-o,bottom:q.bottom-o,height:q.height};};
+    sc.style.removeProperty('--head-drop');
+    const available=room-doc($('.a-chead > .lede',sc)).bottom-32;
+    v.opening=v.final.layoutOpening(available,isCompact());
+    if(v.opening)sc.style.setProperty('--head-drop',Math.max(0,available-v.opening.height)/2+'px');
     const layers=v.rows.filter(r=>!r.always),surface=v.rows.find(r=>r.always);
     v.rows.forEach(r=>{r.el.style.paddingBottom='';const n=$('.niche',r.el);if(n){n.style.maxHeight='';r.measure?.(n);r.nativeHeight=n.getBoundingClientRect().height;r.floor=Math.min(r.nativeHeight,Math.max(240,r.nativeHeight*2/3));n.dataset.nativeHeight=r.nativeHeight;n.dataset.floor=r.floor;}});
-    const read=()=>v.rows.forEach(r=>{const m=r.mark.getBoundingClientRect();r.y=m.top+m.height/2-o;r.high=Math.min(...$$('.niche,.a-txt',r.el).map(e=>doc(e).top));r.low=Math.max(...$$('.niche,.a-side,.a-txt',r.el).map(e=>doc(e).bottom));
+    const read=()=>v.rows.forEach(r=>{const m=r.mark.getBoundingClientRect();r.y=m.top+m.height/2-origin();r.high=Math.min(...$$('.niche,.a-txt',r.el).map(e=>doc(e).top));r.low=Math.max(...$$('.niche,.a-side,.a-txt',r.el).map(e=>doc(e).bottom));
       if(r.fit){const f=r.fit.getBoundingClientRect();r.fit.style.setProperty('--fx',(m.left+m.width/2-f.left-f.width/2).toFixed(1)+'px');r.fit.style.setProperty('--fy',(m.top+m.height/2-f.top-f.height/2).toFixed(1)+'px');}});
     const position=r=>{const j=v.rows.indexOf(r),prev=j?v.rows[j-1].low+1:0,d=doc($('.a-strat',r.el)),n=$('.niche',r.el),required=()=>Math.max(0,r.low-room,prev);
       let ceiling=Math.floor(Math.min(r.high-head,d.top-head));
@@ -486,6 +490,8 @@ function makeDig() {
       if(v.similarEmails){
         const section=v.similarEmails,box=$('.a-similar-email-box',section),heading=$('h3',section),covers=$('.a-similar-pieces',v.similar),ref=doc($(':scope > .eyebrow',v.similar)).top-y;
         const needed=ref+1-(doc(heading).top-doc(covers).bottom);if(needed>0)section.style.marginTop=(parseFloat(getComputedStyle(section).marginTop)+Math.ceil(needed))+'px';
+        const atSimilar=doc(heading),top=atSimilar.top-y;
+        if(top<H&&atSimilar.bottom-y>fade+1)section.style.marginTop=(parseFloat(getComputedStyle(section).marginTop)+Math.ceil(H+8-top))+'px';
         const h=doc(heading).top,offset=doc(box).top-h,targetBottom=fade-48;
         box.style.height=Math.max(240,targetBottom-ref-offset)+'px';
         // A clear run below the last section permits its heading to keep the shared margin.
@@ -577,9 +583,13 @@ function makeDig() {
     const inner=frame&&(returning?frame:$('[data-cover]',to.el)),r1=inner?coverPlane(inner):null,flies=!!inner&&visible(r1);
     if(from){from.el.inert=true;from.el.classList.add('out');setTimeout(()=>{if(cur!==from){from.el.hidden=true;from.el.inert=true;}from.el.classList.remove('out');},RM?0:360);}
     if(!returning){to.el.classList.remove('arrive');to.el.classList.toggle('flying',flies);void to.el.offsetWidth;if(from)to.el.classList.add('arrive');}
-    update();if(flies)fly(a,inner,r0,r1);
+    update();if(flies){
+      const dy=returning&&idx.dug?idx.el.scrollTop-idx.digY:0;
+      const end=Math.abs(dy)>.5?{...r1,y:r1.y+dy,corners:r1.corners.map(p=>({...p,y:p.y+dy}))}:r1;
+      fly(a,inner,r0,end);
+    }
     const home=returning&&cv?idx.items.find(it=>it.id===cv.id):null;
-    if(home){focusRestoring=true;$('.pill',home.el).focus({preventScroll:true});focusRestoring=false;}else to.el.focus({preventScroll:true});
+    if(home){focusRestoring=true;$('.pill',home.el).focus({preventScroll:true});focusRestoring=false;focusChest(rowIndex);}else to.el.focus({preventScroll:true});
   }
   // Recover the painted picture plane, including contain letterboxes and every ancestor's turn/scale.
   function coverPlane(image) {
@@ -637,6 +647,14 @@ function makeDig() {
       update();
     },
     key(e) {
+      if(cur===idx){
+        idx.pointerChest=null;
+        if(e.key==='Tab'){
+          const tabs=$$('button,a[href],input,select,textarea,[tabindex]',root).filter(el=>el.tabIndex>=0&&!el.disabled&&!el.closest('[hidden],[inert]')&&el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility!=='hidden');
+          const at=tabs.indexOf(document.activeElement),target=at<0?(e.shiftKey?null:tabs[0]):tabs[at+(e.shiftKey?-1:1)];
+          if(target?.matches('.h-item .pill')){e.preventDefault();target.focus({preventScroll:true});return;}
+        }
+      }
       if(tour)stopTour();
       if(e.key==='Escape'&&ZOOM){ZOOM.close();return;}
       if(e.key==='Escape'&&cur!==idx){goTo();return;}

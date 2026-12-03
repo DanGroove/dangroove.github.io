@@ -227,3 +227,5 @@
 .a-row[data-always] .a-chest { top: calc(max(var(--rt), var(--surface-padding)) - 16px); }
 
 .a-case.opening [data-always] > .bury { visibility: hidden; }
+
+@media (max-width: 959px) { .a-chead > :not(.a-back) { transform: translateY(var(--head-drop, 0px)); } }
