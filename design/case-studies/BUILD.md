@@ -1206,3 +1206,97 @@ Unchanged baseline limits were measured, not corrected outside the three items:
 The 12 letterboxed home flights were re-measured against painted artwork rather than the larger img element box. No production change was made for that measurement correction. Booklet strips were not re-run: their renderer and CSS rules are unchanged, and the brief assigns those strips to round 4.
 
 Both pages repacked with --media "$RUN/ref2/media": 296657 / 296482 bytes (full/body). Referenced media remains 85,753,071 bytes. No required check is left unrun; the inherited limits above remain. Measurements and request lists are indexed by RUN/out/2l-summary.json; review pictures are in RUN/out/shots-2l/. All test browsers are closed.
+
+## Part 2m - round 4 corrections
+
+Changed src/20-widgets.js, src/30-dig.js and css/widgets.css. New checks are tools/part2m-*.mjs. data.js, the page-turn renderer, long-page widget, scenes, row layout and media are unchanged. Resting entry-path checks used at most six independent browser contexts; timed browser checks ran one at a time. Frozen comparisons read crit/build-r4 only, with build-r3 used for item 25 sizing.
+
+| Item | Change | Measurements |
+| --- | --- | --- |
+| 28 | Similar tile images are positioned inside their known aspect-ratio boxes. No image-load remeasure was added. | 42 fresh/tap views at 21 profiles; heading error at most 0.422 px; 8 resize states match fresh loads within 0.000 px. 147 case/size section comparisons move at most 0.000 px after walking all stops. |
+| 27 | Opening heights use width / far(item), never live image height. Final page/window boxes hold their ratios before decoding. | 890 opening views across paths a-h, two media delays: maximum delta 0.000 px; 126 sequential tap-flight trials, first-painted geometry drift at most 0.000 px, 0 undecoded/empty frames, 0 missing-cover frames. |
+| 30 | A fitting pager keeps the full label; a narrow pager shows the count. Its status name always holds the full label, rechecked on turn and resize. | 280 page labels and 8 resize labels; 0 clipped labels, 0 missing counts or full accessible labels; pager height and stop deltas <= 1 px. |
+| 29 | Only a stacked surface landing with a core box above 8 px falls back to the section reference, then nudges down to clear a contents row. | 11 changed and 94 unchanged pairs; 42 real contents presses and 42 surface resize states; 0 flags/errors. |
+
+Item 28 heading errors (emails heading minus Similar eyebrow, CSS px), and button clearance on the fresh path:
+
+| Size | Before | After | Button clearance |
+| --- | --- | --- | --- |
+| 1416x900 | 0.391 | 0.391 | 47.609 |
+| 1920x1080 | 0.031 | 0.031 | 47.969 |
+| 1366x768 | 0.203 | 0.203 | 47.797 |
+| 768x1024 | 0.391 | 0.391 | 47.609 |
+| 412x730 | -0.047 | -0.047 | 48.047 |
+| 390x844 | -0.047 | -0.047 | 48.047 |
+| 1133x720 @1.25 | -0.359 | -0.359 | 48.359 |
+| 1024x768 | -3.359 | -0.359 | 48.359 |
+| 1280x720 | 0.422 | 0.422 | 47.578 |
+| 1280x800 | 0.422 | 0.422 | 47.578 |
+| 1440x900 | -0.203 | -0.203 | 48.203 |
+| 1536x864 | -0.219 | -0.219 | 48.219 |
+| 1600x900 | 0.328 | 0.328 | 47.672 |
+| 360x640 | -9.094 | -0.094 | 48.094 |
+| 360x740 | -9.094 | -0.094 | 48.094 |
+| 375x667 | -3.250 | -0.250 | 48.250 |
+| 390x664 | -0.047 | -0.047 | 48.047 |
+| 900x800 | 0.094 | 0.094 | 47.906 |
+| 959x800 | 0.375 | 0.375 | 47.625 |
+| 960x800 | -13.219 | -0.219 | 48.219 |
+| 1200x800 | -0.234 | -0.234 | 48.234 |
+
+Item 29 changed surface stops:
+
+| Case | Size | Before eyebrow | After eyebrow | Reference | Final cut bottom |
+| --- | --- | --- | --- | --- | --- |
+| spadina | 360x640 | -64.797 | 72.203 | 71.891 | -53.000 |
+| buildings | 360x640 | -108.797 | 72.203 | 72.000 | -53.000 |
+| buildings | 360x740 | -8.797 | 72.203 | 71.734 | -53.000 |
+| spadina | 375x667 | 5.203 | 72.203 | 71.375 | -53.000 |
+| buildings | 375x667 | -81.797 | 72.203 | 72.000 | -53.000 |
+| spadina | 390x664 | 2.203 | 72.203 | 72.000 | -53.000 |
+| buildings | 390x664 | -62.797 | 72.203 | 72.000 | -53.000 |
+| spadina | 900x800 | -65.797 | 87.203 | 84.000 | -66.000 |
+| buildings | 900x800 | -39.797 | 113.203 | 84.000 | -40.000 |
+| spadina | 959x800 | -45.797 | 106.203 | 83.063 | -47.000 |
+| buildings | 959x800 | -19.797 | 84.203 | 84.000 | -69.000 |
+
+The other 52 stacked pairs and all 42 side-by-side/additional pairs keep their surface stop within 1 px. The 11 changes permit lower facts, crafts and contents to continue under the fade, as item 29 specifies. Passing stops such as Spadina, Make the Move and LennieTV at 360x740 retain their earlier positions.
+
+| Other checks | Numbers |
+| --- | --- |
+| Entry paths | a: hash load; b: first tap/click; c: Tab/Enter; d: hash change; e: Back/Forward; f: Back to surface; g: second open; h: previous case. All use new contexts, at 0/1200 ms media delay. Six early End-scroll measurements were re-run after waiting for the Back to surface label; raw assertions remain in 2m-paths.json. |
+| Item 25 / tap path | All 63 stacked case/size pairs at both delays meet split, ground, back-button, minimum-clearance and sharpness checks. Spadina remains one row at 360x640 on every path. |
+| Opening pixels | 35 wide pairs against build-r4, 0 changed pixels. |
+| Stop sweep | 21 profiles; 924 opening/stop observations and 147 section-position comparisons; 0 new flags/errors. |
+| Part 2l focus / resize / loading | 48 focus, 42 opening-resize and 21 initial-media comparisons; 0 flags/errors. |
+| Cold return / keys / leaving | 21 cold returns, 17 key observations and 32 early-input returns; 0 flags or other errors. 1 row-hover MP4 request was cancelled by navigation in the key test; the original request log is retained. |
+| Row audit | 98 stops at 11 sizes; 0 non-pending flags/errors; 5 observations precede Keep digging. |
+| quick-2c | 12 observations, 866 frames; 0 flags/errors. |
+| Book turns / back covers | 17 / 8 records; 0 blanks, 0 resting drift, 0 flags/errors. |
+| Static | 112 node --check script blocks; 0 errors. check.mjs: 0 errors. |
+
+Unchanged short-window limits: 4 layer-tool eyebrows at 360x640 remain above the top edge, with the same stops and coordinates as build-r4. No additional section moves after loading, and no change outside items 27 to 30 was made to move these eyebrows. Raw flags are retained in the audit files.
+
+| Size | Case / stop | Frozen top | Current top | Delta |
+| --- | --- | --- | --- | --- |
+| 360x640 | spadina / 5 | -16.172 | -16.172 | 0.000 |
+| 360x640 | spadina / 6 | -24.234 | -24.234 | 0.000 |
+| 360x640 | move / 2 | -14.391 | -14.391 | 0.000 |
+| 360x640 | lennietv / 3 | -2.641 | -2.641 | 0.000 |
+
+The first pager run measured its initial box during the 750 ms layer-arrival scale (about 32 px), then compared it with the resting 34 px controls. All 280 scroll positions already matched. The final run waits for the arrival transform to finish; the raw measurements remain in 2m-labels.json.
+
+Back-cover captions recorded by back-covers.mjs (non-ASCII characters escaped):
+
+| Book | Width | Page | Visible label |
+| --- | --- | --- | --- |
+| spadina | 1416 | 8 of 8 | Back cover \u00b7 8 of 8 |
+| spadina | 1416 | 7 of 8 | Photo gallery \u00b7 7 of 8 |
+| hmc-report | 1416 | 6 of 6 | Back cover \u00b7 6 of 6 |
+| hmc-report | 1416 | 5 of 6 | Employment support \u00b7 5 of 6 |
+| spadina | 412 | 8 of 8 | Back cover \u00b7 8 of 8 |
+| spadina | 412 | 7 of 8 | 7 of 8 |
+| hmc-report | 412 | 6 of 6 | Back cover \u00b7 6 of 6 |
+| hmc-report | 412 | 5 of 6 | 5 of 6 |
+
+Both pages repacked with --media "$RUN/ref2/media": 297639 / 297464 bytes (full/body); 93 pictures, 11 clips and 85,753,071 media bytes. Eight unused media files remain retained; no media was added to source. Measurement index: RUN/out/2m-summary.json. Pictures: RUN/out/shots-2m/ and the booklet strips under RUN/out/2m-regress/. All required checks completed; no browser remains running.

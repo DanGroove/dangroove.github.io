@@ -1,0 +1,6 @@
+import{fs,path,OUT,delta,save}from'./part2m-lib.mjs';import{spawnSync}from'node:child_process';
+const initial=JSON.parse(fs.readFileSync(path.join(OUT,'2m-paths.json'),'utf8')),wanted=initial.records.filter(r=>r.state.scroll!==0).map(({w,h,id,delay,route})=>({w,h,id,delay,route}));
+const run=spawnSync(process.execPath,['tools/part2m-paths.mjs'],{env:{...process.env,ONLY:JSON.stringify(wanted),TAG:'paths-recheck'},stdio:'inherit'});if(run.status)process.exit(run.status);
+const retry=JSON.parse(fs.readFileSync(path.join(OUT,'2m-paths-recheck.json'),'utf8')),records=initial.records.map(r=>retry.records.find(q=>['w','h','id','delay','route'].every(k=>q[k]===r[k]))||r),failures=[];
+for(const r of records){const a=records.find(q=>q.id===r.id&&q.w===r.w&&q.h===r.h&&q.delay===r.delay&&q.route==='a');r.delta=delta(r.state,a.state);if(r.delta>1||r.state.scroll!==0)failures.push({...r,state:undefined});}
+save('paths-final',{records,failures,errors:[...initial.errors,...retry.errors],priorAssertions:initial.failures,correction:'Wait for the Back to the surface label before pressing its button. The first run treated an idle portion of the End scroll as its end.'});console.log(JSON.stringify({records:records.length,retried:retry.records.length,failures}));if(failures.length)process.exitCode=1;

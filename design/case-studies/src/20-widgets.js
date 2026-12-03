@@ -149,14 +149,21 @@ function wFlip(L) {
   const P = L.pages, n = P.length;
   const root = html(`<div class="w-flip" style="--ar:${L.ar}">
     <div class="w-flip-view">${P.map(([cap, k, par], i) => `<div class="w-pg${i && !(L.backCover && i === n - 1) ? ' spread' : ''}${i ? '' : ' cur'}"><button type="button" class="w-sheet zm-it" style="--par:${par};--sw:${(Math.min(1, par / L.ar) * 100).toFixed(3)}%" tabindex="-1" aria-label="${UI.look}${esc(L.what)}${UI.commaSeparator}${esc(cap)}" aria-expanded="false">${img(k, `${L.what}${UI.captionSeparator}${cap}`)}</button></div>`).join('')}</div>
-    <div class="w-pager"><button type="button" class="w-rb ghost w-prev" aria-label="${esc(UI.prevPage)}">${ARRB}</button><span class="w-cap" aria-live="polite"></span><span class="w-dots" aria-hidden="true">${P.map(() => '<i></i>').join('')}</span><button type="button" class="w-rb ghost w-grow" aria-label="${esc(UI.growPage)}">${ICON.grow}</button><button type="button" class="w-rb ghost w-next" aria-label="${esc(UI.nextPage)}">${ARR}</button></div></div>`);
+    <div class="w-pager"><button type="button" class="w-rb ghost w-prev" aria-label="${esc(UI.prevPage)}">${ARRB}</button><span class="w-cap" role="status" aria-live="polite" aria-atomic="true"></span><span class="w-dots" aria-hidden="true">${P.map(() => '<i></i>').join('')}</span><button type="button" class="w-rb ghost w-grow" aria-label="${esc(UI.growPage)}">${ICON.grow}</button><button type="button" class="w-rb ghost w-next" aria-label="${esc(UI.nextPage)}">${ARR}</button></div></div>`);
   const view = $('.w-flip-view', root), pgs = $$('.w-pg', root), sheets = $$('.w-sheet', root), cap = $('.w-cap', root), dots = $$('.w-dots i', root), prev = $('.w-prev', root), next = $('.w-next', root);
   const pictures = sheets.map(s => $('img', s)), decoded = new WeakMap();
   let i = 0, shown = 0, active = null, waiting = null, queue = [], replay = 0, enabled = !DEFER_MEDIA;
   const loaded = j => { const im = pictures[j]; if (!im) return Promise.resolve(); im.loading = 'eager'; if (!decoded.has(im)) decoded.set(im, imageReady(im)); return decoded.get(im); };
   const ahead = k => { if (enabled) for (let j = Math.max(0, k - 1); j <= Math.min(n - 1, k + 1); j++) loaded(j); };
   root.load = () => { enabled = true; return Promise.all([loaded(shown), loaded(Math.min(n - 1, shown + 1))]); };
-  const paint = k => { pgs.forEach((p, j) => p.classList.toggle('cur', j === k)); cap.textContent = `${P[k][0]}${UI.pageSeparator}${k + 1}${UI.of}${n}`; dots.forEach((x, j) => x.classList.toggle('on', j === k)); ends(prev, next, k, n); root.dataset.page = k; ahead(k); };
+  let captionPage = 0;
+  const caption = () => {
+    const full = `${P[captionPage][0]}${UI.pageSeparator}${captionPage + 1}${UI.of}${n}`;
+    cap.textContent = full; cap.setAttribute('aria-label', full);
+    if (cap.scrollWidth > cap.clientWidth) cap.textContent = `${captionPage + 1}${UI.of}${n}`;
+  };
+  new ResizeObserver(caption).observe(cap);
+  const paint = k => { pgs.forEach((p, j) => p.classList.toggle('cur', j === k)); captionPage = k; caption(); dots.forEach((x, j) => x.classList.toggle('on', j === k)); ends(prev, next, k, n); root.dataset.page = k; ahead(k); };
   const picture = (k, side, cls) => {
     const el = html(`<div class="${cls} ${side}" data-page="${k}" data-half="${side}"></div>`), im = pictures[k].cloneNode();
     im.removeAttribute('data-im'); im.removeAttribute('style'); im.className = ''; im.alt = ''; el.append(im); return el;
@@ -511,7 +518,7 @@ function wFinal(items) {
     root.classList.remove('final-stacked');root.style.removeProperty('width');root.style.removeProperty('height');
     units.forEach((el,i)=>{el.style.width=widths[i];el.style.removeProperty('left');el.style.removeProperty('bottom');});
     if(!stacked)return null;
-    const base=units.map(el=>{const r=el.getBoundingClientRect();return{w:r.width,h:r.height,pixels:Number($('img',el).getAttribute('width'))};}),column=root.parentElement.clientWidth,gap=root.getBoundingClientRect().width*G,H=Math.max(...base.map(it=>it.h));
+    const base=units.map((el,i)=>{const w=el.getBoundingClientRect().width;return{w,h:w/far(items[i]),pixels:Number($('img',el).getAttribute('width'))};}),column=root.parentElement.clientWidth,gap=root.getBoundingClientRect().width*G,H=Math.max(...base.map(it=>it.h));
     const sharp=Math.max(1,Math.min(...base.map(it=>it.pixels/(3*it.w))));
     const fit=rows=>{const heights=rows.map(row=>Math.max(...row.map(i=>base[i].h))),byWidth=Math.min(...rows.map(row=>(column-gap*(row.length-1))/row.reduce((sum,i)=>sum+base[i].w,0))),byHeight=(room-(rows.length-1)*12)/heights.reduce((a,b)=>a+b,0);return{rows,heights,scale:Math.max(0,Math.min(byWidth,byHeight,sharp))};};
     let layout=fit([base.map((_,i)=>i)]);

@@ -476,7 +476,15 @@ function makeDig() {
       if(!isPhone()&&rows.length)lo=Math.max(lo,doc(rows.at(-1)).bottom-room);
       const ideal=doc(eye).top-reference,valid=y=>{if(!isPhone()||!toc)return true;const q=doc(toc),first=rows[0]&&doc(rows[0]);if(q.top-y<fade-.5&&(!first||first.bottom-y>fade+.5||q.bottom-y>fade+.5))return false;return rows.every(e=>{const r=doc(e);return r.bottom-y<=fade+.5||r.top-y>=fade-.5;});};
       let best=null;for(let y=Math.ceil(lo);y<=Math.floor(hi);y++)if(valid(y)&&(best===null||Math.abs(y-ideal)<Math.abs(best-ideal)))best=y;
-      return best===null?Math.ceil(Math.max(lo,Math.min(ideal,hi))):best;
+      const landing=best===null?Math.ceil(Math.max(lo,Math.min(ideal,hi))):best;
+      const boxes=$$('.a-txt .eyebrow,.a-txt h2,.a-txt .lede,dt,dd,.crafts',surface.el).filter(e=>e.getBoundingClientRect().height>0);
+      if(isCompact()&&boxes.some(e=>doc(e).top-landing<head)){
+        let y=Math.floor(ideal);
+        const clear=()=>{const first=rows[0]&&doc(rows[0]),q=toc&&doc(toc);return rows.every(e=>{const r=doc(e);return r.bottom-y<=fade+.5||r.top-y>=fade-.5;})&&(!q||q.top-y>=fade-.5||first&&first.bottom-y<=fade+.5);};
+        while(!clear())y--;
+        return y;
+      }
+      return landing;
     };
     const surfaceY=surfacePosition();
     const addGap=(r,y,h)=>{if(!h)return;const q=doc(h),top=q.top-y,bottom=q.bottom-y;if(top<H&&bottom>fade)r.el.style.paddingBottom=Math.ceil(H+8-top)+'px';};
