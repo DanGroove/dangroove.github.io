@@ -1,0 +1,6 @@
+import fs from'node:fs';import path from'node:path';import{spawn}from'node:child_process';import{OUT,URL,unique,sizes24,stacked}from'./part2mf-lib.mjs';
+const jobs=[],records=[],add=(name,args,env={})=>jobs.push({name,args,env});
+add('labels',['tools/part2mf-labels.mjs']);
+for(const[w,h,dpr=1]of unique([...sizes24,...stacked,[960,800],[1200,800]]))add('audit-'+w+'x'+h,['tools/part2m-audit.mjs'],{SIZE:w+'x'+h,DPR:String(dpr)});
+add('marks',['tools/part2mf-marks.mjs']);add('book-turns',['tools/part2mf-book-turns.mjs']);add('back-covers',['tools/part2mf-back-covers.mjs']);add('sections',['tools/part2mf-sections.mjs']);add('surface',['tools/part2mf-surface.mjs']);add('static',['tools/part2mf-static.mjs']);
+for(const j of jobs){const file=path.join(OUT,j.name+'.log'),fd=fs.openSync(file,'w'),start=Date.now();console.log('START '+j.name+' '+new Date().toISOString());const code=await new Promise(resolve=>{const c=spawn(process.execPath,j.args,{env:{...process.env,BASE:URL,OUT,...j.env},stdio:['ignore',fd,fd]});c.on('error',e=>resolve(String(e)));c.on('exit',resolve);});fs.closeSync(fd);records.push({...j,code,ms:Date.now()-start});fs.writeFileSync(path.join(OUT,'jobs.json'),JSON.stringify(records,null,2)+'\n');console.log('DONE '+j.name+' '+code+' '+(Date.now()-start));}

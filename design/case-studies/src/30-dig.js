@@ -466,7 +466,9 @@ function makeDig() {
       const need=required();r.dateFallback=need>ceiling+.01;
       if(r.dateFallback)ceiling=Math.floor(r.high-head);
       const low=r.dateFallback?Math.max(need,d.bottom):need;
-      return Math.max(0,Math.ceil(clamp(r.y-stick+PAST,low,Math.max(low,ceiling))));
+      const landing=Math.max(0,Math.ceil(clamp(r.y-stick+PAST,low,Math.max(low,ceiling))));
+      const eye=doc($('.a-txt .eyebrow',r.el));
+      return eye.top-landing<head?Math.max(landing,Math.ceil(Math.max(eye.bottom,doc(r.mark).bottom))):landing;
     };
     read();layers.forEach(position);read();
     const bed=$('.a-bed',sc),bedEye=$('.a-bed-in > .eyebrow',bed),reference=doc(bedEye).top-Math.ceil(doc(bed).top-head);

@@ -1300,3 +1300,7 @@ Back-cover captions recorded by back-covers.mjs (non-ASCII characters escaped):
 | hmc-report | 412 | 5 of 6 | 5 of 6 |
 
 Both pages repacked with --media "$RUN/ref2/media": 297639 / 297464 bytes (full/body); 93 pictures, 11 clips and 85,753,071 media bytes. Eight unused media files remain retained; no media was added to source. Measurement index: RUN/out/2m-summary.json. Pictures: RUN/out/shots-2m/ and the booklet strips under RUN/out/2m-regress/. All required checks completed; no browser remains running.
+
+### Follow-up - items 31 and 30
+
+Changed the shared layer landing, flipbook label markup and visible-span fit test; data and turn internals are unchanged. At 360x640 the three stops move 5/7/19 px; title tops are 11.625/11.406/11.156 px. The 21-profile sweep covers 441 layer stops: 0 flags, 438 unchanged. The full label now lives in .sr, the visible span is aria-hidden, and the region has no aria-label. 280 pages and 8 resize labels record 0 flags, one accessible count, unchanged visible boxes and a 34 px pager. Navigation: 12 observations; books/back covers: 17/8 records. Item 28: 42 fresh/tap views and 8 resizes. Item 29: 105 fresh surface comparisons (0.000 px delta), 10 contents presses and 0 resizes. Static: 122 script blocks, 0 errors; packed/media checks recorded. Only RUN/2mf was packed (298074/297899 bytes); 129 dist files retain their hashes and modification times. Unfinished: surface interrupted by time limit. Logs, pictures and summary.json: RUN/out/2mf/. All test browsers are closed.

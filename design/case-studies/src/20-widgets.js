@@ -149,7 +149,7 @@ function wFlip(L) {
   const P = L.pages, n = P.length;
   const root = html(`<div class="w-flip" style="--ar:${L.ar}">
     <div class="w-flip-view">${P.map(([cap, k, par], i) => `<div class="w-pg${i && !(L.backCover && i === n - 1) ? ' spread' : ''}${i ? '' : ' cur'}"><button type="button" class="w-sheet zm-it" style="--par:${par};--sw:${(Math.min(1, par / L.ar) * 100).toFixed(3)}%" tabindex="-1" aria-label="${UI.look}${esc(L.what)}${UI.commaSeparator}${esc(cap)}" aria-expanded="false">${img(k, `${L.what}${UI.captionSeparator}${cap}`)}</button></div>`).join('')}</div>
-    <div class="w-pager"><button type="button" class="w-rb ghost w-prev" aria-label="${esc(UI.prevPage)}">${ARRB}</button><span class="w-cap" role="status" aria-live="polite" aria-atomic="true"></span><span class="w-dots" aria-hidden="true">${P.map(() => '<i></i>').join('')}</span><button type="button" class="w-rb ghost w-grow" aria-label="${esc(UI.growPage)}">${ICON.grow}</button><button type="button" class="w-rb ghost w-next" aria-label="${esc(UI.nextPage)}">${ARR}</button></div></div>`);
+    <div class="w-pager"><button type="button" class="w-rb ghost w-prev" aria-label="${esc(UI.prevPage)}">${ARRB}</button><span class="w-cap" role="status" aria-live="polite" aria-atomic="true"><span class="sr"></span><span class="w-cap-visible" aria-hidden="true"></span></span><span class="w-dots" aria-hidden="true">${P.map(() => '<i></i>').join('')}</span><button type="button" class="w-rb ghost w-grow" aria-label="${esc(UI.growPage)}">${ICON.grow}</button><button type="button" class="w-rb ghost w-next" aria-label="${esc(UI.nextPage)}">${ARR}</button></div></div>`);
   const view = $('.w-flip-view', root), pgs = $$('.w-pg', root), sheets = $$('.w-sheet', root), cap = $('.w-cap', root), dots = $$('.w-dots i', root), prev = $('.w-prev', root), next = $('.w-next', root);
   const pictures = sheets.map(s => $('img', s)), decoded = new WeakMap();
   let i = 0, shown = 0, active = null, waiting = null, queue = [], replay = 0, enabled = !DEFER_MEDIA;
@@ -159,8 +159,10 @@ function wFlip(L) {
   let captionPage = 0;
   const caption = () => {
     const full = `${P[captionPage][0]}${UI.pageSeparator}${captionPage + 1}${UI.of}${n}`;
-    cap.textContent = full; cap.setAttribute('aria-label', full);
-    if (cap.scrollWidth > cap.clientWidth) cap.textContent = `${captionPage + 1}${UI.of}${n}`;
+    const spoken = $('.sr', cap), visible = $('.w-cap-visible', cap);
+    if (spoken.textContent !== full) spoken.textContent = full;
+    visible.textContent = full;
+    if (visible.scrollWidth > visible.clientWidth) visible.textContent = `${captionPage + 1}${UI.of}${n}`;
   };
   new ResizeObserver(caption).observe(cap);
   const paint = k => { pgs.forEach((p, j) => p.classList.toggle('cur', j === k)); captionPage = k; caption(); dots.forEach((x, j) => x.classList.toggle('on', j === k)); ends(prev, next, k, n); root.dataset.page = k; ahead(k); };

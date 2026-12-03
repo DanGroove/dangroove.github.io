@@ -74,6 +74,7 @@ img[data-im].in { opacity: 1; }
 .w-pager { display: flex; align-items: center; gap: 10px; height: 34px; }
 .w-pager .w-rb { width: 34px; height: 34px; }
 .w-cap { flex: 1; min-width: 0; padding-left: 4px; font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--note); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-cap-visible { display: block; overflow: hidden; text-overflow: ellipsis; }
 .w-dots { display: flex; gap: 6px; padding-right: 4px; } .w-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--mid); } .w-dots i.on { background: var(--paper); }
 @media (max-width: 719px) { .w-dots { display: none; } }
 
