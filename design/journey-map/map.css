@@ -709,3 +709,20 @@ html:not(.rm) .st-btn { contain: layout paint; overflow-clip-margin: 4px; }
 
 /* Part 17s-b: raster the years at their rest scale, independent of boot compositing. */
 html:not(.rm) .tl-ticks { transform: translateZ(0); }
+
+/* CRIT37-R1 A8: hide the offscreen words. */
+.jm-phone-x #compass-words text { visibility: hidden; }
+/* CRIT37-R1 A13: scroll the review away. */
+.rm .jm-review { position: absolute; }
+/* CRIT37-R1 A7: clear the border; keep touch size. */
+.reel-close { left: calc(-36px * var(--sheet-unit, 1)); min-width: calc(72px * var(--sheet-unit, 1)); font-size: calc(13px * var(--sheet-unit, 1)); top: calc(var(--find-reel-w) * 11 / 32 + 9px * var(--sheet-unit, 1)); min-height: calc(45px * var(--sheet-unit, 1)); }
+/* CRIT37-R1 A5/A6: avoid label/control collisions. */
+@media (min-width: 641px) and (max-height: 440px) {
+  /* CRIT37-R1 hand review A5: contents has no clip box; clip all drifting cloud ink in the overview. */
+  /* A5: whole clouds use resize alpha; empty wipes need no mask. */
+  :root:has(#mistWipes:empty) .mist-drift>g { mask: none; }
+  .marker-layer .touch-hit { stroke-width: 44px; }
+  [data-beat="map"] .marker-layer > svg { translate: var(--mx) var(--my); }
+  .jm-explore .go.go-end { top: auto; bottom: 44px; left: 24px; right: auto; }
+  .jm-explore .explore-hint { bottom: 96px; }
+}

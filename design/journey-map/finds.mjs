@@ -56,6 +56,8 @@ export function * findsBuildSteps(svg, pop, sheet, base, rm) {
     state: id => { const o = FD.list[id] || FD.list.hoards.items.find(h => h.id === id); return o ? findPlain(o) : null; },
     hear: () => Object.values(FD.list).forEach(o => o.hear?.()),
     place: id => { const p = findPlace(id); return FD.st && p ? findScreen(p) : null; },
+    // CRIT37-R1 A15: make the crown pressable.
+    press: id => { const p = id === 'ash' ? [306, 320] : id === 'hoards' ? [FIND_COPY.hoards[0].x,FIND_COPY.hoards[0].y] : findPlace(id); return FD.st && p ? findScreen(p) : null; },
   };
   FD.styleKey = JSON.stringify(FIND_PLAY);
 }

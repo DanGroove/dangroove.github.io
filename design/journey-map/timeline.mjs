@@ -9,6 +9,8 @@ function tlStyle(el, key, value) {
   if (old?.text === text && el.style[key] === old.value) return;
   el.style[key] = value; cache[key] = { text, value: el.style[key] }; tlWrites.set(el, cache);
 }
+// CRIT37-R1 A2: keep progress readable.
+const TL_DIM = .06, TL_SHRINK = .45;
 const Y0 = 2016;
 const xOf = d => (d - Y0) / (DATE_NOW - Y0);
 const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => o[k]);
@@ -57,7 +59,15 @@ export function tlBuild(el, hooks, rm) {
     else date = Y0 + (e.clientX - r.left) / TL.trackW * (DATE_NOW - Y0);
     TL.hooks.scrub(progressForDate(Math.max(Y0, Math.min(DATE_NOW, date))));
   });
-  const end = () => { const d = TL.drag; TL.drag = null; if (d && !d.moved && d.blk) jump(+d.blk.dataset.i); };
+  // CRIT37-R1 A2/A11: make the quiet strip clickable.
+  const end = e => {
+    const d = TL.drag; TL.drag = null; if (!d) return;
+    if (d.moved) { TL.hooks.scrubEnd?.(); return; }
+    if (d.blk) { jump(+d.blk.dataset.i); return; }
+    const x = e.clientX - TL.viewRect.left - TL.off;
+    const nearest = TL.blocks.reduce((a,b) => Math.abs(x - (b.el.offsetLeft + b.el.offsetWidth/2)) < Math.abs(x - (a.el.offsetLeft + a.el.offsetWidth/2)) ? b : a);
+    jump(nearest.i);
+  };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', () => { TL.drag = null; });
 }
 function tipFor(i, blk) {
@@ -70,6 +80,12 @@ const currentStop = P => { if (TL.rm) return TL.current ?? 0; let c = -1; STOPS.
 export const tlSetCount = (n, t) => { TL.count.textContent = fmt(n === t ? COPY.countAll : COPY.count, { n, t }); if (TL.say) TL.say.textContent = TL.count.textContent; };
 export const tlSetCraft = mask => TL.blocks.forEach(b => { b.el.classList.toggle('craft-lit', !!mask?.[b.i]); b.el.style.opacity = mask && !mask[b.i] ? FIND_PLAY.way.timelineDim : 1; });
 
+// CRIT37-R1 A2: show all dates.
+export function tlStop(on) {
+  if (!TL.track || TL.rm) return;
+  const width = TL.viewW * (VIEW.phone && !on ? 2.4 : 1);
+  if (width !== TL.trackW) { TL.trackW = width; TL.track.style.width = width + 'px'; }
+}
 export function tlResize(ruleRect) {
   const el = TL.el; el.style.transform = 'none';
   TL.viewRect = TL.view.getBoundingClientRect(); TL.viewW = TL.viewRect.width;
@@ -85,14 +101,14 @@ export function tlFrame(st) {
   TL.lastP = st.P; TL.lastDate = st.date;
   if (TL.rm) return;
   const show = easeIO(smooth(0, .4, st.overviewT));
-  const m = easeIO(smooth(.3, .85, st.settleT)), fade = (1 - st.cardOpen * .9) * (1 - smooth(0, .6, st.rushT));
+  const m = easeIO(smooth(.3, .85, st.settleT)), fade = (1 - st.cardOpen * TL_DIM) * (1 - smooth(0, .6, st.rushT));
   const sx = lerp(1, TL.sx, m);
   tlStyle(TL.el, 'transform', `translate(${(TL.dx * m).toFixed(2)}px,${(TL.dy * m + (1 - show) * 80).toFixed(2)}px) scaleX(${sx.toFixed(4)})`);
   tlStyle(TL.el, 'opacity', show);
   const count = st.exploreK >= 1 ? show : st.exploreK > 0 || (st.kind === 'rush' && TL.hooks?.moving?.()) || st.rushT > 0 || st.blastT > 0 ? 0 : show;
   TL.fades.forEach(f => tlStyle(f, 'opacity', f === TL.count ? count : fade));
   tlStyle(TL.base, 'opacity', st.exploreK > 0 ? st.exploreFooter ?? 1 - st.exploreK : st.rushT === 0 ? 1 : Math.max(fade, m));
-  tlStyle(TL.rows, 'transform', `scaleY(${(1 - st.cardOpen * .85).toFixed(3)})`);
+  tlStyle(TL.rows, 'transform', `scaleY(${(1 - st.cardOpen * TL_SHRINK).toFixed(3)})`);
   // The track and the head are layers of their own (map.css), drawn once and moved: their moves snap to device pixels, so
   // the years and the head never come to rest half a pixel off and resampled soft.
   const dpr = devicePixelRatio || 1, snap = v => Math.round(v * dpr) / dpr;

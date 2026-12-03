@@ -85,7 +85,8 @@ export function tripCardPlace(height, steps = true, reviewFloor = WORLD.card.gap
   // Short landscape screens keep the shorter link, so the card keeps its width and still fits above the buttons.
   const len = VIEW.h <= 440 ? CARD_TAIL.lenShort : CARD_TAIL.len;
   const width = VIEW.phone ? VIEW.w : Math.min(Q.w + (VIEW.h <= 440 ? 96 : 0), VIEW.w - 2 * Q.edge - stone / 2 - rim - len);
-  const floor = VIEW.phone ? VIEW.h - Q.phoneBottom - (steps ? STEPS.nav.bar : 0) : steps ? VIEW.h - 56 - STEPS.nav.gap - STEPS.nav.h - Q.gap : VIEW.h - Q.gap;
+  // CRIT37-R1 A2: free the phone strip.
+  const floor = VIEW.phone ? VIEW.h - Q.phoneBottom - (steps ? STEPS.nav.bar + 44 : 0) : steps ? VIEW.h - 56 - STEPS.nav.gap - STEPS.nav.h - Q.gap : VIEW.h - Q.gap;
   const left = VIEW.phone ? 0 : (VIEW.w - (stone / 2 + rim + len + width)) / 2;
   const top = VIEW.phone ? floor - height : Math.max(reviewFloor, Math.min(VIEW.h / 2 - Q.gap - height / 2, floor - height));
   // Phones: the shield sits high enough over the docked card for the whole leader (ring gap, the shortest line, edge gap).
@@ -114,9 +115,12 @@ export function tripResize(w, h, tlH) {
   TRIP_EL.mmMeet = null;
   VIEW.footerY = null;
   const availH = h - m - (tlH + 10);
-  VIEW.s0 = Math.min((w - 2 * m) / MAP.w, (availH - m) / MAP.h);
-  VIEW.ox = (w - MAP.w * VIEW.s0) / 2; VIEW.oy = m + (availH - m - MAP.h * VIEW.s0) / 2;
-  VIEW.sT = VIEW.s0 * (VIEW.phone ? CAMERA.pushScalePhone : CAMERA.pushScale);
+  // CRIT37-R1 A5: leave room for controls.
+  const short = h<=440&&w>640, s0=Math.min((w-2*m)/MAP.w,(availH-m)/MAP.h);
+  VIEW.s0 = short ? (h-112)/MAP.h : s0;
+  VIEW.ox = (w - MAP.w * VIEW.s0) / 2; VIEW.oy = short ? 8 : m + (availH - m - MAP.h * VIEW.s0) / 2;
+  // A5 changes only the overview; preserve the previous focus and stop scale.
+  VIEW.sT = s0 * (VIEW.phone ? CAMERA.pushScalePhone : CAMERA.pushScale);
   if (TRIP_EL.scrim) TRIP_EL.scrim.style.height = WORLD.scrim[VIEW.phone ? 1 : 0] + 'px';
   if (TRIP_EL.base) tripBaseBox(w, h);
 }
@@ -464,7 +468,13 @@ export function tripMeasureLabels() {
     const text = r.el.querySelector('text'), row = r.row, pos = COMB.labels[row.stop];
     text.setAttribute('text-anchor', row.anchor || 'start');
     if (r.exploreMarkup && E.exploreOn) text.innerHTML = r.normalMarkup;
-    if (row.stop === 'x' && !row.stopSub) text.textContent = COPY.xLabel;
+    if (row.stop === 'x' && !row.stopSub) { text.textContent = COPY.xLabel; if(VIEW.h<=440&&VIEW.w>640)text.setAttribute('text-anchor','middle'); }
+    // CRIT37-R1 A5: keep the caption below the skyline.
+    if (row.stop === 'x' && row.stopSub) {
+      const short=VIEW.h<=440&&VIEW.w>640;
+      text.innerHTML=short?['case studies','and everything else'].map((s,i)=>'<tspan x="0" dy="'+(i?4.2:0)+'">'+s+'</tspan>').join(''):COPY.xSub;
+      text.setAttribute('font-size',short?4:row.unit);text.setAttribute('text-anchor',short?'middle':'start');
+    }
     r.base = pos ? [pos[0], pos[1] + (row.stopSub ? 18 : 0)] : [row.x, row.y];
     if (row.stop === 'x') r.base[1] = MAP.x[1] + (row.stopSub ? 14 : -4);
     if (row.stop === 'hmc1' || row.stop === 'hmc2') { r.base = [574, (row.stop === 'hmc1' ? 253 : 350) + (row.stopSub ? 18 : 0)]; text.setAttribute('text-anchor', 'end'); }
@@ -476,6 +486,10 @@ export function tripMeasureLabels() {
     r.overview = r.base.slice();
     if (row.stopSub) r.overview[1] += Math.max(0, 16 / VIEW.s0 - 18);
     if (row.stop === 'x' && row.stopSub) r.overview[1] = MAP.x[1] - 4 + 14 / VIEW.s0;
+    // CRIT37-R1 A5: keep the X title off its coast.
+    if (VIEW.h<=440&&VIEW.w>640&&row.stop==='x') {
+      r.overview=row.stopSub?[360,776]:[(VIEW.w*.23-VIEW.ox)/VIEW.s0,(286-VIEW.oy)/VIEW.s0];
+    }
     if (VIEW.h <= 440 && VIEW.w > 640 && row.stop !== 'x') {
       const i = STOPS.findIndex(s => s.id === row.stop), left = i < 3;
       r.overview = [(left ? VIEW.w * .23 : VIEW.w * .76) / VIEW.s0 - VIEW.ox / VIEW.s0, (120 + i % 3 * 56 + (row.stopSub ? 16 : 0) - VIEW.oy) / VIEW.s0];
@@ -580,6 +594,8 @@ function pathWalk(d) {
 function tripMeasureExploreLabels() {
   const E=TRIP_EL;
   if(!E.rows?.every(r=>r.box)||typeof DOMPoint==='undefined')return;
+  // CRIT37-R1 A6: keep the fitted columns.
+  if(VIEW.h<=440&&VIEW.w>640)return;
   const epoch=E.exploreEpoch=(E.exploreEpoch||0)+1;
   // Read the existing public journey state only from an idle callback, never
   // from the animation loop. The joined hero stays excluded until it is away.
@@ -765,7 +781,8 @@ function tripLabels(st, t2Fade = 1) {
   const dt = st.reduced ? 0 : st.frameDt || 0; E.edgeFading = false;
   const free = !!st.exploring || st.exploreK > 0, lift = st.focusK > 0 ? L.hint : 0, timeline = VIEW.h - (phone ? STEPS.nav.bar : 0) - CAMERA.timeline;
   const floor = phone ? timeline - lift : timeline, bar = phone ? null : [VIEW.w / 2 - L.bar[0], timeline - STEPS.nav.gap - STEPS.nav.h - L.bar[1] - lift, VIEW.w / 2 + L.bar[0]];
-  const gone = b => { const x0 = b[0] * c.s + c.tx, x1 = b[2] * c.s + c.tx, y0 = b[1] * c.s + c.ty, y1 = b[3] * c.s + c.ty, tall = Math.max(1, y1 - y0);
+  // CRIT37-R1 A1: ignore the absent step bar.
+  const gone = b => { if (st.reduced) return 1; const x0 = b[0] * c.s + c.tx, x1 = b[2] * c.s + c.tx, y0 = b[1] * c.s + c.ty, y1 = b[3] * c.s + c.ty, tall = Math.max(1, y1 - y0);
     let under = clamp01((y1 - floor) / tall);
     if (bar && x1 > bar[0] && x0 < bar[2]) under = Math.max(under, clamp01((y1 - bar[1]) / tall));
     return (1 - smooth(0, L.underFade, under)) * (1 - smooth(0, L.sideFade, Math.max(-x0, x1 - VIEW.w) / Math.max(1, x1 - x0))); };
@@ -791,9 +808,10 @@ function tripLabels(st, t2Fade = 1) {
   const sharedT2=!!E.liveDynamic&&free&&!st.focusK;
   (E.t2 || []).forEach(t => put(t, (free ? 1 : back) * tripEdge(t, free ? 1 : gone(t.b), dt) * (1 - tripCardCover(st, t.b)) * (sharedT2?1:t2Fade)));
   if(E.liveDynamic)tripWrite(document.getElementById('map-live'),'opacity',sharedT2?t2Fade:1);
+  // CRIT37-R1 A3: clear the X; restore in explore.
   const xQuiet = st.legXT * (1 - (st.exploreK || 0));
-  E.symbols?.forEach(s => tripWrite(s.el, 'opacity', E.liveDynamic?tripLiveOpacity(st,s.el,1-.85*xQuiet):1-.85*xQuiet));
-  (E.legend || []).forEach(g => { const k = labelScale('legend', c.s), b = g.box, box = b ? [g.p[0]+b.x*k,g.p[1]+b.y*k,g.p[0]+(b.x+b.width)*k,g.p[1]+(b.y+b.height)*k] : [g.p[0],g.p[1]-u*L.ascent,g.p[0]+g.n*u*L.width,g.p[1]+u*L.descent]; put(g, (free ? 1 : back) * tripEdge(g, free ? 1 : gone(box), dt) * (1-tripCardCover(st,box)) * (1-.85*xQuiet) * group); });
+  E.symbols?.forEach(s => tripWrite(s.el, 'opacity', E.liveDynamic?tripLiveOpacity(st,s.el,1-xQuiet):1-xQuiet));
+  (E.legend || []).forEach(g => { const k = labelScale('legend', c.s), b = g.box, box = b ? [g.p[0]+b.x*k,g.p[1]+b.y*k,g.p[0]+(b.x+b.width)*k,g.p[1]+(b.y+b.height)*k] : [g.p[0],g.p[1]-u*L.ascent,g.p[0]+g.n*u*L.width,g.p[1]+u*L.descent]; put(g, (free ? 1 : back) * tripEdge(g, free ? 1 : gone(box), dt) * (1-tripCardCover(st,box)) * (1-xQuiet) * group); });
 }
 export function tripGliding() { return !!TRIP_EL.raster?.gliding; }
 // COMB-S: every camera owner uses the same slot, including focus and rest.

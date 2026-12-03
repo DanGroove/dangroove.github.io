@@ -49,12 +49,24 @@ export function findRavens(svg) {
     birds.forEach(b => { b.done = true; b.shy = b.shyTo = b.shyFrom = 0; b.face = b.mirror = b.want = b.side; b.lockedXY = null; b.giftDown = false; attr(b.item,'opacity',0); });
   };
   o.hear = () => { if (FD.rm) return; if (o.stage === 'rest') start('hear', 0); else o.hearPending = true; };
-  o.onSheetClose = () => { o.stage = 'rest'; };
+  // Seed the first painted Close and restore the fit for the next sheet.
+  const reelUnit=k=>{FD.sheetFit=k;findStyle(FD.sheet,'--sheet-unit',1/k);};
+  o.onSheetClose = () => { o.stage = 'rest'; reelUnit(o.reelFit); };
   o.onSheetReopen = () => { if (FD.now-o.ts < FIND_PLAY.kit.sheet.grow+FIND_TIMING.reel) return; o.ts=FD.now-FIND_PLAY.kit.sheet.grow; if (!FD.rm) { const ring=FD.sheet.querySelector('.ring-p'); ring.getAnimations().forEach(a=>a.cancel()); ring.animate([{strokeDashoffset:R.reel.ring},{strokeDashoffset:0}],{duration:FIND_TIMING.reel*1000,fill:'forwards'}); } };
   o.undo = () => { if (FD.sheetOwner === o) closeSheet(); if (FD.popOwner === o) closePop(); };
+  // CRIT37-R1 A7: avoid the birds.
+  // CRIT37-R1 hand review A7: separate the reel/Close from all birds, tree and Huginn, including its outgoing node.
+  // A find entered from explore can still have top controls; the reel clears their band too.
+  // Keep Preview 37's fit; place its 9+45+8 px Close reserve in empty space.
+  o.sheetResize=()=>{const b=[el.querySelector('.rv-tree'),...birds.map(b=>b.g)].map(e=>e.getBoundingClientRect()),top=Math.min(...b.map(b=>b.top)),right=Math.max(...b.map(b=>b.right)),bottom=Math.max(...b.map(b=>b.bottom)),go=document.querySelector('.go').getBoundingClientRect(),ceiling=Math.max(48,document.querySelector('.jm-review').getBoundingClientRect().bottom+8,go.top<VIEW.h/2?go.bottom+8:0),short=VIEW.h<=440&&VIEW.w>640;
+    o.reelFit=Math.min(1,(Math.min(VIEW.w,VIEW.h)-FIND_PLAY.kit.sheet.edge)/R.reel.iris);const w=R.reel.width*o.reelFit,h=w*R.reel.ratio[1]/R.reel.ratio[0],above=top>=ceiling+h+62,floor=short?VIEW.h-8:Math.min(VIEW.h-8,go.top>=VIEW.h/2?go.top-8:VIEW.h-8);
+    o.reelX=above?VIEW.w/2:Math.min(VIEW.w-8-w/2,right+12+w/2);o.reelY=above?ceiling+h/2:Math.max(ceiling+h/2,Math.min(floor-54-h/2,(top+bottom)/2));};
   const reel = anchor => {
+    // Grow in the clear band itself; growing from the gift crosses the raven on the way there.
+    o.sheetResize();const c=FD.st.cam;anchor=[(o.reelX-c.tx)/c.s,(o.reelY-c.ty)/c.s];
     const shown = findSheet(o, 'reel', '<div class="iris"><div class="iris-in"><div class="player" role="img" aria-label="' + fEsc(FIND_COPY.reelLabel) + '"><p class="reel-k pop-k">' + fEsc(FIND_COPY.muninn) + '</p><i class="sh sh1"></i><i class="sh sh2"></i><i class="sh sh3"></i><div class="reel-slot">' + findSlot(FIND_COPY.reelToCome) + '</div>' + R.reel.ringSvg + '<span class="tc">' + FIND_COPY.ravenTime.join(R.reel.timeJoin) + '</span></div></div></div><button type="button" class="reel-close">' + fEsc(COPY.close) + '</button>', anchor);
     if (!shown) { o.stage = 'rest'; return; }
+    reelUnit(FD.rm?o.reelFit:FIND_PLAY.kit.sheet.from);
     FD.sheet.querySelector('.reel-close')?.addEventListener('click', () => closeSheet());
     o.iris = FD.sheet.querySelector('.iris'); o.irisIn = FD.sheet.querySelector('.iris-in'); o.sh = [...FD.sheet.querySelectorAll('.sh')]; o.tc = FD.sheet.querySelector('.tc');
     if (!FD.rm) FD.sheet.querySelector('.ring-p').animate([{ strokeDashoffset: R.reel.ring }, { strokeDashoffset: 0 }], { duration: FIND_TIMING.reel * 1000, fill: 'forwards' });
@@ -171,8 +183,8 @@ export function findRavens(svg) {
       if (FD.sheetOwner !== o) o.stage = 'rest';
       else {
         const e = t - o.ts;
-        const fit = Math.min(1, (Math.min(VIEW.w, VIEW.h) - FIND_PLAY.kit.sheet.edge) / R.reel.iris);
-        findSheetFrame(o, fit, VIEW.h / 2 - FIND_PLAY.kit.sheet.offset, o.iris, o.irisIn);
+        const fit = o.reelFit;
+        findSheetFrame(o, fit, o.reelY, o.iris, o.irisIn, o.reelX);
         const q = clamp01((e - (FD.rm ? 0 : FIND_PLAY.kit.sheet.grow)) / FIND_TIMING.reel), digits = Math.min(FIND_TIMING.reel, Math.floor(q * FIND_TIMING.reel));
         if (digits !== o.digits) { o.digits = digits; const tc = o.tc; queueMicrotask(() => { if (tc.isConnected) tc.textContent = findFormat(R.reel.tc, { n: digits, end: FIND_COPY.ravenTime[1] }); }); }
         if (!FD.rm) o.sh.forEach((s, i) => { const M = R.reel.motion, mt = t - (o.motionTs ?? o.ts); findStyle(s, 'transform', 'translate(' + Math.sin(mt * (M[0] + i * M[1]) + i * M[2]) * M[3] + 'px,' + Math.cos(mt * (M[4] + i * M[5]) + i) * M[6] + 'px) rotate(' + mt * M[7] * (i - 1) + 'deg)'); });

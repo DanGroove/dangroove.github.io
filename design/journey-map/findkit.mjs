@@ -192,8 +192,18 @@ export const findPlace = id => {
 };
 export const findView = id => {
   const p = findPlace(id), delta = id.startsWith('hoard') ? FIND_PLAY.focus.chest : id === 'longship' ? FIND_PLAY.focus.ship : null;
+  // CRIT37-R1 A12: centre the chest in free space.
+  if (id.startsWith('hoard-')) {
+    const F=FIND_PLAY.focus,r=delta[2],s=Math.max(VIEW.s0,F.least*VIEW.sT,Math.min(F.most*VIEW.sT,F.fill*Math.min(VIEW.w,VIEW.h)/(2*r)));
+    const b=document.getElementById('f-'+id).getBBox(),go=document.getElementById('go').getBoundingClientRect(),hint=FD.hint.getBoundingClientRect(),review=document.querySelector('.jm-review').getBoundingClientRect();
+    const y=(Math.max(review.bottom,go.top<VIEW.h/2?go.bottom:0)+hint.top)/2;
+    return [b.x+b.width/2,b.y+b.height/2-(y-F.at[1]*VIEW.h)/s,r];
+  }
   if (delta) return [p[0] + delta[0], p[1] + delta[1], delta[2]];
-  const d = FIND_BY[id]; return VIEW.phone && d.viewPhone ? d.viewPhone : d.view; // a find may give a narrow screen a view of its own
+  const d = FIND_BY[id];
+  // A7: leave room for the narrow reel.
+  if(id==='ravens'&&VIEW.h<=440&&VIEW.w>640&&VIEW.w<780)return[d.view[0]+6,...d.view.slice(1)];
+  return VIEW.phone && d.viewPhone ? d.viewPhone : d.view; // a find may give a narrow screen a view of its own
 };
 export function attend(find, reach) {
   if (!FD.st) return null;
@@ -243,6 +253,8 @@ export const press = (el, fn) => {
 };
 export function showPop(owner, anchor, html, cls = '', side = 'auto') {
   if (owner.overlayEpoch !== undefined && owner.overlayEpoch !== FD.overlayEpoch) return false;
+  // CRIT37-R1 A10: keep one popup through pulls.
+  if (owner.id === 'longship' && FD.popOwner === owner) return true;
   closePop(); FD.popOwner = owner; FD.popAnchor = anchor; FD.popSide = side; FD.popP = FD.st.P; FD.popTs = FD.now;
   FD.pop.className = 'pop on ' + cls;
   FD.pop.innerHTML = `<div class="pop-in"><div class="pop-body">${html}</div><i class="pop-tail" aria-hidden="true"></i></div>`;
@@ -250,9 +262,9 @@ export function showPop(owner, anchor, html, cls = '', side = 'auto') {
   const box = FD.popInner.getBoundingClientRect(); FD.popSize = [box.width, box.height];
   // Measure drawing ink once at open. Project its map-space box through the
   // existing camera each frame; never read layout during a pan or zoom.
-  const inkSelector='.hd-chest,.hn-horn,.jg-head,.rv-tree,.ls-rock';
+  const inkSelector=owner.id==='longship'?'.ls-rock':'.hd-chest,.hn-horn,.jg-head,.rv-tree,.ls-rock';
   const ink=owner.el?.querySelector(inkSelector)||[...document.querySelectorAll('[data-anim-source="'+owner.el?.id+'"]')].map(g=>g.querySelector(inkSelector)).find(Boolean)||owner.el;
-  const inkCam=ink?.closest?.('svg')?.querySelector('[id^="cam"]')||FD.svg.querySelector('#cam');
+  const inkCam=owner.id==='longship'&&ink?.__jmIdle?.cam||ink?.closest?.('svg')?.querySelector('[id^="cam"]')||FD.svg.querySelector('#cam');
   FD.popBox = null;FD.popShape=null;
   if (ink?.getBBox && ink.getCTM?.()) {
     const b = ink.getBBox(), matrix = inkCam.getCTM().inverse().multiply(ink.getCTM());
@@ -261,11 +273,23 @@ export function showPop(owner, anchor, html, cls = '', side = 'auto') {
     // The raised horn turns, so the corners of its box reach far past the drawing: sample its outline once here instead.
     if(owner.id==='horn'){const pts=[];ink.querySelectorAll('path').forEach(p=>{const L=p.getTotalLength?.()||0,n=Math.max(8,Math.ceil(L));if(L>0)for(let i=0;i<=n;i++){const q=p.getPointAtLength(L*i/n);pts.push([q.x,q.y]);}});FD.popShape={b,pts,matrix:inkCam.getCTM().inverse().multiply(ink.parentElement.getCTM())};}
   }
+  // CRIT37-R1 A7: avoid both birds.
+  if (owner.id === 'ravens') {
+    const c=FD.st.cam,b=[...owner.birds.map(b=>b.g),owner.el.querySelector('.rv-tree')].map(e=>e.getBoundingClientRect());
+    FD.popBox=[Math.min(...b.map(b=>b.left))-c.tx,Math.min(...b.map(b=>b.top))-c.ty,Math.max(...b.map(b=>b.right))-c.tx,Math.max(...b.map(b=>b.bottom))-c.ty].map(v=>v/c.s);FD.popSide=VIEW.phone?'below':'left';
+  }
   // A popup stays clear of the step buttons and the timeline: their boxes are read once here, when it opens, never in the
   // frame loop. A bar in the bottom half is a floor; a bar in the top half (the end and explore bar on a computer) is a ceiling.
   const controls=document.querySelector('.jm-review'), bars=[...document.querySelectorAll('.go:not([hidden]), .tl, .jm-focus .find-hint:not(.explore-hint)')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0), low=r=>r.top+r.height/2>=VIEW.h/2;
-  FD.popCeiling=Math.max(48,controls?.getBoundingClientRect().bottom+8||0,...bars.filter(r=>!low(r)).map(r=>r.bottom+8));
+  FD.popCeiling=Math.max(owner.id==='longship'?8:48,controls?.getBoundingClientRect().bottom+8||0,...bars.filter(r=>!low(r)).map(r=>r.bottom+8));
   FD.popFloor = Math.min(VIEW.h, ...bars.filter(low).map(r => r.top));
+  // CRIT37-R1 A10: reuse the pose while moving.
+  if(owner.id==='longship'&&FD.popBox){
+    // CRIT37-R1 hand review A10: whole painted ship bounds follow its idle pose; never read layout while the camera moves.
+    const parts=[...ink.querySelectorAll('path,circle')].filter(e=>!e.matches('.ls-rock>path:last-child'));
+    const pose=()=>{const c=FD.st.cam,b=parts.filter(e=>!e.closest('[opacity="0"]')).map(e=>e.getBoundingClientRect());FD.popBox=[Math.min(...b.map(b=>b.left))-1-c.tx,Math.min(...b.map(b=>b.top))-1-c.ty,Math.max(...b.map(b=>b.right))+1-c.tx,Math.max(...b.map(b=>b.bottom))+1-c.ty].map(v=>v/c.s);FD.popShipAt=findPlace(owner.id);};
+    pose();FD.popAnchor=()=>{if(!FD.st.gliding&&!FD.st.exploreMoving)pose();return FD.popShipAt;};
+  }
   FD.popOrigin=[box.width/2,box.height];placePop();
   FD.popInner.style.transformOrigin = `${FD.popOrigin[0]}px ${FD.popOrigin[1]}px`;
   return true;
@@ -299,14 +323,15 @@ export function placePop() {
   const v = 1 + (back + 1) * (q - 1) ** 3 + back * (q - 1) ** 2;
   findStyle(FD.popInner, 'transform', `scale(${lerp(K.scale, 1, q === 1 ? 1 : v)})`); findStyle(FD.popBody, 'opacity', q);
   let worldBox=FD.popBox;
+  // CRIT37-R1 A10: use hull ink.
   if(FD.popShape&&FD.popOwner.popPose){const {b,pts,matrix:m}=FD.popShape,[tx,ty,angle,s]=FD.popOwner.popPose,[px,py]=FIND_PLAY.horn.pivot,c=Math.cos(angle*Math.PI/180),sn=Math.sin(angle*Math.PI/180),points=(pts?.length?pts:[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]]).map(([x,y])=>{const u=x*s-px,v=y*s-py,X=tx+px+c*u-sn*v,Y=ty+py+sn*u+c*v;return[m.a*X+m.c*Y+m.e,m.b*X+m.d*Y+m.f];});worldBox=[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))];}
   const a = worldBox ? findScreen(worldBox.slice(0,2)) : p, b = worldBox ? findScreen(worldBox.slice(2)) : p;
-  const gap = K.anchorGap, ceiling = FD.popCeiling ?? K.edge, floor = (FD.popFloor ?? VIEW.h) - K.edge;
+  const gap = FD.popOwner.id==='longship'?8:K.anchorGap, edge=K.edge+(FD.popOwner.id==='longship'?8:0), ceiling = FD.popCeiling ?? K.edge, floor = (FD.popFloor ?? VIEW.h) - K.edge;
   const cx = (a[0]+b[0])/2, cy = (a[1]+b[1])/2;
-  const across = Math.max(K.edge,Math.min(VIEW.w-w-K.edge,cx-w/2)), down = Math.max(ceiling,Math.min(floor-h,cy-h/2));
+  const across = Math.max(edge,Math.min(VIEW.w-w-edge,cx-w/2)), down = Math.max(ceiling,Math.min(floor-h,cy-h/2));
   const options = [[across,a[1]-gap-h,'above'],[b[0]+gap,down,'right'],[a[0]-gap-w,down,'left'],[across,b[1]+gap,'below']];
   const visible=b[0]>0&&a[0]<VIEW.w&&b[1]>0&&a[1]<VIEW.h;
-  const at = visible&&options.find(([x,y])=>x>=K.edge&&x+w<=VIEW.w-K.edge&&y>=ceiling&&y+h<=floor&&Math.hypot(Math.max(x-b[0],a[0]-x-w,0),Math.max(y-b[1],a[1]-y-h,0))<=K.anchorMax);
+  const at = visible&&(FD.popSide === 'left' ? [options[2],options[0],options[1],options[3]] : FD.popSide==='below'?[options[3],options[0],options[1],options[2]]:options).find(([x,y])=>x>=edge&&x+w<=VIEW.w-edge&&y>=ceiling&&y+h<=floor&&Math.hypot(Math.max(x-b[0],a[0]-x-w,0),Math.max(y-b[1],a[1]-y-h,0))<=K.anchorMax);
   findStyle(FD.pop,'visibility',at?'visible':'hidden');
   if (!at) return;
   const [x,y,side] = at, below = side === 'below';
@@ -322,6 +347,8 @@ export function placePop() {
   findStyle(FD.popTail, 'transform', `translate(${tx}px,${ty}px)`);
 }
 function findSheetBars() {
+  // CRIT37-R1 A7: refit on resize.
+  FD.sheetOwner?.sheetResize?.();
   const tl = document.getElementById('tl');
   if (tl) tl.inert = !!FD.sheetOwner && VIEW.h <= 440 && VIEW.w > 640;
 }
@@ -337,10 +364,12 @@ export function findSheet(owner, cls, html, anchor) {
   if (!FD.rm) FD.sheet.style.transform = `translate(${FD.sheetFrom[0]}px,${FD.sheetFrom[1]}px) scale(${FIND_PLAY.kit.sheet.from})`;
   FD.sheet.className = 'sheet on ' + cls; FD.sheet.innerHTML = html; FD.sheet.inert = !FD.rm;
   document.documentElement.classList.add('jm-sheet-open'); findSheetBars();
-  FD.dismiss.hidden = false; FD.dismiss.setAttribute('aria-label', COPY.close + ': ' + FIND_BY[owner.id].label.split('. ')[0]);
+  // CRIT37-R1 A9: avoid duplicate Close.
+  const ownClose = FD.sheet.querySelector('.reel-close,.pz-x,.hm-close');
+  FD.dismiss.hidden = !!ownClose; FD.dismiss.setAttribute('aria-label', COPY.close + ': ' + FIND_BY[owner.id].label.split('. ')[0]);
   FD.sheet.setAttribute('aria-owns', 'sheet-dismiss');
   FD.sheet.setAttribute('aria-label', FIND_BY[owner.id].label); FD.sheet.tabIndex = -1;
-  const target = FD.rm ? FD.sheet.querySelector('button:not([hidden])') || FD.sheet : FD.dismiss; target.focus({ preventScroll: true });
+  const target = ownClose || (FD.rm ? FD.sheet.querySelector('button:not([hidden])') || FD.sheet : FD.dismiss); target.focus({ preventScroll: true });
   return true;
 }
 function findSheetReopen(owner) {
@@ -361,14 +390,17 @@ function findSheetDone(o) {
   document.documentElement.classList.remove('jm-sheet-open'); findSheetBars();
   if (o.onSheetClose) o.onSheetClose(); if (restore) findReturnFocus(o);
 }
-export function findSheetFrame(owner, fit, y = VIEW.h / 2, iris = null, irisIn = null) {
+export function findSheetFrame(owner, fit, y = VIEW.h / 2, iris = null, irisIn = null, x = VIEW.w / 2) {
   if (FD.sheetOwner !== owner) return 0;
   const m = FD.sheetMotion, q = FD.rm ? 1 : clamp01((FD.now - m.ts) / m.duration);
   FD.sheetK = lerp(m.from, m.to, easeIO(q));
   const k = FD.sheetK, from = FD.sheetClosing ? findScreen(FD.sheetAnchor) : FD.sheetFrom;
-  if (FD.sheet.inert !== (k < .96)) FD.sheet.inert = k < .96;
-  if (FD.sheetFit !== fit) { FD.sheetFit = fit; FD.sheet.style.setProperty('--sheet-unit', 1 / fit); }
-  findStyle(FD.sheet, 'transform', `translate(${lerp(from[0], VIEW.w / 2, k)}px,${lerp(from[1], y, k)}px) scale(${lerp(FIND_PLAY.kit.sheet.from, fit, k)})`);
+  // CRIT37-R1 A9: preserve focus at reveal.
+  if (FD.sheet.inert !== (k < .96)) { FD.sheet.inert = k < .96; if (!FD.sheet.inert && FD.dismiss.hidden && owner.id !== 'hammer') FD.sheet.querySelector('.reel-close,.pz-x,.hm-close')?.focus({preventScroll:true}); }
+  // Keep the reel's Close clear at each growth scale; unit writes stay at rest.
+  const scale=lerp(FIND_PLAY.kit.sheet.from,fit,k),unit=owner.id==='ravens'?scale:fit;
+  if (!(owner.id==='ravens'&&(FD.st.gliding||FD.st.exploreMoving))&&FD.sheetFit !== unit) { FD.sheetFit = unit; FD.sheet.style.setProperty('--sheet-unit', 1 / unit); }
+  findStyle(FD.sheet, 'transform', `translate(${lerp(from[0], x, k)}px,${lerp(from[1], y, k)}px) scale(${scale})`);
   if (iris) { const v = Math.max(Number.EPSILON, k); findStyle(iris, 'transform', `scale(${v})`); findStyle(irisIn, 'transform', `scale(${1 / v})`); }
   if (m.to === 0 && q === 1) queueMicrotask(() => { if (FD.sheetClosing && FD.sheetMotion === m) findSheetDone(owner); });
   return k;
@@ -396,7 +428,7 @@ export function findKitBuild(svg, pop, sheet, base, rm) {
   findKitStyle(); window.addEventListener('resize', () => requestAnimationFrame(findSheetBars));
   // an open sheet keeps Tab and Shift+Tab inside it (B-4)
   sheet.addEventListener('keydown', e => {
-    if (e.key === 'Tab' && FD.sheetOwner) { const f = [...sheet.querySelectorAll('button:not([hidden]):not([disabled]),[tabindex="0"]'), FD.dismiss], i = f.indexOf(document.activeElement); if (!f.length || (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0)?.focus(); } return; }
+    if (e.key === 'Tab' && FD.sheetOwner) { const f = [...sheet.querySelectorAll('button:not([hidden]):not([disabled]),[tabindex="0"]'), ...(FD.dismiss.hidden ? [] : [FD.dismiss])], i = f.indexOf(document.activeElement); if (!f.length || (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0)?.focus(); } return; }
     if (e.key === 'Escape' || FD.sheetOwner?.id === 'hammer') return;
     e.stopPropagation(); if (!['Enter', ' '].includes(e.key) || !e.target.closest?.('button')) e.preventDefault(); });
   sheet.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });

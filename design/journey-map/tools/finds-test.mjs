@@ -77,15 +77,21 @@ const sourceDigest = name => digest(readFileSync(new URL('../' + name, import.me
 // Part 17t, 2026-12-01: desktop DPR >= 2 native word cameras, hard bands, independent rest work and cache release.
 // Part 17t, after review, 2026-12-01: native name/words SVGs paint below map-live so halos stay under the dotted trail.
 // Part 17t-b, 2026-12-01: quantized internal fades, the ninth X sub-line camera and zero-ink name covers; re-recorded after the trip source pin stopped (was 2676509251).
-assert.equal(sourceDigest('trip.mjs'), 2087730753, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack
+// CRIT37-R1, 2026-12-03: A1/A3 label visibility and A5/A6 short-screen label fitting; lag paths remain pinned separately.
+// CRIT37-R1, 2026-12-03: re-record after the final short-caption fit; the trip source pin stopped again.
+// 2026-12-03 CRIT37-R1 A2: the reserved phone timeline band changes trip source only.
+// 2026-12-03 CRIT37-R1 A5: preserve the old stop and find scale outside the short overview.
+assert.equal(sourceDigest('trip.mjs'), 1123299005, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack
 // COMB-B re-records only drawing/view data and explore label placement. Protected depth stays pinned.
 // Dan's notes, 2026-11-28: the compass tally's copy (wayTally) is gone, the needle's drag lead (FIND_PLAY.way.dragLag) is new,
 // Mohawk's leaf is red with an orange stem and Interkom's leaf stem is its reddish pink (FIND_PLAY.ash.leaves).
 // DIPLOMA-B, 2026-11-30: replace the diploma note with editable trail-note copy and geometry references.
-assert.equal(sourceDigest('data.mjs'), 979713311, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
+// CRIT37-R1, 2026-12-03: A11 adds only the draft Between status line to COPY.steps.say.
+assert.equal(sourceDigest('data.mjs'), 116548263, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
 // Part 17b (lag), 2026-11-28: the live DEPTH check every 16th frame and the sea rings' path built without per-point arrays.
 // Part 17s-b, 2026-11-30: ordered cloud-build slices and early boot properties; drawing/data pins unchanged.
-assert.equal(sourceDigest('depth.mjs'), 3818675396, 'depth.mjs changed'); // COMB-P authorized changes and the part 13 review fixes (2026-11-26); Preview 28: Skoll and Hati chase across the full width at every size again (2026-11-27).
+// 2026-12-03, CRIT37-R1 hand review 3: re-record the stopped depth pin for resize cloud alpha; other depth paths remain byte-identical.
+assert.equal(sourceDigest('depth.mjs'), 2434543066, 'depth.mjs changed'); // COMB-P authorized changes and the part 13 review fixes (2026-11-26); Preview 28: Skoll and Hati chase across the full width at every size again (2026-11-27).
 console.log('ok: COMB-D camera/labels/tripS digests recorded; depth source remains pinned');
 const levels = [0, 0.1, 0.25, 0.5, 0.75, 1];
 const mapP = BEATS.find(b => b.id === 'map').P, stopP = BEATS.find(b => b.id === STOPS[2].id).P, leg = SEQ.find(q => q.kind === 'leg' && q.i === 2), legP = leg.a + leg.len / 2;

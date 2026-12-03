@@ -3,6 +3,7 @@ import { STEPS, COPY, STOPS, DEPTH, NOVA, FIND_PLAY, EXPLORE, WORLD, PHONE_LAYOU
 import { VIEW, TOTAL_P, tripState, easeIO, lerp, glideMove, GLIDES, glideSeconds, tripWarmGlides } from './trip.mjs';
 import { BEATS, PACE_PARTS, paceMove, paceAt, paceEase } from './pace.mjs';
 import { arrowSvg } from './cards.mjs';
+import { tlStop } from './timeline.mjs';
 import { exploreActive, exploreBusy, exploreStart, exploreEnd, exploreReset, exploreDepart, exploreResume, exploreVisit, exploreCloseVisit } from './explore.mjs';
 
 const SC = {
@@ -28,6 +29,11 @@ export const JOURNEY = {
   get visiting() { return !!SC.focus?.held; }, get focus() { return SC.focus?.held ? SC.focus.id : null; }, depth: DEPTH, nova: NOVA, setDepth: stepsSetDepth,
   beats: BEATS, go: stepsGo, next: stepsNext, back: stepsBack, set: stepsSet,
 };
+// CRIT37-R1 A8: hide words with the offscreen ring.
+function stepsCompass(target = SC.P) {
+  const x = BEATS.find(b => b.id === 'x').P;
+  SC.root.classList.toggle('jm-phone-x', VIEW.phone && target >= x && (target < stepsEnd || SC.P >= x && SC.P < stepsEnd));
+}
 export const stepsProgress = () => SC.P;
 export const stepsPause = () => { SC.lastTs = null; };
 
@@ -114,14 +120,15 @@ function stepsLabel() {
   else if (next) label = next.id === 'map' ? s.start : next.id === STOPS[0].id ? s.setOut : next.id === 'x' ? s.toX : next.id === 'end' ? s.dig : stepsFormat(s.next, { name: stepsName(next) });
   SC.go.querySelector('.go-t').textContent = label;
 }
-function stepsArrive() {
+function stepsArrive(quiet = false, beat = stepsRestBeat()) {
   if (SC.rm) return;
-  const beat = stepsRestBeat(), next = stepsNextBeat(), s = COPY.steps;
+  const s = COPY.steps;
+  if (!quiet) { stepsCompass(); tlStop(STOPS.some(s=>s.id===beat?.id)); }
   if (beat) tripWarmGlides(beat.P);
   if (beat?.id === 'top') SC.scrollLive = true;
   SC.root.dataset.beat = beat ? beat.id : '';
   stepsLabel();
-  if (beat && SC.announced !== beat.id) {
+  if (!quiet && beat && SC.announced !== beat.id) {
     const i = STOPS.findIndex(stop => stop.id === beat.id);
     SC.say.textContent = i < 0 ? s.say[beat.id] : stepsFormat(s.say.stop, { n: i + 1, t: STOPS.length, name: STOPS[i].name, dates: STOPS[i].dates });
   }
@@ -236,6 +243,7 @@ export function stepsReturnFromExplore(index, cam) {
 }
 function stepsNavigate(target, opts = {}) {
   if (SC.cut) return;
+  stepsCompass(target);
   if (document.activeElement?.closest?.('.c-card, .find')) SC.go?.querySelector(target < SC.P ? '.go-back' : '.go-next')?.focus({ preventScroll: true });
   SC.scroll = null; SC.touch = null;
   if (target > stepsMap || opts.start) SC.scrollLive = false;
@@ -273,7 +281,14 @@ function stepsBack() {
   SC.direction = 'back'; const x = BEATS.find(b => b.id === 'x');
   const beat = SC.move?.P1 === x.P && SC.P >= x.P ? x : stepsBackBeat(); if (beat) stepsNavigate(beat.P, { move: true, next: true });
 }
-function stepsSet(P) {
+// CRIT37-R1 A11: announce only at release.
+export const stepsScrub = P => stepsSet(P, true);
+export function stepsScrubEnd() {
+  const beat = BEATS.find(b => Math.abs(b.P - SC.P) <= .5);
+  SC.announced=null;stepsArrive(false,beat);
+  if(!beat)SC.say.textContent=stepsFormat(COPY.steps.say.between,{a:stepsBackName(stepsBackBeat()),b:stepsBackName(stepsNextBeat())});
+}
+function stepsSet(P, quiet = false) {
   stepsDestination();
   SC.exploreStop = null;
   if (SC.cut) return;
@@ -281,9 +296,10 @@ function stepsSet(P) {
   SC.scroll = null; SC.touch = null; if (P > stepsMap) SC.scrollLive = false;
   if (SC.rm) { window.scrollTo({ top: Math.max(0, Math.min(TOTAL_P, P)) * VIEW.unit, behavior: 'instant' }); stepsReadScroll(); return; }
   if (Math.abs(P - stepsEnd) > 1e-6) exploreReset();
-  stepsCancel(); SC.P = stepsClamp(P); if (SC.restoreP !== null) SC.restoreP = SC.P; stepsArrive();
+  stepsCancel(); SC.P = stepsClamp(P); if (SC.restoreP !== null) SC.restoreP = SC.P; stepsArrive(quiet);
 }
 export function stepsResize() {
+  stepsCompass(SC.move?.P1 ?? SC.P); tlStop(STOPS.some(s=>s.id===stepsRestBeat()?.id));
   if (VIEW.phone) { const boxes = stepsExploreBoxes(VIEW.w, VIEW.h); SC.root.style.setProperty('--phone-exploreTop', (boxes.top[2] - boxes.top[0]) + 'px'); }
   if (SC.restoreP !== null) {
     SC.P = SC.restoreP; SC.restoreP = null;

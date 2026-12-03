@@ -8,7 +8,7 @@ import { tlBuild, tlResize, tlFrame, tlReduced, tlCurrent, tlSetCount } from './
 import { footerBuild, footerBuildX, footerResize, footerNovaResize, footerFrame, footerMotion } from './footer.mjs';
 import { findsBuild, findsBuildSteps, findsFrame, findsPointer, findsCloseAll } from './finds.mjs';
 import { FD, findIdleBox } from './findkit.mjs';
-import { JOURNEY, stepsBuild, stepsBootStyles, stepsFrame, stepsResize, stepsProgress, stepsPause, stepsFocusNow, stepsReduced } from './steps.mjs';
+import { JOURNEY, stepsBuild, stepsBootStyles, stepsFrame, stepsResize, stepsProgress, stepsPause, stepsFocusNow, stepsReduced, stepsScrub, stepsScrubEnd } from './steps.mjs';
 import { depthBuild, depthBuildSteps, depthBootStyles, depthResize, depthFrame, depthLook, depthInvalidate, novaPress } from './depth.mjs';
 import { exploreBuild, exploreResize, exploreApply, exploreActive, exploreReduced } from './explore.mjs';
 
@@ -129,7 +129,7 @@ yield; starsBuild(CANVAS); yield;
 yield* depthBuildSteps($('deep'), $('air'), $('sky'), RM);
 yield* cardsBuildSteps($('cards'), goStop, false);
 cardsList().forEach(c => c.el.querySelectorAll('img').forEach(img => img.addEventListener('load', () => { if (!RM) { cardsResize(true); dirty = true; } })));
-yield; tlBuild(TLEL, { jump: goStop, scrub: p => JOURNEY.set(p), moving: () => JOURNEY.moving }, false);
+yield; tlBuild(TLEL, { jump: goStop, scrub: stepsScrub, scrubEnd: stepsScrubEnd, moving: () => JOURNEY.moving }, false);
 yield; footerBuild($('ft'), false); yield; footerBuildX($('fxg'), false, $('nova'), $('nova-hit'));
 const mainXStrokes = [...SVG.querySelectorAll('.fx-red')];
 
@@ -231,6 +231,8 @@ window.addEventListener('pointerdown', e => {
   if (!e.isTrusted || e.pointerType !== 'touch') return;
   mainTouchPick = null;
   if (RM || JOURNEY.moving || FD.sheetOwner || !FD.st || FD.st.exploring || e.target.closest?.('.pop,.go,.tl,.tl-count,[data-review]')) return;
+  // CRIT37-R1 A5: preserve relocated marker input.
+  if (VIEW.h<=440&&VIEW.w>640&&e.target.closest?.('.mk')) return;
   if (e.target.closest?.('.find') && !e.target.closest('.hit')) return;
   const candidates = [...Object.values(FD.list), ...FD.list.hoards.items].filter(o => o.id !== 'hoards' && o.el.tabIndex === 0).map(o => ({ el: o.el, p: toScreen(FD.st, [o.x, o.y]) }));
   if ($('nova-hit').getAttribute('aria-disabled') !== 'true') candidates.push({el:$('nova-hit'),p:toScreen(FD.st,MAP.x)});
@@ -259,15 +261,26 @@ document.addEventListener('dragstart', e => e.preventDefault(), true);
 // Escape folds the open card, but not while a find is still letting go of the camera (a quick second Escape after leaving a find).
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !RM && !JOURNEY.moving && !stepsFocusNow() && cardsClose()) e.preventDefault(); });
 
+// CRIT37-R1 A14: retain the reader's offset.
+let mainReader = null;
+function mainRememberReader() {
+  if (!RM) return mainReader = null;
+  const cards = cardsList().map(c=>({el:c.el,top:c.el.getBoundingClientRect().top}));
+  mainReader = cards.sort((a,b)=>Math.abs(a.top)-Math.abs(b.top))[0];
+}
 function resize() { for (const q of mainResizeSteps()) {} }
 function* mainResizeSteps() {
-  const w = window.innerWidth, h = window.innerHeight, phone = w <= CAMERA.phoneMax;
+  const reader = RM && mainReader, w = window.innerWidth, h = window.innerHeight, phone = w <= CAMERA.phoneMax;
   $('stage').style.height = h + 'px';
   const stepMode = !RM;
   const room = stepMode ? (phone ? STEPS.nav.bar : STEPS.nav.h + STEPS.nav.gap + 6) : 0;
   tripResize(w, h, RM ? 0 : (phone ? 44 : 56) + room);
   MAP_SVGS.forEach(svg => { svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); });
-  tripMeasureLabels(); yield; starsResize(w, h); yield;
+  tripMeasureLabels();
+  // CRIT37-R1 A5: keep targets apart.
+  const shortPins=[[-55,120],[-55,218],[55,120],[55,74],[55,218],[-55,266],[0,170]],overview=tripState(OVERVIEW_P);
+  mainMarkers.forEach((m,i)=>{const p=toScreen(overview,m.at);['x','y'].forEach((k,j)=>m.place.style.setProperty('--m'+k,(shortPins[i][j]+(j?0:w/2)-p[j])+'px'));});
+  yield; starsResize(w, h); yield;
   footerNovaResize(w, h);
   depthResize(w, h); yield;
   if (!RM) yield* cardsResizeSteps(stepMode);
@@ -278,12 +291,15 @@ function* mainResizeSteps() {
   stepsResize(); P = stepsProgress(); dirty = true; mainHeroTidy = false;
   if (RM) still();
   if (JOIN.resize) JOIN.resize(w, h);
+  // CRIT37-R1 A14: wait for joined layout.
+  if (reader && window.scrollY > 0) window.scrollTo({top:window.scrollY + reader.el.getBoundingClientRect().top - reader.top,behavior:'instant'});
+  mainRememberReader();
 }
 const OVERVIEW_P = SEQ.find(s => s.kind === 'overview').a + 1;
 function still() { const st = tripState(OVERVIEW_P); st.reduced = true; tripApply(st); mainPlaceMarkers(st); starsStill(st); depthFrame(st, 0, 0, [.5, .5], { look: [0, 0], changed: false, fine: false }, true); FIXED = st; }
 let FIXED = null;
 
-window.addEventListener('scroll', () => { if (RM) dirty = true; }, { passive: true });
+window.addEventListener('scroll', () => { if (RM) { dirty = true; mainRememberReader(); } }, { passive: true });
 window.addEventListener('jm-explore', () => { dirty = true; });
 window.addEventListener('resize', resize);
 window.addEventListener('jm-depth', () => { dirty = true; mainHeroTidy = false; depthInvalidate(); if (RM && FIXED) still(); });

@@ -110,7 +110,8 @@ export const COPY = {
     group: 'Move through the journey', start: 'Start the journey', setOut: 'Set out', next: 'Next: {name}',
     toX: 'Next: the X', dig: 'Dig here', top: 'Back to the top', back: 'Back: {name}', returnTo: 'Back to the trail',
     names: { hmc2: 'back to HMC', top: 'the top', map: 'the whole map', x: 'the X', end: 'the end' },
-    say: { top: 'The top of the page', map: 'The whole map', stop: 'Stop {n} of {t}: {name}, {dates}', x: 'The X', end: 'The end of the trail: contact and links' },
+    // CRIT37-R1 A11: draft status for a timeline drag that rests between two beats.
+    say: { between: 'Between {a} and {b}', top: 'The top of the page', map: 'The whole map', stop: 'Stop {n} of {t}: {name}, {dates}', x: 'The X', end: 'The end of the trail: contact and links' },
     review: { label: 'Preview only', depth: 'Depth' },
   },
   explore: { button: 'Explore the map', back: 'Back to the end', hint: 'Scroll to zoom. Drag to look around.',

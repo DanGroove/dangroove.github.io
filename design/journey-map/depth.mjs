@@ -136,7 +136,14 @@ export function depthResize(w, h) {
   DP.dpr = Math.min(DEPTH.dpr, window.devicePixelRatio || 1);
   DP.deep.width = Math.round(w * DP.dpr); DP.deep.height = Math.round(h * DP.dpr);
   DP.air.width = w; DP.air.height = h;
-  DP.clouds.forEach(c => { c.scale = 0; }); DP.birds.forEach(b => { b.scale = b.lead.scale = 0; });
+  // A5: hide whole clouds beside short columns; keep the wolves' clock.
+  const keep=+(h>440||w<=640);
+  DP.clouds.forEach(c=>{
+    // Native fades follow live alpha.
+    if(c.keep!==undefined&&c.keep!==keep)c.el.animate(keep?[{opacity:0},{}]:{opacity:[+c.el.style.opacity,0],visibility:['visible','visible']},{duration:DP.rm?0:500});
+    c.keep=keep;c.scale=0;
+  });
+  DP.birds.forEach(b => { b.scale = b.lead.scale = 0; });
   DP.force = true;
 }
 export function depthLook(dt, pointer) {
@@ -343,7 +350,7 @@ function depthSky(st, look, time) {
     const lo = moving ? FRAME_PERF.skyMin : FRAME_PERF.scaleMin, hi = moving ? FRAME_PERF.skyMax : FRAME_PERF.scaleMax;
     return DP.clouds.flatMap((object,i) => {
       const row = DEPTH.clouds.list[i]; if (!row) return [];
-      const alpha = DEPTH.clouds.on * smooth(...DEPTH.clouds.show,next.handoffT) * depthCloudPass(next,row[5]) * depthBlastFade(next) * next.dim;
+      const alpha = (object.keep??1) * DEPTH.clouds.on * smooth(...DEPTH.clouds.show,next.handoffT) * depthCloudPass(next,row[5]) * depthBlastFade(next) * next.dim;
       if (!alpha) return [];
       const scale = row[2] * depthPoint(next,row,row[5]).s, ratio = scale / object.scale;
       // Spread a rising cohort before its common deadline: ten clouds cannot all consume the same frame.
@@ -366,7 +373,7 @@ function depthSky(st, look, time) {
     const [x,y,size,drawing,flip,a] = row, p = depthPoint(st, [x+sway*Math.sin(Math.PI*2*time/period+phase),y], a, look);
     const alpha = Cld.on * smooth(...Cld.show,st.handoffT) * depthCloudPass(st,a) * fade * st.dim;
     DP.cloudVisible ||= alpha > 0;
-    depthSkyPlace(c,p.x,p.y,size*p.s,0,flip,alpha,FRAME_PERF.skyLayers && !(still && c.scale !== size*p.s),st);
+    depthSkyPlace(c,p.x,p.y,size*p.s,0,flip,alpha*(c.keep??1),FRAME_PERF.skyLayers && !(still && c.scale !== size*p.s),st);
   });
   const delta = st.P - (DP.skyP ?? st.P); DP.skyP = st.P;
   if (delta > 1e-9) DP.skyForward = true;

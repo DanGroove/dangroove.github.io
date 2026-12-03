@@ -1,6 +1,6 @@
 // End-only camera. The geometry helpers are pure and can be imported by Node.
 import { EXPLORE, DEPTH, COPY, STEPS, CAMERA, COMB, FRAME_PERF } from './data.mjs';
-import { VIEW, tripState, lerp, clamp01, easeIO, smooth } from './trip.mjs';
+import { VIEW, tripState, lerp, clamp01, easeIO, smooth, TRIP_EL } from './trip.mjs';
 import { cardsClose } from './cards.mjs';
 import { findPointerCancel, findPointerMove } from './findkit.mjs';
 
@@ -109,12 +109,17 @@ export function exploreResize() {
   // The end view reaches past the map on its own side only (left and bottom on a PC, the bottom on a phone), so the
   // fit keeps that union while drags get the same room past both edges of each axis (Dan on preview 21).
   const u = [Math.min(f[0], -end.tx / end.s), Math.min(f[1], -end.ty / end.s), Math.max(f[2], (VIEW.w - end.tx) / end.s), Math.max(f[3], (VIEW.h - end.ty) / end.s)];
+  // CRIT37-R1 A6: keep title and hint inside.
+  const short=VIEW.h<=440&&VIEW.w>640;
+  if(short){const t=TRIP_EL.title;u[0]=Math.min(u[0],t.getBBox().x+t.transform.baseVal.getItem(0).matrix.e);}
   const ox = Math.max(f[0] - u[0], u[2] - f[2]), oy = Math.max(f[1] - u[1], u[3] - f[3]);
   EX.fitBounds = u; EX.bounds = [f[0] - ox, f[1] - oy, f[2] + ox, f[3] + oy];
   EX.keep = { frame: f, share: EXPLORE.keep };
-  const margin = VIEW.phone ? EXPLORE.marginPhone : EXPLORE.margin;
-  EX.view = { w: VIEW.w, h: VIEW.h - (VIEW.phone ? STEPS.nav.bar : STEPS.nav.h + STEPS.nav.gap), stageH: VIEW.h };
+  const margin = short ? 8 : VIEW.phone ? EXPLORE.marginPhone : EXPLORE.margin;
+  EX.view = { w: VIEW.w, h: VIEW.h - (short ? 150 : VIEW.phone ? STEPS.nav.bar : STEPS.nav.h + STEPS.nav.gap), stageH: VIEW.h };
   EX.fit = Math.min((EX.view.w - 2 * margin) / (u[2] - u[0]), (EX.view.h - 2 * margin) / (u[3] - u[1]));
+  // CRIT37-R1 A6: avoid name overlap.
+  if(short){const c=exploreFitCam();for(const r of TRIP_EL.rows){const i=r.stop,left=i<3||i<0,y=i<0?276:120+i%3*56;r.explore=[((left?.23:.76)*VIEW.w-c.tx)/c.s,(y+(r.row.stopSub?16:0)-c.ty)/c.s];}}
   EX.top = Math.max(EX.fit, Math.max(EXPLORE.most, CAMERA.holdZoom) * VIEW.sT);
   if (exploreBusy() && world) {
     const s = lerp(EX.fit, EX.top, share); EX.cam = exploreBound({ s, tx: EX.view.w / 2 - world[0] * s, ty: EX.view.stageH / 2 - world[1] * s }); EX.target = { ...EX.cam };

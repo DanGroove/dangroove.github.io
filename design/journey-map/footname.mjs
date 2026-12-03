@@ -20,7 +20,16 @@ export function footLetterStep(letter, rest, dt, now) {
   letter.vy += (-(letter.y - rest) * FOOT_NAME.spring - letter.vy * FOOT_NAME.damp) * dt; letter.y += letter.vy * dt;
 }
 export function footnameMeasure(layer = exploreTransform()) {
-  if (!FN.line || FN.rm) return;
+  if (!FN.line) return;
+  // CRIT37-R1 A4: refit hinted ink, including its antialias fringe.
+  if (arguments.length) {
+    const line = FN.line, ctx = document.createElement('canvas').getContext('2d'), text = line.firstChild.data;
+    const c = getComputedStyle(line), measure = () => { ctx.font = c.font; ctx.letterSpacing = c.letterSpacing; return ctx.measureText(text); };
+    const width = document.querySelector('.ft-rule').clientWidth+1.5;
+    for(let i=0;i<2;i++){const ink=measure();line.style.fontSize=(parseFloat(c.fontSize)*width/(ink.actualBoundingBoxLeft+ink.actualBoundingBoxRight))+'px';}
+    line.style.translate = measure().actualBoundingBoxLeft + 'px 0';
+  }
+  if (FN.rm) return;
   const b = FN.line.getBoundingClientRect();
   FN.measuredShift = FN.shift.slice();
   const a = exploreLayerInverse([b.left, b.top], layer), z = exploreLayerInverse([b.right, b.bottom], layer);
