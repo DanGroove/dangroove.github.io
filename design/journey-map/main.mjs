@@ -228,8 +228,8 @@ yield; exploreBuild({ stage: $('stage'), world: FTWORLD, journey: JOURNEY, rm: f
 // before either target handles the press; keep native drag/pinch ownership.
 let mainTouchPick = null;
 window.addEventListener('pointerdown', e => {
+  if(e.isTrusted)mainTouchPick=null;
   if (!e.isTrusted || e.pointerType !== 'touch') return;
-  mainTouchPick = null;
   if (RM || JOURNEY.moving || FD.sheetOwner || !FD.st || FD.st.exploring || e.target.closest?.('.pop,.go,.tl,.tl-count,[data-review]')) return;
   // CRIT37-R1 A5: preserve relocated marker input.
   // B3: honour direct hits.
@@ -243,6 +243,8 @@ window.addEventListener('pointerdown', e => {
   mainTouchPick = { el: near.el, x: e.clientX, y: e.clientY };
   e.preventDefault(); e.stopImmediatePropagation();
 }, true);
+// Forget cancelled input.
+for(const type of ['pointercancel','contextmenu','keydown'])window.addEventListener(type,()=>mainTouchPick=null,true);
 window.addEventListener('pointerup', e => {
   // B3: judge raw taps before Chrome shifts its click.
   const p = mainTouchPick; if (p && e.isTrusted && Math.hypot(e.clientX-p.x,e.clientY-p.y)>6) mainTouchPick=null;
@@ -250,7 +252,7 @@ window.addEventListener('pointerup', e => {
 window.addEventListener('click', e => {
   // B2: use the first hoard.
   const p = VIEW.h<=440&&VIEW.w>640&&e.target.closest?.('#mk-hoards')?{el:FD.list.hoards.items[0].el,x:e.clientX,y:e.clientY}:mainTouchPick; mainTouchPick = null;
-  if (!e.isTrusted || !p) return;
+  if (!e.isTrusted || !p || !e.detail) return;
   e.preventDefault(); e.stopImmediatePropagation(); p.el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: p.x, clientY: p.y }));
 }, true);
 $('nova-hit')?.addEventListener('click', e => { const st = tripState(JOURNEY.P); if (st.rushT > 0 && st.settleT < 1) { e.stopImmediatePropagation(); novaPress(); } }, true);

@@ -296,7 +296,8 @@ export function showPop(owner, anchor, html, cls = '', side = 'auto') {
 }
 export function closePop() {
   const o = FD.popOwner; if (!o) return;
-  const inner = FD.popInner, focused = FD.pop.contains(document.activeElement);
+  // Restore mouse focus.
+  const inner = FD.popInner, focused = FD.pop.contains(document.activeElement) || document.activeElement===document.body;
   FD.popOwner = null;
   // Move the same outgoing popup into its own anchored wrapper. Its completion
   // only removes that wrapper, never the popup that may have replaced it.

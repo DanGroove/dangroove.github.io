@@ -279,5 +279,6 @@ export function exploreBuild({ stage, world, journey, rm }) {
 
 export function exploreReduced(on) { if (on) exploreReset(); EX.rm = on; }
 
+// Clear the coast.
 // B5: reuse nodes at entry/exit, never per frame.
-function exploreKey(){if(!EX.key)return;const on=EX.active&&EX.short;for(const {el:e} of [...TRIP_EL.legend,...TRIP_EL.symbols]){if(e.parentNode!==EX.key)e.keyHome=e.parentNode;const p=on?EX.key:e.keyHome;if(e.parentNode!==p)p.appendChild(e);}}
+function exploreKey(){if(!EX.key)return;const on=EX.active&&EX.short;TRIP_EL.title.style.translate=on?-18/EX.fit+'px':'none';for(const {el:e} of [...TRIP_EL.legend,...TRIP_EL.symbols]){if(e.parentNode!==EX.key)e.keyHome=e.parentNode;const p=on?EX.key:e.keyHome;if(e.parentNode!==p)p.appendChild(e);}}

@@ -82,14 +82,16 @@ const sourceDigest = name => digest(readFileSync(new URL('../' + name, import.me
 // 2026-12-03 CRIT37-R1 A2: the reserved phone timeline band changes trip source only.
 // 2026-12-03 CRIT37-R1 A5: preserve the old stop and find scale outside the short overview.
 // 2026-12-03, CRIT37-R2: re-record the stopped B4 resize-label pin; all six L guards remain byte-identical.
-assert.equal(sourceDigest('trip.mjs'), 3264381212, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack
+// 2026-12-03, CRIT37-R3: stopped C2/C3 resize-label pin; lag guards unchanged.
+assert.equal(sourceDigest('trip.mjs'), 1559578732, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack
 // COMB-B re-records only drawing/view data and explore label placement. Protected depth stays pinned.
 // Dan's notes, 2026-11-28: the compass tally's copy (wayTally) is gone, the needle's drag lead (FIND_PLAY.way.dragLag) is new,
 // Mohawk's leaf is red with an orange stem and Interkom's leaf stem is its reddish pink (FIND_PLAY.ash.leaves).
 // DIPLOMA-B, 2026-11-30: replace the diploma note with editable trail-note copy and geometry references.
 // CRIT37-R1, 2026-12-03: A11 adds only the draft Between status line to COPY.steps.say.
 // 2026-12-03, CRIT37-R2: re-record the stopped B7 phone-focus pin; other drawing data is unchanged.
-assert.equal(sourceDigest('data.mjs'), 1465202951, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
+// 2026-12-03, CRIT37-R3: stopped C5 comet-view constant pin; horn and wayfinder unchanged.
+assert.equal(sourceDigest('data.mjs'), 1052336271, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
 // Part 17b (lag), 2026-11-28: the live DEPTH check every 16th frame and the sea rings' path built without per-point arrays.
 // Part 17s-b, 2026-11-30: ordered cloud-build slices and early boot properties; drawing/data pins unchanged.
 // 2026-12-03, CRIT37-R1 hand review 3: re-record the stopped depth pin for resize cloud alpha; other depth paths remain byte-identical.

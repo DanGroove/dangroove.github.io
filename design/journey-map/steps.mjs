@@ -507,6 +507,7 @@ export function stepsBuild({ stage, rm, joinedTop, reducedGo = null }) {
 
 export function stepsReduced(on, i = 0) {
   SC.exploreStop = null; stepsCancel(); SC.focus = null; SC.root.classList.remove('jm-focus'); SC.rm = on; SC.mode = on ? 'scroll' : 'steps';
-  SC.root.classList.toggle('jm-steps', !on); SC.go.hidden = on;
+  // Hide stale status.
+  SC.root.classList.toggle('jm-steps', !on); SC.go.hidden = SC.say.hidden = on;
   if (!on) { SC.P = i < -1 ? 0 : i >= STOPS.length ? stepsEnd : BEATS[Math.max(1, i + 2)].P; window.scrollTo({ top: 0, behavior: 'instant' }); stepsArrive(); }
 }

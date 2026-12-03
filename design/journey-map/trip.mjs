@@ -464,6 +464,8 @@ export function tripBuild(els) {
 // Font metrics and the placed card boxes are read only at resize/font boundaries.
 export function tripMeasureLabels() {
   const E = TRIP_EL; if (!E.rows) return;
+  // Keep labels clear.
+  E.scrim.innerHTML='';
   for (const r of E.rows) {
     const text = r.el.querySelector('text'), row = r.row, pos = COMB.labels[row.stop];
     text.setAttribute('text-anchor', row.anchor || 'start');
@@ -489,7 +491,10 @@ export function tripMeasureLabels() {
     if (row.stop === 'x' && row.stopSub) r.overview[1] = MAP.x[1] - 4 + 14 / VIEW.s0;
     // CRIT37-R1 A5: keep the X title off its coast.
     if (VIEW.h<=440&&VIEW.w>640&&row.stop==='x') {
-      r.overview=row.stopSub?[360-r.box.width*labelScale(row.kind,VIEW.s0)/2,776]:[(VIEW.w*.23-VIEW.ox)/VIEW.s0-r.box.width*labelScale(row.kind,VIEW.s0)/2,(286-VIEW.oy)/VIEW.s0];
+      const k=labelScale(row.kind,VIEW.s0),f=VIEW.h - CAMERA.timeline - STEPS.nav.gap - STEPS.nav.h - LABELS.bar[1] - row.unit*k*VIEW.s0 / 2; r.overview=row.stopSub?[360 - r.box.width*k / 2,776]:[(VIEW.w*.23 - VIEW.ox) / VIEW.s0 - r.box.width*k / 2,((f<286?f - 4:286) - VIEW.oy) / VIEW.s0]; if(!row.stopSub){
+        const s=tripXCamera().s,z=labelScale(row.kind,s),cap=E.t2?.[5]?.el.getBBox().x; if(r.base[0]+r.box.width*z>cap - 4 / s){
+          r.base[0]=MAP.x[0]+E.x.getBBox().width / 2+4.1 / s; E.scrim.innerHTML='<style>[data-beat=x] [data-label=x] text{scale:'+Math.max(.75,(cap - 4.5 / s - r.base[0]) / (r.box.width*z))+'}</style>'; }
+      }
     }
     if (VIEW.h <= 440 && VIEW.w > 640 && row.stop !== 'x') {
       const i = STOPS.findIndex(s => s.id === row.stop), left = i < 3;

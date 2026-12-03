@@ -12,8 +12,8 @@ export function findAll(svg) {
     if (o.done) return; o.done = true; o.ts = FD.now;
     const Q = FIND_PLAY.all;
     // A find that has the camera hands it to the whole chart while the comet goes round, then takes it back.
-    if (!FD.rm && JOURNEY.focus) { o.wide = JOURNEY.focus; stepsFocus(o.wide, FIND_PLAY.focus.wide); o.ts += Q.wait; }
-    else if (!FD.rm && stepsFocus('all-found', FIND_PLAY.focus.wide)) { o.chart = true; o.ts += Q.wait; }
+    if (!FD.rm && JOURNEY.focus) { o.wide = JOURNEY.focus; stepsFocus(o.wide, Q.view); o.ts += Q.wait; }
+    else if (!FD.rm && stepsFocus('all-found', Q.view)) { o.chart = true; o.ts += Q.wait; }
     if (FD.rm) attr(frame, 'stroke-opacity', Q.frameAlpha);
     else {
       const wait = (o.ts - FD.now) * 1000;
