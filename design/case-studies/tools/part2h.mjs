@@ -63,8 +63,8 @@ try{
    const emailRequests=c.requests.filter(url=>/spa-email-\d{4}-\d{2}(?:-p)?\.webp$/.test(url)),wrong=emailRequests.filter(url=>w<720?!url.endsWith('-p.webp'):url.endsWith('-p.webp'));check(!wrong.length,w+' only the matching email variants fetched');record({test:'email requests',w,requests:emailRequests,wrong});
    check(stops.every((s,i)=>!i||s.scroll>stops[i-1].scroll+8),w+' distinct Next stops');record({test:'Next stops',w,stops});
    if(mode==='versions')continue;
-   // Similar work is the last stop; return to the top, then reach bedrock for the process replay.
-   await next(p,1600);check(await p.locator(sc).evaluate(e=>e.scrollTop)===0,w+' surface after Similar work');for(let j=0;j<order.length+1;j++)await next(p,1500);
+   // The related email window follows Similar work; then return to the surface.
+   await next(p,1600);await next(p,1600);check(await p.locator(sc).evaluate(e=>e.scrollTop)===0,w+' surface after Similar work');for(let j=0;j<order.length+1;j++)await next(p,1500);
    await press(sc+' .a-tour');const seen=[],emailMoves=[];let previousY=null,previousStage=null;
    for(let j=0;j<550;j++){await wait(p,100);const y=await p.locator(sc).evaluate(e=>e.scrollTop),on=stops.slice(0,order.length).find(s=>Math.abs(s.scroll-y)<8);if(on&&on.stage===previousStage&&Math.abs(y-previousY)<.5&&!seen.includes(on.stage))seen.push(on.stage);if(on?.stage==='email')emailMoves.push((await read(p)).y);previousY=y;previousStage=on?.stage;if(await label(p)!==UI.stop)break;}
    const end=await p.locator(sc).evaluate(e=>e.scrollTop);check(JSON.stringify(seen)===JSON.stringify(order),w+' replay includes email in process order');check(end===0&&await label(p)!==UI.stop,w+' replay returns to top');check(emailMoves.length>1&&Math.max(...emailMoves)>Math.min(...emailMoves)+5,w+' replay rolls the email');record({test:'replay',w,seen,end,emailMoves,label:await label(p)});

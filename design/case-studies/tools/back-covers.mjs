@@ -10,7 +10,7 @@ try{
   try{
    await p.goto(URL+query(7)+'#'+id);await wait(p,450);
    for(let j=0;j<=DATA.CASES.find(c=>c.id===id).layers.findIndex(l=>l.id===stage);j++)await next(p,1500);
-   await p.waitForFunction(s=>[...document.querySelectorAll(s+' .w-pg img')].every(im=>im.complete&&im.naturalWidth>0),s);
+   await p.waitForFunction(s=>[...document.querySelectorAll(s+' .w-pg img[src]')].every(im=>im.complete&&im.naturalWidth>0),s);
    const front=await p.locator(s+' .w-pg.cur img').boundingBox();
    const press=async button=>{const r=await p.locator(s+' .w-'+button).boundingBox();if(w<720)await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);else{await p.mouse.click(r.x+r.width/2,r.y+r.height/2);await p.mouse.move(2,2);}};
    for(let j=0;j<n-2;j++){await press('next');await wait(p,1050);}

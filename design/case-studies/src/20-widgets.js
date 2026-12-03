@@ -15,7 +15,7 @@ function zoomable(root, items, opts = {}) {
   root.classList.add('zm-root'); root.append(ui);
   const veil = $('.zm-veil', ui), cap = $('.zm-cap', ui), prev = $('.zm-prev', ui), next = $('.zm-next', ui), ctl = $('.zm-ctl', ui);
   if (n < 2) prev.hidden = next.hidden = true;
-  let cur = -1, opener = null, swipe = null, swipedAt = 0, timers = [];
+  let cur = -1, opener = null, swipe = null, swipedAt = 0, timers = [], pending = -1, readyToken = 0;
   const cx = () => root.closest('.cx'), pit = () => root.closest('.niche'), sc = () => root.closest('.a-scroll'), lift = it => it.lift || it.el;
   // where the piece goes: the middle of the page, as large as leaves room for the bar under it
   function fit(i) {
@@ -32,7 +32,7 @@ function zoomable(root, items, opts = {}) {
   function onKey(e) {
     if (cur < 0) return; const k = e.key, inBtn = e.target.closest && e.target.closest('button');
     if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); api.close(); }
-    else if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); const j = cur + (k === 'ArrowRight' ? 1 : -1); if (j >= 0 && j < n) { const had = document.activeElement === items[cur].el; api.open(j); if (had && items[j].el.focus) items[j].el.focus({ preventScroll: true }); } }
+    else if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); const j = (pending >= 0 ? pending : cur) + (k === 'ArrowRight' ? 1 : -1); if (j >= 0 && j < n) { const had = document.activeElement === items[cur].el; api.open(j); if (had && items[j].el.focus) items[j].el.focus({ preventScroll: true }); } }
     else if (k === 'Tab') { e.preventDefault(); e.stopPropagation(); const f = focusables(), at = f.indexOf(document.activeElement); f[(at + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus({ preventScroll: true }); }
     else if (k === ' ' && !inBtn) { e.preventDefault(); e.stopPropagation(); if (items[cur].clip) items[cur].clip.toggle(); }
     else if (['PageDown', 'PageUp', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(k)) { e.preventDefault(); e.stopPropagation(); }
@@ -55,7 +55,10 @@ function zoomable(root, items, opts = {}) {
   const api = {
     get at() { return cur; },
     open(i) {
-      if (cur === i || getComputedStyle(root).transform !== 'none') return;
+      if(i<0||i>=n||getComputedStyle(root).transform!=='none')return;
+      if(cur===i){pending=-1;readyToken++;return;}
+      if(opts.ready && !opts.readyNow(i)){pending=i;const token=++readyToken;opts.ready(i).then(()=>{if(token!==readyToken)return;pending=-1;api.open(i);});return;}
+      pending=-1;readyToken++;
       const first = cur < 0, barHadFocus = cur >= 0 && !!items[cur].clip && items[cur].clip.bar.contains(document.activeElement);
       if (first) {
         if (ZOOM && ZOOM !== api) ZOOM.close(true);
@@ -78,6 +81,7 @@ function zoomable(root, items, opts = {}) {
       if (barHadFocus) { const to = it.clip ? $('.w-clip-play', it.clip.bar) : it.el; to.focus({ preventScroll: true }); }
     },
     close(now) {
+      pending=-1;readyToken++;
       if (cur < 0) return; const i = cur, inUi = ui.contains(document.activeElement); cur = -1; back(i, now);
       ui.classList.remove('on'); $('#app').classList.remove('zooming');
       document.removeEventListener('keydown', onKey, true); sc() && sc().removeEventListener('scroll', onScroll);
@@ -90,7 +94,7 @@ function zoomable(root, items, opts = {}) {
     toggle(i) { cur === i ? api.close() : api.open(i); },
   };
   veil.addEventListener('click', () => api.close()); $('.zm-x', ui).addEventListener('click', () => api.close());
-  prev.addEventListener('click', () => api.open(cur - 1)); next.addEventListener('click', () => api.open(cur + 1));
+  prev.addEventListener('click', () => api.open((pending>=0?pending:cur) - 1)); next.addEventListener('click', () => api.open((pending>=0?pending:cur) + 1));
   // nothing under the veil moves while it is up, and a sideways swipe goes to the next piece
   root.addEventListener('wheel', e => { if (cur >= 0) e.preventDefault(); }, { passive: false });
   root.addEventListener('touchmove', e => { if (cur >= 0) e.preventDefault(); }, { passive: false });
@@ -148,15 +152,10 @@ function wFlip(L) {
     <div class="w-pager"><button type="button" class="w-rb ghost w-prev" aria-label="${esc(UI.prevPage)}">${ARRB}</button><span class="w-cap" aria-live="polite"></span><span class="w-dots" aria-hidden="true">${P.map(() => '<i></i>').join('')}</span><button type="button" class="w-rb ghost w-grow" aria-label="${esc(UI.growPage)}">${ICON.grow}</button><button type="button" class="w-rb ghost w-next" aria-label="${esc(UI.nextPage)}">${ARR}</button></div></div>`);
   const view = $('.w-flip-view', root), pgs = $$('.w-pg', root), sheets = $$('.w-sheet', root), cap = $('.w-cap', root), dots = $$('.w-dots i', root), prev = $('.w-prev', root), next = $('.w-next', root);
   const pictures = sheets.map(s => $('img', s)), decoded = new WeakMap();
-  let i = 0, shown = 0, active = null, waiting = null, queue = [], replay = 0;
-  const loaded = j => {
-    const im = pictures[j]; if (!im) return Promise.resolve();
-    im.loading = 'eager';
-    if (!decoded.has(im)) decoded.set(im, (im.complete ? Promise.resolve() : new Promise(resolve => { im.addEventListener('load', resolve, { once: true }); im.addEventListener('error', resolve, { once: true }); })).then(() => im.decode().catch(() => {})));
-    return decoded.get(im);
-  };
-  // Decode ahead while the booklet arrives, keeping decode work out of a turn.
-  const ahead = () => { for (let j = 0; j < n; j++) loaded(j); };
+  let i = 0, shown = 0, active = null, waiting = null, queue = [], replay = 0, enabled = !DEFER_MEDIA;
+  const loaded = j => { const im = pictures[j]; if (!im) return Promise.resolve(); im.loading = 'eager'; if (!decoded.has(im)) decoded.set(im, imageReady(im)); return decoded.get(im); };
+  const ahead = k => { if (enabled) for (let j = Math.max(0, k - 1); j <= Math.min(n - 1, k + 1); j++) loaded(j); };
+  root.load = () => { enabled = true; return Promise.all([loaded(shown), loaded(Math.min(n - 1, shown + 1))]); };
   const paint = k => { pgs.forEach((p, j) => p.classList.toggle('cur', j === k)); cap.textContent = `${P[k][0]}${UI.pageSeparator}${k + 1}${UI.of}${n}`; dots.forEach((x, j) => x.classList.toggle('on', j === k)); ends(prev, next, k, n); root.dataset.page = k; ahead(k); };
   const picture = (k, side, cls) => {
     const el = html(`<div class="${cls} ${side}" data-page="${k}" data-half="${side}"></div>`), im = pictures[k].cloneNode();
@@ -265,9 +264,9 @@ function wFlip(L) {
     if (waiting) { waiting.resolve(); waiting = null; }
     queue.forEach(e => e.resolve()); queue = []; i = shown = clamp(k, 0, n - 1); paint(i);
   };
-  const z = zoomable(root, sheets.map((el, j) => ({ el, lift: pgs[j], cap: `${L.what}${UI.captionSeparator}${P[j][0]}`, max: 2000 })), { onShow: jump, fade: true, home: $('.w-grow', root) });
+  const z = zoomable(root, sheets.map((el, j) => ({ el, lift: pgs[j], cap: `${L.what}${UI.captionSeparator}${P[j][0]}`, max: 2000 })), { onShow: jump, ready: loaded, readyNow: j => pictures[j]?.dataset.decoded === '1', fade: true, home: $('.w-grow', root) });
   const step = dir => { replay++; go(i + dir); };
-  const grow = () => { replay++; jump(i); z.open(i); };
+  const grow = () => { const token=++replay;loaded(i).then(()=>{if(token!==replay)return;jump(i);z.open(i);}); };
   prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
   $('.w-grow', root).addEventListener('click', grow);
   sheets.forEach((s, j) => s.addEventListener('click', () => { if (z.at >= 0) z.toggle(j); else grow(); }));
@@ -281,7 +280,7 @@ function wFlip(L) {
   view.addEventListener('click', e => { if (performance.now() - swipedAt < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
   root.play = () => { jump(0); const token = ++replay; go(1).then(() => { if (token === replay) go(2); }); };
   root.rest = () => { replay++; jump(0); };
-  root.stop = () => { replay++; jump(i); z.close(true); };
+  root.stop = () => { replay++; jump(pictures[i]?.dataset.decoded === '1' ? i : shown); z.close(true); };
   root.hold = 2900;
   paint(0);
   return root;
@@ -390,7 +389,7 @@ function wSet(L) {
 
 // Related covers keep a common printed height, with their addresses underneath.
 function wSimilar(S) {
-  const T = S.items, root = html(`<div class="w-similar" style="--columns:${T.map(t => t.ar + 'fr').join(' ')};--max-ar:${Math.max(...T.map(t => t.ar))}"><div class="w-similar-grid">${T.map((t, i) => `<figure><button type="button" class="w-similar-tile zm-it" style="--iar:${t.ar}" tabindex="${i ? -1 : 0}" aria-label="${esc(UI.look + t.name)}" aria-expanded="false">${img(t.img, UI.flyerFor + t.name)}</button><figcaption>${esc(t.name)}</figcaption></figure>`).join('')}</div></div>`);
+  const T = S.items, root = html(`<div class="w-similar" style="--columns:${T.map(t => t.ar + 'fr').join(' ')};--max-ar:${Math.max(...T.map(t => t.ar))}"><div class="w-similar-grid">${T.map((t, i) => `<figure style="--iar:${t.ar}"><button type="button" class="w-similar-tile zm-it" style="--iar:${t.ar}" tabindex="${i ? -1 : 0}" aria-label="${esc(UI.look + t.name)}" aria-expanded="false">${img(t.img, UI.flyerFor + t.name)}</button><figcaption><span class="caption-words">${captionWords(t.name)}</span></figcaption></figure>`).join('')}</div></div>`);
   const tiles = $$('.w-similar-tile', root), rove = to => tiles.forEach((b, i) => { b.tabIndex = i === to ? 0 : -1; });
   const z = zoomable(root, tiles.map((el, i) => ({ el, cap: T[i].name, max: 2000 })), { onShow: rove });
   tiles.forEach((b, i) => b.addEventListener('click', () => z.toggle(i)));
@@ -408,15 +407,16 @@ function wSimilar(S) {
 // ---------- A long web page ----------
 // A browser frame with the page in it. The page moves by its scroll bar, a drag, the arrow keys or the button under it.
 // The wheel and a finger on the page are left alone: they still move the case study.
+let longSequence = 0;
 function wLong(L) {
-  const P = L.pages;
+  const P = L.pages, panelId = 'long-view-' + (++longSequence);
   const root = html(`<div class="w-long"><div class="w-win">
-      <div class="w-win-bar"><i></i><i></i><i></i>${P.length === 1 ? `<span class="w-win-name">${esc(P[0].name)}</span>` : `<div class="w-seg" role="tablist" aria-label="${esc(UI.whichPage)}">${P.map((p, i) => `<button type="button" role="tab" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${p.name}</button>`).join('')}</div>`}</div>
-      <div class="w-long-view">${P.map((p, i) => `<img class="w-long-img${i ? '' : ' on'}" ${p.imgp ? '' : `${i ? 'data-' : ''}src="${src(p.img)}"`} alt="${L.what}${UI.captionSeparator}${p.name}${UI.fullLength}" style="--par:${p.w / p.h}" draggable="false" decoding="async">`).join('')}
+      <div class="w-win-bar"><i></i><i></i><i></i>${P.length === 1 ? `<span class="w-win-name">${esc(P[0].name)}</span>` : `<div class="w-seg" role="tablist" aria-label="${esc(UI.whichPage)}">${P.map((p, i) => `<button type="button" role="tab" id="${panelId}-tab-${i}" aria-controls="${panelId}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${p.name}</button>`).join('')}</div>`}</div>
+      <div class="w-long-view" id="${panelId}" role="tabpanel"${P.length>1?` aria-labelledby="${panelId}-tab-0"`:``}>${P.map((p, i) => `<img class="w-long-img${i ? '' : ' on'}" ${p.imgp || DEFER_MEDIA ? '' : `${i ? 'data-' : ''}src="${src(p.img)}"`} alt="${L.what}${UI.captionSeparator}${p.name}${UI.fullLength}" style="--par:${p.w / p.h}" draggable="false" decoding="async">`).join('')}
         <div class="w-long-rail" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${esc(UI.movePage)}"><i></i></div></div></div>
     <div class="w-long-bar"><button type="button" class="pill ghost sm w-long-go"><span>${esc(UI.scrollPage)}</span>${ARR}</button><span class="w-note w-long-pos"></span></div></div>`);
   const view = $('.w-long-view', root), imgs = $$('.w-long-img', root), rail = $('.w-long-rail', root), thumb = rail.firstElementChild, tabs = $$('[role="tab"]', root), goBtn = $('.w-long-go', root), goT = goBtn.firstElementChild, pos = $('.w-long-pos', root);
-  let k = 0, y = 0, max = 0, vh = 0, th = 0, run = null, hinting = false, hinted = false;
+  let k = 0, y = 0, max = 0, vh = 0, th = 0, run = null, hinting = false, hinted = false, enabled = !DEFER_MEDIA;
   const dpr = () => window.devicePixelRatio || 1;
   const label = () => { goT.textContent = run && !hinting ? UI.stopPage : max > 0 && y >= max - 1 ? UI.backTop : UI.scrollPage; goBtn.dataset.s = run && !hinting ? 'run' : max > 0 && y >= max - 1 ? 'end' : 'idle'; };
   const set = v => {
@@ -426,11 +426,12 @@ function wLong(L) {
     rail.setAttribute('aria-valuenow', Math.round(f * 100)); pos.textContent = `${P[k].name}${UI.pageSeparator}${Math.round(f * 100)}${UI.percent}`;
   };
   const measure = () => {
+    if (!enabled) return;
     const f = max ? y / max : 0, p = P[k], width = parseFloat(getComputedStyle(view).width) || 0;
     // A responsive page waits for its own measured window, so its unused variant is never fetched.
     if (p.imgp && width <= 0) return;
     const narrow = !!p.imgp && width < 480, w = narrow ? p.wp : p.w, h = narrow ? p.hp : p.h;
-    if (p.imgp) {
+    if (p.imgp || !imgs[k].getAttribute('src')) {
       const url = src(narrow ? p.imgp : p.img), im = imgs[k];
       if (im.getAttribute('src') !== url) { halt(); im.style.setProperty('--par', w / h); im.src = url; }
     }
@@ -441,13 +442,20 @@ function wLong(L) {
   const halt = () => { if (run) { run.stop(); run = null; } hinting = false; label(); };
   // (a move that is over at once, as with reduced motion, has ended before its handle comes back: it must not be kept as running)
   const glide = (to, ms, ease) => { halt(); const from = y; let over = false; const h = tween(ms, t => set(lerp(from, to, t)), () => { over = true; run = null; label(); }, ease); if (!over) run = h; label(); };
+  let showToken=0;
   const show = i => {
+    halt();hinted=true;const im=imgs[i],p=P[i],width=parseFloat(getComputedStyle(view).width)||0,narrow=!!p.imgp&&width<480,url=src(narrow?p.imgp:p.img),token=++showToken;
+    if(im.getAttribute('src')!==url){im.style.setProperty('--par',(narrow?p.wp:p.w)/(narrow?p.hp:p.h));im.src=url;}
+    imageReady(im).then(()=>{if(token!==showToken)return;paintTab(i);});
+  };
+  const paintTab = i => {
     halt(); k = i; hinted = true;
     imgs.forEach((im, j) => { if (j === i && im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } im.classList.toggle('on', j === i); if (j !== i) im.style.transform = ''; });
     tabs.forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; });
+    if(tabs[i])view.setAttribute('aria-labelledby',tabs[i].id);
     y = 0; measure();
   };
-  tabs.forEach((t, i) => { t.addEventListener('click', () => show(i)); t.addEventListener('keydown', e => { const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1; if (to < 0 || to >= P.length) return; e.preventDefault(); e.stopPropagation(); show(to); tabs[to].focus({ preventScroll: true }); }); });
+  tabs.forEach((t, i) => { t.addEventListener('click', () => show(i)); t.addEventListener('keydown', e => { const to = e.key === 'Home' ? 0 : e.key === 'End' ? P.length-1 : e.key === 'ArrowRight' ? i+1 : e.key === 'ArrowLeft' ? i-1 : -1; if (to < 0 || to >= P.length) return; e.preventDefault(); e.stopPropagation(); show(to); tabs[to].focus({ preventScroll: true }); }); });
   // The button rolls the page to its end at a reading pace. With reduced motion it goes one screen at a press instead.
   goBtn.addEventListener('click', () => { hinted = true; if (run && !hinting) return halt(); halt(); if (y >= max - 1) return glide(0, 1100); if (RM) { set(y + vh * .85); return label(); } glide(max, (max - y) / clamp(vh * .3, 70, 190) * 1000, t => t); });
   // the scroll bar: drag the thumb, or press the track
@@ -463,6 +471,7 @@ function wLong(L) {
   view.addEventListener('pointermove', e => { if (pg && e.pointerId === pg.id) set(pg.at - (e.clientY - pg.y0)); });
   const let_go = e => { if (!pg || e.pointerId !== pg.id) return; pg = null; view.classList.remove('drag'); label(); };
   view.addEventListener('pointerup', let_go); view.addEventListener('pointercancel', let_go);
+  root.load = () => { enabled = true; measure(); return imageReady(imgs[k]); };
   new ResizeObserver(measure).observe(view);
   root.hint = () => { if (hinted || RM || max <= 0) return; hinted = true; hinting = true; const d0 = Math.min(max, vh * .3), K = [[0, 0], [.5, d0], [1, 0]]; run = tween(2200, t => { let i = 1; while (K[i][0] < t) i++; const [t0, v0] = K[i - 1], [t1, v1] = K[i]; set(lerp(v0, v1, easeIO((t - t0) / (t1 - t0)))); }, () => { run = null; hinting = false; label(); }, t => t); };
   root.play = () => { hinted = true; if (max > 0) glide(Math.min(max, vh * 1.6), 3400); };
@@ -479,12 +488,17 @@ const WINBAR = .062;                                                // a browser
 function wFinal(items) {
   const G = .045, far = it => it.k === 'phone' ? 632 / 1332 : it.k === 'win' ? 1 / (1 / it.ar + WINBAR) : it.ar;
   const sum = items.reduce((a, it) => a + it.h * far(it), 0), free = 1 - (items.length - 1) * G;
-  return html(`<div class="w-final" style="--ar:${(sum / free).toFixed(4)};--g:${G * 100}%">${items.map(it => {
+  const root = html(`<div class="w-final" style="--ar:${(sum / free).toFixed(4)};--g:${G * 100}%">${items.map(it => {
     const w = `width:${(it.h * far(it) / sum * free * 100).toFixed(3)}%`, pic = img(it.img, it.alt, it.cover ? 'in' : '', it.cover ? ' data-cover' : ''), fly = it.cover ? ' data-fly' : '';
     return it.k === 'phone' ? `<div class="dev dev-phone" style="${w}"${fly}><div class="dev-scr">${pic}</div></div>`
       : it.k === 'win' ? `<div class="w-win" style="${w};--iar:${it.ar}"${fly}><div class="w-win-bar"><i></i><i></i><i></i></div>${pic}</div>`
       : `<div class="w-f-page" style="${w};--iar:${it.ar}"${fly}>${pic}</div>`;
   }).join('')}</div>`);
+  const radius = () => $$('.w-win',root).forEach(win=>win.style.setProperty('--window-radius',(win.getBoundingClientRect().width*.016)+'px'));
+  new ResizeObserver(radius).observe(root);
+  [...root.children].forEach(unit => { unit.classList.add('final-unit'); const im = $('img', unit); im.fetchPriority = 'high'; unit.ready = null; });
+  root.load = () => Promise.all([...root.children].map(unit => unit.ready || (unit.ready = imageReady($('img', unit)).then(() => { unit.classList.add('ready'); }))));
+  return root;
 }
 
 // Evidence is a registry. Unknown kinds do not require changes to the case builder.

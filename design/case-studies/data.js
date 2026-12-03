@@ -152,7 +152,7 @@ const DATA = {
       "text": "You\u2019ll find my smaller jobs and one-offs on the Work page.",
       "draft": true
     },
-    "talk": "Let's talk",
+    "talk": "Let\u2019s talk",
     "landingTitle": {
       "text": "You found the X.",
       "draft": true
@@ -192,7 +192,10 @@ const DATA = {
     "buriedAria": ", still buried",
     "withLabel": "With",
     "surfaceStrat": "The surface",
-    "finalTitle": "Final cut.",
+    "finalTitle": {
+      "text": "Final cut.",
+      "draft": true
+    },
     "part": "My part",
     "briefBlank": "What the client asked for goes here, in a line or two of your own.",
     "tookBlank": "One line of your own goes here: what this project taught you.",
@@ -245,14 +248,23 @@ const DATA = {
         1,
         1
       ],
-      "line": "I gave this listing a 12-page flyer, gallery images, a web listing, a HubSpot email and a 28-second animation.",
+      "line": {
+        "text": "I gave this listing a 12-page flyer, gallery images, a web listing, a HubSpot email and a 28-second animation.",
+        "draft": true
+      },
       "cover": "spa-page-1",
       "coverAr": 0.7726136931534233,
-      "role": "Flyer layout and graphics, gallery images, web listing in Drupal, HubSpot email, listing animation",
+      "role": {
+        "text": "Flyer layout and graphics, gallery images, web listing in Drupal, HubSpot email, listing animation",
+        "draft": true
+      },
       "tools": "InDesign, Photoshop, Drupal, HubSpot, After Effects",
       "formats": "12-page flyer, 13 gallery images, web listing, HubSpot email in three versions, 28-second square animation",
       "final": {
-        "text": "One listing from start to finish: on paper, on the web, in the inbox and in motion.",
+        "text": {
+          "text": "One listing from start to finish: on paper, on the web, in the inbox and in motion.",
+          "draft": true
+        },
         "items": [
           {
             "k": "page",
@@ -291,9 +303,18 @@ const DATA = {
           "app": "id",
           "tool": "InDesign",
           "when": "April 2025 to June 2026",
-          "title": "The flyer.",
-          "part": "I laid it out and updated it",
-          "text": "Here\u2019s the flyer as it is today. Flip through it from the cover to the back cover.",
+          "title": {
+            "text": "The flyer.",
+            "draft": true
+          },
+          "part": {
+            "text": "I laid it out and updated it",
+            "draft": true
+          },
+          "text": {
+            "text": "Here\u2019s the flyer as it is today. Flip through it from the cover to the back cover.",
+            "draft": true
+          },
           "kind": "flip",
           "what": "Flyer",
           "ar": 1.5444015444015444,
@@ -349,9 +370,18 @@ const DATA = {
           "app": "ps",
           "tool": "Photoshop",
           "when": "April 2025 to May 2026",
-          "title": "The gallery images.",
-          "part": "I prepared all thirteen",
-          "text": "Before the listing went up, I cropped every gallery image to fit and added the outlines, street names and transit and parking markers.",
+          "title": {
+            "text": "The gallery images.",
+            "draft": true
+          },
+          "part": {
+            "text": "I prepared all thirteen",
+            "draft": true
+          },
+          "text": {
+            "text": "Before the listing went up, I cropped every gallery image to fit and added the outlines, street names and transit and parking markers.",
+            "draft": true
+          },
           "kind": "set",
           "wide": 1,
           "tar": 2,
@@ -422,9 +452,18 @@ const DATA = {
           "app": "dr",
           "tool": "Drupal",
           "when": "May 2026",
-          "title": "The web listing.",
-          "part": "I built it in Drupal and prepared everything that went on it",
-          "text": "I built the listing page on Lennard\u2019s website in Drupal. Here\u2019s the whole page, captured as it looks today.",
+          "title": {
+            "text": "The web listing.",
+            "draft": true
+          },
+          "part": {
+            "text": "I built it in Drupal and prepared everything that went on it",
+            "draft": true
+          },
+          "text": {
+            "text": "I built the listing page on Lennard\u2019s website in Drupal. Here\u2019s the whole page, captured as it looks today.",
+            "draft": true
+          },
           "kind": "long",
           "wide": "tall",
           "what": "Web listing",
@@ -446,9 +485,18 @@ const DATA = {
           "app": "hs",
           "tool": "HubSpot",
           "when": "April 2025 to April 2026",
-          "title": "The HubSpot email.",
-          "part": "I built it in HubSpot and prepared its images",
-          "text": "I built the listing\u2019s email in HubSpot and kept it up to date as the listing changed: first as school space, then as office space, then with the price reduction. Here are all three versions.",
+          "title": {
+            "text": "The HubSpot email.",
+            "draft": true
+          },
+          "part": {
+            "text": "I built it in HubSpot and prepared its images",
+            "draft": true
+          },
+          "text": {
+            "text": "I built the listing\u2019s email in HubSpot and kept it up to date as the listing changed: first as school space, then as office space, then with the price reduction. Here are all three versions.",
+            "draft": true
+          },
           "kind": "long",
           "what": "HubSpot email",
           "nar": 1.15,
@@ -489,9 +537,18 @@ const DATA = {
           "app": "ae",
           "tool": "After Effects",
           "when": "May 2026",
-          "title": "The listing, in motion.",
-          "part": "I animated it",
-          "text": "I turned the listing into a square animation for LinkedIn. The logo opens, the cover builds itself, and then come the details, the labelled aerial and the agent\u2019s card.",
+          "title": {
+            "text": "The listing, in motion.",
+            "draft": true
+          },
+          "part": {
+            "text": "I animated it",
+            "draft": true
+          },
+          "text": {
+            "text": "I turned the listing into a square animation for LinkedIn. The logo opens, the cover builds itself, and then come the details, the labelled aerial and the agent\u2019s card.",
+            "draft": true
+          },
           "kind": "clip",
           "nar": 1.02,
           "narp": 0.95,
@@ -522,8 +579,14 @@ const DATA = {
       },
       "order": "process",
       "similar": {
-        "title": "Same process, more listings.",
-        "text": "I\u2019ve done the same for a lot of Lennard\u2019s listings: the flyer, the web listing and the HubSpot images. Here are eight more.",
+        "title": {
+          "text": "Same process, more listings.",
+          "draft": true
+        },
+        "text": {
+          "text": "I\u2019ve done the same for a lot of Lennard\u2019s listings: the flyer, the web listing and the HubSpot images. Here are eight more.",
+          "draft": true
+        },
         "items": [
           {
             "img": "sim-149-verobeach",
@@ -567,8 +630,14 @@ const DATA = {
           }
         ],
         "emails": {
-          "title": "Their HubSpot emails.",
-          "text": "Here are the emails I built in HubSpot for three of these listings.",
+          "title": {
+            "text": "Their HubSpot emails.",
+            "draft": true
+          },
+          "text": {
+            "text": "Here are the emails I built in HubSpot for three of these listings.",
+            "draft": true
+          },
           "what": "HubSpot email",
           "pages": [
             {
@@ -614,15 +683,27 @@ const DATA = {
         1,
         1
       ],
-      "line": "A weekly video series. I edited the episodes and made the captions, graphics and thumbnails.",
+      "line": {
+        "text": "A weekly video series. I edited the episodes and made the captions, graphics and thumbnails.",
+        "draft": true
+      },
       "cover": "nbs-t1",
       "coverAr": 0.5625,
-      "role": "Editor, motion designer and designer",
+      "role": {
+        "text": "Editor, motion designer and designer",
+        "draft": true
+      },
       "tools": "Premiere Pro, After Effects, InDesign, Photoshop",
       "formats": "Series intro, 5 weekly vertical videos, 9 motion graphics templates, 8 thumbnails, captions",
-      "withWhom": "The broker wrote and hosted the series, and a hired videographer shot weeks 1 to 3.",
+      "withWhom": {
+        "text": "The broker wrote and hosted the series, and a hired videographer shot weeks 1 to 3.",
+        "draft": true
+      },
       "final": {
-        "text": "One building a week on LinkedIn, each one cut, captioned and dressed in the same set of graphics.",
+        "text": {
+          "text": "One building a week on LinkedIn, each one cut, captioned and dressed in the same set of graphics.",
+          "draft": true
+        },
         "items": [
           {
             "k": "phone",
@@ -652,9 +733,18 @@ const DATA = {
           "app": "id",
           "tool": "InDesign and Photoshop",
           "when": "October 2026",
-          "title": "The thumbnails.",
-          "part": "I designed all eight. The building photos are CoStar\u2019s, and I graded them.",
-          "text": "One for each building, made to look like a set when they sit side by side.",
+          "title": {
+            "text": "The thumbnails.",
+            "draft": true
+          },
+          "part": {
+            "text": "I designed all eight. The building photos are CoStar\u2019s, and I graded them.",
+            "draft": true
+          },
+          "text": {
+            "text": "One for each building, made to look like a set when they sit side by side.",
+            "draft": true
+          },
           "kind": "set",
           "wide": 1,
           "tar": 0.5625,
@@ -704,9 +794,18 @@ const DATA = {
           "app": "pr",
           "tool": "Premiere Pro",
           "when": "October 2026",
-          "title": "The episodes.",
-          "part": "I edited them and added the captions and graphics",
-          "text": "Here are two moments from the series: how week 1 opens, and the stat card from week 4.",
+          "title": {
+            "text": "The episodes.",
+            "draft": true
+          },
+          "part": {
+            "text": "I edited them and added the captions and graphics",
+            "draft": true
+          },
+          "text": {
+            "text": "Here are two moments from the series: how week 1 opens, and the stat card from week 4.",
+            "draft": true
+          },
           "kind": "clip",
           "nar": 1.02,
           "narp": 1.05,
@@ -737,9 +836,18 @@ const DATA = {
           "app": "ae",
           "tool": "After Effects",
           "when": "October 2026",
-          "title": "The graphics.",
-          "part": "I designed and built the templates",
-          "text": "I built nine motion graphics templates once and reused them across the episodes. Here are five of them.",
+          "title": {
+            "text": "The graphics.",
+            "draft": true
+          },
+          "part": {
+            "text": "I designed and built the templates",
+            "draft": true
+          },
+          "text": {
+            "text": "I built nine motion graphics templates once and reused them across the episodes. Here are five of them.",
+            "draft": true
+          },
           "kind": "set",
           "wide": 1,
           "tar": 0.5625,
@@ -777,9 +885,18 @@ const DATA = {
           "app": "pr",
           "tool": "Premiere Pro",
           "when": "April 2026",
-          "title": "The series intro.",
-          "part": "I cut it",
-          "text": "A ten-second intro I cut in April, months before the first weekly episode went out.",
+          "title": {
+            "text": "The series intro.",
+            "draft": true
+          },
+          "part": {
+            "text": "I cut it",
+            "draft": true
+          },
+          "text": {
+            "text": "A ten-second intro I cut in April, months before the first weekly episode went out.",
+            "draft": true
+          },
           "kind": "clip",
           "nar": 1.02,
           "narp": 0.82,
@@ -831,15 +948,27 @@ const DATA = {
         1,
         1
       ],
-      "line": "Five cards I designed and animated for Lennard\u2019s careers page.",
+      "line": {
+        "text": "Five cards I designed and animated for Lennard\u2019s careers page.",
+        "draft": true
+      },
       "cover": "mtm-final",
       "coverAr": 1.1148272017837235,
-      "role": "Designer and animator",
+      "role": {
+        "text": "Designer and animator",
+        "draft": true
+      },
       "tools": "Illustrator, After Effects, Lottie",
       "formats": "Five animated cards in desktop and portrait layouts, with a playback spec for the web developer",
-      "brief": "Five animated cards for the careers page\u2019s Make the Move section.",
+      "brief": {
+        "text": "Five animated cards for the careers page\u2019s Make the Move section.",
+        "draft": true
+      },
       "final": {
-        "text": "Five cards, each one a reason to work at Lennard, with the numbers building up as you watch.",
+        "text": {
+          "text": "Five cards, each one a reason to work at Lennard, with the numbers building up as you watch.",
+          "draft": true
+        },
         "items": [
           {
             "k": "win",
@@ -858,9 +987,18 @@ const DATA = {
           "app": "ae",
           "tool": "After Effects",
           "when": "October 2026",
-          "title": "All five, in motion.",
-          "part": "I designed and animated all five, and wrote the playback notes for the developer",
-          "text": "Here are all five, playing once in reading order. I animated them in After Effects and exported them as Lottie files for the web.",
+          "title": {
+            "text": "All five, in motion.",
+            "draft": true
+          },
+          "part": {
+            "text": "I designed and animated all five, and wrote the playback notes for the developer",
+            "draft": true
+          },
+          "text": {
+            "text": "Here are all five, playing once in reading order. I animated them in After Effects and exported them as Lottie files for the web.",
+            "draft": true
+          },
           "kind": "clip",
           "nar": 1.12,
           "narp": 1,
@@ -881,9 +1019,15 @@ const DATA = {
           "app": "ai",
           "tool": "Illustrator",
           "when": "July 2026",
-          "title": "Before anything moved.",
+          "title": {
+            "text": "Before anything moved.",
+            "draft": true
+          },
           "part": "",
-          "text": "The same five points started out together, as one still infographic.",
+          "text": {
+            "text": "The same five points started out together, as one still infographic.",
+            "draft": true
+          },
           "kind": "pic",
           "img": "mtm-before",
           "ar": 1.6,
@@ -916,14 +1060,23 @@ const DATA = {
         1,
         0
       ],
-      "line": "The show on the office screens and its monthly Deal Board, which I rebuilt in After Effects.",
+      "line": {
+        "text": "The show on the office screens and its monthly Deal Board, which I rebuilt in After Effects.",
+        "draft": true
+      },
       "cover": "ltv-title",
       "coverAr": 1.7777777777777777,
-      "role": "Designer and animator",
+      "role": {
+        "text": "Designer and animator",
+        "draft": true
+      },
       "tools": "After Effects",
       "formats": "The show\u2019s editions and a Deal Board every month, for the office screens",
       "final": {
-        "text": "A show for the office screens, where every month\u2019s deals get a board of their own.",
+        "text": {
+          "text": "A show for the office screens, where every month\u2019s deals get a board of their own.",
+          "draft": true
+        },
         "items": [
           {
             "k": "page",
@@ -942,9 +1095,18 @@ const DATA = {
           "app": "ae",
           "tool": "After Effects",
           "when": "November 2026",
-          "title": "The Deal Board.",
-          "part": "I designed and animated the template, then each month\u2019s board",
-          "text": "Every month, the latest deals go up on the office screens. I\u2019ve swapped every name, tenant and address here for a placeholder.",
+          "title": {
+            "text": "The Deal Board.",
+            "draft": true
+          },
+          "part": {
+            "text": "I designed and animated the template, then each month\u2019s board",
+            "draft": true
+          },
+          "text": {
+            "text": "Every month, the latest deals go up on the office screens. I\u2019ve swapped every name, tenant and address here for a placeholder.",
+            "draft": true
+          },
           "kind": "clip",
           "nar": 1.4,
           "narp": 1.25,
@@ -964,9 +1126,18 @@ const DATA = {
           "app": "ae",
           "tool": "After Effects",
           "when": "July 2026",
-          "title": "The show\u2019s graphics.",
-          "part": "I designed and animated them",
-          "text": "Here are three moments from the May and June edition: the opener rolling into the values board, the top performers title and the outro.",
+          "title": {
+            "text": "The show\u2019s graphics.",
+            "draft": true
+          },
+          "part": {
+            "text": "I designed and animated them",
+            "draft": true
+          },
+          "text": {
+            "text": "Here are three moments from the May and June edition: the opener rolling into the values board, the top performers title and the outro.",
+            "draft": true
+          },
           "kind": "clip",
           "tiles": 1,
           "nar": 1.02,
@@ -1022,14 +1193,23 @@ const DATA = {
         0,
         1
       ],
-      "line": "I redesigned HMC\u2019s website, from the site map and style guide to the full page designs.",
+      "line": {
+        "text": "I redesigned HMC\u2019s website, from the site map and style guide to the full page designs.",
+        "draft": true
+      },
       "cover": "hmc-home-top",
       "coverAr": 1.6,
-      "role": "Designer",
+      "role": {
+        "text": "Designer",
+        "draft": true
+      },
       "tools": "Adobe XD",
       "formats": "Site map, style guide, full page designs",
       "final": {
-        "text": "A fresh website for HMC: how it\u2019s organised, how it looks and the pages themselves.",
+        "text": {
+          "text": "A fresh website for HMC: how it\u2019s organised, how it looks and the pages themselves.",
+          "draft": true
+        },
         "items": [
           {
             "k": "win",
@@ -1048,9 +1228,18 @@ const DATA = {
           "app": "xd",
           "tool": "Adobe XD",
           "when": "December 2021 to March 2022",
-          "title": "The page designs.",
-          "part": "I designed the pages",
-          "text": "Scroll through three of the pages at full length: home, services and about us.",
+          "title": {
+            "text": "The page designs.",
+            "draft": true
+          },
+          "part": {
+            "text": "I designed the pages",
+            "draft": true
+          },
+          "text": {
+            "text": "Scroll through three of the pages at full length: home, services and about us.",
+            "draft": true
+          },
           "kind": "long",
           "wide": "tall",
           "what": "Page design",
@@ -1084,9 +1273,18 @@ const DATA = {
           "app": "xd",
           "tool": "Adobe XD",
           "when": "December 2021 to March 2022",
-          "title": "The style guide.",
-          "part": "I set the styles",
-          "text": "I set the type and buttons once, so every page plays by the same rules.",
+          "title": {
+            "text": "The style guide.",
+            "draft": true
+          },
+          "part": {
+            "text": "I set the styles",
+            "draft": true
+          },
+          "text": {
+            "text": "I set the type and buttons once, so every page plays by the same rules.",
+            "draft": true
+          },
           "kind": "pic",
           "img": "hmc-styles",
           "ar": 0.5745,
@@ -1100,9 +1298,18 @@ const DATA = {
           "app": "xd",
           "tool": "Adobe XD",
           "when": "December 2021 to March 2022",
-          "title": "The site map.",
-          "part": "I planned the structure",
-          "text": "I mapped the whole site out as a tree, so every page has its place.",
+          "title": {
+            "text": "The site map.",
+            "draft": true
+          },
+          "part": {
+            "text": "I planned the structure",
+            "draft": true
+          },
+          "text": {
+            "text": "I mapped the whole site out as a tree, so every page has its place.",
+            "draft": true
+          },
           "kind": "pic",
           "img": "hmc-map",
           "ar": 0.6075,
@@ -1134,14 +1341,23 @@ const DATA = {
         0,
         0
       ],
-      "line": "A 26-page annual report I designed and laid out, infographics and all.",
+      "line": {
+        "text": "A 26-page annual report I designed and laid out, infographics and all.",
+        "draft": true
+      },
       "cover": "hmc-cover",
       "coverAr": 0.7725,
-      "role": "Designer",
+      "role": {
+        "text": "Designer",
+        "draft": true
+      },
       "tools": "InDesign, Illustrator",
       "formats": "26-page annual report (PDF)",
       "final": {
-        "text": "A whole year of HMC\u2019s work, told in 26 pages.",
+        "text": {
+          "text": "A whole year of HMC\u2019s work, told in 26 pages.",
+          "draft": true
+        },
         "items": [
           {
             "k": "page",
@@ -1167,9 +1383,18 @@ const DATA = {
           "app": "id",
           "tool": "InDesign",
           "when": "October 2021",
-          "title": "The report.",
-          "part": "I designed and laid out the report, infographics included",
-          "text": "Flip through the cover, the contents and three of the program spreads, each with its big numbers pulled out.",
+          "title": {
+            "text": "The report.",
+            "draft": true
+          },
+          "part": {
+            "text": "I designed and laid out the report, infographics included",
+            "draft": true
+          },
+          "text": {
+            "text": "Flip through the cover, the contents and three of the program spreads, each with its big numbers pulled out.",
+            "draft": true
+          },
           "kind": "flip",
           "what": "Annual report",
           "ar": 1.545595054095827,
@@ -1231,14 +1456,23 @@ const DATA = {
         1,
         0
       ],
-      "line": "Eight rounds of a logo redesign, plus an animation that turns the old mark into mine.",
+      "line": {
+        "text": "Eight rounds of a logo redesign, plus an animation that turns the old mark into mine.",
+        "draft": true
+      },
       "cover": "obu-mark",
       "coverAr": 1,
-      "role": "Logo designer and animator",
+      "role": {
+        "text": "Logo designer and animator",
+        "draft": true
+      },
       "tools": "Illustrator, After Effects",
       "formats": "Logo mark and wordmark, old-to-new logo animation",
       "final": {
-        "text": "A 1 and a B in a ring. The client went another way in the end, but this is the one I\u2019d keep.",
+        "text": {
+          "text": "A 1 and a B in a ring. The client went another way in the end, but this is the one I\u2019d keep.",
+          "draft": true
+        },
         "items": [
           {
             "k": "page",
@@ -1264,9 +1498,18 @@ const DATA = {
           "app": "ai",
           "tool": "Illustrator",
           "when": "July to August 2020",
-          "title": "The rounds.",
-          "part": "I designed every round",
-          "text": "Eight rounds of ideas: the 1B in red and in green, a stacked ONE, a tree and hands, and a few other takes on the B.",
+          "title": {
+            "text": "The rounds.",
+            "draft": true
+          },
+          "part": {
+            "text": "I designed every round",
+            "draft": true
+          },
+          "text": {
+            "text": "Eight rounds of ideas: the 1B in red and in green, a stacked ONE, a tree and hands, and a few other takes on the B.",
+            "draft": true
+          },
           "kind": "set",
           "tar": 1,
           "cols": 4,
@@ -1316,9 +1559,18 @@ const DATA = {
           "app": "ae",
           "tool": "After Effects",
           "when": "July 2020",
-          "title": "From old to new.",
-          "part": "I animated it",
-          "text": "The old logo comes apart, one star travels across, and the 1B draws itself in around it.",
+          "title": {
+            "text": "From old to new.",
+            "draft": true
+          },
+          "part": {
+            "text": "I animated it",
+            "draft": true
+          },
+          "text": {
+            "text": "The old logo comes apart, one star travels across, and the 1B draws itself in around it.",
+            "draft": true
+          },
           "kind": "clip",
           "nar": 1.4,
           "narp": 1.25,
@@ -1339,9 +1591,18 @@ const DATA = {
           "app": "ai",
           "tool": "Illustrator",
           "when": "July 2020",
-          "title": "The new mark.",
-          "part": "I designed the 1B mark. The logo on the left is the one the client came to me with.",
-          "text": "Their old logo, next to my 1B. Drag across to compare.",
+          "title": {
+            "text": "The new mark.",
+            "draft": true
+          },
+          "part": {
+            "text": "I designed the 1B mark. The logo on the left is the one the client came to me with.",
+            "draft": true
+          },
+          "text": {
+            "text": "Their old logo, next to my 1B. Drag across to compare.",
+            "draft": true
+          },
           "kind": "wipe",
           "a": "obu-old",
           "b": "obu-new",
@@ -1360,9 +1621,18 @@ const DATA = {
           "app": "ai",
           "tool": "Illustrator",
           "when": "June 2020",
-          "title": "First drafts.",
-          "part": "I drew the drafts",
-          "text": "It started with letter pairs: an O and a B, then a 1 and a B in a circle, then colour and a wordmark.",
+          "title": {
+            "text": "First drafts.",
+            "draft": true
+          },
+          "part": {
+            "text": "I drew the drafts",
+            "draft": true
+          },
+          "text": {
+            "text": "It started with letter pairs: an O and a B, then a 1 and a B in a circle, then colour and a wordmark.",
+            "draft": true
+          },
           "kind": "pic",
           "img": "obu-drafts",
           "ar": 0.7725,

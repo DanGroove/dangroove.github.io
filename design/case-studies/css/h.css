@@ -142,3 +142,8 @@
 .t-cell.has-scene { padding:0; }
 .h-item .fit > .sc-scene { --ar:1.6; width:min(100cqw, calc(100cqh * 1.6)); }
 .cover-flight { position:absolute; z-index:60; left:0; top:0; max-width:none; margin:0; transform-origin:0 0; pointer-events:none; opacity:1; will-change:transform; }
+
+/* The lid leads its picture; metadata remains opaque above passing artwork. */
+.h-item.on .fit > * { transition-delay: .24s, .24s; }
+.h-item :is(.a-meta, h2) { position: relative; z-index: 4; background: var(--land); }
+.h-item.on :is(.a-meta, h2) { opacity: 1; transition: none; }

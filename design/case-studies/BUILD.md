@@ -1026,3 +1026,57 @@ Each tab loaded its own natural dimensions. Unselected tabs remained unfetched d
 The row retains 5 flagged first-dig observations before Keep digging, with 0 flags at later stops; its stop counts and scroll positions match the 2h audit. Row, quick and new-email input runs requested 0/0/0 MP4s. All recorded page/console/request errors are 0.
 
 Both pages repacked with --media "$RUN/ref2/media": 269657 / 269482 bytes; referenced media totals 85753071 bytes. Review PNGs are RUN/out/shots-2i/similar-emails-1416.png and similar-emails-412.png. Measurements, request lists, scope checks and the complete row table are indexed by RUN/out/2i-summary.json and RUN/out/2i-row-stops.txt. Only section 3 checks ran; no other chest counts, broad regressions, turn-frame studies or 21-size case audit ran. All requested checks completed and all browsers closed.
+
+## Part 2j - round 1 corrections
+
+Changed data.js; src/10-content.js, 20-widgets.js, 30-dig.js and 90-main.js; css/base.css, widgets.css, a.css and h.css. The data changes add draft flags and curly apostrophes; they do not replace the case wording. The turn renderer, scene code, media, row fitting and camera model are unchanged. The row keyboard handler now moves focus with its star.
+
+Tools: the part2j*.mjs and part2j*.py measurements, plus book-turns.mjs and back-covers.mjs (wait for requested neighbours rather than all pages), part2h.mjs (includes the related-email stop before returning to the surface), and part2i.mjs (separate report prefix). All input uses mouse, keyboard, touchscreen or CDP touch. No git, installs, external network, agents, deleted files or writes outside the permitted folders.
+
+| Item | Change and measurements |
+| --- | --- |
+| 1 | The booklet view rises to z-index 6 while a sheet is raised, through its return; isolation stays. 280/280 required open/close hit points were its own image or allowed home button. Settled luminance differs by at most 1.515 percent. 9 turn strips and 8 back-cover strips recorded; the turn-renderer function is byte-identical. |
+| 2 | High-priority final-cut intent fetch; decoded final units; initial final cut then first layer; current plus two-stop/free-scroll lookahead; booklet neighbours; selected long-page tab only; replay waits for decode, capped at 2 s. 28 first opens, 1573 samples: 0 empty final frames, 0 missing covers, maximum post-flight movement 0 px. Four delayed Next/replay walks sampled 6091 frames with 0 empty pieces; all four sets of three queued booklet presses landed on page 3. |
+| 3 | Bedrock uses minmax(0,1fr); pills wrap with the arrow attached to the last word. 42 case/phone-width observations: maximum horizontal overflow 0 px, right-edge overrun 0 px, minimum pill height 44 px. The 375x600 pictures are in shots-2j/bedrock-375-*.png. |
+| 4 | Final window radius is measured from its own width. At 1416, 1920 and 412: 4.1455/259.09375, 6.494/405.875 and 1.965/122.8125 px radius/width, each 1.6 percent. Layer windows retain 10 px. |
+| 5 | Captions follow their individual covers. At 1416, 768, 412 and 390: maximum left-edge error 0.000 px. Bound short endings scale with narrow captions so Vaughan Road also fits at 390. Final ink-overrun and widow flags: 0. |
+| 6 | Row-origin exits traverse back; cold exits replace their entry. Four exits at 1416/412 added 0 history entries; Forward restored only row-origin cases, and Back after leaving did not reopen them. The outgoing case stays above the row for a linear 350 ms fade. Title differences at 200 ms: 17.329 to 29.157 levels; at 400 ms at most 0.0026. All 12 sampled title hit points through 200 ms remained inside the case. |
+| 7 | Eyebrows, facts labels, strata and book/zoom captions use 12 px, weight 500, 2.16 px tracking. Desktop surface baseline error: 0 px. The existing stacked phone surface is retained: its Surface/Role baseline separation is 140.969 px at 412, so the literal phone baseline check remains open. |
+| 8 | Wide My part rules extend to the pit edge. Measured desktop wide-layer right-edge error: 0 px; the height-dependent wide long-page arrangement uses the same rule. |
+| 9 | Stops prioritize whole words/pieces and 8 px fade clearance, shrink pits when needed, and leave complete earlier sections above. 180 stops across six sizes: minimum measured bottom clearance 8.00 px; 0 foreign boxes crossing the top, 0 headings in the fade, 0 px horizontal overflow. Stop rounding uses ceil to preserve the full 8 px. |
+| 10 | Related-email words sit beside the desktop window, stacked below 960 px. Page areas at 1416x900 and 1920x1080 are 640 px wide; window/button bottoms are 607.813/608.000 px against fade tops 768/948 px. Review pictures: shots-2j/similar-1416-8.png and similar-1920-8.png. |
+| 11 | The picture waits 240 ms, after the lid starts at 180 ms; the lid uses the non-overshooting page ease. Sampled lid scale never exceeded 1. Picture appearance followed the lid by 60.6 to 91.8 ms. 484 visible chip/title crops had at least 100.00 percent of pixels within 3 levels of rest. Metadata stays opaque above growing pictures after its own chest opens; the earlier dimmed state stays. |
+| 12 | Past half-dig, 150 ms of idle starts a 300 ms settle. At 1416, wheel 400 settled to 442 with Next: Notable Building Series; wheel 150 stayed at 150 with Dig here. At 412, the 270 px finger gesture settled to 351; the button bottom was 594.48 against fade 626 px. |
+| 13 | Draft content is wrapped; facts and interface words keep their marks. 28 review/live case/size combinations and 377 content checks: 0 missing marks or wrong underline states. Live underlines: 0. |
+| 14 | Focus follows arrow navigation. At 1416x900 and 1920x950, Tab to Spadina, Right, Right, Enter focused move and opened #move; 0 flags. |
+| 15 | Tabs have aria-controls and labelled tabpanels; Home/End prevent case scrolling. 2 multi-tab layers plus the related-email window: first/last selection and artwork changed; case scroll delta 0 px. |
+| 16 | The talk label uses a curly apostrophe in the data escape. Rendered words and aria-labels had 0 straight apostrophes in all 28 case/mode/size checks. Caption line-box checks at 1416, 768, 412 and 390 found 0 lone short final words. |
+
+The cold-open image sources below were the same at 1416 and 412. Bytes are the unique case image file total, including any already cached row cover. No later layer sources were assigned before movement; Spadina is below 1,500,000 bytes.
+
+| Case | Bytes | Files |
+| --- | --- | --- |
+| spadina | 1480024 | spa-page-1.webp, spa-listing-top.webp, spa-email-phone.webp, spa-anim-details.webp, spa-s1.webp |
+| buildings | 2229650 | nbs-t1.webp, nbs-w1.webp, nbs-w4.webp, nbs-t2.webp, nbs-t3.webp, nbs-t4.webp, nbs-t5.webp, nbs-t6.webp, nbs-t7.webp, nbs-t8.webp |
+| move | 120516 | mtm-final.webp |
+| lennietv | 229848 | ltv-title.webp, ltv-board.webp |
+| hmc-website | 569772 | hmc-home-top.webp, hmc-home.webp |
+| hmc-report | 415204 | hmc-cover.webp, hmc-r1.webp |
+| oneburlington | 363898 | obu-mark.webp, obu-anim-1b.webp, obu-r1.webp, obu-r2.webp, obu-r3.webp, obu-r4.webp, obu-r5.webp, obu-r6.webp, obu-r7.webp, obu-r8.webp |
+
+| Remaining sequential checks | Numbers |
+| --- | --- |
+| Row audit | 11 sizes, 98 stops; 0 non-pending flags, 0 errors. Star/line error at most 0.04/0.04 px. Five first-dig observations precede Keep digging. |
+| quick-2c | 12 observations, 875 frames, 0 flags, 0 errors. |
+| part2h and part2i | 8 completed size/mode jobs, 42 records, 0 combined flags/errors. |
+| Booklet turns and back covers | 9 / 8 recorded turns; 0 flags and 0 errors. Maximum resting drift 0.000 px. |
+| node --check | 77 source/packed script blocks, 0 errors. |
+| check.mjs | See RUN/out/2j-check.json for the final counts. |
+
+Row positions match 2i except the 375x600 bedrock stop, 787 -> 788 px, from the 12 px mobile eyebrow. The dig and camera stops did not change. The final-frame runs recorded 18 cancelled row-hover MP4 requests when opening a case stopped its preview; these are separated from page/console errors and other request failures (0). The critics identified those preview cancellations as expected.
+
+Both pages repacked with --media "$RUN/ref2/media": 285507 / 285332 bytes. Referenced media stays 93 pictures and 11 clips, 85,753,071 bytes; 8 unused existing files remain in dist. Nothing was deleted. Both pages use the same scripts and font; preview-body has review mode on.
+
+Open checks/departures: the phone surface remains stacked, so item 7's literal phone baseline target is not met. Luminance was measured at settled rest/zoom; the 100/300/540 ms checks measured hit ownership rather than per-frame luminance. The turn-renderer function is unchanged and turn strips were re-captured, but a pixel-aligned strip comparison against ff3c5f4 was not run. An exhaustive old/new comparison of every previously single-line label was not run. No broader regress matrix or unrelated changes were added.
+
+Raw measurements and file lists: RUN/out/2j-summary.json; 2j-audit-*.json; 2j-bedrock-*.json; 2j-frames-*.json; 2j-pixels.json; 2j-drafts.json; 2j-tabs.json; 2j-input-*.json; 2j-related-input-*.json; 2j-books/. Review pictures are in RUN/out/shots-2j/. The six-size stop audit and all six phone widths completed before the restart; the linear exit fade and remaining input jobs were checked after it. All completed test browsers closed.

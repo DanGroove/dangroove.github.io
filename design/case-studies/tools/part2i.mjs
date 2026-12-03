@@ -2,11 +2,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {chromium,open,wait,label,DATA,UI,OUT,URL,query} from './drive.mjs';
+const tag=process.env.PHASE||'2i';
 const size=Number(process.env.SIZE)||0,folder=path.join(OUT,'shots-2i');fs.mkdirSync(folder,{recursive:true});
 const browser=await chromium.launch(),records=[],failures=[],errors=[],requests=[];
 const check=(ok,m)=>{if(!ok)failures.push(m);},sc='.a-case:not([hidden])',mail=sc+' .a-similar-emails',widget=mail+' .w-long';
 const C=DATA.CASES.find(c=>c.id==='spadina'),pages=C.similar.emails.pages;
-const record=r=>{records.push(r);fs.writeFileSync(path.join(OUT,`2i-input-${size}-partial.json`),JSON.stringify({records,failures,errors},null,2)+'\n');};
+const record=r=>{records.push(r);fs.writeFileSync(path.join(OUT,`${tag}-related-input-${size}-partial.json`),JSON.stringify({records,failures,errors},null,2)+'\n');};
 const read=p=>p.locator(mail).evaluate(root=>{const R=e=>e.getBoundingClientRect().toJSON(),w=root.querySelector('.w-long'),v=w.querySelector('.w-long-view'),im=w.querySelector('.w-long-img.on'),go=w.querySelector('.w-long-go'),bar=w.querySelector('.w-win-bar');return{section:R(root),title:R(root.querySelector('h3')),piece:R(w),view:R(v),image:R(im),src:im.getAttribute('src'),alt:im.alt,natural:[im.naturalWidth,im.naturalHeight],name:w.querySelector('[role="tab"][aria-selected="true"]').textContent,y:-new DOMMatrixReadOnly(getComputedStyle(im).transform).m42,position:w.querySelector('.w-long-pos').textContent,button:go.textContent.trim(),state:go.dataset.s,bar:R(bar),dots:[...bar.querySelectorAll('i')].map(e=>getComputedStyle(e).display),tabs:[...bar.querySelectorAll('[role="tab"]')].map(e=>({name:e.textContent,box:R(e),scroll:e.scrollWidth,client:e.clientWidth})),stepper:R(document.querySelector('.go')),fade:R(document.querySelector('.a-scrim'))};});
 const variants=urls=>urls.filter(s=>/\/sim-email-(?:324-dundas|141-adelaide|1270-central)(?:-p)?\.webp$/.test(s));
 try{
@@ -43,4 +44,4 @@ try{
   }finally{errors.push(...c.errors);requests.push(...c.requests);await c.ctx.close();}
  }
 }catch(e){errors.push(e.stack);}finally{await browser.close();}
-fs.writeFileSync(path.join(OUT,`2i-input-${size}.json`),JSON.stringify({records,failures,errors,requests,browserClosed:true},null,2)+'\n');console.log(JSON.stringify({records:records.length,failures,errors}));if(failures.length||errors.length)process.exitCode=1;
+fs.writeFileSync(path.join(OUT,`${tag}-related-input-${size}.json`),JSON.stringify({records,failures,errors,requests,browserClosed:true},null,2)+'\n');console.log(JSON.stringify({records:records.length,failures,errors}));if(failures.length||errors.length)process.exitCode=1;

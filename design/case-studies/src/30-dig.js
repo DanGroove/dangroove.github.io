@@ -55,8 +55,13 @@ function makeDig() {
       sceneReady:0, edges:$$('.h-edge',el), rail:$('.h-rail',el), thumb:$('.h-rail-track i',el), gesture:false, frame:0, barRun:null, items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
       k:0, hot:0, at:0, part:0, dug:false, n:1, stops:[0], first:[0], names:[], X:[], d:0, hx:94, ty:112, strip:80, digY:0, max:0, bed:true };
     keepFocus(el);
-    el.addEventListener('scroll',()=>{restScenes(v);v.sceneReady=performance.now()+120;if(!raf)raf=requestAnimationFrame(()=>{raf=0;update();});},{passive:true});
-    $$('.a-open',el).forEach(b=>b.addEventListener('click',()=>goTo(b.closest('.h-item').dataset.id)));
+    let settleTimer=0, settling=false;
+    el.addEventListener('scroll',()=>{restScenes(v);v.sceneReady=performance.now()+120;if(!raf)raf=requestAnimationFrame(()=>{raf=0;update();});clearTimeout(settleTimer);if(!settling)settleTimer=setTimeout(()=>{const st=el.scrollTop;if(cur===v&&!v.gesture&&st>v.digY*.5&&st<v.digY-8){settling=true;tween(300,t=>{el.scrollTop=lerp(st,v.digY,t);},()=>{settling=false;update();});}},150);},{passive:true});
+    $$('.a-open',el).forEach(b=>{
+      const intent=()=>preloadFinal(caseById(b.closest('.h-item').dataset.id));
+      ['pointerenter','focusin','pointerdown','touchstart'].forEach(t=>b.addEventListener(t,intent,{passive:true}));
+      b.addEventListener('click',()=>{intent();goTo(b.closest('.h-item').dataset.id);});
+    });
     v.items.forEach((it,i)=>{
       const sc=$('.sc-scene',it.el);
       if(sc)it.scene=bindScene(sc,{target:$('.t-cell',it.el),canStart:()=>!flight&&cur===v&&v.dug&&it.el.classList.contains('on')&&!v.gesture&&!v.cam.classList.contains('veil')&&performance.now()>=Math.max(pointerReady,v.sceneReady)&&Math.abs(cameraOffset(v)-v.stops[v.k])<.01});
@@ -341,8 +346,9 @@ function makeDig() {
   }
 
   function buildCase(c) {
+    const wasDeferred = DEFER_MEDIA; DEFER_MEDIA = true;
     const L = c.layers, opening = rowCases.filter(c => c.open !== false), pos = opening.findIndex(x => x.id === c.id), nextc = pos < 0 ? null : opening[(pos + 1) % opening.length];
-    const facts = [[UI.role, c.role], [UI.tools, c.tools], [UI.formats, c.formats]].filter(([,t]) => raw(t)).map(([k, t]) => `<div><dt>${k}</dt><dd>${t}</dd></div>`).join('') + (c.withWhom ? `<div class="full"><dt>${esc(UI.withLabel)}</dt><dd>${c.withWhom}</dd></div>` : '');
+    const facts = [[UI.role, c.role], [UI.tools, c.tools], [UI.formats, c.formats]].filter(([,t]) => raw(t)).map(([k, t]) => `<div><dt>${k}</dt><dd>${k===UI.role?copy(t):esc(t)}</dd></div>`).join('') + (c.withWhom ? `<div class="full"><dt>${esc(UI.withLabel)}</dt><dd>${copy(c.withWhom)}</dd></div>` : '');
     const el = html(`<div class="a-scroll a-case" data-case="${esc(c.id)}" tabindex="-1" hidden>
       ${hdr()}
       <section class="a-sky a-csky">${starField(120, 19)}
@@ -351,81 +357,100 @@ function makeDig() {
       </section>
       <section class="a-ground"><div class="a-dig a-fade">${spine()}<ol class="a-rows">
         <li class="a-row a-layer on" data-stage="final" data-always="1" style="--bg:${BANDS[0]}">${bury('roots', 'right:5%;top:0')}<div class="a-in"><div class="a-chest">${chest()}</div>
-          <div class="a-txt"><p class="a-meta"><span class="eyebrow">${d(UI.surfaceStrat)}</span></p><h2 class="t800">${esc(UI.finalTitle)}</h2><p class="lede">${d(c.final.text)}</p></div>
+          <div class="a-txt"><p class="a-meta"><span class="eyebrow">${d(UI.surfaceStrat)}</span></p><h2 class="t800">${copy(UI.finalTitle)}</h2><p class="lede">${d(c.final.text)}</p></div>
           <div class="a-side"><dl class="a-facts">${facts}</dl>${craftList(c.crafts)}
             ${L.length ? `<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${L.map(s => `<li><button type="button" data-to="${s.id}">${appTile(s.app)}<span>${s.name}</span><span>${s.when}</span>${ARR}</button></li>`).join('')}</ol></nav>` : ''}</div>
         </div></li></ol></div>
         <div class="a-bed a-fade"><div class="a-bed-in"><i class="a-end"></i><p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${esc(UI.brief)}</h2><p class="lede">${d(c.brief || UI.briefBlank)}</p>
           <div class="a-took"><p class="eyebrow">${esc(UI.took)}</p><p>${d(UI.tookBlank)}</p></div>
-          <div class="a-acts">${L.length ? `<button type="button" class="pill a-tour">${esc(c.order === 'process' ? UI.watchSteps : UI.watch)} ${ARR}</button>` : ''}<button type="button" class="pill ghost a-nextc">${esc(nextc ? UI.nextChest + nick(nextc) : UI.all)} ${ARR}</button></div></div></div>
-        ${c.similar ? `<section class="a-similar a-fade" data-stage="similar"><p class="eyebrow">${esc(UI.similar)}</p><h2 class="t800">${esc(c.similar.title)}</h2><p class="lede">${d(c.similar.text)}</p><div class="a-similar-pieces"></div>${c.similar.emails ? `<section class="a-similar-emails" data-stage="similar-emails"><h3 class="t800">${esc(c.similar.emails.title)}</h3><p class="lede">${d(c.similar.emails.text)}</p><div class="a-similar-email-box fit"></div></section>` : ''}</section>` : ''}
+          <div class="a-acts">${L.length ? `<button type="button" class="pill a-tour">${pillTail(c.order === 'process' ? UI.watchSteps : UI.watch)}</button>` : ''}<button type="button" class="pill ghost a-nextc">${pillTail(nextc ? UI.nextChest + nick(nextc) : UI.all)}</button></div></div></div>
+        ${c.similar ? `<section class="a-similar a-fade" data-stage="similar"><p class="eyebrow">${esc(UI.similar)}</p><h2 class="t800">${copy(c.similar.title)}</h2><p class="lede">${d(c.similar.text)}</p><div class="a-similar-pieces"></div>${c.similar.emails ? `<section class="a-similar-emails" data-stage="similar-emails"><div class="a-similar-email-words"><h3 class="t800">${copy(c.similar.emails.title)}</h3><p class="lede">${d(c.similar.emails.text)}</p></div><div class="a-similar-email-box fit"></div></section>` : ''}</section>` : ''}
       </section></div>`);
     let related, relatedEmails;
     if (c.similar) { related = wSimilar(c.similar); $('.a-similar-pieces', el).append(related); }
     if (c.similar?.emails) { relatedEmails = evidence({ ...c.similar.emails, kind: 'long' }); $('.a-similar-email-box', el).append(relatedEmails); }
     const fin = evidence({kind:'final',items:c.final.items}); $('.a-cfinal', el).append(fin);
-    [...fin.children].forEach(x => { if (!x.hasAttribute('data-fly')) x.classList.add('a-fade'); });       // the cover's own frame arrives by flying in (see swap)
+    // Final-cut frames are decoded and painted as whole units.       // the cover's own frame arrives by flying in (see swap)
     const list = $('.a-rows', el), hooks = {};
     L.forEach((s, i) => {
       const w = evidence(s);
       const li = html(`<li class="a-row a-layer${s.wide === 'tall' ? ' widet' : s.wide ? ' wide' : ''}" data-stage="${s.id}" style="--bg:${BANDS[i + 1]};--pbg:${BANDS[i]}">${wave(i)}<span class="a-strat">${s.when}</span>${i % 2 ? bury(['pebbles', 'spiral', 'stone'][(i >> 1) % 3], `left:${12 + i * 5}%;bottom:26px`) : ''}<div class="a-in"><div class="a-mark">${appTile(s.app)}</div>
-        <div class="a-txt"><div class="a-words"><p class="a-meta"><span class="eyebrow">${s.tool}</span></p><h2 class="t800">${s.title}</h2><p class="lede">${d(s.text)}</p></div>${s.part ? `<p class="a-part"><span class="eyebrow">${esc(UI.part)}</span><span>${d(s.part)}</span></p>` : ''}</div>
+        <div class="a-txt"><div class="a-words"><p class="a-meta"><span class="eyebrow">${s.tool}</span></p><h2 class="t800">${copy(s.title)}</h2><p class="lede">${d(s.text)}</p></div>${s.part ? `<p class="a-part"><span class="eyebrow">${esc(UI.part)}</span><span>${d(s.part)}</span></p>` : ''}</div>
         <div class="niche" style="--nard:${s.nar || 1.6};--narp:${s.narp || s.nar || 1.6}${s.nart ? `;--nart:${s.nart}` : ''}"><div class="fit"></div></div></div></li>`);
       $('.fit', li).append(w); list.append(li);
-      hooks[s.id] = { hit: w.hint ? () => setTimeout(w.hint, RM ? 0 : 700) : null, play: w.play, rest: w.rest, pause: w.pause, stop: w.stop, hold: w.hold, measure: w.measure };
+      let loading = null, ready = false, hinted = false; w.inert = true;
+      const hit = () => { if (ready && !hinted && w.hint) { hinted = true; setTimeout(w.hint, RM ? 0 : 700); } };
+      const load = () => loading || (loading = Promise.resolve(loadPiece(w)).then(() => { ready = true; li.classList.add('piece-ready'); w.inert = false; if (li.classList.contains('on')) hit(); }));
+      hooks[s.id] = { load, hit, play: w.play, rest: w.rest, pause: w.pause, stop: w.stop, hold: w.hold, measure: w.measure };
     });
     const v = { el, id: c.id, process: c.order === 'process', similar: $('.a-similar', el), similarEmails: $('.a-similar-emails', el), related, relatedEmails, top: 0, first: UI.down, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: (L.find(s => s.id === r.dataset.stage) || {}).name || '', ...(hooks[r.dataset.stage] || {}) })) };
-    keepFocus(el); el.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, {passive:true});
+    const other = (box, w) => { if (!box || !w) return null; let loading; w.inert = true; return {el:box, load:()=>loading || (loading=Promise.resolve(loadPiece(w)).then(()=>{box.classList.add('piece-ready');w.inert=false;}))}; };
+    const mediaRows = v.rows.filter(r=>!r.always);
+    v.lazyStops = [null, ...(mediaRows.length ? mediaRows : [null]), null];
+    if (v.similar) v.lazyStops.push(other($('.a-similar-pieces',el),related));
+    if (v.similarEmails) v.lazyStops.push(other($('.a-similar-email-box',el),relatedEmails));
+    v.started = false;
+    v.loadInitial = () => v.initial || (v.initial = fin.load().then(()=>mediaRows[0]?.load()));
+    v.loadAt = k => { for(let j=Math.max(1,k);j<=Math.min(v.lazyStops.length-1,k+2);j++)v.lazyStops[j]?.load?.(); };
+    v.startLoading = () => { v.started=true; v.loadAt(v.k||0); };
+    keepFocus(el); el.addEventListener('scroll', () => { if(cur===v&&el.scrollTop>0&&!v.started)v.startLoading();if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, {passive:true});
+    el.addEventListener('wheel',()=>v.startLoading(),{passive:true});
+    el.addEventListener('touchmove',()=>v.startLoading(),{passive:true});
+    el.addEventListener('pointermove',e=>{if(e.buttons)v.startLoading();},{passive:true});
+    el.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))v.startLoading();});
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => el.addEventListener(t, e => { if (tour && !(e.target.closest && e.target.closest('.a-tour'))) stopTour(); }, { passive: true }));
     $('.a-back', el).addEventListener('click', () => goTo(''));
-    $$('.a-toc button', el).forEach(b => b.addEventListener('click', () => scrollTo(el, v.stops[L.findIndex(s => s.id === b.dataset.to) + 1])));
+    $$('.a-toc button', el).forEach(b => b.addEventListener('click', () => { const j=L.findIndex(s => s.id === b.dataset.to)+1; v.startLoading();v.loadAt(j);scrollTo(el,v.stops[j]); }));
     $('.a-nextc', el).addEventListener('click', () => goTo(nextc?.id));
     $('.a-tour', el)?.addEventListener('click', startTour);
-    return v;
+    DEFER_MEDIA = wasDeferred; return v;
   }
   function cMeasure(v) {
-    const sc = v.el, room = sc.clientHeight - (isPhone() ? 84 : 104);
-    // A layer shows whole at its stop. Where its words and its pit together are taller than the room over the stepper,
-    // the pit gives way, down to about two thirds of its height (the piece inside follows its pit).
-    // Where the preview's own bar spans the top of the page, the layer stays clear of that too.
-    const head = 8;
-    v.rows.forEach(r => {
-      const n = $('.niche', r.el); if (!n) return; n.style.maxHeight = ''; r.measure?.(n);
-      const a = $('.a-txt', r.el).getBoundingClientRect(), b = n.getBoundingClientRect(), over = Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top) - (room - head);
-      if (over > 0 && b.bottom >= a.bottom) n.style.maxHeight = Math.round(Math.max(240, b.height * .66, b.height - over)) + 'px';
+    const sc=v.el, head=8, room=sc.clientHeight-(isPhone()?104:132)-8;
+    if(v.similarEmails)v.similarEmails.style.marginTop='';
+    v.rows.forEach(r=>{r.el.style.paddingBottom='';const n=$('.niche',r.el);if(!n)return;n.style.maxHeight='';r.measure?.(n);
+      const a=$('.a-txt',r.el).getBoundingClientRect(),b=n.getBoundingClientRect(),over=Math.max(a.bottom,b.bottom)-Math.min(a.top,b.top)-(room-head);
+      if(over>0&&b.bottom>=a.bottom)n.style.maxHeight=Math.floor(Math.max(240,b.height*.66,b.height-over))+'px';
     });
-    const o = sc.getBoundingClientRect().top - sc.scrollTop;
-    v.rows.forEach(r => { const m = r.mark.getBoundingClientRect(); r.y = m.top + m.height / 2 - o; r.high = Math.min(...$$('.niche, .a-txt', r.el).map(x => x.getBoundingClientRect().top)) - o; r.low = Math.max(...$$('.niche, .a-side, .a-txt', r.el).map(x => x.getBoundingClientRect().bottom)) - o; if (r.fit) { const f = r.fit.getBoundingClientRect(); r.fit.style.setProperty('--fx', (m.left + m.width / 2 - f.left - f.width / 2).toFixed(1) + 'px'); r.fit.style.setProperty('--fy', (m.top + m.height / 2 - f.top - f.height / 2).toFixed(1) + 'px'); } });
-    v.max = sc.scrollHeight - sc.clientHeight;
-    const at = y => clamp(Math.round(y - stick + PAST), 0, v.max), layers = v.rows.filter(r => !r.always), steps = layers.length ? layers : v.rows;
-    const buttonTop = go.getBoundingClientRect().top;
-    const stop = r => {
-      const wanted = Math.min(v.max, Math.max(at(r.y), Math.round(r.low - room))), ceiling = Math.max(0, Math.floor(r.high - head));
-      // The minimum pit can use the remaining clear room above the actual bar on a small phone.
-      return wanted > ceiling && r.low - r.high <= buttonTop - head - 2 ? ceiling : wanted;
+    const o=sc.getBoundingClientRect().top-sc.scrollTop;
+    const read=()=>v.rows.forEach(r=>{const m=r.mark.getBoundingClientRect();r.y=m.top+m.height/2-o;r.high=Math.min(...$$('.niche,.a-txt',r.el).map(e=>e.getBoundingClientRect().top))-o;r.low=Math.max(...$$('.niche,.a-side,.a-txt',r.el).map(e=>e.getBoundingClientRect().bottom))-o;
+      if(r.fit){const f=r.fit.getBoundingClientRect();r.fit.style.setProperty('--fx',(m.left+m.width/2-f.left-f.width/2).toFixed(1)+'px');r.fit.style.setProperty('--fy',(m.top+m.height/2-f.top-f.height/2).toFixed(1)+'px');}});
+    const layers=v.rows.filter(r=>!r.always),steps=layers.length?layers:v.rows;
+    const position=r=>{const j=v.rows.indexOf(r),prev=j>0?v.rows[j-1].low+1:0;
+      let y=Math.max(0,r.y-stick+PAST,r.low-room,prev);const ceiling=r.high-head;
+      y=Math.min(y,ceiling);
+      for(const e of $$('.a-wave,.a-strat',r.el)){const q=e.getBoundingClientRect(),top=q.top-o,bottom=q.bottom-o;if(y>top&&y<bottom){const after=Math.ceil(bottom);if(after<=ceiling)y=after;else if(top>=Math.max(r.low-room,prev))y=Math.floor(top);}}
+      return Math.max(0,Math.ceil(y));
     };
-    const bedrock = v.similar ? clamp(Math.round($('.a-bed', sc).getBoundingClientRect().bottom - o - sc.clientHeight), 0, v.max) : v.max;
-    v.stops = [0, ...steps.map(stop), bedrock]; v.names = ['', ...steps.map(r => r.name), UI.bedrock];
-    if (v.similar) {
-      // Added related content must not move the covers' existing stop.
-      const extra = v.similarEmails ? v.similarEmails.getBoundingClientRect().height + parseFloat(getComputedStyle(v.similarEmails).marginTop) : 0;
-      const coversMax = Math.max(bedrock, v.max - Math.round(extra));
-      v.stops.push(clamp(Math.round(v.similar.getBoundingClientRect().top - o - head), bedrock, coversMax)); v.names.push(UI.similar);
+    // Only add ground where the following heading would otherwise appear in the fade.
+    read();steps.forEach((r,i)=>{read();const y=position(r),next=steps[i+1],h=next?$('h2',next.el):$('.a-bed h2',sc);if(!h)return;const q=h.getBoundingClientRect(),top=q.top-o-y,bottom=q.bottom-o-y;
+      if(top<sc.clientHeight&&bottom>room+8)r.el.style.paddingBottom=Math.ceil(sc.clientHeight+8-top)+'px';});
+    read();v.max=sc.scrollHeight-sc.clientHeight;
+    v.stops=[0,...steps.map(r=>clamp(position(r),0,v.max))];v.names=['',...steps.map(r=>r.name)];
+    const bed=$('.a-bed',sc),bedWords=$('.a-bed-in',bed),bedTop=bed.getBoundingClientRect().top-o,bedLow=bedWords.getBoundingClientRect().bottom-o;
+    const bedY=clamp(Math.ceil(Math.max(bedTop-head,bedLow-room,v.rows[v.rows.length-1].low+1)),0,v.max);v.stops.push(bedY);v.names.push(UI.bedrock);
+    if(v.similar){const y=clamp(Math.ceil(Math.max(v.similar.getBoundingClientRect().top-o-head,bedLow+1)),bedY,v.max);v.stops.push(y);v.names.push(UI.similar);
+      if(v.similarEmails){const q=$('h3',v.similarEmails).getBoundingClientRect(),top=q.top-o-y,bottom=q.bottom-o-y;if(top<sc.clientHeight&&bottom>room+8){v.similarEmails.style.marginTop=(parseFloat(getComputedStyle(v.similarEmails).marginTop)+Math.ceil(sc.clientHeight+8-top))+'px';v.max=sc.scrollHeight-sc.clientHeight;}}
     }
-    if (v.similarEmails) { v.stops.push(clamp(Math.round(v.similarEmails.getBoundingClientRect().top - o - head), v.stops[v.stops.length - 1], v.max)); v.names.push(UI.similarEmails); }
+    if(v.similarEmails){const box=$('.a-similar-email-box',v.similarEmails),covers=$('.a-similar-pieces',v.similar),y=clamp(Math.ceil(Math.max(v.similarEmails.getBoundingClientRect().top-o-head,box.getBoundingClientRect().bottom-o-room,covers.getBoundingClientRect().bottom-o+1)),v.stops[v.stops.length-1],v.max);v.stops.push(y);v.names.push(UI.similarEmails);}
   }
+  const scrollerHeight = v => v.el.clientHeight;
   function cUpdate() {
     const v = cur; if (!v.stops) return; const st = v.el.scrollTop, line = st + stick + 2;
     v.rows.forEach(r => { if (!r.on && r.y <= line) { r.on = true; r.el.classList.add('on'); if (r.hit && !tour) r.hit(); } });
     const k = v.stops.reduce((a, s, i) => s <= st + 8 ? i : a, 0), end = k >= v.stops.length - 1 || st >= v.max - 4;
     v.k = k; v.end = end;
+    if (v.started) {
+      v.loadAt(k);
+      v.lazyStops.forEach(r=>{if(!r)return;const b=r.el.getBoundingClientRect();if(b.bottom>0&&b.top<scrollerHeight(v)*2.5)r.load?.();});
+    }
     const s0 = v.stops[k], s1 = v.stops[Math.min(k + 1, v.stops.length - 1)];       // where the page is, for a resize: on a stop, or part of the way to the next
     v.on = Math.abs(st - s0) <= 8; v.frac = s1 > s0 ? clamp((st - s0) / (s1 - s0), 0, 1) : 0;
     goT.textContent = tour ? UI.stop : end ? UI.surface : st < 8 ? v.first : UI.next + v.names[k + 1];
     go.dataset.n = end && !tour ? 'up' : 'down'; go.dataset.b = 'up'; goBack.disabled = st < 8;
   }
   function cStep(dir) {
-    const v = cur, st = v.el.scrollTop;
+    const v = cur, st = v.el.scrollTop; v.startLoading();v.loadAt(dir>0?v.k+1:Math.max(0,v.k-1));
     if (dir > 0) scrollTo(v.el, v.end ? 0 : v.stops[v.k + 1]);
     else scrollTo(v.el, st > v.stops[v.k] + 8 ? v.stops[v.k] : v.stops[Math.max(0, v.k - 1)]);
   }
@@ -449,16 +474,17 @@ function makeDig() {
   // With reduced motion the page does not glide between the layers: it cuts from one to the next, and waits on each as long.
   function startTour() {
     const v = cur; if (!v || v === idx) return;
+    v.startLoading();
     const sc = v.el, steps = v.rows.filter(r => !r.always), order = v.process ? steps.slice() : steps.slice().reverse(); stopTour();
-    let i = 0, tw = null, timer = 0, last = null;
+    let i = 0, tw = null, timer = 0, last = null, session = null;
     const glide = (to, ms, done) => { const from = sc.scrollTop; tw = tween(ms, t => { sc.scrollTop = lerp(from, to, t); }, done); };
     const next = () => {
       if (last && last.pause) last.pause();
       if (i >= order.length) { glide(0, 1500, () => { tour = null; go.classList.remove('touring'); update(); }); return; }
-      const r = order[i++]; last = r;
-      glide(v.stops[steps.indexOf(r) + 1], i === 1 ? 700 : 1100, () => { r.play && r.play(); timer = setTimeout(next, (r.hold || (r.play ? 2100 : 1100)) + (RM ? 1000 : 0)); });
+      const r = order[i++]; last = r; const target=steps.indexOf(r)+1;v.loadAt(target);
+      glide(v.stops[target], i === 1 ? 700 : 1100, () => { Promise.race([r.load?.(),new Promise(resolve=>setTimeout(resolve,2000))]).then(()=>{if(tour!==session)return;r.play && r.play(); timer = setTimeout(next, (r.hold || (r.play ? 2100 : 1100)) + (RM ? 1000 : 0));}); });
     };
-    tour = { stop() { tw && tw.stop(); clearTimeout(timer); if (last && last.pause) last.pause(); } }; go.classList.add('touring'); goT.textContent = UI.stop;
+    tour = session = { stop() { tw && tw.stop(); clearTimeout(timer); if (last && last.pause) last.pause(); } }; go.classList.add('touring'); goT.textContent = UI.stop;
     v.rows.forEach(r => r.rest && r.rest()); next();
   }
   function stopTour() { if (!tour) return; tour.stop(); tour = null; go.classList.remove('touring'); update(); }
@@ -488,14 +514,14 @@ function makeDig() {
     if(returning)rowSeen=true;
     const frame=cv&&visible(r0)?returning?rowImage(cv.id):$('[data-fly]',to.el):null;
     const inner=frame&&(returning?frame:$('[data-cover]',to.el)),r1=inner?coverPlane(inner):null,flies=!!inner&&visible(r1);
-    if(from){from.el.inert=true;from.el.classList.add('out');setTimeout(()=>{if(cur!==from)from.el.hidden=true;from.el.classList.remove('out');},RM?0:360);}
+    if(from){from.el.inert=!returning;from.el.classList.add('out');setTimeout(()=>{if(cur!==from){from.el.hidden=true;from.el.inert=true;}from.el.classList.remove('out');},RM?0:360);}
     if(!returning){to.el.classList.remove('arrive');to.el.classList.toggle('flying',flies);void to.el.offsetWidth;if(from)to.el.classList.add('arrive');}
     update();if(flies)fly(a,inner,r0,r1);
     to.el.focus({preventScroll:true});
   }
   // Recover the painted picture plane, including contain letterboxes and every ancestor's turn/scale.
   function coverPlane(image) {
-    const cs=getComputedStyle(image),w=parseFloat(cs.width),h=parseFloat(cs.height),nw=image.naturalWidth,nh=image.naturalHeight;
+    const cs=getComputedStyle(image),w=parseFloat(cs.width),h=parseFloat(cs.height),nw=image.naturalWidth||Number(image.getAttribute('width')),nh=image.naturalHeight||Number(image.getAttribute('height'));
     if(!nw||!nh||!w||!h)return null;
     let matrix=new DOMMatrix();
     for(let el=image;el&&el!==root.parentElement;el=el.parentElement){const t=getComputedStyle(el).transform;if(t!=='none')matrix=new DOMMatrix(t).multiply(matrix);}
@@ -508,13 +534,16 @@ function makeDig() {
   }
   function fly(from,to,start,end) {
     const copy=from.cloneNode();copy.removeAttribute('data-im');copy.removeAttribute('data-scene-cover');copy.removeAttribute('data-cover');copy.className='cover-flight';copy.alt='';copy.setAttribute('aria-hidden','true');
-    const a=from.closest('[data-scene-face]')||from.closest('.sc-media')||from,b=to.closest('[data-scene-face]')||to.closest('.sc-media')||to,av=a.style.visibility,bv=b.style.visibility;
+    const a=from.closest('.final-unit')||from.closest('[data-scene-face]')||from.closest('.sc-media')||from,b=to.closest('.final-unit')||to.closest('[data-scene-face]')||to.closest('.sc-media')||to,av=a.style.visibility,bv=b.style.visibility;
     const screens=[from.closest('.sc-screen'),to.closest('.sc-screen')].filter(Boolean);screens.forEach(screen=>screen.classList.add('sc-vacant'));
     Object.assign(copy.style,{width:start.nw+'px',height:start.nh+'px'});
     const draw=t=>{copy.style.transform=`translate(${lerp(start.x,end.x,t)}px,${lerp(start.y,end.y,t)}px) rotate(${lerp(start.angle,end.angle,t)}deg) scale(${lerp(start.width,end.width,t)/start.nw},${lerp(start.height,end.height,t)/start.nh})`;};
-    const clear=()=>{a.style.visibility=av;b.style.visibility=bv;screens.forEach(screen=>screen.classList.remove('sc-vacant'));copy.remove();flight=null;};
+    let cleared=false;
+    const clear=()=>{if(cleared)return;cleared=true;a.style.visibility=av;b.style.visibility=bv;screens.forEach(screen=>screen.classList.remove('sc-vacant'));copy.remove();flight=null;};
     draw(0);a.style.visibility='hidden';b.style.visibility='hidden';root.append(copy);
-    const run=tween(760,draw,clear,QUART);flight={stop(){run.stop();clear();}};
+    const unit=to.closest('.final-unit');if(unit)unit.classList.add('landing');
+    const landed=()=>Promise.resolve(unit?.ready).then(()=>requestAnimationFrame(()=>requestAnimationFrame(clear)));
+    const run=tween(760,draw,landed,QUART);flight={stop(){run.stop();clear();}};
   }
   function setVh() { const h = root.clientHeight; root.style.setProperty('--vh', h + 'px'); stick = h * .42; }
 
@@ -524,13 +553,14 @@ function makeDig() {
       go=html(`<div class="go a-go" data-n="down" data-b="up"><button type="button" class="go-back" aria-label="${esc(UI.back)}">${ARR}</button><button type="button" class="go-next"><span class="go-t">${esc(UI.dig)}</span>${ARR}</button></div>`);
       root.append(idx.el,html('<div class="a-scrim"></div>'),idx.rail,go);goT=$('.go-t',go);goBack=$('.go-back',go);
       goBack.addEventListener('click',()=>{stopTour();cur===idx?hStep(-1):cStep(-1);});
-      go.addEventListener('wheel',e=>{if(e.ctrlKey||!cur)return;stopTour();cur.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();},{passive:false});
+      go.addEventListener('wheel',e=>{if(e.ctrlKey||!cur)return;stopTour();if(cur!==idx)cur.startLoading();cur.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();},{passive:false});
       $('.go-next',go).addEventListener('click',()=>tour?stopTour():cur===idx?hStep(1):cStep(1));
     },
     show(id) {
       let to=idx;
       if(id&&canOpen(id)){if(!cache.has(id)){const c=buildCase(caseById(id));$$('img[data-im]',c.el).forEach(im=>{if(im.complete&&im.naturalWidth)im.classList.add('in');});cache.set(id,c);root.append(c.el);}to=cache.get(id);}
       if(cur!==to)swap(to);else to.el.focus({preventScroll:true});
+      if(to!==idx)to.loadInitial();
     },
     resize() {
       if(!cur)return;
@@ -548,9 +578,11 @@ function makeDig() {
       if(e.key==='Escape'&&ZOOM){ZOOM.close();return;}
       if(e.key==='Escape'&&cur!==idx){goTo();return;}
       if(cur!==idx||!idx.dug||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;
+      const focused=!!document.activeElement.closest?.('.h-item .pill');
       const dir=e.key==='ArrowRight'?1:-1;e.preventDefault();
       if(idx.n>1)selectCurrent(idx.hot+dir);
       else{const h=clamp(idx.hot+dir,0,N-1);if(h!==idx.hot){idx.hot=h;place('side',460);}}
+      if(focused)$('.pill',idx.items[idx.hot].el).focus({preventScroll:true});
     }
   };
 }
