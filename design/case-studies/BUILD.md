@@ -1080,3 +1080,62 @@ Both pages repacked with --media "$RUN/ref2/media": 285507 / 285332 bytes. Refer
 Open checks/departures: the phone surface remains stacked, so item 7's literal phone baseline target is not met. Luminance was measured at settled rest/zoom; the 100/300/540 ms checks measured hit ownership rather than per-frame luminance. The turn-renderer function is unchanged and turn strips were re-captured, but a pixel-aligned strip comparison against ff3c5f4 was not run. An exhaustive old/new comparison of every previously single-line label was not run. No broader regress matrix or unrelated changes were added.
 
 Raw measurements and file lists: RUN/out/2j-summary.json; 2j-audit-*.json; 2j-bedrock-*.json; 2j-frames-*.json; 2j-pixels.json; 2j-drafts.json; 2j-tabs.json; 2j-input-*.json; 2j-related-input-*.json; 2j-books/. Review pictures are in RUN/out/shots-2j/. The six-size stop audit and all six phone widths completed before the restart; the linear exit fade and remaining input jobs were checked after it. All completed test browsers closed.
+
+## Part 2k - round 2 corrections
+
+Changed data.js; src/10-content.js, 20-widgets.js and 30-dig.js; css/a.css and widgets.css. The only data change is Make the Move's empty brief. The original first-line data comment is restored. The row's fitting, camera, scenes, media and booklet turn renderer are unchanged. The new surface stop uses the existing interface words.
+
+Tools added: part2k-audit.mjs, part2k-settle.mjs, part2k-keys.mjs, part2k-leave.mjs, part2k-captions.mjs, part2k-nav.mjs, part2k-pits.mjs, part2k-opening-return.mjs, part2k-report.py and part2k-book-compare.py. Existing book-turns.mjs, back-covers.mjs, quick-2c.mjs, part2h.mjs, part2i.mjs and the part2j loading/exit/pixel tools now account for the additional stop or separate the report prefix. All browser jobs ran sequentially with real mouse, keyboard and touch input.
+
+| Item | Change and final measurements |
+| --- | --- |
+| 17 | A gesture records its starting position and settles in its net direction after 150 ms of input/scroll idle, over 300 ms with the page ease. The 48 px zone, finger hold and free scrolling below D remain. 42 gesture observations and 17 keyboard/free-scroll observations: 0 flags/errors. The free-scroll rests are 982, 882, 782, 682, 582, 482, 442, 0. |
+| 18 | Opening ground is fade top - 8; surface words/facts/contents begin below the screen. A separate Surface stop precedes the layers. 42 opening views, 222 stops, 42 returns to opening and 28 navigation/brief records: 0 flags/errors. All opening-ground errors are 0 px. Surface up, contents, resize, replay and return to opening use the extra index. |
+| 19 | The related-email heading follows Similar work's eyebrow, with extra clearance after the captions. Maximum heading difference: 0.391 px; the highest remaining caption bottom is -0.609 px. Desktop page areas remain 640 px wide. See the six-size table below. |
+| 20 | All 126 dates are whole, with minimum top 9 px; 0 date fallbacks. Against part 2j: 94 pit heights unchanged, 32 reduced, 0 increased. Native short phone pits stay 218.656 px at 412 and 204 px at 390. No min-height was added to .niche. |
+| 21 | The leaving case is inert and ignores pointers from the first frame, while staying drawn above the row; focus returns with preventScroll and without the row's focus handlers moving it. 32 early-click/Tab observations: 0 flags/errors. Four row/cold exit walks add 0 history entries. Title differences at 200 ms are 17.258 to 34.077 levels; at 400 ms at most 0.0063. |
+| 22 | Phone captions are 14 px, bind number/range to the next word, keep ranges intact and bind trailing single letters. Narrow covers use the rest of their cell. Five viewport observations: 0 flags/errors. At 360 the permitted last-column overrun is 1.531 px; cover/caption left-edge error is 0 px. Minimum neighbouring ink gap: 50.875 px. Both wide caption line sets match part 2j. |
+| 23 | All seven briefs render briefBlank in review and live modes at 1416 and 412: 28 observations, 0 missing placeholders. No brief was written for Dan. |
+
+Item 17's proof was corrected after the pause, as instructed: 300/500 ms downward notches are not held at D; later notches scroll freely below it. The final four-notch ends are 442, 442, 729, 742 px (100, 150, 300 and 500 ms spacing). Streams run down from 0 and up from D. The bedrock walk uses 1000 ms spacing. The frozen ff3c5f4 reference ends four upward notches at 42 px and four downward notches at 400 px; its assertions against the new settle targets are retained as reference differences, with 0 runtime errors.
+
+Pit measurements reset the date cap and read the existing CSS box before shrinking it. The floor is min(native, max(2 * native / 3, 240)), so a naturally shorter box is never enlarged. Every final pit remains at or above its own floor. No earlier pit height changes except the 32 reductions required for item 20.
+
+| Size | Opening ground | Whole dates | Minimum date top | Pits unchanged / reduced / enlarged | Email heading | Email box height | Email button bottom / fade top |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1416x900 | 760 | 21/21 | 9.000 | 18 / 3 / 0 | 121.391 | 599.000 | 720.391 / 768 |
+| 1920x1080 | 940 | 21/21 | 9.047 | 18 / 3 / 0 | 120.219 | 779.812 | 900.031 / 948 |
+| 1366x768 | 628 | 21/21 | 9.000 | 17 / 4 / 0 | 120.516 | 467.688 | 588.203 / 636 |
+| 768x1024 | 884 | 21/21 | 9.000 | 10 / 11 / 0 | 85.391 | 658.406 | 844.391 / 892 |
+| 412x730 touch | 618 | 21/21 | 9.000 | 10 / 11 / 0 | 72.953 | 387.625 | 577.953 / 626 |
+| 390x844 touch | 732 | 21/21 | 30.672 | 21 / 0 / 0 | 72.703 | 501.875 | 691.953 / 740 |
+
+Surface eyebrow tops in row order (Spadina, Buildings, Make the Move, LennieTV, HMC website, HMC report, OneBurlington):
+
+| Size | Eyebrow tops, px |
+| --- | --- |
+| 1416x900 | 120.203, 119.203, 119.203, 119.203, 120.203, 119.203, 120.203 |
+| 1920x1080 | 119.203, 119.203, 119.203, 120.203, 119.203, 119.203, 120.203 |
+| 1366x768 | 119.203, 119.203, 120.203, 120.203, 119.203, 119.203, 120.203 |
+| 768x1024 | 84.203, 84.203, 84.203, 84.203, 84.203, 84.203, 84.203 |
+| 412x730 | 72.203, 67.203, 61.203, 45.203, 88.203, 71.203, 66.203 |
+| 390x844 | 68.203, 91.203, 71.203, 72.203, 71.203, 71.203, 76.203 |
+
+Desktop/tablet surface eyebrows are within 1 px of their bedrock eyebrows. The phone positions make complete facts and non-crossing contents rows fit. Across all stops, earlier text/pieces do not cross the top edge, other headings stay out of the fade, and horizontal overflow is 0 px.
+
+| Other sequential checks | Numbers |
+| --- | --- |
+| Initial loading and final cuts | 28 first opens, 1571 samples; 0 empty final frames, 0 missing covers, 0 px maximum post-flight movement. Initial Spadina bytes: 1480024 at both sizes (unique assigned case images, including the first booklet neighbour, as in part 2j). |
+| Delayed Next/replay | Four walks, 6483 sampled frames, 0 empty pieces; all four queued booklet checks land on page 3. |
+| Row audit | 11 sizes, 98 stops, 0 non-pending flags/errors; 5 first-dig observations precede Keep digging. All 98 scroll positions and labels match part 2j; maximum star/line error is 0.04/0.04 px. |
+| quick-2c | 12 observations, 876 frames, 0 flags/errors. |
+| part2h and part2i | 8 jobs, 42 records, 0 flags/errors. |
+| Frozen/new booklet checks | Each page: 9 regular and 8 back-cover turns, 0 flags/errors, 0 blanks, 0.000 px resting drift. |
+| node --check | 85 source/packed blocks, 0 errors. |
+| check.mjs | 0 errors; 93 referenced pictures, 11 clips, 8 retained unused files; 0 source media files. |
+
+The booklet runs have separate OUT folders, 2k-books-base and 2k-books-new. All 17 paired strips were compared in shots-2k/*-compare.png. View widths/heights differ by 0 px. Compared with frozen ff3c5f4, the views sit higher by 37.141 px (Spadina desktop), 41.141 px (report desktop), 28.281 px (Spadina phone) and 27.984 px (report phone), from the case-stop changes. Captions use the current 12 px typography from part 2j. Recorded sample times differ by up to 26.748 ms; motion shapes and artwork match in the comparison boards. The turn renderer function is byte-identical to frozen ff3c5f4. The normalized image comparisons are from independent real-input recordings, not phase-locked frames; the comparison JSON preserves the actual sample times and pixel differences.
+
+Both pages were repacked with --media "$RUN/ref2/media": 292930 / 292755 bytes (full/body). Referenced media stays 85,753,071 bytes; no media was added to source and no file was deleted. The loading runs recorded 18 expected cancelled row-hover MP4 requests, separated from other request/page/console errors (0). All browser processes from the checks are closed.
+
+Final measurements are indexed in RUN/out/2k-summary.json. The six-size audits are 2k-audit-*-all-all.json; native-height comparisons are 2k-pits-*-2j.json and the summary's pitPairs; corrected gesture proofs are 2k-settle-*-full-new.json and 2k-keys-new.json. Opening and surface pictures are in shots-2k/. Earlier exploratory logs remain in OUT; the summary identifies the final runs. All requested part 2k checks completed. No broader regression matrix or 21-size case audit was run.

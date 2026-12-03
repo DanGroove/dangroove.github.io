@@ -960,10 +960,7 @@ const DATA = {
       },
       "tools": "Illustrator, After Effects, Lottie",
       "formats": "Five animated cards in desktop and portrait layouts, with a playback spec for the web developer",
-      "brief": {
-        "text": "Five animated cards for the careers page\u2019s Make the Move section.",
-        "draft": true
-      },
+      "brief": "",
       "final": {
         "text": {
           "text": "Five cards, each one a reason to work at Lennard, with the numbers building up as you watch.",

@@ -400,6 +400,14 @@ function wSimilar(S) {
     if (i < 0 || to === undefined || to < 0 || to >= T.length) return;
     e.preventDefault(); e.stopPropagation(); rove(to); tiles[to].focus({ preventScroll: true });
   });
+  const captions=()=>{
+    const narrow=isPhone(),grid=$('.w-similar-grid',root),g=grid.getBoundingClientRect(),gap=parseFloat(getComputedStyle(grid).columnGap),cell=(g.width-gap)/2;
+    $$('.w-similar-grid figure',root).forEach((fig,i)=>{const cap=$('figcaption',fig),r=fig.getBoundingClientRect(),key=narrow?'phone':'wide';
+      if(cap.dataset.layout!==key){$('.caption-words',cap).innerHTML=narrow?phoneCaption(T[i].name):captionWords(T[i].name);cap.dataset.layout=key;}
+      cap.style.width=narrow&&r.width<120?Math.max(r.width,g.left+(i%2+1)*cell+(i%2)*gap-r.left)+'px':'';
+    });
+  };
+  root.measure=captions;new ResizeObserver(captions).observe(root);captions();
   root.stop = () => z.close(true);
   return root;
 }

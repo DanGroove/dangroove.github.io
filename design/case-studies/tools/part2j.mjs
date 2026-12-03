@@ -1,10 +1,11 @@
 // Part 2j measurements. Navigation uses real input; evaluation only reads layout.
 import fs from 'node:fs';import path from 'node:path';
 import {chromium,open,next,wait,DATA,OUT,URL,query} from './drive.mjs';
+const tag=process.env.PHASE||'2j';
 const mode=process.env.MODE||'audit',size=(process.env.SIZE||'1416x900').split('x').map(Number),ids=process.env.CASES?.split(',')||DATA.ROW;
 const browser=await chromium.launch(),records=[],failures=[],errors=[];const sc='.a-case:not([hidden])';
 const check=(ok,m)=>{if(!ok){failures.push(m);console.log("MISS "+m);}};
-const folder=path.join(OUT,'shots-2j');fs.mkdirSync(folder,{recursive:true});
+const folder=path.join(OUT,'shots-'+tag);fs.mkdirSync(folder,{recursive:true});
 async function press(p,s,w){const r=await p.locator(s).first().boundingBox();if(!r)throw Error('Missing '+s);if(w<720)await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);else{await p.mouse.click(r.x+r.width/2,r.y+r.height/2);await p.mouse.move(2,2);}}
 try{
  for(const id of ids){const[w,h]=size,c=await open(browser,w,h),p=c.p,C=DATA.CASES.find(c=>c.id===id);try{
@@ -31,4 +32,4 @@ try{
  console.log(JSON.stringify({mode,id,w,stops:total,failures:failures.length}));
  }finally{errors.push(...c.errors);await c.ctx.close();}}
 }catch(e){errors.push(e.stack);}finally{await browser.close();}
-fs.writeFileSync(path.join(OUT,`2j-${mode}-${size.join('x')}-${ids.length===1?ids[0]:'all'}.json`),JSON.stringify({records,failures,errors,browserClosed:true},null,2)+'\n');console.log(JSON.stringify({records:records.length,failures,errors}));if(failures.length||errors.length)process.exitCode=1;
+fs.writeFileSync(path.join(OUT,`${tag}-${mode}-${size.join('x')}-${ids.length===1?ids[0]:'all'}.json`),JSON.stringify({records,failures,errors,browserClosed:true},null,2)+'\n');console.log(JSON.stringify({records:records.length,failures,errors}));if(failures.length||errors.length)process.exitCode=1;

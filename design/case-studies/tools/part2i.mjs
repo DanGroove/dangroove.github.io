@@ -18,6 +18,7 @@ try{
    check(!c.requests.some(u=>u.endsWith('.mp4')),w+' no MP4 before a hover or press');await p.goto(URL+query(7)+'#spadina');await wait(p,600);
    const layers=await p.locator(sc+' .a-row:not([data-always])').evaluateAll(es=>es.map(e=>e.dataset.stage)),toc=await p.locator(sc+' .a-toc button').evaluateAll(es=>es.map(e=>e.dataset.to));check(JSON.stringify(layers)===JSON.stringify(C.layers.map(l=>l.id))&&JSON.stringify(toc)===JSON.stringify(layers),w+' existing contents and replay layers');
    const stops=[];
+   if(await p.locator(sc).getAttribute('data-surface-stop')){await press('.go-next');await wait(p,1500);}
    for(const stage of [...layers,'bedrock','similar','similar-emails']){
     await press('.go-next');await wait(p,1600);const state=await p.locator(sc).evaluate((e,stage)=>({stage,scroll:e.scrollTop,label:document.querySelector('.go-t').textContent,overflow:e.scrollWidth-e.clientWidth}),stage);stops.push(state);check(!state.overflow,w+' '+stage+' page width');console.log(w+' '+stage);
     if(stage==='similar'){

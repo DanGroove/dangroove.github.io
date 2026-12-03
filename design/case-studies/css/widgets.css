@@ -219,4 +219,4 @@ img[data-im].in { opacity: 1; }
 
 .no-widow, .pill-tail { white-space: nowrap; }
 
-.w-similar-grid figcaption > .caption-words { font-size: min(14px, 15cqw); }
+.w-similar-grid figcaption > .caption-words { font-size: 14px; }

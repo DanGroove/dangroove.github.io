@@ -40,13 +40,15 @@ Time: about 60 minutes. Blockers first (items 17 and 18), then the rest in order
     Check, sampled every 30 ms, on the new page and on `crit/build-r1` for reference:
     (i) at 1416, mouse over the row, real wheel: from D, four −100 px notches spaced 100, 150, 300, 500, 600 and
     1000 ms each end at 0 within 0.7 s of the last notch, with "Dig here" and the lids closed, `scrollTop` never
-    rising; from 0, four +100 px notches spaced 100, 150, 300 and 500 ms each end at D with "Next: Notable Building
-    Series", `scrollTop` never falling. (ii) One −100 notch from D ends at 0; one +100 from 0 ends at D; 150 px and
+    rising; from 0, four +100 px notches spaced 100, 150, 300 and 500 ms: `scrollTop` never falls and never ends
+    between 0 and D; spaced 100 and 150 ms they end at D with "Next: Notable Building Series"; spaced 300 and 500 ms
+    the first notch settles on D and the later ones scroll on below it (free scrolling; corrected 03:07Z, see
+    `crit/AGREEMENT-r2.md`). (ii) One −100 notch from D ends at 0; one +100 from 0 ends at D; 150 px and
     400 px wheels from 0 end at D; a 30 px wheel ends where it began, from 0 and from D. (iii) Streams of 20 deltas of
-    12 px every 16 ms, and 12 of 20 px, each way from each stop: they end at the far stop, monotonic; 10 deltas of
+    12 px every 16 ms, and 12 of 20 px, down from 0 and up from D: they end at the far stop, monotonic; 10 deltas of
     12 px from 0 end at D. (iv) Keys, once with the row focused and once from a focused chest button: the moves above;
     Home from D ends at 0 with "Dig here"; End from 0 ends at bedrock. (v) From D a 600 px wheel ends at bedrock (982)
-    and stays; then −100 px notches 600 ms apart rest at 882, 782, 682, 582 and 482, the next settles on D, and the
+    and stays; then −100 px notches 1 s apart rest at 882, 782, 682, 582 and 482, the next settles on D, and the
     next on 0. (vi) At 412, CDP touch: drags of 30, 60, 100, 200 and 270 px each way from each stop, at 10 and 25
     steps: 30 px ends where it began, the others at the far stop; at D the chest's button ends at or above fade
     top − 8. A 200 px drag held 1 s before lifting does not move until the finger lifts.

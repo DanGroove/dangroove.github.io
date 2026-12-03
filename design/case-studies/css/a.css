@@ -9,7 +9,7 @@
 @media (max-width: 719px) { .cx { --sx: calc(var(--gl) + 18px); --cl: calc(var(--gl) + 52px); --rt: 64px; --rb: 84px; } }
 
 .a-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--mid) transparent; outline: none; transition: opacity .35s; }
-.a-scroll.out { opacity: 0; pointer-events: auto; }
+.a-scroll.out { opacity: 0; pointer-events: none; }
 .stars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* sky */
@@ -217,3 +217,13 @@
 /* Complete stops keep the previous section above the viewport and the controls clear of the fade. */
 .a-case .a-bed { min-height: var(--vh); }
 .a-similar:has(.a-similar-emails) { padding-bottom: calc(var(--vh) - min(600px, calc(var(--vh) - 280px)) + 16px); }
+
+/* Opening view: the work stands on the ground, above the stepper's fade. */
+.a-csky { height: var(--opening-ground); min-height: 0; display: block; }
+.a-chead { width: min(100%, var(--txt)); }
+.a-cfinal { position: absolute; left: calc(var(--cl) + var(--txt) + var(--gap)); right: var(--gr); bottom: 0; }
+.a-row[data-always] .a-in { padding-top: max(var(--rt), var(--surface-padding)); }
+@media (max-width: 959px) { .a-chead { width: 100%; } .a-cfinal { left: var(--cl); } }
+.a-row[data-always] .a-chest { top: calc(max(var(--rt), var(--surface-padding)) - 16px); }
+
+.a-case.opening [data-always] > .bury { visibility: hidden; }

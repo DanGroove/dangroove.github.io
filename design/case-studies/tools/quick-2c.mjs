@@ -41,7 +41,7 @@ try{
   }catch(e){errors.push(w+' '+e.stack);}finally{errors.push(...c.errors);requests.push(...c.requests);await c.ctx.close();}
  }
  const c=await open(browser,1440,900),p=c.p;try{
-  await p.goto(URL+query(7)+'#hmc-website');await wait(p,400);await click(p,'.go-next');await p.waitForFunction(()=>document.querySelector('.a-case:not([hidden]) .a-row[data-stage="pages"]')?.classList.contains('on'));await wait(p,1000);
+  await p.goto(URL+query(7)+'#hmc-website');await wait(p,400);if(await p.locator('.a-case:not([hidden])').getAttribute('data-surface-stop'))await next(p,1200);await click(p,'.go-next');await p.waitForFunction(()=>document.querySelector('.a-case:not([hidden]) .a-row[data-stage="pages"]')?.classList.contains('on'));await wait(p,1000);
   const get=()=>p.evaluate(()=>{const e=document.querySelector('.a-case:not([hidden]) .w-long');return{y:-new DOMMatrixReadOnly(getComputedStyle(e.querySelector('.w-long-img.on')).transform).m42,label:e.querySelector('.w-long-go').textContent.trim()};});
   const before=await get();await click(p,'.a-case:not([hidden]) .w-long-go');await wait(p,400);const rolling=await get();await click(p,'.a-case:not([hidden]) .w-long-go');await wait(p,100);const stopped=await get();await wait(p,400);const still=await get();check(rolling.y>before.y+5,'long page first press rolls');check(stopped.y===still.y,'long page second press stops');records.push({test:'long page press 1 s after arrival',before,rolling,stopped,still});
  }catch(e){errors.push(e.stack);}finally{errors.push(...c.errors);requests.push(...c.requests);await c.ctx.close();}

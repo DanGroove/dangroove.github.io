@@ -25,12 +25,12 @@ function makeDig() {
   const { BANDS, soil, chest, burst, wave, bury, spine } = DIG;
   const QUART = t => 1 - Math.pow(1 - t, 4);
   const PAST = 48;
-  let root, go, goT, goBack, idx, cas, cur = null, raf = 0, tour = null, stick = 378, dragEnd = 0, pointerReady = 0, digRun = 0, rowSeen = false, flight = null;
+  let root, go, goT, goBack, idx, cas, cur = null, raf = 0, tour = null, stick = 378, dragEnd = 0, pointerReady = 0, digRun = 0, rowSeen = false, flight = null, focusRestoring = false;
   const cache = new Map();
   const later = (fn, ms) => setTimeout(fn, RM ? 0 : ms);
   function keepFocus(el) {
     el.addEventListener('focusin',e=>{
-      if(ZOOM||!e.target.matches(':focus-visible')||e.target===el)return;
+      if(focusRestoring||ZOOM||!e.target.matches(':focus-visible')||e.target===el)return;
       const q=e.target.getBoundingClientRect(),fade=root.clientHeight-(isPhone()?104:132);
       if(q.bottom>fade-8)el.scrollTop+=q.bottom-fade+8;
       else if(q.top<8)el.scrollTop+=q.top-8;
@@ -55,8 +55,45 @@ function makeDig() {
       sceneReady:0, edges:$$('.h-edge',el), rail:$('.h-rail',el), thumb:$('.h-rail-track i',el), gesture:false, frame:0, barRun:null, items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
       k:0, hot:0, at:0, part:0, dug:false, n:1, stops:[0], first:[0], names:[], X:[], d:0, hx:94, ty:112, strip:80, digY:0, max:0, bed:true };
     keepFocus(el);
-    let settleTimer=0, settling=false;
-    el.addEventListener('scroll',()=>{restScenes(v);v.sceneReady=performance.now()+120;if(!raf)raf=requestAnimationFrame(()=>{raf=0;update();});clearTimeout(settleTimer);if(!settling)settleTimer=setTimeout(()=>{const st=el.scrollTop;if(cur===v&&!v.gesture&&st>v.digY*.5&&st<v.digY-8){settling=true;tween(300,t=>{el.scrollTop=lerp(st,v.digY,t);},()=>{settling=false;update();});}},150);},{passive:true});
+    // Vertical input owns a gesture; camera and application moves do not.
+    let vertical=null, idleTimer=0, verticalRun=null, program=false, held=false, touchHeld=false;
+    const stopVertical=()=>{clearTimeout(idleTimer);if(verticalRun){verticalRun.stop();verticalRun=null;}vertical=null;};
+    const curve=getComputedStyle(root).getPropertyValue('--ease').match(/[\d.]+/g).map(Number),cubic=(t,a,b)=>3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t;
+    const settleEase=t=>{let lo=0,hi=1;for(let j=0;j<18;j++){const m=(lo+hi)/2;if(cubic(m,curve[0],curve[2])<t)lo=m;else hi=m;}return cubic((lo+hi)/2,curve[1],curve[3]);};
+    const glideVertical=to=>{stopVertical();program=true;const from=el.scrollTop;let done=false;const run=tween(300,t=>{el.scrollTop=lerp(from,to,t);},()=>{done=true;verticalRun=null;program=false;update();},settleEase);verticalRun=done?null:run;};
+    const finishVertical=()=>{clearTimeout(idleTimer);idleTimer=setTimeout(()=>{
+      if(held||!vertical||program||cur!==v)return;
+      const now=performance.now(),idle=now-Math.max(vertical.input,vertical.scroll);
+      if(idle<149){finishVertical();return;}
+      const from=vertical.start,st=el.scrollTop,dy=st-from,travel=Math.max(Math.abs(dy),vertical.touchTravel||0);vertical=null;
+      if(st<=0||st>=v.digY)return;
+      const to=travel<48?from:dy>0?v.digY:from>v.digY?(st<v.digY/2?0:v.digY):0;
+      glideVertical(to);
+    },150);};
+    const inputVertical=()=>{
+      const now=performance.now(),st=el.scrollTop,wasRunning=!!verticalRun;
+      if(verticalRun){verticalRun.stop();verticalRun=null;el.scrollTo({top:st,behavior:'auto'});}
+      if(program){el.scrollTo({top:st,behavior:'auto'});program=false;}
+      if(!vertical||wasRunning||(!held&&now-Math.max(vertical.input,vertical.scroll)>=150))vertical={start:st,input:now,scroll:now};
+      else vertical.input=now;
+      finishVertical();
+    };
+    v.verticalInput=inputVertical;v.verticalGlide=glideVertical;
+    v.verticalProgram=()=>{stopVertical();program=true;};
+    el.addEventListener('wheel',e=>{if(!e.ctrlKey&&!(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey&&e.deltaY))inputVertical();},{passive:false,capture:true});
+    el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.clientX>=el.getBoundingClientRect().right-14){held=true;inputVertical();}},{passive:true,capture:true});
+    el.addEventListener('pointermove',e=>{if(held&&e.pointerType!=='mouse')inputVertical();},{passive:true,capture:true});
+    const releaseVertical=e=>{if(touchHeld&&e?.type?.startsWith('pointer'))return;if(!held)return;held=false;if(vertical)vertical.input=performance.now();finishVertical();};
+    addEventListener('pointerup',releaseVertical);addEventListener('pointercancel',releaseVertical);
+    el.addEventListener('touchstart',e=>{touchHeld=held=true;inputVertical();vertical.touchY=e.touches[0]?.clientY;vertical.touchTravel=0;},{passive:true});
+    el.addEventListener('touchmove',e=>{inputVertical();if(vertical&&vertical.touchY!=null)vertical.touchTravel=Math.max(vertical.touchTravel||0,Math.abs(e.touches[0].clientY-vertical.touchY));},{passive:true});
+    const touchEnd=()=>{touchHeld=false;releaseVertical();};addEventListener('touchend',touchEnd);addEventListener('touchcancel',touchEnd);
+    el.addEventListener('scroll',()=>{
+      restScenes(v);v.sceneReady=performance.now()+120;
+      if(!raf)raf=requestAnimationFrame(()=>{raf=0;update();});
+      if(vertical&&!program){vertical.scroll=performance.now();finishVertical();}
+      else if(program&&!verticalRun){clearTimeout(idleTimer);idleTimer=setTimeout(()=>{program=false;},150);}
+    },{passive:true});
     $$('.a-open',el).forEach(b=>{
       const intent=()=>preloadFinal(caseById(b.closest('.h-item').dataset.id));
       ['pointerenter','focusin','pointerdown','touchstart'].forEach(t=>b.addEventListener(t,intent,{passive:true}));
@@ -73,6 +110,7 @@ function makeDig() {
       };
       it.el.addEventListener('pointermove',point);
       it.el.addEventListener('focusin',e=>{
+        if(focusRestoring)return;
         if(e.target.matches(':focus-visible')){
           if(v.n>1){
             if(!v.dug&&v.el.scrollTop<v.digY*.5)v.el.scrollTop=v.digY;
@@ -135,7 +173,7 @@ function makeDig() {
       if(j!==v.k){wheelStep=now;setK(j);}
     };
     v.dig.addEventListener('wheel',sideWheel,{passive:false});
-    v.rail.addEventListener('wheel',e=>{sideWheel(e);if(!e.defaultPrevented&&!e.ctrlKey){v.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();}},{passive:false});
+    v.rail.addEventListener('wheel',e=>{sideWheel(e);if(!e.defaultPrevented&&!e.ctrlKey){v.verticalInput();v.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();}},{passive:false});
     v.edges.forEach((button,i)=>{
       button.addEventListener('pointerdown',e=>e.preventDefault());
       button.addEventListener('click',()=>{if(cur===v&&v.n>1&&v.dug)setK(v.k+(i?1:-1));});
@@ -349,7 +387,7 @@ function makeDig() {
     const wasDeferred = DEFER_MEDIA; DEFER_MEDIA = true;
     const L = c.layers, opening = rowCases.filter(c => c.open !== false), pos = opening.findIndex(x => x.id === c.id), nextc = pos < 0 ? null : opening[(pos + 1) % opening.length];
     const facts = [[UI.role, c.role], [UI.tools, c.tools], [UI.formats, c.formats]].filter(([,t]) => raw(t)).map(([k, t]) => `<div><dt>${k}</dt><dd>${k===UI.role?copy(t):esc(t)}</dd></div>`).join('') + (c.withWhom ? `<div class="full"><dt>${esc(UI.withLabel)}</dt><dd>${copy(c.withWhom)}</dd></div>` : '');
-    const el = html(`<div class="a-scroll a-case" data-case="${esc(c.id)}" tabindex="-1" hidden>
+    const el = html(`<div class="a-scroll a-case opening" data-surface-stop="1" data-case="${esc(c.id)}" tabindex="-1" hidden>
       ${hdr()}
       <section class="a-sky a-csky">${starField(120, 19)}
         <div class="a-chead a-fade"><button type="button" class="txtbtn a-back">${ARRB} ${esc(UI.all)}</button><p class="a-meta">${chip(c)}<span class="eyebrow">${c.when}</span></p><h1 class="t800">${title(c)}</h1><p class="lede">${d(c.line)}</p></div>
@@ -386,7 +424,7 @@ function makeDig() {
     const v = { el, id: c.id, process: c.order === 'process', similar: $('.a-similar', el), similarEmails: $('.a-similar-emails', el), related, relatedEmails, top: 0, first: UI.down, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: (L.find(s => s.id === r.dataset.stage) || {}).name || '', ...(hooks[r.dataset.stage] || {}) })) };
     const other = (box, w) => { if (!box || !w) return null; let loading; w.inert = true; return {el:box, load:()=>loading || (loading=Promise.resolve(loadPiece(w)).then(()=>{box.classList.add('piece-ready');w.inert=false;}))}; };
     const mediaRows = v.rows.filter(r=>!r.always);
-    v.lazyStops = [null, ...(mediaRows.length ? mediaRows : [null]), null];
+    v.lazyStops = [null, null, ...mediaRows, null];
     if (v.similar) v.lazyStops.push(other($('.a-similar-pieces',el),related));
     if (v.similarEmails) v.lazyStops.push(other($('.a-similar-email-box',el),relatedEmails));
     v.started = false;
@@ -400,43 +438,65 @@ function makeDig() {
     el.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))v.startLoading();});
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => el.addEventListener(t, e => { if (tour && !(e.target.closest && e.target.closest('.a-tour'))) stopTour(); }, { passive: true }));
     $('.a-back', el).addEventListener('click', () => goTo(''));
-    $$('.a-toc button', el).forEach(b => b.addEventListener('click', () => { const j=L.findIndex(s => s.id === b.dataset.to)+1; v.startLoading();v.loadAt(j);scrollTo(el,v.stops[j]); }));
+    $$('.a-toc button', el).forEach(b => b.addEventListener('click', () => { const j=L.findIndex(s => s.id === b.dataset.to)+2; v.startLoading();v.loadAt(j);scrollTo(el,v.stops[j]); }));
     $('.a-nextc', el).addEventListener('click', () => goTo(nextc?.id));
     $('.a-tour', el)?.addEventListener('click', startTour);
     DEFER_MEDIA = wasDeferred; return v;
   }
   function cMeasure(v) {
-    const sc=v.el, head=8, room=sc.clientHeight-(isPhone()?104:132)-8;
-    if(v.similarEmails)v.similarEmails.style.marginTop='';
-    v.rows.forEach(r=>{r.el.style.paddingBottom='';const n=$('.niche',r.el);if(!n)return;n.style.maxHeight='';r.measure?.(n);
-      const a=$('.a-txt',r.el).getBoundingClientRect(),b=n.getBoundingClientRect(),over=Math.max(a.bottom,b.bottom)-Math.min(a.top,b.top)-(room-head);
-      if(over>0&&b.bottom>=a.bottom)n.style.maxHeight=Math.floor(Math.max(240,b.height*.66,b.height-over))+'px';
-    });
-    const o=sc.getBoundingClientRect().top-sc.scrollTop;
-    const read=()=>v.rows.forEach(r=>{const m=r.mark.getBoundingClientRect();r.y=m.top+m.height/2-o;r.high=Math.min(...$$('.niche,.a-txt',r.el).map(e=>e.getBoundingClientRect().top))-o;r.low=Math.max(...$$('.niche,.a-side,.a-txt',r.el).map(e=>e.getBoundingClientRect().bottom))-o;
+    const sc=v.el,H=sc.clientHeight,head=8,fade=H-(isPhone()?104:132),room=fade-8;
+    v.related?.measure?.();
+    sc.style.setProperty('--opening-ground',room+'px');sc.style.setProperty('--surface-padding',(H-room+8)+'px');
+    if(v.similarEmails){v.similarEmails.style.marginTop='';$('.a-similar-email-box',v.similarEmails).style.height='';}
+    const o=sc.getBoundingClientRect().top-sc.scrollTop,doc=e=>{const q=e.getBoundingClientRect();return{top:q.top-o,bottom:q.bottom-o,height:q.height};};
+    const layers=v.rows.filter(r=>!r.always),surface=v.rows.find(r=>r.always);
+    v.rows.forEach(r=>{r.el.style.paddingBottom='';const n=$('.niche',r.el);if(n){n.style.maxHeight='';r.measure?.(n);r.nativeHeight=n.getBoundingClientRect().height;r.floor=Math.min(r.nativeHeight,Math.max(240,r.nativeHeight*2/3));n.dataset.nativeHeight=r.nativeHeight;n.dataset.floor=r.floor;}});
+    const read=()=>v.rows.forEach(r=>{const m=r.mark.getBoundingClientRect();r.y=m.top+m.height/2-o;r.high=Math.min(...$$('.niche,.a-txt',r.el).map(e=>doc(e).top));r.low=Math.max(...$$('.niche,.a-side,.a-txt',r.el).map(e=>doc(e).bottom));
       if(r.fit){const f=r.fit.getBoundingClientRect();r.fit.style.setProperty('--fx',(m.left+m.width/2-f.left-f.width/2).toFixed(1)+'px');r.fit.style.setProperty('--fy',(m.top+m.height/2-f.top-f.height/2).toFixed(1)+'px');}});
-    const layers=v.rows.filter(r=>!r.always),steps=layers.length?layers:v.rows;
-    const position=r=>{const j=v.rows.indexOf(r),prev=j>0?v.rows[j-1].low+1:0;
-      let y=Math.max(0,r.y-stick+PAST,r.low-room,prev);const ceiling=r.high-head;
-      y=Math.min(y,ceiling);
-      for(const e of $$('.a-wave,.a-strat',r.el)){const q=e.getBoundingClientRect(),top=q.top-o,bottom=q.bottom-o;if(y>top&&y<bottom){const after=Math.ceil(bottom);if(after<=ceiling)y=after;else if(top>=Math.max(r.low-room,prev))y=Math.floor(top);}}
-      return Math.max(0,Math.ceil(y));
+    const position=r=>{const j=v.rows.indexOf(r),prev=j?v.rows[j-1].low+1:0,d=doc($('.a-strat',r.el)),n=$('.niche',r.el),required=()=>Math.max(0,r.low-room,prev);
+      let ceiling=Math.floor(Math.min(r.high-head,d.top-head));
+      for(let pass=0;pass<3&&required()>ceiling+.01&&n;pass++){
+        const q=n.getBoundingClientRect(),txt=$('.a-txt',r.el).getBoundingClientRect();if(q.height<=r.floor+.01||q.bottom<txt.bottom-.5)break;
+        n.style.maxHeight=Math.max(r.floor,q.height-(required()-ceiling)-1)+'px';read();
+      }
+      const need=required();r.dateFallback=need>ceiling+.01;
+      if(r.dateFallback)ceiling=Math.floor(r.high-head);
+      const low=r.dateFallback?Math.max(need,d.bottom):need;
+      return Math.max(0,Math.ceil(clamp(r.y-stick+PAST,low,Math.max(low,ceiling))));
     };
-    // Only add ground where the following heading would otherwise appear in the fade.
-    read();steps.forEach((r,i)=>{read();const y=position(r),next=steps[i+1],h=next?$('h2',next.el):$('.a-bed h2',sc);if(!h)return;const q=h.getBoundingClientRect(),top=q.top-o-y,bottom=q.bottom-o-y;
-      if(top<sc.clientHeight&&bottom>room+8)r.el.style.paddingBottom=Math.ceil(sc.clientHeight+8-top)+'px';});
-    read();v.max=sc.scrollHeight-sc.clientHeight;
-    v.stops=[0,...steps.map(r=>clamp(position(r),0,v.max))];v.names=['',...steps.map(r=>r.name)];
-    const bed=$('.a-bed',sc),bedWords=$('.a-bed-in',bed),bedTop=bed.getBoundingClientRect().top-o,bedLow=bedWords.getBoundingClientRect().bottom-o;
-    const bedY=clamp(Math.ceil(Math.max(bedTop-head,bedLow-room,v.rows[v.rows.length-1].low+1)),0,v.max);v.stops.push(bedY);v.names.push(UI.bedrock);
-    if(v.similar){const y=clamp(Math.ceil(Math.max(v.similar.getBoundingClientRect().top-o-head,bedLow+1)),bedY,v.max);v.stops.push(y);v.names.push(UI.similar);
-      if(v.similarEmails){const q=$('h3',v.similarEmails).getBoundingClientRect(),top=q.top-o-y,bottom=q.bottom-o-y;if(top<sc.clientHeight&&bottom>room+8){v.similarEmails.style.marginTop=(parseFloat(getComputedStyle(v.similarEmails).marginTop)+Math.ceil(sc.clientHeight+8-top))+'px';v.max=sc.scrollHeight-sc.clientHeight;}}
+    read();layers.forEach(position);read();
+    const bed=$('.a-bed',sc),bedEye=$('.a-bed-in > .eyebrow',bed),reference=doc(bedEye).top-Math.ceil(doc(bed).top-head);
+    const surfacePosition=()=>{
+      const eye=$('.a-txt .eyebrow',surface.el),core=$$('.a-txt,.a-facts,.crafts',surface.el),high=Math.min(...core.map(e=>doc(e).top)),low=Math.max(...core.map(e=>doc(e).bottom)),ground=doc($('.a-csky',sc)).bottom;
+      let lo=Math.max(ground,low-room),hi=high-head;const rows=$$('.a-toc li',surface.el),toc=$('.a-toc > .eyebrow',surface.el);
+      if(!isPhone()&&rows.length)lo=Math.max(lo,doc(rows.at(-1)).bottom-room);
+      const ideal=doc(eye).top-reference,valid=y=>{if(!isPhone()||!toc)return true;const q=doc(toc),first=rows[0]&&doc(rows[0]);if(q.top-y<fade-.5&&(!first||first.bottom-y>fade+.5||q.bottom-y>fade+.5))return false;return rows.every(e=>{const r=doc(e);return r.bottom-y<=fade+.5||r.top-y>=fade-.5;});};
+      let best=null;for(let y=Math.ceil(lo);y<=Math.floor(hi);y++)if(valid(y)&&(best===null||Math.abs(y-ideal)<Math.abs(best-ideal)))best=y;
+      return best===null?Math.ceil(Math.max(lo,Math.min(ideal,hi))):best;
+    };
+    const surfaceY=surfacePosition();
+    const addGap=(r,y,h)=>{if(!h)return;const q=doc(h),top=q.top-y,bottom=q.bottom-y;if(top<H&&bottom>fade)r.el.style.paddingBottom=Math.ceil(H+8-top)+'px';};
+    addGap(surface,surfaceY,layers[0]&&$('h2',layers[0].el));
+    layers.forEach((r,i)=>{read();addGap(r,position(r),layers[i+1]?$('h2',layers[i+1].el):$('.a-bed h2',sc));});
+    read();v.max=sc.scrollHeight-H;
+    v.stops=[0,surfaceY,...layers.map(r=>clamp(position(r),0,v.max))];v.names=['',raw(UI.surfaceStrat),...layers.map(r=>r.name)];
+    const bedWords=$('.a-bed-in',bed),bedTop=doc(bed).top,bedLow=doc(bedWords).bottom;
+    const bedY=clamp(Math.ceil(Math.max(bedTop-head,bedLow-room,v.rows.at(-1).low+1)),0,v.max);v.stops.push(bedY);v.names.push(UI.bedrock);
+    if(v.similar){const y=clamp(Math.ceil(Math.max(doc(v.similar).top-head,bedLow+1)),bedY,v.max);v.stops.push(y);v.names.push(UI.similar);
+      if(v.similarEmails){
+        const section=v.similarEmails,box=$('.a-similar-email-box',section),heading=$('h3',section),covers=$('.a-similar-pieces',v.similar),ref=doc($(':scope > .eyebrow',v.similar)).top-y;
+        const needed=ref+1-(doc(heading).top-doc(covers).bottom);if(needed>0)section.style.marginTop=(parseFloat(getComputedStyle(section).marginTop)+Math.ceil(needed))+'px';
+        const h=doc(heading).top,offset=doc(box).top-h,targetBottom=fade-48;
+        box.style.height=Math.max(240,targetBottom-ref-offset)+'px';
+        // A clear run below the last section permits its heading to keep the shared margin.
+        v.similar.style.paddingBottom=Math.max(150,H-(ref+offset+doc(box).height)+16)+'px';v.max=sc.scrollHeight-H;
+        const emailY=clamp(Math.round(doc(heading).top-ref),y,v.max);v.stops.push(emailY);v.names.push(UI.similarEmails);
+      }
     }
-    if(v.similarEmails){const box=$('.a-similar-email-box',v.similarEmails),covers=$('.a-similar-pieces',v.similar),y=clamp(Math.ceil(Math.max(v.similarEmails.getBoundingClientRect().top-o-head,box.getBoundingClientRect().bottom-o-room,covers.getBoundingClientRect().bottom-o+1)),v.stops[v.stops.length-1],v.max);v.stops.push(y);v.names.push(UI.similarEmails);}
   }
   const scrollerHeight = v => v.el.clientHeight;
   function cUpdate() {
-    const v = cur; if (!v.stops) return; const st = v.el.scrollTop, line = st + stick + 2;
+    const v = cur; if (!v.stops) return; const st = v.el.scrollTop, line = st + stick + 2;v.el.classList.toggle('opening',st<8);
     v.rows.forEach(r => { if (!r.on && r.y <= line) { r.on = true; r.el.classList.add('on'); if (r.hit && !tour) r.hit(); } });
     const k = v.stops.reduce((a, s, i) => s <= st + 8 ? i : a, 0), end = k >= v.stops.length - 1 || st >= v.max - 4;
     v.k = k; v.end = end;
@@ -468,7 +528,7 @@ function makeDig() {
     v.edges.forEach((button,i)=>{const on=show&&(i?v.k<v.n-1:v.k>0);button.classList.toggle('on',on);button.disabled=!on;});
   }
   function update() { if (cur) cur === idx ? hUpdate() : cUpdate(); updateEdges(); }
-  function scrollTo(sc, top) { stopTour(); sc.scrollTo({ top, behavior: RM ? 'auto' : 'smooth' }); }
+  function scrollTo(sc, top) { stopTour();if(sc===idx?.el)idx.verticalProgram();sc.scrollTo({ top, behavior: RM ? 'auto' : 'smooth' }); }
 
   // The replay: from the deepest layer back up to the surface, each layer doing its one move on the way.
   // With reduced motion the page does not glide between the layers: it cuts from one to the next, and waits on each as long.
@@ -481,7 +541,7 @@ function makeDig() {
     const next = () => {
       if (last && last.pause) last.pause();
       if (i >= order.length) { glide(0, 1500, () => { tour = null; go.classList.remove('touring'); update(); }); return; }
-      const r = order[i++]; last = r; const target=steps.indexOf(r)+1;v.loadAt(target);
+      const r = order[i++]; last = r; const target=steps.indexOf(r)+2;v.loadAt(target);
       glide(v.stops[target], i === 1 ? 700 : 1100, () => { Promise.race([r.load?.(),new Promise(resolve=>setTimeout(resolve,2000))]).then(()=>{if(tour!==session)return;r.play && r.play(); timer = setTimeout(next, (r.hold || (r.play ? 2100 : 1100)) + (RM ? 1000 : 0));}); });
     };
     tour = session = { stop() { tw && tw.stop(); clearTimeout(timer); if (last && last.pause) last.pause(); } }; go.classList.add('touring'); goT.textContent = UI.stop;
@@ -510,14 +570,16 @@ function makeDig() {
     measure(to);
     if(returning&&idx.dug&&rowIndex>=0){idx.k=stopFor(idx,rowIndex);idx.hot=rowIndex;place('none');}
     if(cold)to.top=idx.digY;
+    if(returning)idx.verticalProgram();
     to.el.scrollTop=returning?to.top:0;
     if(returning)rowSeen=true;
     const frame=cv&&visible(r0)?returning?rowImage(cv.id):$('[data-fly]',to.el):null;
     const inner=frame&&(returning?frame:$('[data-cover]',to.el)),r1=inner?coverPlane(inner):null,flies=!!inner&&visible(r1);
-    if(from){from.el.inert=!returning;from.el.classList.add('out');setTimeout(()=>{if(cur!==from){from.el.hidden=true;from.el.inert=true;}from.el.classList.remove('out');},RM?0:360);}
+    if(from){from.el.inert=true;from.el.classList.add('out');setTimeout(()=>{if(cur!==from){from.el.hidden=true;from.el.inert=true;}from.el.classList.remove('out');},RM?0:360);}
     if(!returning){to.el.classList.remove('arrive');to.el.classList.toggle('flying',flies);void to.el.offsetWidth;if(from)to.el.classList.add('arrive');}
     update();if(flies)fly(a,inner,r0,r1);
-    to.el.focus({preventScroll:true});
+    const home=returning&&cv?idx.items.find(it=>it.id===cv.id):null;
+    if(home){focusRestoring=true;$('.pill',home.el).focus({preventScroll:true});focusRestoring=false;}else to.el.focus({preventScroll:true});
   }
   // Recover the painted picture plane, including contain letterboxes and every ancestor's turn/scale.
   function coverPlane(image) {
@@ -553,7 +615,7 @@ function makeDig() {
       go=html(`<div class="go a-go" data-n="down" data-b="up"><button type="button" class="go-back" aria-label="${esc(UI.back)}">${ARR}</button><button type="button" class="go-next"><span class="go-t">${esc(UI.dig)}</span>${ARR}</button></div>`);
       root.append(idx.el,html('<div class="a-scrim"></div>'),idx.rail,go);goT=$('.go-t',go);goBack=$('.go-back',go);
       goBack.addEventListener('click',()=>{stopTour();cur===idx?hStep(-1):cStep(-1);});
-      go.addEventListener('wheel',e=>{if(e.ctrlKey||!cur)return;stopTour();if(cur!==idx)cur.startLoading();cur.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();},{passive:false});
+      go.addEventListener('wheel',e=>{if(e.ctrlKey||!cur)return;stopTour();if(cur!==idx)cur.startLoading();if(cur===idx)idx.verticalInput();cur.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();},{passive:false});
       $('.go-next',go).addEventListener('click',()=>tour?stopTour():cur===idx?hStep(1):cStep(1));
     },
     show(id) {
@@ -569,6 +631,7 @@ function makeDig() {
       if(ZOOM)ZOOM.close(true);
       const v=cur,at=v.at,part=v.part,k=v.k,on=v.on,end=v.end,frac=v.frac;
       setVh();measure(v);
+      if(v===idx)v.verticalProgram();
       if(v===idx)v.el.scrollTop=at===3?v.max:at===2?v.lowY||v.digY:at===1?v.digY:Math.round(part*v.digY);
       else { const j=Math.min(k||0,v.stops.length-1), s0=v.stops[j],s1=v.stops[Math.min(j+1,v.stops.length-1)];v.el.scrollTop=end?v.stops[v.stops.length-1]:on?s0:Math.round(lerp(s0,s1,frac||0)); }
       update();
@@ -577,6 +640,12 @@ function makeDig() {
       if(tour)stopTour();
       if(e.key==='Escape'&&ZOOM){ZOOM.close();return;}
       if(e.key==='Escape'&&cur!==idx){goTo();return;}
+      if(cur===idx&&idx.el.contains(document.activeElement)){
+        const st=idx.el.scrollTop,D=idx.digY,k=e.key,down=['ArrowDown','PageDown',' '].includes(k)&&!e.shiftKey,up=['ArrowUp','PageUp'].includes(k)||k===' '&&e.shiftKey;
+        if((st<1&&down)||(Math.abs(st-D)<8&&up)){e.preventDefault();idx.verticalGlide(down?D:0);return;}
+        if(k==='Home'||k==='End'){e.preventDefault();scrollTo(idx.el,k==='Home'?0:idx.max);return;}
+        if(['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(k))idx.verticalInput();
+      }
       if(cur!==idx||!idx.dug||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;
       const focused=!!document.activeElement.closest?.('.h-item .pill');
       const dir=e.key==='ArrowRight'?1:-1;e.preventDefault();

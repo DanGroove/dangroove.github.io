@@ -7,7 +7,7 @@ const baseline=JSON.parse(fs.readFileSync(path.join(OUT,'2f-before.json'),'utf8'
 const records=[],failures=[],errors=[],browser=await chromium.launch();
 const check=(ok,message)=>{if(!ok)failures.push(message);};
 const selector=stage=>`.a-case:not([hidden]) .a-row[data-stage="${stage}"] .w-flip`;
-async function arrive(c,id,stage){await c.p.goto(URL+query(7)+'#'+id);await wait(c.p,450);for(let j=0;j<(DATA.CASES.find(c=>c.id===id).layers.findIndex(l=>l.id===stage)+1);j++)await next(c.p,1500);await c.p.waitForFunction(s=>[...document.querySelectorAll(s+' img[src]')].every(im=>im.complete&&im.naturalWidth>0),selector(stage));}
+async function arrive(c,id,stage){await c.p.goto(URL+query(7)+'#'+id);await wait(c.p,450);for(let j=0;j<(DATA.CASES.find(c=>c.id===id).layers.findIndex(l=>l.id===stage)+1+(await c.p.locator('.a-case:not([hidden])').getAttribute('data-surface-stop')?1:0));j++)await next(c.p,1500);await c.p.waitForFunction(s=>[...document.querySelectorAll(s+' img[src]')].every(im=>im.complete&&im.naturalWidth>0),selector(stage));}
 async function watch(p,s){await p.evaluate(s=>{
  window.bookAudit={turns:[],frames:[]};const root=document.querySelector(s),read=()=>{
   const turn=root.querySelector('.w-turn');if(!turn)return;

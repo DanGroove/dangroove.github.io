@@ -45,3 +45,9 @@ const loadPiece = w => w ? w.load ? w.load() : Promise.all($$('img', w).map(imag
 
 const pillTail = value => { const words=String(raw(value)).split(' '), last=words.pop(); return `${esc(words.join(' '))} <span class="pill-tail">${esc(last)} ${ARR}</span>`; };
 const captionWords = value => { const words=String(raw(value)).split(' '); if(words.length>1 && words[words.length-1].replace(/[^a-z]/gi,'').length<=4){const tail=words.splice(-2).join(' ');return `${esc(words.join(' '))} <span class="no-widow">${esc(tail)}</span>`;}return esc(value); };
+
+const phoneCaption = value => {
+  const words=String(raw(value)).split(' ');if(words.length>1){words[0]=words[0].replace(/([\u2013-])/g,'\u2060$1\u2060')+'\u00a0'+words[1];words.splice(1,1);}
+  for(let i=1;i<words.length;i++)if(words[i].replace(/[^a-z]/gi,'').length===1){words[i-1]+='\u00a0'+words[i];words.splice(i--,1);}
+  return esc(words.join(' '));
+};

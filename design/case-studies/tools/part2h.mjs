@@ -27,6 +27,7 @@ try{
    record({test:'final lineup',w,h,items:final});await p.screenshot({path:path.join(folder,`spadina-final-${w}.png`)});
    check(JSON.stringify(await p.locator(sc+' .a-row:not([data-always])').evaluateAll(els=>els.map(e=>e.dataset.stage)))===JSON.stringify(order),w+' DOM order');
    check(JSON.stringify(await p.locator(sc+' .a-toc button').evaluateAll(els=>els.map(e=>e.dataset.to)))===JSON.stringify(order),w+' contents order');
+   if(await p.locator(sc).getAttribute('data-surface-stop'))await next(p,1500);
    for(const stage of [...order,'bedrock','similar']){
     await next(p,1750);
     const state=await p.evaluate(stage=>{const root=document.querySelector('.a-case:not([hidden])'),el=stage==='bedrock'?root.querySelector('.a-bed'):root.querySelector('[data-stage="'+stage+'"]'),R=e=>e?.getBoundingClientRect().toJSON();return{stage,scroll:root.scrollTop,label:document.querySelector('.go-t').textContent,pit:R(el.querySelector('.niche')),words:R(el.querySelector('.a-txt')),stepper:R(document.querySelector('.go')),overflow:root.scrollWidth-root.clientWidth};},stage);
@@ -64,7 +65,7 @@ try{
    check(stops.every((s,i)=>!i||s.scroll>stops[i-1].scroll+8),w+' distinct Next stops');record({test:'Next stops',w,stops});
    if(mode==='versions')continue;
    // The related email window follows Similar work; then return to the surface.
-   await next(p,1600);await next(p,1600);check(await p.locator(sc).evaluate(e=>e.scrollTop)===0,w+' surface after Similar work');for(let j=0;j<order.length+1;j++)await next(p,1500);
+   await next(p,1600);await next(p,1600);check(await p.locator(sc).evaluate(e=>e.scrollTop)===0,w+' surface after Similar work');for(let j=0;j<order.length+1+(await p.locator(sc).getAttribute('data-surface-stop')?1:0);j++)await next(p,1500);
    await press(sc+' .a-tour');const seen=[],emailMoves=[];let previousY=null,previousStage=null;
    for(let j=0;j<550;j++){await wait(p,100);const y=await p.locator(sc).evaluate(e=>e.scrollTop),on=stops.slice(0,order.length).find(s=>Math.abs(s.scroll-y)<8);if(on&&on.stage===previousStage&&Math.abs(y-previousY)<.5&&!seen.includes(on.stage))seen.push(on.stage);if(on?.stage==='email')emailMoves.push((await read(p)).y);previousY=y;previousStage=on?.stage;if(await label(p)!==UI.stop)break;}
    const end=await p.locator(sc).evaluate(e=>e.scrollTop);check(JSON.stringify(seen)===JSON.stringify(order),w+' replay includes email in process order');check(end===0&&await label(p)!==UI.stop,w+' replay returns to top');check(emailMoves.length>1&&Math.max(...emailMoves)>Math.min(...emailMoves)+5,w+' replay rolls the email');record({test:'replay',w,seen,end,emailMoves,label:await label(p)});
