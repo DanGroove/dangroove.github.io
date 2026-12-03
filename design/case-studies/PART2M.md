@@ -231,3 +231,92 @@ Check at the nine stacked sizes, all seven cases:
   - item 9's stop sweep at the 13 viewports and the nine stacked sizes.
 - Add a part 2m section to `BUILD.md` and repack both pages (`--media "$RUN/ref2/media"`). Leave git to me.
 - End with a five-line message: the files changed, each item with its check's numbers, and anything you could not do.
+
+## Follow-up after part 2m (1a3df2e): item 30 amended, item 31 new
+
+Both critics signed these on 12-03 between 10:08 and 10:25Z. The record is in the scratchpad's `crit/`:
+`AGREEMENT-r4-addendum.md` ("Resolution"), `r4/visual/ADDENDUM.md` and `r4/integrity/ADDENDUM.md`. Read them for the
+evidence and never write there. Build exactly these two; everything else stays as part 2m built it.
+
+Time: about 30 minutes. Order: 31, then 30. Send your message before the 45-minute mark even if something is open,
+and say what.
+
+**My review is reading `dist/` while you work, so do not write `dist/`.** Pack to `RUN/2mf/` instead
+(`node tools/pack.mjs --media "$RUN/ref2/media" --out "$RUN/2mf"`) and run every check against that page
+(`BASE=file://$RUN/2mf/case-studies.html`, `tools/check.mjs --packed "$RUN/2mf/case-studies.html"`). You may read
+`dist/case-studies.html`: it is part 2m as built, the "before" for item 30. I will repack `dist/` after my review. The
+machine is busier than usual for the same reason, so timed checks wait for the page to settle, never a fixed time.
+
+Sizes are as above. "Item 9's six sizes" are 1416x900, 1920x1080, 1366x768, 412x730, 390x844 and 768x1024. Item 9's
+(B): everything the visitor reads or presses in the layer ends at or above the fade top − 8. (T): nothing of another
+section is cut by the top edge. (F): no h1 to h3 of another section inside the fade band.
+
+### 31. The layer's eyebrow and badge on short phone windows
+
+Measured (`crit/director/r5/short/marks.log`, the same on build-r4 and part 2m): at 360x640, at four layer stops the pit
+is at its 240 px floor and the date has already left (item 20's fallback). The eyebrow (`.a-txt .eyebrow`) and the tool
+badge beside it (`.a-mark`) then land at or past the top edge:
+
+| Stop | Eyebrow | Badge | Title top |
+|---|---|---|---|
+| Spadina, the email ("HubSpot") | −16.2 to −0.6 | −23.3 to 4.6 | 16.6 |
+| Spadina, the animation ("After Effects") | −24.2 to −8.6 | −31.4 to −3.5 | 8.6 (already complies) |
+| Make the Move, the animation ("After Effects") | −14.4 to 1.2 | −21.5 to 6.3 | 18.4 |
+| LennieTV, the show ("After Effects") | −2.6 to 13.0 | −9.8 to 18.1 | 30.2 |
+
+Rule. At every layer stop the eyebrow's top is at 8 or more, or the eyebrow has left wholly (its bottom at or above 0).
+The badge beside it is whole on screen (its top at 0 or more) or has left wholly. Where the eyebrow leaves, the badge
+leaves with it. Never a sliver of either. The title's top stays at 8 or more.
+
+- Where: one check in the layer stop's `position(r)` in `src/30-dig.js`, beside item 20's date fallback, so the gap
+  rule (`addGap`), `v.stops`, Next, the up arrow and the contents rows all use the same landing.
+- What it does: if the eyebrow's top would be under 8 at the stop, the stop moves down just far enough that the eyebrow
+  and the badge have both left (both bottoms at or above 0), rounded up to a whole pixel, and no further.
+- If that would put a title's top under 8 anywhere, stop and tell me. Do not invent another rule or shrink the pit.
+- Expected: at 360x640 three stops move, Spadina's email by 4.6 px, Make the Move's animation by 6.3 and LennieTV's
+  show by 18.1; their titles land at about 12.0. No other stop at the sizes below moves.
+
+Check at the nine stacked sizes and item 9's six sizes, every layer stop of all seven cases:
+(i) The eyebrow's top at 8 or more, or its bottom at or above 0; the badge's top at 0 or more, or its bottom at or
+above 0; where the eyebrow has left, the badge has too (1 px).
+(ii) The title's top at 8 or more.
+(iii) Item 9's (B), (T) and (F).
+(iv) Every layer stop other than the three moved ones unchanged from build-r4 (1 px).
+(v) At the three moved stops: the title at 12.0, 12.1 and 12.1 (1 px); real presses on Next and the up arrow land
+there; a resize 360x640 to 360x740 and back equals a fresh load (1 px); LennieTV's player controls end at or above the
+fade top − 8; a contents row pressed on the surface stop lands there too.
+(vi) Pictures at device scale 2 of the three moved stops and one unchanged neighbour (Spadina's animation stop) at
+360x640, in RUN/out (never in the repository).
+
+### 30, amended. What a screen reader hears from the flipbook label
+
+Why: when a live region changes, screen readers announce its new text, not its name. As built in part 2m, the region's
+text at narrow widths is the count alone ("7 of 8") and its `aria-label` holds the full label. A screen-reader user on a
+phone turning to "Photo gallery" would hear "7 of 8" without the page's name, and some readers would read the name and
+the text together, which repeats the count.
+
+Rule. One structure on every page at every width:
+- The live region (`.w-cap`, `role="status"`, `aria-live="polite"`, `aria-atomic="true"`) holds the full label as
+  visually hidden text (the page's `.sr` class).
+- The visible text is a span with `aria-hidden="true"`: the full label where it fits, otherwise "n of N".
+- No `aria-label` on the region.
+- The fit test measures the visible span. The visible label looks exactly as in part 2m: same text, same box, no
+  ellipsis, same pager height.
+
+Check at the 13 viewports, the nine stacked sizes and 720x900, every page of both books:
+(i) The visible label unchanged from part 2m as built (`dist/case-studies.html`): text and box (1 px).
+(ii) The pager's height unchanged from build-r4 (1 px).
+(iii) The region's text without its `aria-hidden` parts is exactly the full label.
+(iv) After each real press on the next arrow, the region in the accessibility tree (Playwright `ariaSnapshot` of
+`.w-cap`) holds exactly the full label, with the count once, and it changes on every turn: at 412x730 (count-only
+pages) and 1416x900 (full labels), every page of both books.
+(v) A resize across a fit boundary still updates the visible label.
+(vi) Re-run part 2m's item 30 check (now on the visible span), `tools/book-turns.mjs` and `tools/back-covers.mjs`.
+(vii) Pictures of the control row on one count-only page and one full-label page at 412x730, in RUN/out.
+
+### Also
+
+- Re-run against `RUN/2mf`: `node --check`, `tools/check.mjs --packed`, part 2m's checks for items 28 and 29, and item
+  9's sweep at all 21 sizes (`tools/part2m-audit.mjs`).
+- Name new tools `tools/part2mf-*.mjs`. Add a short "Follow-up" paragraph to BUILD.md's part 2m section. Leave git to me.
+- End with the five-line message: the files changed, each item with its check's numbers, and anything you could not do.
