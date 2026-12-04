@@ -110,6 +110,26 @@ td.n{grid-row:span 3;width:auto}
 td.who,td.st{grid-column:2;width:auto;font-size:14px}}
 @media(max-width:480px){.door{flex:1 1 100%;justify-content:center}.priv{font-size:13px}.mix .door{margin-left:0}.pic{padding:8px;gap:8px}}
 @media(hover:hover){.seg input:not(:checked)+span:hover{border-color:var(--ink)}.shot:hover{box-shadow:0 0 0 1px var(--muted)}}
+.ctl-row{margin:0 0 28px}
+.ctl-row h3{margin:0 0 12px;font-weight:600;font-size:17px;line-height:1.3}
+.ctl-pics{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ctl-pics li{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0F0E0E}
+.ctl-pics .shot{align-self:center;max-width:100%}
+.ctl-pics p{margin:0;font-size:14px;color:var(--muted)}
+.ctl-t{margin-top:8px}
+.ctl-t th[scope=row]{padding:14px 16px 14px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:500;color:var(--ink);vertical-align:top;width:19%}
+.ctl-t td{width:19%}
+.ctl-t td.one{width:24%;color:var(--muted)}
+.ctl-t .off{display:inline-flex;align-items:baseline;gap:9px}
+.ctl-t .off::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--red);transform:translateY(-1px)}
+.ctl-next{margin:24px 0 0;color:var(--muted);max-width:46em}
+.ctl-next+.ctl-next{margin-top:8px;color:var(--dim);font-size:14px}
+@media(max-width:720px){.ctl-pics{grid-template-columns:minmax(0,1fr)}
+.ctl-t tr{grid-template-columns:minmax(0,1fr)}
+.ctl-t th[scope=row]{width:auto;padding:0;border:0;font-weight:600}
+.ctl-t td,.ctl-t td.one{width:auto;font-size:14px}
+.ctl-t td::before{content:attr(data-l) ": ";color:var(--dim)}
+.ctl-t .off{display:inline}.ctl-t .off::before{display:inline-block;margin-right:8px}}
 `;
 
 const TAKES = {
@@ -181,7 +201,86 @@ f.addEventListener('change', set); set(); })();</script>
 </div></section>`;
 }
 
-export function renderCover({ number, et, pages, notes, standIns, launch, kinds, shots = [], pick }) {
+// The step control of the three pages side by side, from what tools/controls.cjs measured and pictured. A red dot
+// marks a page that differs from the one control the site should share; the measures come from the file, the
+// one control is this review's recommendation.
+const PAPER = 'rgb(247, 246, 243)';
+const CTL_ROWS = [
+  ['Pill, on a laptop', e => `${Math.round(e.desk.next.w)} × ${Math.round(e.desk.next.h)}`,
+    e => Math.round(e.desk.next.w) === 328 && Math.round(e.desk.next.h) === 46, '328 × 46, whatever its words', 'a 328 × 46 pill'],
+  ['Words', e => `${parseFloat(e.desk.nextCss.size)} px ${+e.desk.nextCss.weight >= 700 ? 'bold' : e.desk.nextCss.weight}`,
+    e => e.desk.nextCss.size === '14px' && +e.desk.nextCss.weight >= 700, '14 px bold', '14 px words'],
+  ['Ring around the pill at rest', e => e.desk.nextCss.shadow === 'none' ? 'None' : 'An Ink and Paper ring',
+    e => e.desk.nextCss.shadow === 'none', 'None, so a ring always means keyboard focus', 'no ring at rest'],
+  ['Round button', e => e.desk.back ? `${Math.round(e.desk.back.w)} across` : 'None',
+    e => e.desk.back && Math.round(e.desk.back.w) === 46, 'As tall as the pill: 46', 'a 46 round button'],
+  ['Gap between them', e => e.desk.back ? `${Math.round(e.desk.next.x - e.desk.back.x - e.desk.back.w)} px` : '',
+    e => e.desk.back && Math.round(e.desk.next.x - e.desk.back.x - e.desk.back.w) === 12, '12 px', 'a 12 px gap'],
+  ['Under the pointer', e => {
+    if (!e.desk.diff.hover || !e.desk.diff.hover.px) return 'Nothing changes';
+    const m = /matrix\(([^)]+)\)/.exec((e.hover && e.hover.arrow) || '');
+    const v = m ? m[1].split(',').map(Number) : null;
+    return v ? `The arrow moves ${Math.round(Math.hypot(v[4], v[5]))} px` : 'Changes';
+  }, e => e.desk.diff.hover && e.desk.diff.hover.px > 0, 'The arrow moves 2 px', 'the arrow’s 2 px nudge under the pointer'],
+  ['Pressed', e => {
+    const m = /matrix\(([^,]+),/.exec((e.press && e.press.transform) || '');
+    return m && +m[1] !== 1 ? `Shrinks to ${Math.round(+m[1] * 100)}%` : 'Nothing changes';
+  }, e => /matrix\(0\.97,/.test((e.press && e.press.transform) || ''), 'Shrinks to 97%', 'the press to 97%'],
+  ['Keyboard focus', e => {
+    if (!e.focus || !e.focus.visible || /none/.test(e.focus.outline)) return 'No ring';
+    if (e.desk.nextCss.shadow !== 'none') return 'Hard to see: the ring it wears at rest grows by 1 px';
+    const w = /(\d+(?:\.\d+)?)px\s*$/.exec(e.focus.outline);
+    return `A ${w ? w[1] : ''} px ${e.focus.outline.startsWith(PAPER) ? 'Paper ' : ''}ring, ${parseFloat(e.focus.offset)} px out`;
+  }, e => e.focus && e.focus.visible && e.desk.nextCss.shadow === 'none', 'A 2 px Paper ring, 2 px out', 'so its focus ring shows'],
+  ['From the bottom, on a laptop', e => `${Math.round(e.desk.vh - e.desk.next.y - e.desk.next.h)} px`, null, 'Each page’s own layout'],
+  ['On a phone', e => {
+    const p = e.phone, g = p.group, gap = Math.round(p.vh - g.y - g.h);
+    return Math.round(g.w) >= p.vw - 1 && gap <= 0 ? 'A bar along the bottom edge, square corners' : `A pill ${Math.round(p.next.w)} × ${Math.round(p.next.h)}, ${gap} px up`;
+  }, null, 'Yours to call: I would float it like the other two'],
+  ['With reduced motion', e => !e.reduced ? '' : !e.reduced.control ? 'No control: the map scrolls instead' : e.reduced.anims.length ? 'Still moves' : 'Stays, and nothing moves',
+    null, 'As each page has it'],
+];
+
+function controlsSection(ctl, shots) {
+  const pages = ((ctl && ctl.pages) || []).filter(e => e.desk && !e.desk.error && e.phone && !e.phone.error);
+  if (pages.length < 2) return '';
+  const val = (f, e) => { try { return f(e); } catch (_) { return ''; } };
+  // Each row of pictures at one scale, so a bigger control looks bigger.
+  const row = (title, view, state, what) => {
+    const max = Math.max(...pages.map(e => e[view].clip.width));
+    const items = pages.map(e => {
+      const n = `ctl-${e.key}-${view}-${state}`, c = e[view].clip;
+      if (!shots.includes(n)) return `<li><p>${esc(e.name)}: no picture</p></li>`;
+      const alt = `${e.name}: the step control ${what}, reading “${e.desk.text}”`;
+      return `<li><a class="shot" style="width:${(c.width / max * 100).toFixed(2)}%" href="cover/${n}.webp"><img src="cover/${n}.webp" width="${Math.round(c.width)}" height="${Math.round(c.height)}" alt="${esc(alt)}" loading="lazy"></a><p>${esc(e.name)}</p></li>`;
+    }).join('\n');
+    return `<div class="ctl-row"><h3>${esc(title)}</h3><ul class="ctl-pics">${items}</ul></div>`;
+  };
+  const rows = CTL_ROWS.map(([label, show, ok, one]) => `<tr><th scope="row">${esc(label)}</th>${pages.map(e => {
+    const v = val(show, e), off = ok && !val(ok, e);
+    return `<td data-l="${esc(e.name)}">${off ? `<span class="off">${esc(v)}<span class="sr"> (differs)</span></span>` : esc(v)}</td>`;
+  }).join('')}<td class="one" data-l="One control">${esc(one)}</td></tr>`).join('\n');
+  // What each page would change to match, in the words of the last column.
+  const and = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+  const differs = pages.map(e => [e, CTL_ROWS.filter(([, , ok]) => ok && !val(ok, e)).map(r => r[4])]).filter(([, d]) => d.length);
+  return `<section class="band sec" aria-labelledby="ctl"><div class="wrap">
+<h2 id="ctl">The step control, side by side</h2>
+<p class="sub">Each page carries its own copy of the pill that moves a visitor on. Here they are as staging shows them, on a laptop 1440 wide and a phone 390 wide. A red dot marks where a page differs from the one control I would have them share.</p>
+${row('At rest, on a laptop', 'desk', 'rest', 'at rest on a laptop')}
+${row('With keyboard focus', 'desk', 'focus', 'with keyboard focus on a laptop')}
+${row('On a phone', 'phone', 'rest', 'on a phone')}
+<div class="scroll"><table class="ctl-t">
+<thead><tr><th scope="col"><span class="sr">What</span></th>${pages.map(e => `<th scope="col">${esc(e.name)}</th>`).join('')}<th scope="col">One control</th></tr></thead>
+<tbody>
+${rows}
+</tbody></table></div>
+${differs.length ? `<h3 class="grp">Going to the page threads<span>For each page’s next build</span></h3>
+<ul class="list">${differs.map(([e, d]) => `<li>${esc(e.name)}: ${esc(and(d).replace(/, so its focus ring shows$/, ', so its focus ring shows').replace(/ and so its focus ring shows$/, ', so its focus ring shows'))}</li>`).join('')}</ul>` : ''}
+<p class="ctl-next">Measured in Chrome${ctl.build ? ` on build ${esc(ctl.build)}` : ''}. Work’s dotted underline marks draft words in its preview; it is not part of the control.</p>
+</div></section>`;
+}
+
+export function renderCover({ number, et, pages, notes, standIns, launch, kinds, shots = [], pick, controls }) {
   const addr = p => '/' + p.out.replace(/^site\//, '').replace(/index\.html$/, '');
   const href = (p, review) => p.out.replace(/index\.html$/, '') + (review ? '?review' : '') + (p.hash || '');
   const tile = p => `<li class="tile">
@@ -216,6 +315,7 @@ ${pickSection(shots, pick)}
 <div><h2>Changed since the last build</h2>${list(notes)}</div>
 <div><h2>Stand-ins in this build</h2>${list(standIns)}</div>
 </div></section>
+${controlsSection(controls, shots)}
 <section class="band sec" aria-labelledby="launch"><div class="wrap">
 <h2 id="launch">Before launch</h2>
 <p class="sub">${launch.length} things stand between this preview and danialendrawes.com. Nothing goes live without your go.</p>

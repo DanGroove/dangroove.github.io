@@ -1,6 +1,7 @@
 /* Staging only. Joins the three pages of the site, gives them one header, and adds the Let's talk panel and the
    phone menu. site/tools/assemble.mjs injects this file right after each page's <meta charset>, so its window
-   listeners register before the page's own. It never changes a page's file, only a few known controls at run time.
+   listeners register before the page's own. It never changes a page's file, only a few known controls at run time
+   (the assembler alone points each page's packed Outfit at the shared font file).
    Removed at launch, when each page wires its own joins and the shared header replaces the stand-ins. */
 (() => {
   'use strict';
@@ -28,6 +29,9 @@
   // Work is the reviewed Four winds preview (18d) for now. It opens Four winds at #winds and has no address per
   // road or piece, so every Work target is the crossroads until Work's own build lands.
   const WORK_HOME = '#winds';
+  // Work opened with no address shows the preview's first concept, and staging hides the strip that switches
+  // concepts, so a bare address opens Four winds too (before the page reads it, once the font is ready).
+  if (PAGE === 'work' && !location.hash) history.replaceState(history.state, '', location.pathname + location.search + WORK_HOME);
   const to = (page, hash = '') => {
     const h = hash || (page === 'work' ? WORK_HOME : '');
     return ROOT + PATHS[page] + (KEEP ? '?' + KEEP : '') + h;
@@ -80,6 +84,22 @@ html body [data-stg-head] :is([data-stg-mark], [data-stg-links] > *):focus-visib
 @media (min-width: 720px) { [data-stg-links] > .stg-narrow { display: none !important; } }
 /* The hero hides its header's links until its entrance raises them; Menu is a button, so it is named here. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .hero.is-entering [data-stg-links] > button { visibility: hidden; } }
+
+/* Moving between pages: a short fade through Ink while the mark holds still. Both pages opt in. Browsers without
+   view transitions between pages (Firefox and Samsung Internet today) simply load the next page, and so does
+   reduced motion. The mark holds still only where the visitor sees it on both pages (holdMark, below); where only
+   one page shows it, it fades with that page. */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition { background: #151314; }
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root), ::view-transition-old(stg-mark):only-child { animation: stg-vt-out 140ms cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root), ::view-transition-new(stg-mark):only-child { animation: stg-vt-in 240ms cubic-bezier(0, 0, .2, 1) 120ms both; }
+::view-transition-group(stg-mark) { animation-duration: 360ms; }
+html.stg-vt-wait::view-transition-old(stg-mark):only-child { animation: stg-vt-hold 1500ms linear both; }
+@keyframes stg-vt-out { to { opacity: 0; } }
+@keyframes stg-vt-in { from { opacity: 0; } }
+@keyframes stg-vt-hold { from, to { opacity: 1; } }
+[data-stg-mark].stg-vt { view-transition-name: stg-mark; }
 ${PAGE === 'journey' ? `
 /* The map's Preview only switch (a stand-in until launch) sits at the top centre, above the header's row. In a
    window under 680 px tall held sideways the row moves up to it, so while the hero shows the switch is centred on
@@ -746,6 +766,62 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
 
   for (const type of INPUTS) window.addEventListener(type, onPanelInput, { capture: true, passive: false });
   window.addEventListener('click', onClick, true);
+
+  // ---------- Moving between pages ----------
+  // The fade (css) names the mark only where the visitor sees it: in the window, drawn, and on top, or under the
+  // panel's own drawing of it in the same place. The old page decides as it leaves, the new one before it first
+  // shows; a mark on one side only fades with its page.
+  const markInView = () => {
+    for (const m of document.querySelectorAll('[data-stg-mark]')) {
+      const r = m.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) continue;
+      if (getComputedStyle(m).visibility !== 'visible') continue;
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      // Before its first frame a phone-size page can answer with the root for any point; then nothing is known to
+      // cover the mark.
+      if (!hit || hit === document.documentElement || hit === document.body || m.contains(hit)) return m;
+      if (hit && hit === host && sheet.open) {
+        const q = shadow.querySelector('.rep-mark');
+        const b = q && q.getBoundingClientRect();
+        if (b && Math.abs(b.left - r.left) < 1 && Math.abs(b.top - r.top) < 1 && Math.abs(b.height - r.height) < 1) return m;
+      }
+    }
+    return null;
+  };
+  const holdMark = e => {
+    const vt = e.viewTransition;
+    if (!vt) return;
+    const keep = markInView();
+    for (const m of document.querySelectorAll('[data-stg-mark]')) m.classList.toggle('stg-vt', m === keep);
+    if (e.type !== 'pagereveal' || keep || PAGE === 'journey') return;
+    // The trench and Work draw their first view once the font is ready, which can be a frame or two after this
+    // page first shows. If its mark is still to come (no header yet, or a header not laid out), the old mark stays
+    // put, solid, until the new one is drawn under it (at most 1.4 s), then gives way. The hero's mark is drawn by
+    // its own entrance, so there the old one fades with its page.
+    const marks = [...document.querySelectorAll('[data-stg-mark]')];
+    if (marks.length && !marks.some(m => { const r = m.getBoundingClientRect(); return !r.width && !r.height; })) return;
+    const root = document.documentElement, t0 = performance.now();
+    root.classList.add('stg-vt-wait');
+    const tick = () => {
+      if (!markInView() && performance.now() - t0 < 1400) { requestAnimationFrame(tick); return; }
+      for (const a of document.getAnimations()) if (a.effect && a.effect.pseudoElement === '::view-transition-old(stg-mark)') a.finish();
+    };
+    vt.ready.then(() => requestAnimationFrame(tick), () => {});
+    vt.finished.finally(() => root.classList.remove('stg-vt-wait'));
+  };
+  addEventListener('pageswap', holdMark);
+  addEventListener('pagereveal', holdMark);
+  // A page coming in from another staging page waits to show until it is parsed, so its header is there to meet
+  // the old one (Work builds its header from script; the trench's comes late in its file). The block lifts when
+  // parsing ends, as no element carries the id it waits for. A first visit paints as early as it always did.
+  try {
+    const act = window.navigation && navigation.activation;
+    if (act && act.from && /\/site\//.test(act.from.url || '') && act.navigationType !== 'reload' && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const l = document.createElement('link');
+      l.rel = 'expect'; l.href = '#stg-parsed'; l.setAttribute('blocking', 'render');
+      document.head.appendChild(l);
+    }
+  } catch (_) { /* no Navigation API: the page shows as soon as it can */ }
 
   // Watch from the start, while the page is still being parsed. The parser hands mutations over before it runs
   // each script, so a header written in the HTML is upgraded before the page's own code first reads it (the hero's

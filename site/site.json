@@ -1,7 +1,9 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "One header now runs across the three pages. Until you pick, the Let’s talk panel and the phone menu are B and B, my recommendation; all four takes stay one press away under “Pick the Let’s talk panel and the phone menu”."
+    "Moving between pages now fades through Ink while the mark holds still (Chrome, Edge and Safari; Firefox and reduced motion simply load the page). Try any header link, or Menu on a phone.",
+    "The three pages now share one font file, fetched once for the whole site instead of packed into each page; every line of text sits exactly where it did.",
+    "The cover lays the three pages’ step controls side by side, measured and pictured, with what differs: see “The step control, side by side”."
   ],
   "pick": {
     "talk": "b",
@@ -105,19 +107,25 @@
     {
       "text": "One header on all three pages, with a phone menu you have approved.",
       "owner": "Staging, then each page thread",
-      "state": "Planned",
-      "kind": "todo"
+      "state": "Built in staging; the phone menu waits on your pick",
+      "kind": "going"
     },
     {
       "text": "Every join works, and is checked on every build.",
       "owner": "Staging",
-      "state": "First build",
+      "state": "Every join checked on every build",
+      "kind": "going"
+    },
+    {
+      "text": "The step control looks and answers the same on all three pages: its size, words, hover, press and keyboard focus.",
+      "owner": "Each page thread, from the staging review",
+      "state": "Differences found and sent to the page threads",
       "kind": "going"
     },
     {
       "text": "Let's talk is built and holds the right details: email, LinkedIn, and a current resume or no resume link.",
       "owner": "Staging, you",
-      "state": "Stand-in in this build",
+      "state": "Two takes built; B in use until you pick",
       "kind": "going"
     },
     {
@@ -176,6 +184,68 @@
     }
   ],
   "font": "../public/holding/fonts/outfit-latin-wght-normal.woff2",
+  "colours": {
+    "Ink": {
+      "hex": "#151314"
+    },
+    "Paper": {
+      "hex": "#F7F6F3",
+      "names": [
+        "--paper",
+        "--mark-paper",
+        "C.paper"
+      ]
+    },
+    "Red": {
+      "hex": "#F0484F",
+      "names": [
+        "--red-bright",
+        "case-studies:--red",
+        "work:--red",
+        "C.red"
+      ]
+    },
+    "Mark red": {
+      "hex": "#C0262E",
+      "names": [
+        "--mark-red",
+        "journey:--red"
+      ]
+    },
+    "Line": {
+      "hex": "#2E2B29"
+    },
+    "Muted": {
+      "hex": "#B9B4AE"
+    },
+    "Note": {
+      "hex": "#C9C4BD"
+    },
+    "Dim": {
+      "hex": "#9A948D"
+    },
+    "Slate": {
+      "hex": "#706966"
+    },
+    "Board": {
+      "hex": "#5A5552"
+    },
+    "Mid": {
+      "hex": "#4A4541"
+    },
+    "Night": {
+      "hex": "#3B3735"
+    },
+    "Land": {
+      "hex": "#1F1C1D"
+    },
+    "Deep": {
+      "hex": "#0F0E0E"
+    },
+    "Warm": {
+      "hex": "#FF8A4C"
+    }
+  },
   "cover": {
     "shots": "/home/user/stage/shots"
   },

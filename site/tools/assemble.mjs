@@ -84,16 +84,40 @@ function take(page) {
 const PICK = { talk: 's', menu: 's', state: 'stand-in', ...(cfg.pick || {}) };
 for (const k of ['talk', 'menu']) if (!['a', 'b', 's'].includes(PICK[k])) fail(`site.json pick.${k} is "${PICK[k]}", not a, b or s`);
 
-// One line in: the kit's script, right after <meta charset>, so its listeners register before the page's own.
+// One font file for the three pages. Each page packs Outfit into its own file; where a page's @font-face carries
+// the very bytes of the shared file, its src points at that file instead, so the font is fetched once and reused
+// from the cache as the visitor moves between pages. Other fonts (the hero's Gelasio and Rokkitt) stay packed.
+const FONT_FILE = path.resolve(SITE, cfg.font);
+const FONT = fs.readFileSync(FONT_FILE);
+const fontUrl = page => `${'../'.repeat(page.out.split('/').length - 2)}staging-kit/fonts/${path.basename(FONT_FILE)}`;
+function shareFont(html, page) {
+  const s = html.toString('latin1');
+  const parts = [];
+  let last = 0, shared = 0, saved = 0;
+  for (const face of s.matchAll(/@font-face\s*\{[^}]*\}/g)) {
+    for (const u of face[0].matchAll(/url\(\s*(["']?)data:font\/woff2;base64,([A-Za-z0-9+/=]+)\1\s*\)/g)) {
+      if (!Buffer.from(u[2], 'base64').equals(FONT)) continue;
+      const at = face.index + u.index, to = `url("${fontUrl(page)}")`;
+      parts.push(html.subarray(last, at), Buffer.from(to));
+      last = at + u[0].length; shared++; saved += u[0].length - to.length;
+    }
+  }
+  parts.push(html.subarray(last));
+  return { html: Buffer.concat(parts), shared, saved };
+}
+
+// One line in: the kit's script, right after <meta charset>, so its listeners register before the page's own,
+// and (where the page shares the font) a preload, so the font file is on its way before the page's styles ask.
 // Found and spliced on the raw bytes, so the rest of the page is untouched.
-function inject(html, page) {
+function inject(html, page, preload) {
   const s = html.toString('latin1');
   const m = /<meta\s+charset\s*=\s*["']?utf-8["']?\s*\/?>/i.exec(s);
   if (!m) fail(`${page.key}: no <meta charset="utf-8"> to put the kit after`);
   if (s.includes('staging-kit/joins.js')) fail(`${page.key}: already carries the staging kit`);
   const depth = page.out.split('/').length - 2; // site/index.html -> 0, site/work/index.html -> 1
   // The Let's talk panel and the phone menu the site uses (site.json "pick"), for the kit to read.
-  const line = `<script src="${'../'.repeat(depth)}staging-kit/joins.js" data-page="${page.key}" data-talk="${PICK.talk}" data-menu="${PICK.menu}"></script>`;
+  const line = `<script src="${'../'.repeat(depth)}staging-kit/joins.js" data-page="${page.key}" data-talk="${PICK.talk}" data-menu="${PICK.menu}"></script>`
+    + (preload ? `<link rel="preload" href="${fontUrl(page)}" as="font" type="font/woff2" crossorigin>` : '');
   const at = m.index + m[0].length;
   return { out: Buffer.concat([html.subarray(0, at), Buffer.from(line), html.subarray(at)]), at, line };
 }
@@ -113,7 +137,8 @@ const pages = [];
 for (const page of cfg.pages) {
   const got = take(page);
   fs.writeFileSync(path.join(ORIG, `${page.key}.html`), got.html);
-  const { out, at, line } = inject(got.html, page);
+  const font = cfg.shareFont === false ? { html: got.html, shared: 0, saved: 0 } : shareFont(got.html, page);
+  const { out, at, line } = inject(font.html, page, font.shared > 0);
   const dest = path.join(PUB, page.out);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, out);
@@ -123,16 +148,52 @@ for (const page of cfg.pages) {
     copyTree(got.media, to);
     media = fs.readdirSync(to).length;
   }
-  pages.push({ key: page.key, name: page.name, out: page.out, hash: page.hash || '', label: page.label, pin: got.pin, bytes: got.html.length, sha256: sha256(got.html), injectedAt: at, line, media, log: got.log || '' });
-  console.log(`${page.key}: ${got.html.length} bytes in, kit after byte ${at}, ${media} media files`);
+  pages.push({ key: page.key, name: page.name, out: page.out, hash: page.hash || '', label: page.label, pin: got.pin, bytes: got.html.length, sha256: sha256(got.html), injectedAt: at, line, font: { shared: font.shared, saved: font.saved }, media, log: got.log || '' });
+  console.log(`${page.key}: ${got.html.length} bytes in, kit after byte ${at}, ${font.shared} Outfit cop${font.shared === 1 ? 'y' : 'ies'} now the shared file (${(font.saved / 1024).toFixed(0)} KB lighter), ${media} media files`);
 }
+
+// ---------- One list of the brand colours (site.json "colours") ----------
+// Every page keeps its own copy of the brand colours as named tokens: CSS custom properties (--ink: #151314), and
+// on the map the colour table C in its data ("C":{"ink":"#151314",...}), which its script sets on :root as --ink
+// and so on. A token goes by its colour's name (--mark-red, C.mark-red) or by a name the list gives it, page by
+// page where pages disagree. A token whose value is not its colour's stops the build. Shading ramps, client
+// colours and the like carry other names and are left alone.
+const COLOURS = Object.entries(cfg.colours || {}).map(([name, c]) => {
+  const base = name.toLowerCase().replace(/\s+/g, '-');
+  return { name, hex: c.hex.toUpperCase(), names: c.names || [`--${base}`, `C.${base}`] };
+});
+const colourFor = (key, token) => COLOURS.find(c => c.names.includes(`${key}:${token}`)) || COLOURS.find(c => c.names.includes(token));
+const colourTokens = s => {
+  const out = [...s.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})(?![0-9a-zA-Z_-])/g)].map(m => [m[1], m[2]]);
+  const at = s.indexOf('"C":{');
+  if (at >= 0) for (const m of s.slice(at, s.indexOf('}', at)).matchAll(/"([\w-]+)":"(#[0-9a-fA-F]{6})"/g)) out.push([`C.${m[1]}`, m[2]]);
+  return out;
+};
+const drift = [], meaning = {};
+for (const p of pages) {
+  const found = new Set();
+  for (const [token, value] of colourTokens(fs.readFileSync(path.join(ORIG, `${p.key}.html`), 'latin1'))) {
+    const c = colourFor(p.key, token), hex = value.toUpperCase();
+    if (!c) continue;
+    found.add(c.name);
+    ((meaning[token.replace(/^(--|C\.)/, '')] ||= {})[c.name] ||= new Set()).add(`${p.name} ${token}`);
+    if (hex !== c.hex) drift.push(`${p.name}: ${token} is ${hex}, the list's ${c.name} is ${c.hex}`);
+  }
+  p.colours = COLOURS.filter(c => found.has(c.name)).map(c => c.name);
+}
+if (drift.length) fail(`a page has drifted from the shared colours (site.json "colours"):\n  ${drift.join('\n  ')}`);
+// A name that means two colours (the map's hero calls the mark's red --red; the map's table, the trench and Work
+// mean the text red): nothing to fix in staging, but the one shared stylesheet at launch keeps one meaning.
+const clashes = Object.entries(meaning).filter(([, by]) => Object.keys(by).length > 1)
+  .map(([t, by]) => `“${t}” is ${Object.entries(by).map(([c, where]) => `${c} (${[...where].join(', ')})`).join(' but ')}`);
+const COLOUR_NOTE = `Colours: one list of ${COLOURS.length} brand colours, and each page’s own copy matches it (${pages.map(p => `${p.name} ${p.colours.length}`).join(', ')}).${clashes.length ? ` One name means two colours: ${clashes.join('; ')}. Nothing shows it today; the shared stylesheet at launch keeps one meaning.` : ''}`;
+console.log(COLOUR_NOTE);
 
 // ---------- The kit ----------
 const KIT = path.join(PUB, 'site', 'staging-kit');
 fs.mkdirSync(path.join(KIT, 'fonts'), { recursive: true });
 for (const f of KIT_FILES) fs.copyFileSync(path.join(SITE, 'staging-kit', f), path.join(KIT, f));
-const font = path.resolve(SITE, cfg.font);
-fs.copyFileSync(font, path.join(KIT, 'fonts', path.basename(font)));
+fs.copyFileSync(FONT_FILE, path.join(KIT, 'fonts', path.basename(FONT_FILE)));
 
 // ---------- The cover's pictures of the sketches (taken by tools/shots.cjs, kept outside the repo) ----------
 const shots = [];
@@ -145,6 +206,9 @@ if (SHOTS && fs.existsSync(SHOTS)) {
   }
 }
 if (SHOTS && !shots.length) console.log(`no pictures of the sketches in ${SHOTS} yet: run tools/shots.cjs, then assemble again`);
+// The step control of the three pages, measured by tools/controls.cjs on an assembled build.
+let controls = null;
+if (SHOTS && fs.existsSync(path.join(SHOTS, 'controls.json'))) controls = JSON.parse(fs.readFileSync(path.join(SHOTS, 'controls.json'), 'utf8'));
 
 // ---------- Every file: size, hash, label ----------
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(path.join(dir, f.name)) : [path.join(dir, f.name)]);
@@ -173,11 +237,11 @@ if (last) {
   }
   if (last.kit !== sha256(fs.readFileSync(path.join(SITE, 'staging-kit', 'joins.js')))) changes.push('The staging kit changed (the joins, the header, the Let’s talk panel or the menu).');
 }
-const notes = [...(cfg.notes || []), ...changes];
+const notes = [...(cfg.notes || []), COLOUR_NOTE, ...changes];
 
 // ---------- The cover ----------
 const launch = cfg.launch.map(it => ({ ...it, state: it.state.replace('{labelled}', `${labelled.files} of ${labelled.of} files still carry it`) }));
-const cover = renderCover({ number, et, pages, notes, standIns: cfg.standIns, launch, kinds: cfg.kinds, shots, pick: PICK });
+const cover = renderCover({ number, et, pages, notes, standIns: cfg.standIns, launch, kinds: cfg.kinds, shots, pick: PICK, controls });
 fs.writeFileSync(path.join(PUB, 'index.html'), cover);
 
 // ---------- Totals and publish batches ----------

@@ -20,13 +20,31 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 
 // ---------- Files ----------
+// The shared font: a page's @font-face that packs these very bytes points at the kit's copy instead (assemble.mjs).
+const FONT_NAME = path.basename(cfg.font), FONT = fs.readFileSync(path.resolve(SITE, cfg.font));
+function shareFont(html, p) {
+  const s = html.toString('latin1'), url = `${'../'.repeat(p.out.split('/').length - 2)}staging-kit/fonts/${FONT_NAME}`;
+  const parts = []; let last = 0, n = 0;
+  for (const face of s.matchAll(/@font-face\s*\{[^}]*\}/g)) {
+    for (const u of face[0].matchAll(/url\(\s*(["']?)data:font\/woff2;base64,([A-Za-z0-9+/=]+)\1\s*\)/g)) {
+      if (!Buffer.from(u[2], 'base64').equals(FONT)) continue;
+      const at = face.index + u.index;
+      parts.push(html.subarray(last, at), Buffer.from(`url("${url}")`)); last = at + u[0].length; n++;
+    }
+  }
+  parts.push(html.subarray(last));
+  return { html: Buffer.concat(parts), n };
+}
 function checkFiles() {
   for (const p of build.pages) {
     const orig = fs.readFileSync(path.join(DIST, 'orig', `${p.key}.html`)), out = fs.readFileSync(path.join(PUB, p.out));
-    const expect = Buffer.concat([orig.subarray(0, p.injectedAt), Buffer.from(p.line), orig.subarray(p.injectedAt)]);
-    ok('files', `${p.name} is its source plus one kit line`, out.equals(expect), `${orig.length} + ${p.line.length} bytes`);
+    const shared = cfg.shareFont === false ? { html: orig, n: 0 } : shareFont(orig, p);
+    const expect = Buffer.concat([shared.html.subarray(0, p.injectedAt), Buffer.from(p.line), shared.html.subarray(p.injectedAt)]);
+    ok('files', `${p.name} is its source plus one kit line${shared.n ? `, its Outfit pointing at the shared file (${shared.n}x)` : ''}`, out.equals(expect), `${orig.length} + ${p.line.length} bytes`);
     ok('files', `${p.name} source matches its pin`, sha(orig) === p.sha256);
+    if (cfg.shareFont !== false) ok('files', `${p.name} packs no copy of Outfit of its own`, !out.toString('latin1').includes(FONT.toString('base64').slice(0, 400)));
   }
+  ok('files', 'the shared font is the repo’s Outfit file', fs.readFileSync(path.join(PUB, 'site/staging-kit/fonts', FONT_NAME)).equals(FONT));
   const sources = { 'site/work/media/': cfg.pages.find(p => p.key === 'work').recipe.media, 'site/case-studies/media/': cfg.pages.find(p => p.key === 'case-studies').recipe.media };
   for (const [dir, src] of Object.entries(sources)) {
     const mine = build.files.filter(f => f.path.startsWith(dir));
@@ -157,6 +175,13 @@ async function checkCover() {
     const font = await s.page.evaluate(() => document.fonts.check('600 16px Outfit') && [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Outfit' && f.status === 'loaded'));
     ok('cover', `Outfit loads from the kit at ${w}`, font);
     await shot(s.page, `cover-${w}`);
+    // The step control review: a picture per page at rest, with focus and on a phone, and a row per measure.
+    const ctl = await s.page.evaluate(async () => {
+      const a = [...document.querySelectorAll('.ctl-pics img')];
+      for (const i of a) { i.loading = 'eager'; try { await i.decode(); } catch (_) {} }
+      return { pics: a.length, shown: a.filter(i => i.naturalWidth > 0).length, rows: document.querySelectorAll('.ctl-t tbody tr').length, cols: document.querySelectorAll('.ctl-t thead th').length };
+    });
+    ok('cover', `the step control review shows its 9 pictures and 11 measures at ${w}`, ctl.pics === 9 && ctl.shown === 9 && ctl.rows === 11 && ctl.cols === 5, JSON.stringify(ctl));
     if (w === 1440) {
       for (const [text, expect] of [['Open the site', '/site/'], ['Open with draft marks', '/site/?review']]) {
         const el = await visible(s.page, 'a.door', { text });

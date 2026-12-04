@@ -25,6 +25,12 @@ The cover's pictures of the sketches come from `node site/tools/shots.cjs` (real
 saved as WebP to the folder named in `site.json` under `cover.shots`, outside the repo). Assemble, take the
 pictures, then assemble again so the cover carries them.
 
+The cover's side by side review of the step control comes from `node site/tools/controls.cjs` (`--only=journey,
+cases,work` to redo some): it measures each page's pill and round button at 1440x900 and 390x844, under the
+pointer, held pressed, with keyboard focus (after a key press, as a keyboard user's would be) and with reduced
+motion, and saves `controls.json` and the `ctl-*.webp` pictures to the same folder. Run it on an assembled build,
+then assemble again.
+
 `check.cjs` options: `--only=files,cover,hero,header,cases,work,review,takes,map`, `--port=8802`, `--out=check`.
 `header` measures the single header on all three pages at 1440x900, 1024x768, 1366x650, 390x844 and 844x390.
 `serve.cjs [port]` serves the build locally as the preview does (`<page dir>/__orig.html` serves a page as it
@@ -40,12 +46,21 @@ came in, for comparisons).
   sketches tried from the cover (they ride along every join, like `?review`). It goes at launch, when each page
   wires its own joins and the shared header replaces the stand-ins.
 - `cover/cover.mjs`: the preview's front page (review only, never part of the site).
-- `tools/`: `assemble.mjs`, `check.cjs`, `serve.cjs`, `shots.cjs`.
+- `tools/`: `assemble.mjs`, `check.cjs`, `controls.cjs`, `serve.cjs`, `shots.cjs`.
 - `BRIEF-S1.md`: the spec for this first step.
 
 ## Rules the kit keeps
 
-- A page file changes by that one line only; the check compares every byte. Pictures and clips are copied unchanged.
+- A page file changes by that one line only, plus its font: every page packs the same Outfit file, so where a
+  page's `@font-face` carries those very bytes the assembler points it at one shared copy
+  (`staging-kit/fonts/`, preloaded on the kit's line) and the font is fetched once for the whole site. The check
+  rebuilds each page from its source this way and compares every byte. Pictures and clips are copied unchanged.
+- Moving between pages fades through Ink (a view transition between pages: Chrome, Edge, Safari 18.2+; other
+  browsers and reduced motion simply load the page). The mark holds still where both pages show it: each page
+  names its mark only when it is in view and on top (or under the panel's own drawing of it). A page coming in
+  from another staging page waits to show until it is parsed (`<link rel=expect>`), and where its mark is drawn
+  a frame later (the trench and Work start once the font is ready) the old mark stays solid until it is there.
+- Work opened with no address goes to Four winds (`#winds`), as the concept strip is hidden.
 - Joins are relative, so the same tree works inside the preview and on the domain.
 - `?review` is carried through every join, so draft marks stay on from page to page.
 - Work is the reviewed Four winds preview (18d) until Work's own build lands: every Work target opens its
