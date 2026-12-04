@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+export const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const read=f=>fs.readFileSync(f,'utf8');
+const safe=v=>JSON.stringify(v).replace(/\bAi\b/g,'\\u0041i').replace(/</g,'\\u003c').replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+export function pack(args=process.argv.slice(2)){
+ let out=path.join(ROOT,'dist'),media=null,review=false;
+ for(let i=0;i<args.length;i++){if(args[i]==='--out')out=path.resolve(args[++i]);else if(args[i]==='--media')media=path.resolve(args[++i]);else if(args[i]==='--review')review=true;else throw Error('Unknown argument: '+args[i]);}
+ if(!media)throw Error('--media needs a folder');
+ const data=JSON.parse(read(path.join(ROOT,'data.json'))),sizes=data.pictureSizes,files=new Set();
+ for(const j of data.jobs)for(const p of j.parts){for(const n of p.pics)files.add(n+'.webp');for(const v of p.book?.views||[])for(const n of v.pics)files.add(n+'.webp');if(p.clip)files.add(p.clip);}
+ const missing=[...files].filter(n=>!fs.existsSync(path.join(media,n))||n.endsWith('.webp')&&!sizes[n.slice(0,-5)]);if(missing.length)throw Error('Missing media: '+missing.join(', '));
+ const font=fs.readFileSync('/home/user/dangroove.github.io/public/holding/fonts/outfit-latin-wght-normal.woff2').toString('base64');
+ const chips=Object.entries(data.clients).flatMap(([k,v])=>[['chip-'+k,v.chip],['chip-'+k+'-text',v.tx]]);
+ let css='@font-face{font-family:Outfit;src:url(data:font/woff2;base64,'+font+') format("woff2");font-weight:100 900;font-style:normal;font-display:block;}\n:root{'+[...Object.entries(data.tokens),...chips].map(([k,v])=>'--'+k+':'+v+';').join('')+'}\n';
+ for(const f of ['base.css','winds.css'])css+=read(path.join(ROOT,'css',f))+'\n';
+ const blocks=['window.WK_DATA='+safe(data)+';window.WK_SIZES=window.WK_DATA.pictureSizes;window.WK_REVIEW='+review+';',...['mark.js','core.js','address.js','paper.js','open.js','winds.js','start.js'].map(f=>read(path.join(ROOT,'src',f)))];
+ const body='<title>'+data.words.document.cross+'</title>\n<style>\n'+css+'</style>\n'+read(path.join(ROOT,'shell.html'))+'\n'+blocks.map(s=>'<script>\n'+s.replace(/<\/script/gi,'<\\/script')+'\n</script>').join('\n');
+ fs.mkdirSync(path.join(out,'media'),{recursive:true});for(const f of files)fs.copyFileSync(path.join(media,f),path.join(out,'media',f));
+ fs.writeFileSync(path.join(out,'work.html'),body);fs.writeFileSync(path.join(out,'open-me.html'),'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>\n'+body+'\n</body></html>\n');
+ console.log('Packed '+data.jobs.length+' jobs, '+data.jobs.reduce((n,j)=>n+j.parts.length,0)+' parts, '+files.size+' media files into '+out);return {out};
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))try{pack();}catch(e){console.error('Pack: '+e.message);process.exitCode=1;}
