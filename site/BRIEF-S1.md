@@ -135,7 +135,7 @@ to its target, before the hash.
 | Work | Header: Case studies (`a.d`) | the trench |
 | Work | Header: Work (`a.d`, current) | `#winds` on this page |
 | Work | Header at 720 px wide and up: add Contact | Let’s talk panel. Under 720 px add nothing. |
-| Work | Anything that says "See the case study" or marks a job that has one | the case study, if 18d has such a control; 18d's jobs carry `caseStudy: "<case id>"`. If 18d has no such control, report that. |
+| Work | In an opened piece, `button.wk-case-link` ("See the case study"; today it only shows a toast, "On the live site this opens the case study.") | that case study, without the toast. 18d builds it only for a job whose data has `caseStudy: "<case id>"`; find the job from the opened piece. |
 | Work | The Preview only strip (A Sift, B Layers, C Four winds, About) | leave alone |
 
 The trench's header items are `<span>`s and Work's links have `href="#"`. Make every header item a real link: give
@@ -160,7 +160,8 @@ The map's card and chest buttons, by stop (stop ids `laurier`, `hmc1`, `mohawk`,
 
 Relabelling keeps the button's arrow and markup; change the visible words and the `aria-label` (its pattern is
 "See the case study: <stop name>"). Careful: stops `hmc1` and `hmc2` share the name "HMC Connections", so never
-tell them apart by name; find the stop from the card's own structure or position. Chest cards show the stop's
+tell them apart by name. Each card holds its headline as `<h2 class="c-h" id="h-<stop id>">` (`cards.mjs`
+line 44), which is unique: use that. Chest cards show the stop's
 short name in `.pop-k` (Laurier, HMC Connections, Mohawk, HMC, again, Interkom, Lennard), which is unique.
 
 ## The stand-in panel (Let’s talk, and the phone menu)
