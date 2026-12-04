@@ -6736,6 +6736,7 @@ function findHoards(svg) {
 
 
 
+
 function findRavens(svg) {
   const R = FIND_PLAY.raven, G = RAVEN_RIG, f = FIND_BY.ravens, el = svg.querySelector('#f-ravens'), gifts = el.querySelector('.rv-gifts');
   const birds = [...el.querySelectorAll('.rv-a, .rv-b')].map((g, i) => ({ g, i, side: i ? 1 : -1, head: g.querySelector('.rv-head'), body: g.querySelector('.rv-body'), near: g.querySelector('.rv-near'), far: g.querySelector('.rv-far'), legs: g.querySelector('.rv-legs'), item: g.querySelector('.rv-item'), angle: 0, landTs: -Infinity, shy: 0, shyTo: 0, shyFrom: 0, shyTs: -Infinity, mirror: i ? 1 : -1, face: i ? 1 : -1, faceTs: -Infinity, turnTs: -Infinity, giftAlpha: 0, giftTs: -Infinity }));
@@ -6785,27 +6786,32 @@ function findRavens(svg) {
   o.hear = () => { if (FD.rm) return; if (o.stage === 'rest') start('hear', 0); else o.hearPending = true; };
   // Seed the first painted Close and restore the fit for the next sheet.
   const reelUnit=k=>{FD.sheetFit=k;findStyle(FD.sheet,'--sheet-unit',1/k);};
-  o.onSheetClose = () => { o.video?.pause(); o.stage = 'rest'; reelUnit(o.reelFit); };
+  // G1: normalize swaps; re-aim at layout and close.
+    const reelAim=lift=>{if(lift===(o.reelLift||0))return;o.reelLift=lift;if(FD.rm||JOURNEY.focus!==o.id){if(TRIP_EL.focusAim?.id===o.id)TRIP_EL.focusAim=null;return;}const view=findView(o.id).slice();view[1]+=lift;TRIP_EL.focusAim={id:o.id,view,serial:(TRIP_EL.focusAim?.serial||0)+1};stepsFocus(o.id,view);};
+  o.onSheetClose = () => { reelAim(0); o.video?.pause(); o.stage = 'rest'; reelUnit(o.reelFit); };
   o.onSheetReopen = () => { if(o.video?.ended){o.video.currentTime=0;if(!FD.rm)o.video.play().catch(()=>{});} };
   o.undo = () => { if (FD.sheetOwner === o) closeSheet(); if (FD.popOwner === o) closePop(); };
   // CRIT37-R1 A7: avoid the birds.
   // CRIT37-R1 hand review A7: separate the reel/Close from all birds, tree and Huginn, including its outgoing node.
   // A find entered from explore can still have top controls; the reel clears their band too.
   // Keep Preview 37's fit; place its 9+45+8 px Close reserve in empty space.
-  o.sheetResize=()=>{const b=[el.querySelector('.rv-tree'),...birds.map(b=>b.g)].map(e=>e.getBoundingClientRect()),top=Math.min(...b.map(b=>b.top)),right=Math.max(...b.map(b=>b.right)),bottom=Math.max(...b.map(b=>b.bottom)),go=document.querySelector('.go').getBoundingClientRect(),ceiling=Math.max(VIEW.phone?FD.popCeiling||48:48,document.querySelector('.jm-review').getBoundingClientRect().bottom+8,go.top<VIEW.h/2?go.bottom+8:0),short=VIEW.h<=440&&VIEW.w>640;
+  o.sheetResize=()=>{const c=FD.st.cam,shift=o.reelLift&&JOURNEY.focus===o.id?(stepsFocusNow().view[1]-findView(o.id)[1])*c.s:0;if(!VIEW.phone||FD.rm)reelAim(0);const b=[el.querySelector('.rv-tree'),...birds.map(b=>b.g)].map(e=>{const r=e.getBoundingClientRect();return{top:r.top+shift,right:r.right,bottom:r.bottom+shift};}),top=Math.min(...b.map(b=>b.top)),right=Math.max(...b.map(b=>b.right)),bottom=Math.max(...b.map(b=>b.bottom)),go=document.querySelector('.go').getBoundingClientRect(),ceiling=Math.max(VIEW.phone?FD.popCeiling||48:48,document.querySelector('.jm-review').getBoundingClientRect().bottom+8,go.top<VIEW.h/2?go.bottom+8:0),short=VIEW.h<=440&&VIEW.w>640;
     // B7: reserve the full phone iris.
     o.reelFit=Math.min(1,(Math.min(VIEW.w,VIEW.h)-FIND_PLAY.kit.sheet.edge)/R.reel.iris);const w=R.reel.width*o.reelFit,h=VIEW.phone?R.reel.iris*o.reelFit:w*R.reel.ratio[1]/R.reel.ratio[0],above=VIEW.phone||top>=ceiling+h+62,floor=short?VIEW.h-8:Math.min(VIEW.h-8,go.top>=VIEW.h/2?go.top-8:VIEW.h-8);
     o.reelX=above?VIEW.w/2:Math.min(VIEW.w-8-w/2,right+12+w/2);o.reelY=above?ceiling+h/2:Math.max(ceiling+h/2,Math.min(floor-54-h/2,(top+bottom)/2));
     // D9 precedes D8: readable type uses the existing scale, then the phone player clears the serpent.
     findStyle(FD.sheet,'--reel-type-unit',1/o.reelFit);
-    if(VIEW.phone){const ph=w*R.reel.ratio[1]/R.reel.ratio[0],next=Math.max(o.reelY,...b.map(b=>b.bottom+8.1+ph/2),...[...document.querySelectorAll('.jg-head,.jf-name')].map(e=>e.getBoundingClientRect().bottom+8.1+ph/2)),floor=Math.min(go.top,document.getElementById('tl')?.getBoundingClientRect().top??go.top)-8;
+    if(VIEW.phone){const ph=w*R.reel.ratio[1]/R.reel.ratio[0],next=Math.max(o.reelY,...b.map(b=>b.bottom+8.1+ph/2),...[...document.querySelectorAll('.jg-head,.jf-name')].map(e=>e.getBoundingClientRect().bottom+shift+8.1+ph/2)),floor=Math.min(go.top,document.getElementById('tl')?.getBoundingClientRect().top??go.top)-8;
       // D8: a visible thought still owns its band; an occupied lower fit keeps the old placement.
       const occupied=[...document.querySelectorAll('.pop-in')].some(e=>{if(!(e.checkVisibility?.({checkOpacity:true,checkVisibilityCSS:true})??true)||+getComputedStyle(e).opacity<=.05)return false;const p=e.getBoundingClientRect();return p.left<o.reelX+w/2+8&&p.right>o.reelX-w/2-8&&p.top<next+ph/2+8&&p.bottom>next-ph/2-8;});
-      o.reelBlocked=next+ph/2>floor||occupied;if(!o.reelBlocked)o.reelY=next;
+      const shortfall=next+ph/2-floor,raise=!FD.rm&&!occupied&&shortfall>0&&shortfall<=24&&Math.min(top,el.querySelector('.rv-tally').getBoundingClientRect().top+shift)-shortfall>=ceiling+8?shortfall+.01:0;
+      o.reelBlocked=shortfall>raise||occupied;if(!o.reelBlocked)o.reelY=next-raise;
+      if(FD.sheetOwner===o)FD.sheetAnchor=[(o.reelX-c.tx)/c.s,(o.reelY+raise-shift-c.ty)/c.s];
+      reelAim(raise/c.s);
     }};
   const reel = anchor => {
     // Grow in the clear band itself; growing from the gift crosses the raven on the way there.
-    o.sheetResize();const c=FD.st.cam;anchor=[(o.reelX-c.tx)/c.s,(o.reelY-c.ty)/c.s];
+    o.sheetResize();const c=FD.st.cam;anchor=[(o.reelX-c.tx)/c.s,(o.reelY+(o.reelLift||0)*c.s-c.ty)/c.s];
     // D7: the primary Close is first inside the player; a named group keeps its button accessible.
     const shown = findSheet(o, 'reel', '<div class="iris"><div class="iris-in"><div class="player" role="group" aria-label="'+fEsc(FIND_COPY.reelLabel)+'"><button type="button" class="reel-close jm-close" aria-label="'+fEsc(COPY.close)+'"><i aria-hidden="true"></i></button><p class="reel-k pop-k">'+fEsc(FIND_COPY.reelLabel)+'</p><div class="reel-media media-frame"><video muted playsinline preload="none"></video><img data-media="media/ob-logo-end.jpg" alt="'+fEsc(FIND_COPY.reelLabel)+'"><div class="media-fail">'+COPY.pieceToCome+'</div></div><button type="button" class="reel-play"'+(FD.rm?'':' hidden')+'>Play</button>'+R.reel.ringSvg+'<span class="tc">00:00 / --:--</span></div></div></div>', anchor);
     if (!shown) { o.stage = 'rest'; return; }
