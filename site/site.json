@@ -1,8 +1,13 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "Two takes each of the Let’s talk panel and the phone menu, working on the real pages. Pick a letter for each under “Pick the Let’s talk panel and the phone menu”. Without one named, the site keeps the plain stand-ins."
+    "One header now runs across the three pages. Until you pick, the Let’s talk panel and the phone menu are B and B, my recommendation; all four takes stay one press away under “Pick the Let’s talk panel and the phone menu”."
   ],
+  "pick": {
+    "talk": "b",
+    "menu": "b",
+    "state": "recommended"
+  },
   "pages": [
     {
       "key": "journey",
@@ -59,10 +64,11 @@
     }
   ],
   "standIns": [
-    "The Let’s talk panel and the phone Menu are plain stand-ins until you pick one of the takes on this page.",
-    "Staging adds Case studies and Work to the hero's header, and Contact to Work's header, at 720 px wide and up. Phones keep each page's own header.",
+    "Until you pick, the Let’s talk panel and the phone menu are takes B and B, my recommendation.",
+    "One header on all three pages, drawn by staging over each page's own: the mark 64 px in and 32 down, 40 in under 1200 wide, and on a phone 16 in and down with the page's name and Menu. In a window under 680 px tall held sideways it sits 16 down with the smaller mark, as the hero already did.",
     "Staging relabels the map's card and chest buttons by where they lead, hides the button on the Laurier card, and hides RESUME at the end of the journey.",
-    "Work is the reviewed Four winds preview, with its Preview only strip on top. Its links to Work open the crossroads, since this preview has no address per road or piece.",
+    "Work is the reviewed Four winds preview. Staging hides its strip for switching concepts, so the page starts at the top like the other two. Its links to Work open the crossroads, since this preview has no address per road or piece.",
+    "Work's chart keeps its own margin (48 px, 32 under 1200 wide, 20 on a phone), so its frame sits a little wider than the header's mark. Work's thread lines them up when it takes the shared header.",
     "The map still shows its Preview only switch at the top."
   ],
   "launch": [

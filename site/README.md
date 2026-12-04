@@ -25,7 +25,8 @@ The cover's pictures of the sketches come from `node site/tools/shots.cjs` (real
 saved as WebP to the folder named in `site.json` under `cover.shots`, outside the repo). Assemble, take the
 pictures, then assemble again so the cover carries them.
 
-`check.cjs` options: `--only=files,cover,hero,cases,work,review,takes,map`, `--port=8802`, `--out=check`.
+`check.cjs` options: `--only=files,cover,hero,header,cases,work,review,takes,map`, `--port=8802`, `--out=check`.
+`header` measures the single header on all three pages at 1440x900, 1024x768, 1366x650, 390x844 and 844x390.
 `serve.cjs [port]` serves the build locally as the preview does (`<page dir>/__orig.html` serves a page as it
 came in, for comparisons).
 
@@ -33,8 +34,9 @@ came in, for comparisons).
 
 - `site.json`: each page's recipe and pin, the cover's notes, the stand-ins and the launch checklist.
 - `staging-kit/joins.js`: the only code staging adds to a page, one `<script>` right after its
-  `<meta charset>`. It turns the headers' words into links, relabels the map's buttons by where they lead, follows
-  every join, and holds the stand-in Let's talk panel and phone menu. `?talk=a|b` and `?menu=a|b` swap in the
+  `<meta charset>`. It turns the headers' words into links and gives the three headers one look and place (the
+  single header), relabels the map's buttons by where they lead, follows every join, and holds the Let's talk
+  panel and the phone menu. `?talk=a|b` and `?menu=a|b` swap in the
   sketches tried from the cover (they ride along every join, like `?review`). It goes at launch, when each page
   wires its own joins and the shared header replaces the stand-ins.
 - `cover/cover.mjs`: the preview's front page (review only, never part of the site).
@@ -50,5 +52,12 @@ came in, for comparisons).
   crossroads (`work/#winds`), since that preview has no address per road or piece.
 - While the panel is open nothing underneath hears a key, a press or the wheel: the kit's window listeners run
   before the page's own and stop those events there.
-- The hero's entrance has rise timings for two links. The kit adds Case studies and Work while the page is parsed;
-  Journey keeps the first timing, Case studies takes the second, and Work and Contact ride with Case studies.
+- The hero's entrance has rise timings for two links. The kit adds Case studies, Work and Menu while the page is
+  parsed; Journey keeps the first timing, Case studies takes the second, and Work, Contact and Menu ride with Case
+  studies, each from its own distance (so on a phone Menu rises as Journey does, just after it).
+- The single header leaves each page's header element where the page puts it (its entrance and stacking stay the
+  page's) and marks it, its mark and its links (`data-stg-head`, `data-stg-mark`, `data-stg-links`) for one
+  stylesheet in the kit: 64 px in and 32 down, 40 in under 1200 wide, 16 and 16 on a phone with the 32 px mark,
+  and 16 down with the 32 px mark in windows under 680 px tall held sideways. On a phone it shows the page's
+  name and Menu; Contact moves into the menu. On Work it hides the preview's concept strip, as the preview itself
+  does on a phone held sideways.

@@ -1,6 +1,6 @@
-/* Staging only. Joins the three pages of the site and adds a stand-in Let's talk panel.
-   site/tools/assemble.mjs injects this file right after each page's <meta charset>, so its window listeners
-   register before the page's own. It never changes a page's file, only a few known controls at run time.
+/* Staging only. Joins the three pages of the site, gives them one header, and adds the Let's talk panel and the
+   phone menu. site/tools/assemble.mjs injects this file right after each page's <meta charset>, so its window
+   listeners register before the page's own. It never changes a page's file, only a few known controls at run time.
    Removed at launch, when each page wires its own joins and the shared header replaces the stand-ins. */
 (() => {
   'use strict';
@@ -10,9 +10,14 @@
   const ROOT = PAGE === 'journey' ? './' : '../';
   const QS = new URLSearchParams(location.search);
   const REVIEW = QS.has('review');
-  // A sketch being tried from the cover (talk=a|b, menu=a|b) rides along every join, like the review flag.
+  // The Let's talk panel and the phone menu the site uses, named on this script's line by the assembler (site.json
+  // "pick"). Another take tried from the cover (talk=a|b, menu=a|b; s for the first build's plain stand-in) rides
+  // along every join, like the review flag.
+  const isTake = v => v === 'a' || v === 'b' || v === 's';
+  const PICK = {};
+  for (const k of ['talk', 'menu']) { const v = me && me.dataset[k]; PICK[k] = isTake(v) ? v : 's'; }
   const TAKE = {};
-  for (const k of ['talk', 'menu']) { const v = QS.get(k); if (v === 'a' || v === 'b') TAKE[k] = v; }
+  for (const k of ['talk', 'menu']) { const v = QS.get(k); if (isTake(v)) TAKE[k] = v; }
   const KEEP = [REVIEW ? 'review' : '', ...Object.keys(TAKE).map(k => k + '=' + TAKE[k])].filter(Boolean).join('&');
   const EMAIL = 'danialendrawes@gmail.com';
   const LINKEDIN = 'https://www.linkedin.com/in/DanialEnd';
@@ -44,10 +49,53 @@
 @font-face { font-family: "Staging Outfit"; src: url("${KIT}fonts/outfit-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @media (max-width: 719px) { .stg-wide { display: none !important; } }
 a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
-.hdr-links .stg-a, .hdr-links .stg-btn { position: relative; }
 .stg-btn { -webkit-appearance: none; appearance: none; background: none; border: 0; border-radius: 0; padding: 0; margin: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; line-height: inherit; text-align: inherit; cursor: pointer; }
-@media (hover: hover) { .hdr-links .stg-a:not([aria-current]):hover, .hdr-links .stg-btn:hover { color: #F7F6F3; } }
-`;
+
+/* The single header. Each page's own header element stays where its page puts it in the document (so the hero's
+   entrance and each page's stacking still apply), and all three take one look and one place: the hero's.
+   64 px in and 32 down; 40 in under 1200 wide; on a phone 16 in and down with the 32 px mark, showing the page
+   you are on and Menu. Short windows held sideways (under 680 tall) keep the 32 px mark 16 down, as the hero does. */
+:root { --stg-g: 64px; --stg-t: 32px; --stg-m: 44px; --stg-gap: 36px; }
+@media (max-width: 1199px) { :root { --stg-g: 40px; } }
+@media (max-height: 679px) and (orientation: landscape) { :root { --stg-t: 16px; --stg-m: 32px; } }
+@media (max-width: 719px) { :root { --stg-g: 16px; --stg-t: 16px; --stg-m: 32px; --stg-gap: 20px; } }
+[data-stg-head] { position: absolute !important; inset: var(--stg-t) max(var(--stg-g), env(safe-area-inset-right, 0px)) auto max(var(--stg-g), env(safe-area-inset-left, 0px)) !important;
+  height: var(--stg-m) !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box !important;
+  display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 0 !important; }
+[data-stg-mark] { position: relative !important; display: block !important; flex: none !important; box-sizing: content-box !important; width: auto !important; height: var(--stg-m) !important;
+  min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; line-height: 0 !important; cursor: pointer; }
+[data-stg-mark] svg { display: block !important; width: auto !important; height: 100% !important; }
+[data-stg-links] { display: flex !important; align-items: center !important; gap: var(--stg-gap) !important; margin: 0 !important; padding: 0 !important; }
+[data-stg-links] > :is(a, button) { position: relative !important; display: block !important; flex: none !important; box-sizing: content-box !important; width: auto !important; height: auto !important;
+  min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important;
+  font: 300 13px/1.2 Outfit, "Staging Outfit", system-ui, sans-serif !important; letter-spacing: .12em !important; text-transform: uppercase !important; text-decoration: none !important;
+  text-align: left !important; white-space: nowrap !important; color: #B9B4AE !important; cursor: pointer; transition: none !important; -webkit-tap-highlight-color: transparent; }
+[data-stg-links] > [aria-current] { color: #F0484F !important; }
+@media (hover: hover) { [data-stg-links] > :not([aria-current]):hover { color: #F7F6F3 !important; } }
+/* Finger-size press areas that leave the letters where they are. */
+[data-stg-links] > :is(a, button)::after { content: ""; position: absolute; inset: -15px -8px; }
+[data-stg-mark]::after { content: ""; position: absolute; inset: -6px; }
+html body [data-stg-head] :is([data-stg-mark], [data-stg-links] > *):focus-visible { outline: 2px solid #F0484F !important; outline-offset: 2px !important; }
+@media (max-width: 719px) { [data-stg-links] > .stg-wide { display: none !important; } }
+@media (min-width: 720px) { [data-stg-links] > .stg-narrow { display: none !important; } }
+/* The hero hides its header's links until its entrance raises them; Menu is a button, so it is named here. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .hero.is-entering [data-stg-links] > button { visibility: hidden; } }
+${PAGE === 'journey' ? `
+/* The map's Preview only switch (a stand-in until launch) sits at the top centre, above the header's row. In a
+   window under 680 px tall held sideways the row moves up to it, so while the hero shows the switch is centred on
+   the row; under 1200 wide the links reach under it, so there it sits just after the mark. */
+@media (orientation: landscape) and (max-height: 679px) and (min-width: 720px) {
+  .jm-joined:has([data-hero]:not(.jm-away)) .jm-review { top: calc(var(--stg-t) + var(--stg-m) / 2) !important; transform: translate(-50%, -50%) !important; background: transparent !important; }
+}
+@media (orientation: landscape) and (max-height: 679px) and (min-width: 720px) and (max-width: 1199px) {
+  .jm-joined:has([data-hero]:not(.jm-away)) .jm-review { left: calc(max(var(--stg-g), env(safe-area-inset-left, 0px)) + 68px) !important; transform: translateY(-50%) !important; }
+}
+` : ''}${PAGE === 'work' ? `
+/* Work: the reviewed preview's strip for switching concepts goes (you picked Four winds), so the page starts at the
+   top of the window as the other two do. The preview itself drops the strip this way on a phone held sideways. */
+:root { --pv-h: 0px !important; }
+#pv, #pv-note { display: none !important; }
+` : ''}`;
   const addStyle = () => {
     if (document.getElementById('stg-style')) return;
     const s = document.createElement('style');
@@ -80,6 +128,30 @@ a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
     return n;
   };
 
+  // The single header: marks a page's header, its mark and its list of links for the shared look (see css), names
+  // them the same on every page, and leaves only the page you are on and Menu on a phone. Returns Menu, made here
+  // when the page has none.
+  const unify = (head, mk, nav) => {
+    head.dataset.stgHead = ''; nav.dataset.stgLinks = '';
+    if (mk) { mk.dataset.stgMark = ''; mk.setAttribute('aria-label', 'Danial Endrawes, home'); }
+    nav.setAttribute('aria-label', 'Main');
+    let menu = null;
+    for (const el of nav.children) {
+      if (el.dataset.stg === 'menu') { menu = el; el.classList.add('stg-narrow'); el.classList.remove('stg-wide'); }
+      else if (!el.hasAttribute('aria-current')) el.classList.add('stg-wide');
+    }
+    if (!menu) {
+      menu = document.createElement('button');
+      menu.type = 'button';
+      menu.className = 'stg-btn stg-narrow';
+      menu.textContent = 'Menu';
+      menu.setAttribute('aria-haspopup', 'dialog');
+      mark(menu, 'menu');
+      nav.appendChild(menu);
+    }
+    return menu;
+  };
+
   const upgradeJourney = root => {
     const mk = root.querySelector('a.hero-mark:not([data-stg])');
     if (mk) { mk.setAttribute('href', to('journey')); mark(mk, 'go'); }
@@ -96,11 +168,12 @@ a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
         const wk = cloneLink(contact, 'Work', 'go', to('work'));
         cs.removeAttribute('aria-haspopup'); wk.removeAttribute('aria-haspopup');
         home.after(cs, wk);
+        const menu = unify(nav.closest('.hero-nav') || nav.parentElement, (nav.parentElement || root).querySelector('a.hero-mark') || mk, nav);
         // The hero's entrance takes its list of links as its module starts (after this upgrade, which runs while the
         // page is parsed) and has rise timings for two: Journey gets the first, Case studies the second, and Work and
-        // Contact none (their transform is left alone). So Work and Contact ride with Case studies: Journey rises
-        // first, then the other three together.
-        follow(cs, wk); follow(cs, contact);
+        // Contact none (their transform is left alone). So Work, Contact and Menu ride with Case studies: Journey
+        // rises first, then the rest together. On a phone that is Journey, then Menu.
+        follow(cs, wk); follow(cs, contact); follow(cs, menu);
         mark(nav, 'nav');
       }
     }
@@ -144,8 +217,26 @@ a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
     }
   };
 
+  // The entrance raises each link from under the row by its own distance: the row's bottom less the link's top, plus
+  // 6 px, measured with nothing moved (a link that is not shown measures its top as 0). A link riding on another's
+  // timing keeps its own distance, so Menu on a phone rises as Journey does, while the hidden Case studies it rides
+  // on would have come from further down.
   const follow = (from, to) => {
-    const copy = () => { if (to.style.transform !== from.style.transform) to.style.transform = from.style.transform; };
+    const nav = from.parentElement;
+    const drop = el => {
+      const nb = nav.getBoundingClientRect();
+      return el.offsetParent === null ? nb.bottom + 6 : nb.height - (el.offsetTop - nav.offsetTop) + 6;
+    };
+    const copy = () => {
+      const t = from.style.transform;
+      const m = /^translateY\((-?[\d.]+)px\)$/.exec(t);
+      let next = t;
+      if (m) {
+        const a = drop(from), b = drop(to);
+        if (a > 0 && to.offsetParent !== null) next = `translateY(${(parseFloat(m[1]) * b / a).toFixed(3)}px)`;
+      }
+      if (to.style.transform !== next) to.style.transform = next;
+    };
     copy();
     new MutationObserver(copy).observe(from, { attributes: true, attributeFilter: ['style'] });
   };
@@ -176,7 +267,9 @@ a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
         else continue;
         n.classList.add('stg-a'); mark(n, 'go');
       }
-      links.setAttribute('aria-label', 'Site menu');
+      const head = links.closest('.hdr');
+      const mk = head && head.querySelector('.hdr-mark');
+      if (head && mk) unify(head, mk, links);
       mark(links, 'nav');
     }
     for (const b of root.querySelectorAll('button.a-stub:not([data-stg])')) {
@@ -206,7 +299,10 @@ a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
         c.setAttribute('aria-haspopup', 'dialog');
         nav.appendChild(c);
       }
-      nav.setAttribute('aria-label', 'Main');
+      // Work marks its header's links as draft words (a dotted underline); the single header draws them plain (css).
+      const head = nav.closest('.wk-header');
+      const hm = head && head.querySelector('.wk-header-mark');
+      if (head && hm) unify(head, hm, nav);
       mark(nav, 'nav');
     }
     for (const b of root.querySelectorAll('button.wk-case-link:not([data-stg])')) mark(b, 'case');
@@ -273,8 +369,8 @@ a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
   };
 
   // ---------- The Let's talk panel and the phone menu ----------
-  // One modal dialog with two views, talk and menu. With nothing named in the address it is the plain stand-in
-  // (take "s"). talk=a|b and menu=a|b try the sketches from the cover page:
+  // One modal dialog with two views, talk and menu, each in the take PICK names unless the address names another.
+  // talk=a|b and menu=a|b try the sketches from the cover page (s is the first build's plain stand-in):
   //   talk A  your card, handed over from Contact: a paper card under the link (a sheet from the bottom on phones)
   //   talk B  full screen: Ink over the page, the address set big (press it to copy), Close where Contact was
   //   menu A  a sheet that drops under the header: the three pages and a Let's talk button
@@ -465,12 +561,15 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   // ---------- Where the header is, so the sketches can draw it again in place ----------
   const px = n => Math.round(n * 10) / 10 + 'px';
   const shown = r => r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+  // The first of the page's headers that is on screen (the trench draws one per view and hides the rest).
+  const onScreen = sel => {
+    for (const el of document.querySelectorAll(sel)) { const r = el.getBoundingClientRect(); if (shown(r)) return [el, r]; }
+    return [null, null];
+  };
   const place = from => {
     const st = sheet.style, vw = innerWidth, phone = vw < 720;
     const gut = vw >= 1200 ? 64 : phone ? 16 : 40;
-    const mk = document.querySelector('a.hero-mark, .hdr-mark, .wk-header-mark');
-    let m = mk && mk.getBoundingClientRect();
-    if (!shown(m)) m = null;
+    const [, m] = onScreen('[data-stg-mark]');
     const mx = m ? m.left : gut, my = m ? m.top : (phone ? 16 : 32), mh = m ? m.height : (phone ? 32 : 44);
     st.setProperty('--mx', px(mx)); st.setProperty('--my', px(my)); st.setProperty('--mh', px(mh));
     st.setProperty('--hh', px(my + mh + (phone ? 16 : 20)));
@@ -483,9 +582,7 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     st.setProperty('--cy', px(inHead ? o.top + o.height / 2 : my + mh / 2));
     st.setProperty('--cf', ocs ? ocs.fontSize : '13px');
     st.setProperty('--cl', ocs ? ocs.letterSpacing : '1.56px');
-    const cur = document.querySelector('.hero-links [aria-current], .hdr-links [aria-current], .wk-header-links [aria-current]');
-    let c = cur && cur.getBoundingClientRect();
-    if (!shown(c)) c = null;
+    const [cur, c] = onScreen('[data-stg-links] > [aria-current]');
     const ccs = c ? getComputedStyle(cur) : null;
     st.setProperty('--px', px(c ? c.left : mx + 120));
     st.setProperty('--py', px(c ? c.top + c.height / 2 : my + mh / 2));
@@ -554,7 +651,7 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   };
 
   const show = (view, from) => {
-    const take = (view === 'menu' ? TAKE.menu : TAKE.talk) || 's';
+    const take = TAKE[view] || PICK[view];
     closing++; sheet.classList.remove('out');
     sheet.dataset.view = view; sheet.dataset.take = take;
     place(from);
@@ -658,5 +755,5 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   if (document.body) upgrade();
 
   // For the staging checks only: what this script did to the page.
-  window.__staging = { page: PAGE, review: REVIEW, take: TAKE, to, open: () => sheet.open, view: () => sheet.dataset && sheet.dataset.view };
+  window.__staging = { page: PAGE, review: REVIEW, take: TAKE, pick: PICK, to, open: () => sheet.open, view: () => sheet.dataset && sheet.dataset.view };
 })();

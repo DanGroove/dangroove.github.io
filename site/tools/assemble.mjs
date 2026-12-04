@@ -79,6 +79,11 @@ function take(page) {
   fail(`${page.key}: unknown recipe ${r.kind}`);
 }
 
+
+// The takes of the Let's talk panel and the phone menu in use: a or b (s, the first build's plain stand-in).
+const PICK = { talk: 's', menu: 's', state: 'stand-in', ...(cfg.pick || {}) };
+for (const k of ['talk', 'menu']) if (!['a', 'b', 's'].includes(PICK[k])) fail(`site.json pick.${k} is "${PICK[k]}", not a, b or s`);
+
 // One line in: the kit's script, right after <meta charset>, so its listeners register before the page's own.
 // Found and spliced on the raw bytes, so the rest of the page is untouched.
 function inject(html, page) {
@@ -87,7 +92,8 @@ function inject(html, page) {
   if (!m) fail(`${page.key}: no <meta charset="utf-8"> to put the kit after`);
   if (s.includes('staging-kit/joins.js')) fail(`${page.key}: already carries the staging kit`);
   const depth = page.out.split('/').length - 2; // site/index.html -> 0, site/work/index.html -> 1
-  const line = `<script src="${'../'.repeat(depth)}staging-kit/joins.js" data-page="${page.key}"></script>`;
+  // The Let's talk panel and the phone menu the site uses (site.json "pick"), for the kit to read.
+  const line = `<script src="${'../'.repeat(depth)}staging-kit/joins.js" data-page="${page.key}" data-talk="${PICK.talk}" data-menu="${PICK.menu}"></script>`;
   const at = m.index + m[0].length;
   return { out: Buffer.concat([html.subarray(0, at), Buffer.from(line), html.subarray(at)]), at, line };
 }
@@ -165,13 +171,13 @@ if (last) {
     if (!before) changes.push(`${p.name} joined the site.`);
     else if (before.sha256 !== p.sha256) changes.push(`${p.name}: ${before.label} became ${p.label} (${pinText(before.pin)} to ${pinText(p.pin)}).`);
   }
-  if (last.kit !== sha256(fs.readFileSync(path.join(SITE, 'staging-kit', 'joins.js')))) changes.push('The joins and the stand-in Let’s talk panel changed.');
+  if (last.kit !== sha256(fs.readFileSync(path.join(SITE, 'staging-kit', 'joins.js')))) changes.push('The staging kit changed (the joins, the header, the Let’s talk panel or the menu).');
 }
 const notes = [...(cfg.notes || []), ...changes];
 
 // ---------- The cover ----------
 const launch = cfg.launch.map(it => ({ ...it, state: it.state.replace('{labelled}', `${labelled.files} of ${labelled.of} files still carry it`) }));
-const cover = renderCover({ number, et, pages, notes, standIns: cfg.standIns, launch, kinds: cfg.kinds, shots });
+const cover = renderCover({ number, et, pages, notes, standIns: cfg.standIns, launch, kinds: cfg.kinds, shots, pick: PICK });
 fs.writeFileSync(path.join(PUB, 'index.html'), cover);
 
 // ---------- Totals and publish batches ----------

@@ -17,13 +17,15 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const DESK = { width: 1440, height: 900, deviceScaleFactor: 1 };
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const HERO_TALK = '.hero-links [data-stg="talk"]';
+// On a phone the header holds Menu, and Let's talk is in the menu (take A's button; B holds the address itself).
+const HERO_MENU_TALK = ['.hero-links [data-stg="menu"]', '[data-act="talk"]'];
 const CASES_MENU = '[data-stg="menu"]';
-// name, page, viewport, the control to press, how wide the saved picture is
+// name, page, viewport, the control (or controls, in turn) to press, how wide the saved picture is
 const SHOTS = [
   ['talk-a-desk', '/site/?talk=a', DESK, HERO_TALK, 1440],
-  ['talk-a-phone', '/site/?talk=a', PHONE, HERO_TALK, 540],
+  ['talk-a-phone', '/site/?talk=a&menu=a', PHONE, HERO_MENU_TALK, 540],
   ['talk-b-desk', '/site/?talk=b', DESK, HERO_TALK, 1440],
-  ['talk-b-phone', '/site/?talk=b', PHONE, HERO_TALK, 540],
+  ['talk-b-phone', '/site/?talk=b&menu=a', PHONE, HERO_MENU_TALK, 540],
   ['menu-closed-phone', '/site/case-studies/', PHONE, null, 540],
   ['menu-a-phone', '/site/case-studies/?menu=a', PHONE, CASES_MENU, 540],
   ['menu-b-phone', '/site/case-studies/?menu=b', PHONE, CASES_MENU, 540],
@@ -42,9 +44,10 @@ const SHOTS = [
       const page = await ctx.newPage();
       await page.goto(BASE + url, { waitUntil: 'load' });
       // The hero brings its header in late; the trench is ready at once.
-      await page.waitForSelector(press || CASES_MENU, { state: 'visible', timeout: 20000 });
+      const presses = press ? [].concat(press) : [];
+      await page.waitForSelector(presses[0] || CASES_MENU, { state: 'visible', timeout: 20000 });
       await page.waitForTimeout(url.startsWith('/site/?') ? 7000 : 1500);
-      if (press) { await page.locator(press).first().click(); await page.waitForTimeout(1200); }
+      for (const [i, p] of presses.entries()) { await page.locator(p).first().click(); await page.waitForTimeout(i === presses.length - 1 ? 1200 : 500); }
       const png = path.join(OUT, name + '.png');
       await page.screenshot({ path: png });
       await ctx.close();

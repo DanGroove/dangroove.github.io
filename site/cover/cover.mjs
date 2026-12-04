@@ -85,6 +85,7 @@ td.st{width:24%}
 .pic.none{aspect-ratio:16/7;align-items:center;color:var(--dim);font-size:14px}
 .take h4{display:flex;align-items:center;gap:12px;margin:4px 0 0;font-weight:600;font-size:22px;line-height:1.2}
 .ltr{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--mid);border-radius:50%;font-size:16px;font-weight:600}
+.now{flex:none;padding:3px 10px;border:1px solid var(--red);border-radius:999px;color:var(--red);font-size:13px;font-weight:400;line-height:1.3;letter-spacing:0}
 .what{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
 .note{margin:-6px 0 0;color:var(--dim);font-size:14px}
 .mix{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:16px}
@@ -114,7 +115,7 @@ td.who,td.st{grid-column:2;width:auto;font-size:14px}}
 const TAKES = {
   talk: [
     ['a', 'Your card', 'Contact hands over your card, with your email, a Copy button and LinkedIn. It drops from the link and the page stays in view behind it. On a phone it rises from the bottom.'],
-    ['b', 'Full screen', 'Contact fills the screen with your address, set big across two lines. One press copies it. LinkedIn sits underneath, and Close takes Contact’s place in the header.'],
+    ['b', 'Full screen', 'Contact fills the screen with your address, set big across two lines. One press copies it. LinkedIn sits underneath, and Close takes the place of the word that opened it.'],
   ],
   menu: [
     ['a', 'Drop-down', 'Menu drops a sheet under the header: the three pages, the one you’re on in red, and a Let’s talk button. The page stays dimmed below it.'],
@@ -131,39 +132,47 @@ const ALT = {
   'menu-b-phone': 'The full-screen index open on a phone',
 };
 
-function pickSection(shots) {
+function pickSection(shots, pick = { talk: 's', menu: 's', state: 'stand-in' }) {
   const img = (name, cls, w, h) => shots.includes(name)
     ? `<a class="shot ${cls}" href="cover/${name}.webp"><img src="cover/${name}.webp" width="${w}" height="${h}" alt="${esc(ALT[name])}" loading="lazy"></a>` : '';
   const pic = (names, cls) => {
     const html = names.map(([n, c, w, h]) => img(n, c, w, h)).join('');
     return html ? `<div class="pic${cls ? ' ' + cls : ''}">${html}</div>` : '<div class="pic none">Pictures to come</div>';
   };
+  const now = (view, k) => pick[view] === k ? `<span class="now">${pick.state === 'picked' ? 'Your pick' : 'In use now'}</span>` : '';
   const talk = ([k, name, what]) => `<li class="take">
 ${pic([[`talk-${k}-desk`, 'd', 1440, 900], [`talk-${k}-phone`, 'p', 540, 1169]])}
-<h4><span class="ltr">${k.toUpperCase()}</span>${esc(name)}</h4>
+<h4><span class="ltr">${k.toUpperCase()}</span>${esc(name)}${now('talk', k)}</h4>
 <p class="what">${esc(what)}</p>
-<p class="ways"><a href="site/?talk=${k}">Try it on the journey: press Contact${ARROW}</a></p>
+<p class="ways"><a href="site/?talk=${k}&amp;menu=a">Try it on the journey: press Contact${ARROW}</a></p>
+<p class="note">On a phone, press Menu, then Let’s talk.</p>
 </li>`;
   const menu = ([k, name, what]) => `<li class="take">
 ${pic([['menu-closed-phone', 'p', 540, 1169], [`menu-${k}-phone`, 'p', 540, 1169]], 'menu')}
-<h4><span class="ltr">${k.toUpperCase()}</span>${esc(name)}</h4>
+<h4><span class="ltr">${k.toUpperCase()}</span>${esc(name)}${now('menu', k)}</h4>
 <p class="what">${esc(what)}</p>
 <p class="ways"><a href="site/case-studies/?menu=${k}">Try it on Case studies: press Menu${ARROW}</a></p>
 <p class="note">Menu shows on a phone, or in a window under 720 px wide.</p>
 </li>`;
   const seg = (name, k, on) => `<label class="seg"><input type="radio" name="${name}" value="${k}"${on ? ' checked' : ''}><span>${k.toUpperCase()}</span></label>`;
+  // The pair picker starts on the pair in use.
+  const on = { talk: pick.talk === 'b' ? 'b' : 'a', menu: pick.menu === 'b' ? 'b' : 'a' };
   return `<section class="band sec" aria-labelledby="pick"><div class="wrap">
 <h2 id="pick">Pick the Let’s talk panel and the phone menu</h2>
-<p class="sub">Two takes of each, working on the real pages. Try them, then send me a letter for each, like “A and B”. The pair you pick replaces the stand-ins on every page.</p>
-<h3 class="grp">Let’s talk<span>Opens from Contact on every page</span></h3>
+<p class="sub">${pick.state === 'picked'
+    ? `You picked ${pick.talk.toUpperCase()} and ${pick.menu.toUpperCase()}, and the site uses them on every page. The other takes stay here to try.`
+    : pick.state === 'recommended'
+      ? `Two takes of each, working on the real pages. Until you pick, the site uses ${pick.talk.toUpperCase()} and ${pick.menu.toUpperCase()}, my recommendation. Try them all, then tell me a letter for each, like “A and B”.`
+      : 'Two takes of each, working on the real pages. Try them, then send me a letter for each, like “A and B”. The pair you pick replaces the stand-ins on every page.'}</p>
+<h3 class="grp">Let’s talk<span>Opens from Contact on every page, and from the menu on a phone</span></h3>
 <ul class="takes">${TAKES.talk.map(talk).join('\n')}</ul>
 <h3 class="grp">Phone menu<span>Opens from Menu on a phone</span></h3>
 <ul class="takes">${TAKES.menu.map(menu).join('\n')}</ul>
 <div class="mix" id="mix">
 <p class="mix-t">Try a pair</p>
-<fieldset><legend>Let’s talk</legend>${seg('talk', 'a', true)}${seg('talk', 'b')}</fieldset>
-<fieldset><legend>Menu</legend>${seg('menu', 'a', true)}${seg('menu', 'b')}</fieldset>
-<a class="door" id="pair" href="site/case-studies/?talk=a&amp;menu=a">Open Case studies with both${ARROW}</a>
+<fieldset><legend>Let’s talk</legend>${seg('talk', 'a', on.talk === 'a')}${seg('talk', 'b', on.talk === 'b')}</fieldset>
+<fieldset><legend>Menu</legend>${seg('menu', 'a', on.menu === 'a')}${seg('menu', 'b', on.menu === 'b')}</fieldset>
+<a class="door" id="pair" href="site/case-studies/?talk=${on.talk}&amp;menu=${on.menu}">Open Case studies with both${ARROW}</a>
 </div>
 <script>(() => { const f = document.getElementById('mix'), a = document.getElementById('pair'); if (!f || !a) return;
 const v = n => (f.querySelector('input[name=' + n + ']:checked') || { value: 'a' }).value;
@@ -172,7 +181,7 @@ f.addEventListener('change', set); set(); })();</script>
 </div></section>`;
 }
 
-export function renderCover({ number, et, pages, notes, standIns, launch, kinds, shots = [] }) {
+export function renderCover({ number, et, pages, notes, standIns, launch, kinds, shots = [], pick }) {
   const addr = p => '/' + p.out.replace(/^site\//, '').replace(/index\.html$/, '');
   const href = (p, review) => p.out.replace(/index\.html$/, '') + (review ? '?review' : '') + (p.hash || '');
   const tile = p => `<li class="tile">
@@ -198,7 +207,7 @@ export function renderCover({ number, et, pages, notes, standIns, launch, kinds,
 <div class="doors"><a class="door go" href="site/">Open the site${ARROW}</a><a class="door" href="site/?review">Open with draft marks</a></div>
 <p class="build">Build ${esc(number)}, made ${esc(et)} ET</p>
 </div></section>
-${pickSection(shots)}
+${pickSection(shots, pick)}
 <section class="band sec" aria-labelledby="in"><div class="wrap">
 <h2 id="in">Inside this build</h2>
 <ul class="tiles">${pages.map(tile).join('\n')}</ul>
