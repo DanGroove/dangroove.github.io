@@ -1,0 +1,179 @@
+{
+  "repo": "/home/user/dangroove.github.io",
+  "notes": [
+    "First build: the three pages as they are today, joined by working header links and hand-offs."
+  ],
+  "pages": [
+    {
+      "key": "journey",
+      "name": "Journey",
+      "out": "site/index.html",
+      "label": "Map branch c0e91d6, after critique round 3 (Preview 38 is next)",
+      "recipe": {
+        "kind": "git-file",
+        "branch": "claude/project-thread-30j5nf",
+        "commit": "c0e91d6c1bda68fc537215b882c2875a55e59ac4",
+        "path": "design/journey-map/dist/journey-joined.html"
+      }
+    },
+    {
+      "key": "case-studies",
+      "name": "Case studies",
+      "out": "site/case-studies/index.html",
+      "label": "Case studies branch e22fe28, preview 16",
+      "recipe": {
+        "kind": "git-pack",
+        "branch": "claude/project-thread-0s1ggn",
+        "commit": "e22fe28d3c1d03c7d0e45f060cb91549762040d7",
+        "extract": [
+          "design/case-studies",
+          "public/holding/fonts"
+        ],
+        "run": [
+          "node",
+          "design/case-studies/tools/pack.mjs",
+          "--media",
+          "{media}",
+          "--out",
+          "{out}"
+        ],
+        "html": "case-studies.html",
+        "mediaDir": "media",
+        "media": "/home/user/stage/media-src/cases"
+      },
+      "drafts": true
+    },
+    {
+      "key": "work",
+      "name": "Work",
+      "out": "site/work/index.html",
+      "hash": "#winds",
+      "label": "The reviewed Four winds preview (18d), standing in until Work part 1 lands",
+      "recipe": {
+        "kind": "local-file",
+        "path": "/home/user/stage/build/work18d/index.html",
+        "md5": "6ded3a8c269e45dac4d810474794df17",
+        "source": "/mnt/project-files/work-page/concepts/open-me-2.html",
+        "media": "/home/user/stage/media-src/work18d"
+      }
+    }
+  ],
+  "standIns": [
+    "The Let's talk panel and the phone Menu are plain stand-ins until you pick a design.",
+    "Staging adds Case studies and Work to the hero's header, and Contact to Work's header, at 720 px wide and up. Phones keep each page's own header.",
+    "Staging relabels the map's card and chest buttons by where they lead, hides the button on the Laurier card, and hides RESUME at the end of the journey.",
+    "Work is the reviewed Four winds preview, with its Preview only strip on top. Its links to Work open the crossroads, since this preview has no address per road or piece.",
+    "The map still shows its Preview only switch at the top."
+  ],
+  "launch": [
+    {
+      "text": "The map's Preview only switch is gone.",
+      "owner": "Map thread",
+      "state": "Still in, added for review only",
+      "kind": "todo"
+    },
+    {
+      "text": "The map has finished its critique loop, you have approved Preview 38, and the Diploma B question is answered.",
+      "owner": "Map thread, you",
+      "state": "Round 4 of 5 is next",
+      "kind": "going"
+    },
+    {
+      "text": "The map remembers its place when a visitor comes back to it.",
+      "owner": "Map thread, briefed from staging",
+      "state": "Not started",
+      "kind": "todo"
+    },
+    {
+      "text": "Every draft line on the case studies page is approved, so no dotted underlines remain.",
+      "owner": "You, case studies thread",
+      "state": "Some drafts open",
+      "kind": "going"
+    },
+    {
+      "text": "Work is finished: parts 2 and 3, and the call on playing YouTube clips.",
+      "owner": "Work thread, you",
+      "state": "Part 1 building",
+      "kind": "going"
+    },
+    {
+      "text": "One header on all three pages, with a phone menu you have approved.",
+      "owner": "Staging, then each page thread",
+      "state": "Planned",
+      "kind": "todo"
+    },
+    {
+      "text": "Every join works, and is checked on every build.",
+      "owner": "Staging",
+      "state": "First build",
+      "kind": "going"
+    },
+    {
+      "text": "Let's talk is built and holds the right details: email, LinkedIn, and a current resume or no resume link.",
+      "owner": "Staging, you",
+      "state": "Stand-in in this build",
+      "kind": "going"
+    },
+    {
+      "text": "Every picture and clip is remade from your originals; the launch build refuses any file that still carries the preview label.",
+      "owner": "Each page thread, on your PC",
+      "state": "{labelled}",
+      "kind": "todo"
+    },
+    {
+      "text": "You have said yes to web-size pictures in the repo, and every flyer shown has been checked for agents' names and numbers.",
+      "owner": "You",
+      "state": "Open since Dec 1",
+      "kind": "you"
+    },
+    {
+      "text": "Titles, descriptions, the link preview picture, a page for wrong addresses and a sitemap are in place, and the hero is no longer hidden from search engines.",
+      "owner": "Staging",
+      "state": "Not started",
+      "kind": "todo"
+    },
+    {
+      "text": "The 2023 site and its build system are retired, and the live site is built by the staging assembler.",
+      "owner": "Staging, on your call",
+      "state": "Planned",
+      "kind": "todo"
+    },
+    {
+      "text": "The whole site has been through Safari, an iPhone and Firefox.",
+      "owner": "Staging, on your PC",
+      "state": "Not possible from the cloud",
+      "kind": "todo"
+    },
+    {
+      "text": "Each page loads quickly on a first visit from the live host.",
+      "owner": "Staging and the page threads",
+      "state": "Not measured",
+      "kind": "todo"
+    },
+    {
+      "text": "Keyboard and screen reader users can get through the header, the menu, Let's talk and every join.",
+      "owner": "Staging",
+      "state": "Planned",
+      "kind": "todo"
+    },
+    {
+      "text": "The way back is ready: today's under construction build is tagged, and one step restores it.",
+      "owner": "Staging",
+      "state": "Known, tagged at launch",
+      "kind": "todo"
+    },
+    {
+      "text": "The launch checks all pass, and you say go.",
+      "owner": "You",
+      "state": "Nothing deploys without it",
+      "kind": "you"
+    }
+  ],
+  "font": "../public/holding/fonts/outfit-latin-wght-normal.woff2",
+  "kinds": {
+    "done": "Done",
+    "going": "Under way",
+    "you": "Waiting on you",
+    "todo": "Not started"
+  }
+}

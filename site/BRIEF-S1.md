@@ -85,10 +85,15 @@ site/dist/
   checks/                       check outputs and pictures
 ```
 
-Injection: the only change to a page file is one line inserted right before its last `</body>`:
-`<script src="staging-kit/joins.js" data-page="journey" defer></script>` (from the case studies and Work pages
+Injection: the only change to a page file is one line inserted right after its `<meta charset="utf-8">`:
+`<script src="staging-kit/joins.js" data-page="journey"></script>` (from the case studies and Work pages
 the path is `../staging-kit/joins.js`, `data-page` is `case-studies` or `work`). The page must still work if the
 script fails to load.
+
+(Changed while building, 12-03: the brief first said before the last `</body>` with `defer`. The kit has to run
+first, so its window listeners register before the page's own and the panel can keep keys and presses from the
+page; and it upgrades the hero's header while the page is parsed, before the hero's entrance takes its list of
+links.)
 
 `build.json` also holds publish batches for the preview tool: lists of published paths, each batch at most 240
 files and 60 MB, the first batch holding `index.html`, the three page files and `staging-kit/`. Report totals

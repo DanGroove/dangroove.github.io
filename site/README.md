@@ -1,0 +1,45 @@
+# Site staging
+
+The whole site behind one private preview link, for review before anything goes to danialendrawes.com.
+Staging reads each page at a pinned commit (or a checked local file) and never writes to a page's branch.
+Only this staging work publishes the preview. Nothing here deploys.
+
+## Build, check, publish
+
+```sh
+node site/tools/assemble.mjs           # builds site/dist/publish/ from site/site.json
+node site/tools/check.cjs              # real clicks, keys and taps on every join; writes site/dist/check/
+node site/tools/assemble.mjs --record  # the build you publish: adds it to site/builds.json
+```
+
+`site/dist/` is not committed. `dist/build.json` lists every file with its size and hash, the totals against the
+preview's limits (511 files and 256 MB per version; 255 files and 64 MB per publish) and the publish batches:
+publish `dist/publish/index.html` as the page, each batch's files with `root` set to `site/dist/publish`, in order,
+to the same preview link.
+
+`check.cjs` options: `--only=files,cover,hero,cases,work,review,map`, `--port=8802`, `--out=check`.
+`serve.cjs [port]` serves the build locally as the preview does (`<page dir>/__orig.html` serves a page as it
+came in, for comparisons).
+
+## What is where
+
+- `site.json`: each page's recipe and pin, the cover's notes, the stand-ins and the launch checklist.
+- `staging-kit/joins.js`: the only code staging adds to a page, one `<script>` right after its
+  `<meta charset>`. It turns the headers' words into links, relabels the map's buttons by where they lead, follows
+  every join, and holds the stand-in Let's talk panel and phone menu. It goes at launch, when each page wires its
+  own joins and the shared header replaces the stand-ins.
+- `cover/cover.mjs`: the preview's front page (review only, never part of the site).
+- `tools/`: `assemble.mjs`, `check.cjs`, `serve.cjs`.
+- `BRIEF-S1.md`: the spec for this first step.
+
+## Rules the kit keeps
+
+- A page file changes by that one line only; the check compares every byte. Pictures and clips are copied unchanged.
+- Joins are relative, so the same tree works inside the preview and on the domain.
+- `?review` is carried through every join, so draft marks stay on from page to page.
+- Work is the reviewed Four winds preview (18d) until Work's own build lands: every Work target opens its
+  crossroads (`work/#winds`), since that preview has no address per road or piece.
+- While the panel is open nothing underneath hears a key, a press or the wheel: the kit's window listeners run
+  before the page's own and stop those events there.
+- The hero's entrance has rise timings for two links. The kit adds Case studies and Work while the page is parsed;
+  Journey keeps the first timing, Case studies takes the second, and Work and Contact ride with Case studies.
