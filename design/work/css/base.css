@@ -117,3 +117,17 @@ html body .wk-zoom:focus-visible{outline-offset:-4px!important}
  html body .wk-open>.wk-stepper{position:fixed;bottom:16px;overflow:visible}
  .wk-open>.wk-stepper::before{content:"";position:absolute;z-index:-1;left:calc((100% - 100vw)/2);width:100vw;top:-12px;bottom:-16px;background:var(--ink);border-top:1px solid var(--line)}
 }
+
+/* Part 3 shared control, each review change has one removable rule. */
+/* Round Back matches the pill. */
+html body .wk-stepper .wk-back{width:var(--go-h);height:var(--go-h);top:0}
+/* Only the independent arrow translation transitions. */
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html body .wk-stepper .wk-next .wk-arrow{transition:translate .2s}
+ html body .wk-stepper .wk-next:hover .wk-arrow{translate:2px 0}
+ html body .wk-stepper .wk-next[data-direction="left"]:hover .wk-arrow{translate:-2px 0}
+ html body .wk-stepper .wk-next[data-direction="up"]:hover .wk-arrow{translate:0 -2px}
+ html body .wk-stepper .wk-next[data-direction="down"]:hover .wk-arrow{translate:0 2px}
+}
+/* Press never replaces the page's transform. */
+@media(prefers-reduced-motion:no-preference){html body .wk-stepper .wk-next:active{scale:.97}}

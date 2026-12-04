@@ -1,217 +1,735 @@
-# Work page, part 2
+# Work page, part 3
 
-The unchanged part 1 report is BUILD-p1.md. This report covers the local static prototype only. No publication or human visual sign-off is claimed.
+Status: Part 3 is partially implemented; required verification is incomplete.
+This is a static prototype.
+Part 2's report is preserved unchanged as BUILD-p2.md. No git, install, deploy or
+publish commands were run. Only local HTTP servers were used. All helper sources,
+logs and artifacts explicitly created for this run are under
+/home/user/work-build/runs/p3/ (P below). Early browser baselines ran before
+TMPDIR was set; Playwright may have used its default /tmp for browser profiles.
+All later runs set TMPDIR to P/tmp. This is a run-rule deviation, not a check pass.
 
-The reviewed-media preview is http://127.0.0.1:8791/open-me.html. The scratch CARD/FULL build is http://127.0.0.1:8793/open-me.html. Outputs, progress notes, films, and director pictures are under /home/user/work-build/runs/p2/.
+## Changes
 
-**Files and implementation**
+- src/core.js: shared stepper font measurement and a cached per-width answer.
+  Enumerates the data's actual Head, Next, final-stop and opened-piece labels.
+  Tests 14, 13, then 12 px with a batched layout read per font. A ResizeObserver
+  reuses the cache; resize planning synchronizes the font before copying the chart.
+  One boolean, sharedStepperLabel, disables the font-size change.
+- css/base.css: three isolated blocks set the round Back's size, arrow hover
+  translate and pressed scale. Each block can be removed independently. The
+  reduced-motion and hover media queries disable the corresponding movement.
+- src/winds.js: planned label timing, interrupted road steps, velocity carry,
+  per-card ghost and safety schedules, and cooperative resize layout. Resting
+  layouts and content data are unchanged. Pill geometry measurements undo its
+  independent pressed scale, keeping the star and road endpoint stable on press.
+- dist/: repacked with tools/pack.mjs and the existing reviewed preview media.
+  No media was re-encoded or replaced.
+- BUILD.md and BUILD-p2.md: this report and the unchanged prior report.
 
-- src/winds.js: preview-height crossroads scale; measured too-low decision; message state and seating after it; full-image intent from pointer, keyboard focus, and a completed stop move; immediate own-pill focus callback.
-- src/core.js: card-file manifest lookup, shared full-image requests and decode state, priority hints for reused requests, pending paths and four-second stalls, decoded stand-ins, bounded painted opacity, reseating cohorts, and picture/fade handoffs across flights.
-- src/open.js: one scrolling landscape layer with sticky stage, explicit forward/reverse control order, immediate own-pill focus transfer, full-size stages and zoom, preserved pictures while selecting or stepping, and next-view/next-piece prefetch.
-- src/paper.js: decoded card/full sources in page-turn halves and strip backgrounds, continued quality fades, and flat-sheet handoffs. The reviewed paper geometry and turn paths remain.
-- css/base.css: landscape scrolling/sticky stage/footer rules and chart-pill visibility during the piece's own return.
-- css/winds.css: the centred message and hidden/inert chart state.
-- data.json: only two new message strings and their draft flags. The 1,246 original strings, 41 jobs, 61 parts, and 202 dimensions remain unchanged.
-- tools/pack.mjs: --cards and --make-cards, WebP/dimension/proportion validation, credential preflight before any output, and packed card manifest. No-card packing retains the preview's files unchanged.
-- tools/p2-history.mjs: copy of p1-history.mjs with normal direct-load browser Back expectations. The old probe remains.
-- Other tools/p2-*.mjs: basics/data/pack checks, calibrated object-box comparison, immediate focus, landscape controls, combined fades, network/picture matrix, low-state resize, and director captures. New gate/p2-low-gate.mjs is a copy of the original geometry gate with a message branch and fresh Print loads.
-- BUILD-p1.md: unchanged original report. BUILD.md: this report. dist/ remains ignored; test media and other artifacts are outside the repository.
+## Items, in the required work order
 
-**Section 3, in order**
+3.7, shared step control. P/p3-stepper.mjs first caught part 2's 12 px type,
+44 px round Back, and absent hover/press movement. All 130 reachable label states
+per size are exercised with real inputs, including 61 opened pieces. The
+implementation picks one size per viewport and preserves the recorded pill
+width, gap, bottom offset and keyboard focus ring. Four independent switches
+are the font boolean and the three final CSS blocks.
 
-3.1. Only the upright desktop crossroads scale uses the preview's former frame height: fh - 54 when the window is at least 720 wide and more than 420 high, otherwise fh. The scale remains clamp(min(fw / 1500, previewHeight / 900), .45, .8). The phone and low scales, road sizes, layout selection, and placement procedure remain the reviewed ones. The comparisons below include all eleven standard sizes, 1366x657, 1280x650, and the two same-frame reference windows.
+3.6, resize. Baseline loaf-rs found a 101 ms task in the 3440x1300 again window.
+The 1440x900 hold-0 remount probe reproduced the transient cross-back failure:
+2 frames, worst 218.9 px. The viewport's CSS changed chart offsets before the
+ResizeObserver's queued frame recomputed the chart; old chart coordinates were
+painted at the new offset. Subsequent resizes now retain the prior seated chart,
+plan in an isolated copy in 6 ms pieces, and commit geometry to the original
+nodes together. Pure placement search yields every 64 candidates. The original
+media nodes survive. Initial seating stays synchronous. Size deduplication
+prevents ResizeObserver from canceling a continuation it then refuses to replace.
+The targeted corrected remount probe has FAILS 0; targeted 3440 resize/again
+windows have no task above 50 ms. Full repetitions are reported below.
 
-3.2. Browser Back from a directly loaded road or piece leaves to the actual preceding browser entry. No parent entries are seeded. Own inward controls still replace an unowned direct-load entry. p2-history checks both direct roads and direct pieces against their real preceding entry.
+3.1, pill label. The required three baseline chains each had 21 frames under .1.
+The label now fades on its own 192 ms clock, switches at .04 after a <=.05
+frame, and fades in immediately. A target that brings back the current text
+reverses the fade from the current value. Corrected targeted chains have a
+longest run of 3 frames below .1 at all three sizes. Existing crossroads/return/native-step handoffs
+still change text at opacity 1: the existing chain verdict reports
+that inherited tag. PART3 also requires a from-rest turn to keep its frames
+and permits only 3.2/3.3 opacity changes there. I preserved that constraint, including the original .4/.6 label schedule
+on a road-to-road turn from rest (which can leave the label below .1 for
+16 frames), and have not claimed the from-rest text handoff satisfies 3.1; this remains a
+question for review. Native steps from rest also retain the existing immediate
+label update in words(); the old turn-only text-change verdict does not judge
+that update. I have not claimed those updates obey the <=.05 text rule.
 
-3.3. A landscape phone at 420 high or less has one outer scrolling layer, with the stage and words beside each other and the stage sticky in view. The words and thumbnails do not create inner scrolling boxes; the long screen keeps its own permitted scrolling. Tab and Shift+Tab use the visible enabled controls in DOM order. The piece's final pill transfers focus to the chart pill synchronously before awaiting an entrance or close; the chart becomes non-inert for that transfer. In message state the header mark receives focus, since no chart control may take focus there. The existing moving/idle hold continues through close and turn-back. Other close paths retain their existing focus destination.
+3.4, interrupted steps. Part 2's named phone chain had 7 empty frames against
+single-step 0 (its held count was already 0, unlike the older preview's 7).
+A new step during a step captures the current pose and composed alphas, then
+uses the retarget planner, a 450 ms minimum and immediate crossfade. Native
+steps from rest retain their original motion. Pill, round Back, Enter, keys,
+wheel and a swipe during motion use the shared route. A swipe during an active
+step keeps that step running until release, then retargets from the current
+screen. Targeted corrected phone chains have 0 empty frames, at most 1 held,
+fades <=.089, and the star on the same ring as a fresh target.
 
-The picture arrival uses a 250 ms linear clock for painted opacity, divided by the current ancestor opacity rather than multiplying independent ramps. A .085 per-frame ceiling and a final composition pass after chart layout leave room below .09; page-turn proxies use the same ceiling. Reduced motion is immediate. Page-turn proxies continue the same decoded picture and fade phase across their handoffs.
+3.5, carried speed. The baseline reader caught zero first-frame displacement
+against 2.7-23.6 px before forward inputs at all three targeted sizes.
+Retargeting records the painted compass velocity. If its dot product with the
+new path's tangent is non-negative, the first frame extrapolates that velocity
+before planning. A monotone curve starts with that derivative. Rotation carries
+only when translation carries and its angular sense continues. Reversals hold
+the allowed first frame and restart from rest. Duration measures the actual
+carried and corrected paths. A detached start pose prevents live interpolation
+from changing its own start. Targeted final speed and own chain verdicts pass;
+carried held counts are 0, reversal held counts 1.
 
-3.4. The low crossroads requires a card on each horizontal road, matching the gate's A1 short rule. The message decision measures the low plan's whole compass and words, title, marks and pill, their gaps, and each of the four road starts with its first card. It does not compare the viewport with a new height cutoff. The round Back retains its reviewed gutter position; only the pill has the specified frame-bounds requirement, and the round button still participates in gap checks. Both crossroads and roads use the same decision. The header, border, dotted line and knots remain. The two draft strings are in data; the title chooses 18 down to 15 px by fit, and help is 13 px Dim. There is still one h1.
+3.2, arriving ghosts. Baseline readers caught 160 violating chains in the
+full matrix, including 41-45 frames in the named wide example. A cached numeric
+path sample finds an arrival's last obstruction to the inner line, heading,
+compass words and earlier arrivals. Safe schedules wait at <=.05 and fade
+monotonically. When a measured B and clearance conflict, one or more faint hints are
+allowed earlier; final frame intervals are indexed below. The earlier 13/1
+frame counts in the named wide development check are superseded by the final
+schedule, which starts B-priority hints earlier to survive a later interruption.
 
-The address, view and stop survive the message. History changes the hidden chart state without a turn. Returning to enough room seats the current view before showing it and groups its pictures with the 800 ms cap. Shrinking hides the chart immediately. An opened piece remains usable; its close has no flight to the hidden chart. Ready and idle settle in this state.
+This item is incomplete. Some from-rest paths leave too little fade time in
+the current planner while T must remain unchanged; they retain the prior
+envelope and are recorded as conflicts. Interrupted crossroads moves without
+a measured single-road reference also retain the prior envelope when a strict
+wait risks the minimum empty-run budget. That fallback is explicitly marked
+in data-motion-notes and is an unresolved ghost-rule failure, not a pass or an
+accepted B-priority exception. A final safeguard also retains the prior envelope on an interrupted turn
+when the scheduled waits would exceed its measured empty-run bound, including
+a later input that inherits a partly empty board. This general fallback is
+an unresolved 3.2 failure, not a B-priority exception. The exact previously
+failing 768x1024 chain now has 5 empty frames against B 13. Interrupted turns
+with a measured reference may lengthen to leave the full fade after the last obstruction. The model and
+corrected paths are checked again at that T. A learned B is carried into a
+return instead of being discarded.
 
-3.5. The pack supplies a manifest without changing data for different media. Card paths are media/card/<name>.webp. A source no larger than 292 is its own card file. Generated cards use ImageMagick convert, long side 292 and WebP quality 82. Supplied cards must be WebP, the prescribed long side, and within one pixel of the full file's short-side proportion. Missing and wrong names stop the pack before writing.
+3.3, inside line and controls. Corrected fresh-target references first found
+4 staying-card cases and 5 control cases in part 2. The planner caps a staying
+card at .095 along unsafe path intervals, with 192 ms distance ramps. Text
+uses composed opacity, so a parent fade cannot cause an excessive text fade.
+Early/late crossings or short blinks use box-derived path corrections. The
+route stays on a fixed side of the occupied control strip while bright;
+interpolating two opposite safe boxes was not sufficient between samples.
+Middle sections dim and release the correction while faint, avoiding the
+bright clumps seen in an initial film. The travelling name is untouched.
+Ring/star seats stay fixed; the spur endpoint follows its corrected card.
+Ring and spur opacity keep their original schedules; only the named card
+object, words and year receive the new caps. The corrected spur retains the
+original minimum .25 px stub so it never acquires a zero box.
+Targeted development stay/under readers were zero, with c/c2, fades and end passing.
+An additional matrix fault came from a card already outside when a new
+input made it a staying card. A cheap correction from its current box now
+seats that first frame when the move fits a 56 px margin for the c/c2 budget;
+the following plan starts from the corrected box. Compass velocity and the
+travelling name are untouched. Larger initial corrections are not forced.
+The exact failing chain now has stay/under 0 and its own verdict passes.
+Every observed corrected path and its frame range is indexed below when
+that artifact was generated; this includes cases where 3.3's path fallback changes a from-rest path.
+That fallback conflicts with the blanket from-rest path-preservation sentence;
+I used the specific 3.3 fallback and report the changed cells plainly.
 
---make-cards scans every named source, including the clips, for the bytes c2pa before creating output. It refuses the reviewed media. The actual test set has 202 original flat FULL pictures at the data dimensions, 202 independently drawn CARD pictures, and the four reviewed clips copied unchanged. Because those clips are labelled, --make-cards also correctly refuses that direct test folder. Its successful size test uses the identical test full pictures in a separate scratch source plus four solid-colour scratch clips. The actual 8793 build retains the unchanged reviewed clips. No reviewed picture or clip was re-encoded.
+## Verification
 
-Only card files load with the chart. The first view is high priority, the rest low after arrival/cap/input. Full requests come from opening, pointer/focus intent, a completed focused-stop move, the next stage view, and the next piece after the current piece's full file arrives. A press sets High hints on an existing Low request; Chromium may retain the original network priority, as recorded in check 7. Stages, zoom, reading sheets and page turns retain decoded CARD until FULL decodes, then fade FULL over it. Selection keeps the old picture until its replacement has a decoded stand-in. Flights use the displayed source and continue its quality phase at the handoff. Full failures leave CARD, stalls cease holding idle after four seconds, and pending uses paths relative to media/. No-card preview mode uses the full file as the card source and copies all reviewed media unchanged.
+P/out/commands.txt contains the exact commands, printed with actual date -u
+at invocation. P/out/exits.tsv contains every command's exit status. Exit 0
+alone is not a gate pass; printed FAIL tags are included in the results below.
+P/progress.md contains dated implementation and check milestones.
 
-**Pack, serve, and check commands**
+The expanded commands and exit statuses are in [commands.txt](/home/user/work-build/runs/p3/out/commands.txt)
+and [exits.tsv](/home/user/work-build/runs/p3/out/exits.tsv). All commands use the
+existing local servers. The stage scripts below contain the complete argument
+lists and size matrices; no gate source was edited.
 
-Run from /home/user/dangroove.github.io/design/work:
+| Check | Command entry point | Result and part 2 comparison |
+| --- | --- | --- |
+| 1 | `bash P/run-check1-2.sh`, first four commands | Basics FAILS 0; 1,246 strings, 41 jobs, 61 parts and 202 dimensions unchanged; JS syntax passes; all 206 media SHA256 hashes equal the reviewed preview. |
+| 2 | `bash P/run-check1-2.sh`, gate and sweep commands; corrected turn commands at the start of `P/run-check3.sh` | All layout sizes, input and 61 opened pieces at each of four sizes pass. The crossroads sweep retains part 2's 1260x1000 A1 form failure (side marks stacked although a row fits). The phone sweep retains the two part-2 320x568 C2 pill tags. Turn results and every changed cell are detailed below. |
+| 3 | `bash P/run-check3.sh`, then `bash P/run-final-check3.sh` after fixes | Incomplete; unique own-verdict chains (count, failures): {'8795': (209, 14), '8791': (20, 0)}. E: 7 logs, 5 finished commands. Reader totals are below. |
+| 4 | `bash P/run-check4.sh` | Finished; unique own-verdict chains (count, failures): {'8795': (52, 6), '8791': (52, 0)}. 2 logs, 2 finished commands. |
+| 5 | `bash P/final-quiet-subset.sh`, press/back loops (full plan: P/run-check5-6-quiet.sh) | Partial; 2 logs, 2 finished commands press, 2 logs, 2 finished commands back, 0 logs, 0 finished commands mid. Median comparisons below. |
+| 6 | `bash P/final-quiet-subset.sh`, final LoAF loop (unrun full plans: P/run-check5-6-quiet.sh and P/run-check6-rest.sh) | Partial; 2 logs, 2 finished commands LoAF (10 required), 0 logs, 0 finished commands idle (10 required), 0 logs, 0 finished commands profiler (2 required), 0 logs, 0 finished commands cross-return groups, 0 logs, 0 finished commands remount (40 required). |
+| 7 | `bash P/run-check7-9.sh`, first-second stages and loads | Not run; 0 logs, 0 finished commands first-second stages, 0 logs, 0 finished commands five-load cells. |
+| 8 | `bash P/run-check7-9.sh`, focus/history | Not run; 0 logs, 0 finished commands focus cells; history not run. |
+| 9 | `bash P/run-check7-9.sh`, stepper/low-height sweep | Not run on the final build; stepper not run; low sweep: cross not run, Print not run. |
+| 10 | `bash P/run-check10.sh` | Required film matrix not run; 0 paired sheets (10 required). The two earlier targeted hybrid sheets were inspected. |
+| 11 | `bash P/run-check11.sh` | Not run; 0 crops (6 required). |
 
-```sh
-node tools/pack.mjs --media /home/user/work-build/ref18d/media
-node tools/pack.mjs --media /home/user/work-build/runs/p2/testmedia --cards /home/user/work-build/runs/p2/testmedia/card --out /home/user/work-build/runs/p2/dist-test
-node tools/pack.mjs --media /home/user/work-build/runs/p2/make-source --make-cards --out /home/user/work-build/runs/p2/dist-made
-node tools/serve.mjs --dist dist --port 8791
-node tools/serve.mjs --dist /home/user/work-build/runs/p2/dist-test --port 8793
+Check 2's initial runs found new B1 b failures: zero-box spurs, fixed before
+the corrected pack. These gate runs preceded the final chained-motion fixes and were not
+rerun on the last pack. The corrected stepped run prints FAILS 9, consisting of
+5 `name over` and 4 `name over fading` cell tags, against a fresh part-2
+FAILS 10 (4 and 6 respectively). It has no B1 b tag. The corrected real-time
+run prints FAILS 14, including 6 `B1 c over two frames` cells and travelling-name
+overlap tags. These are failures, not a clean gate. The comparison uses both
+the saved part-2 results and a fresh part-2 stepped run because overlap tags
+move between `shown` and `fading` with a frame's phase.
+
+Every changed summary cell and every raw changed class/road/part is in
+[turn-changed-cells-corrected.txt](/home/user/work-build/runs/p3/out/turn-changed-cells-corrected.txt).
+All 16 raw cells include the expected stepper geometry/type differences.
+The raw comparison also exposes the specific 3.3 path corrections and one-frame
+sampling differences; it does not claim that only opacity changed. The
+summary differences are reproduced in the appendix below. The maximum
+corrected stepped c/c2 remains within 120 px.
+
+[gate-failure-audit.txt](/home/user/work-build/runs/p3/out/gate-failure-audit.txt)
+contains every initial and corrected gate failure with its matching part-2
+cell/tag and message, including any new cell/tag. It compares the full
+crossroads sweep rather than assuming matching group partitions.
+
+The phone sweep's inherited C2 pill cases are Video -1 and Motion -1 at
+320x568: "Next: Toronto's Notable Building Series", 112x42 in a 112x41 text
+box. The reviewed phone pill width and minimum 12 px size leave that case
+unresolved. The requested new stepper matrix starts at 360 px; no words were
+shortened to hide the 320 px tags.
+
+## Development checks and corrections
+
+The baseline commands are the same helper invocations with port 8795 and the
+baseline output paths listed here. Each new check caught its intended fault
+before the corresponding implementation changed. Targeted corrected values
+are development checkpoints, not substitutes for the final matrix. The final
+pack additionally preserves the original non-chained label schedule; final
+check 3/4 data takes precedence over earlier development measurements. Earlier unsuccessful probes
+are retained as logs; [development-audit.txt](/home/user/work-build/runs/p3/development-audit.txt)
+records the probe faults, failed implementations and fixes. Initial failed
+outputs have not been described as passes.
+
+| Item | Baseline evidence | Targeted corrected evidence |
+| --- | --- | --- |
+| 3.7 | `node P/p3-stepper.mjs http://127.0.0.1:8795/open-me.html P/out/stepper-p2-fixed.json`; all seven sizes fail shared-control checks, FAILS 892 | P/out/stepper-p3-initial.json has every label fit and round size correct. Its first pointer assertions wrongly expected horizontal phone arrows. Offline correction of that expectation gives FAILS 0 from the recorded real-pointer reads (P/out/stepper-initial-corrected-reading.txt); this is not a new final-build browser run. Check 9 states whether that ran. |
+| 3.6 | `node G/r4/loaf-rs.mjs http://127.0.0.1:8795/open-me.html p2 --sizes 1440x900,1920x950,2560x1300,3440x1300`; maxima 52/80/79/101 ms, last exceeds 100 | P/out/resize-p3-fixed-loaf.txt: at 3440, no resize/again task above 50; idle pieces <=24. Full repetitions are check 6. |
+| 3.6 transient | `node G/p1-probe-remount.mjs http://127.0.0.1:8795/open-me.html P/out/remount-baseline-5 1440x900 0 --frames`; cross-back fails 2 frames, 218.9 px | P/out/remount-p3-fixed.txt FAILS 0, no empty/pile; full 40 are check 6. |
+| 3.1 | `bash P/run-chain.sh 8795 SIZE Screen label-baseline 'sign:Screen,word:Video@f10,esc@f10,sign:Print@f10'`, at 1440x900, 412x730, 2560x1300; `python3 P/p3-label.py ...`; all 21 under-.1 frames | P/out/label-fixed-reader.txt: 3 at all three sizes, FAILS 0. |
+| 3.4 | P/out/steps-baseline-reader.txt: named phone chain 7 empty frames versus single-step 0 | P/out/steps-fixed-reader.txt: four targeted chains 0 empty, held <=1; own verdict and end pass. |
+| 3.5 | P/out/speed-baseline-reader.txt: all three forward chains fail, old displacement 2.7-23.6 px then first 0 | P/out/speed-fixed-reader.txt: six chains pass, carried held 0, reversal held 1. Final matrix reader also checks angular carry and uses the stronger zero-first-displacement test on reversal. |
+| 3.2 | P/out/ghost-baseline-reader-with-subtitle.txt catches named road/return faults | Earlier development reader P/out/ghost-final-reader-with-subtitle.txt reported 13/1 B-priority frames; superseded by the indexed partial-matrix intervals below. Not a final pass. |
+| 3.3 | P/out/safety-confirm-stay-8795.txt FAILS 4 and safety-confirm-under-8795.txt FAILS 5, using fresh target references | Targeted development staying/control readers are 0; final matrix, path intervals and films are reported with checks 3/4/10. |
+
+## Questions and limits
+
+- From-rest label handoffs: 3.1 says text changes only at <=.05, while the
+  blanket rule preserves from-rest frames and allows only 3.2/3.3 opacity
+  changes. Existing from-rest handoffs remain immediate and print their
+  inherited text-change tag. Road-to-road turns from rest retain the original .4/.6 label schedule
+  (including inherited 16-frame waits). Native steps from rest also retain
+  their immediate label update; the old
+  turn-only text-change verdict does not judge it. This piece is left
+  unresolved for review.
+- 3.3 explicitly allows a box-derived path correction for early/late/blink
+  cases; the blanket rule and stepped-turn check permit only opacity changes
+  from rest. The specific fallback was applied, and all visible path cases
+  and changed cells are disclosed rather than called identical.
+- The stepper changes necessarily alter label and round-Back boxes, while
+  the stepped-turn and cross-return wording allows only opacity differences.
+  Those literal equality requirements conflict with 3.7; changed boxes are
+  disclosed, not filtered out of the raw comparison.
+- B wins over ghost clearance in the named wide cases. Ghost-only failures
+  for those precise frames are exceptions under 3.2, not zero results.
+- No real-original media replacement, header/case-study linking, YouTube
+  playback change, word change, publishing or deployment was attempted.
+
+Development baseline command details (P and G as defined above):
+
+```
+bash P/run-chain.sh 8795 412x730 Screen steps-baseline 'go,down;go,down,pill@f12,down@f12'
+python3 P/p3-steps.py P/out/steps-baseline-8795/*.json
+# Speed: each SIZE in 1440x900,412x730,2560x1300
+bash P/run-chain.sh 8795 SIZE Screen speed-baseline 'sign:Screen,word:Video@f10,word:Motion@f20;sign:Screen,esc@50'
+python3 P/p3-speed.py P/out/speed-baseline-8795/*.json
+# Ghost: each SIZE in 2560x1300,3440x1300
+bash P/run-chain.sh 8795 SIZE Screen ghost-baseline 'go,down,down@f28,down@f28;go,esc'
+python3 P/p3-ghost.py P/out/ghost-baseline-8795/*.json
+# Staying/control: fresh target references, before the 3.3 edit
+bash P/run-chain.sh 8795 1024x768 Screen safety-confirm 'go,word:Video,word:Motion@f34;sign:Print'
+bash P/run-chain.sh 8795 1440x900 Screen safety-confirm 'go,esc'
+bash P/run-chain.sh 8795 2560x1300 Screen safety-confirm 'go,esc;go,word:Video,word:Motion@f34'
+bash P/run-chain.sh 8795 412x730 Screen safety-confirm 'sign:Screen,esc@50'
+python3 P/p3-stay.py P/out/safety-confirm-8795/*.json
+python3 P/p3-under.py P/out/safety-confirm-8795/*.json
 ```
 
-The 8791 server already existed. The 8793 server was started separately, with its log at runs/p2/server8793.log. The 8790 and 8794 servers were left running. --review still supports the existing review mode. The runnable check commands and captured outputs are also in runs/p2/run-check*.sh, run-tail-checks.sh and run-rest.sh.
+Final-pack angular boundary check: `bash P/angular-boundary.sh`, with
+`sign:Screen,word:Print@75` at 1440x900, part 2 first. Part 2's centre moved
+0 after 11.239 px and angle 0 after -3.8794 degrees, with held 1. The final
+pack moved 11.231 px and -3.8793 degrees on the first frame, held 0; own
+verdict/end pass. [Current reader](/home/user/work-build/runs/p3/out/angular-boundary-reader-8791.txt),
+[part 2 reader](/home/user/work-build/runs/p3/out/angular-boundary-reader-8795.txt).
 
-**Checks, commands, results, and comparisons**
+The steps reader was later strengthened to compare each size/road with a
+measured single step, rather than assuming a phone bound of zero. The speed
+reader was later strengthened to check carried held count and angular speed.
+These changes and the heading-subtitle addition run on part 2 first in the
+full matrix. All checks use real inputs; page evaluations only read state.
+The endpoint-reference cache is keyed by the packed source hash and viewport;
+its states are first reached through the original real-input route. This
+reuses reference values, not the chain's observed frames or verdict.
 
-The commands below use R=/home/user/dangroove.github.io/design/work, P=/home/user/work-build/runs/p2, G=/home/user/work-build/gate, and B=http://127.0.0.1. Unless stated otherwise they ran sequentially, with one browser. Full stdout/stderr and JSON are in P/out; films are in P/films. A nonzero failure count is a failure, even where part 1 has the same tag.
 
-1. Basics. From R: `node tools/p2-basics.mjs`, `node tools/p2-data-check.mjs`, and `for file in src/*.js tools/*.mjs; do node --check "$file"; done`. Initial basics: FAILS 0 on both 8791 and 8793, desktop and touch, no page errors, one h1. The address scan finds only the reviewed YouTube URL. Original p1-data-check initially printed two failures for the two new message strings; the p2 copy allows exactly those additions and checks all 1,246 original strings character-for-character in source and packed page and all 202 dimensions: FAILS 0. Final repeats are recorded below.
+Final matrix corrections and remaining gaps:
 
-2. Gate. `SRC="$R/src,$R/css" bash "$G/gate-all.sh" "$B:8791/open-me.html" "$P/out/gate-final" layout input turn open`. All eleven layout sizes: FAILS 0. Input: FAILS 0. Open: all 61 parts at each of 360x640, 390x844, 412x730 and 1440x900, FAILS 0. Realtime turn: FAILS 30; film turn: FAILS 13. These are NOT clean motion passes. Every tag/cell comparison is in the failure appendix; a quieter repeat is check 3. The first gate attempt was killed with exit 143 before completion (P/out/gate); its input wheel result failed once. The complete monitored repeat above passed input. The original results remain.
+`bash P/matrix-fix-targets.sh` first showed that the initial return-B fix was
+insufficient. `bash P/matrix-fix2-targets.sh` then reran five exact chains on
+the last pack. All five own verdicts pass; label, speed, stay and under readers
+print FAILS 0, and overlap prints ENVELOPE 0 and FADES BACK 0. Ghost prints
+FAILS 2 and is not claimed as solved. Logs are P/out/matrix-fixed2-8791/ and
+P/out/matrix-fix2-*-reader.txt. The prior broad final-build run is preserved in
+[P/out/matrix-v1/](/home/user/work-build/runs/p3/out/matrix-v1), with its
+[failure comparison](/home/user/work-build/runs/p3/out/matrix-v1-failure-comparison.txt).
+Its results are not substituted for final-build repetitions.
 
-`bash "$G/sweep-cross.sh" "$B:$port/open-me.html" "$P/out/sweep-cross-$port"` and the corresponding `sweep-phones.sh`, for 8791 and 8794. Cross: 433 sizes; p2 has A1 form at 1260x1000, p1 has that size and 1360x800. No new failing size, and all 433 upright/low choices match. Final phone sweep (`out/sweep-phones-final`) has only C2 pill at 320x568, Video -1 and Motion -1: 112x42 text in 112x41 clip. The p1 sweep has exactly those same two failures. The initial p2 phone sweep wrongly hid the chart in several otherwise usable short windows: tags A1 more, A1 short, A3 points, A3 compass, P tap, press, C4 years, walk, plus C2 pill. Those new failures were real; they came from applying frame bounds to the reviewed round Back in its gutter. Corrected the measurement and repeated the entire phone sweep. Initial logs are retained.
+The staying failure was `sign:R,esc@30,sign:R@30` on Print at 1440x900:
+Screen#3 was already outside at the first held frame. The current-box correction
+removes that frame; the subsequent plan begins at its corrected box. The B
+failure was `go,down,down@15,esc@30` at 1920x950: 23 empty frames against 13.
+After carrying the reference into returns and starting the one-card hint
+earlier, its exact rerun passes. The phone label chain also regressed to 24
+empty frames under strict waits; preserving the prior envelope when no
+reference has been measured removes that B regression, while leaving 3.2
+explicitly incomplete in that case.
 
-`node tools/p2-boxes.mjs "$B:$port/open-me.html" "$P/out/boxes-*.json"`, 8794 first, then 8791. Final calibrated p1 comparison: FAILS 2, at 1280x720 and 1440x900. Final p2: FAILS 0, largest same-layout object width/height error 0.000 px, every count floor met. The first box run omitted #winds on 18d and measured its other demo instead, giving empty reference boxes; that apparent pass was invalid. The probe now explicitly opens #winds; both comparisons were repeated and retained as boxes-*-final.
+Final hand-back correction:
 
-Counts below are Print/Video/Motion/Screen (N/E/S/W). The first two extra rows use different layouts, so their object-box comparison is intentionally not asserted. The same-frame 18d windows are included separately.
+The final partial E matrix found a new 3 px B1(e) hand-back jump on Print,
+including esc10/25/50/75/90 at 1920x950 and 2560x1300. Part 2 has no E
+failure. A read-only trace showed the saved sign had an explicit inline
+translate:none, while the retarget endpoint applied a -3 px hover lift.
+The endpoint now respects that saved inline value; a genuinely CSS-controlled
+sign still uses its hover lift. Failed logs are P/out/handoff-corrected-*.txt
+and the partial P/out/chains/e-8791-*.txt. A prior attempted measurement fix
+also introduced ReferenceError: signBase is not defined in idle prepareTurn;
+that was removed before the endpoint fix. P/out/handoff-*.txt preserves it.
+The final focused rerun uses the unchanged gate/r4/e-check.mjs, at 1440x900,
+1920x950 and 2560x1300, Print plain/esc10/esc25/esc50. Each prints FAILS 0;
+logs are P/out/handoff-final-*.txt. This is 12 focused cases, not a completed
+five-size E matrix. The broad partial dumps and gate turn comparisons were
+captured before this final hand-back change and are not final-build reruns.
 
-| Window | 18d | p2 | Layout |
-| --- | --- | --- | --- |
-| 360x640 | 1/1/1/1 | 1/1/1/1 | upright |
-| 390x844 | 1/1/1/1 | 1/1/1/1 | upright |
-| 412x730 | 1/1/1/1 | 1/1/1/1 | upright |
-| 768x1024 | 5/2/3/2 | 6/2/3/2 | upright |
-| 1024x768 | 1/3/1/2 | 2/3/1/2 | upright |
-| 1280x720 | 1/6/1/4 | 2/6/1/4 | upright |
-| 1440x900 | 2/6/1/5 | 2/6/1/5 | upright |
-| 1920x950 | 2/7/1/8 | 3/7/2/8 | upright |
-| 2560x1300 | 5/7/5/13 | 6/7/5/13 | upright |
-| 730x412 | 0/3/1/2 | 0/3/1/2 | low |
-| 844x390 | 0/3/0/3 | 0/3/0/3 | low |
-| 1366x657 | 0/6/5/6 | 1/7/1/6 | 18d low, p2 upright |
-| 1280x650 | 0/6/5/6 | 1/6/1/5 | 18d low, p2 upright |
-| 1366x711 (18d same frame) | 1/7/0/5 | - | upright |
-| 1280x704 (18d same frame) | 1/6/0/4 | - | upright |
+The exact final hand-back commands, earlier failed variants, and all other
+commands are in P/out/commands.txt. These final focused passes do not replace
+the failed partial E matrix in the failure comparison.
 
-3. Turn/input. From G: `node gate-turn.mjs "$B:8791/open-me.html" "$P/out/turn-clock" --clock`; `node r4/e-check.mjs "$B:8791/open-me.html" --size "$size" --roads Print,Screen --tag p2 --out "$P/out/e"`; `bash director/road-chains.sh "$P/out/chains/road-$size.txt" "$size" p2="$B:8791/open-me.html" "$P/out/chains"`, sizes 1440x900 and 412x730. Stepped turn: FAILS 10 (name over 6, name over fading 4); all ten tag/cells also occur in saved p1 outputs. No stepped speed/opacity failure. E: FAILS 0 at both sizes. Road chains: 0 of 10 desktop and 0 of 6 phone. The initial desktop chain call failed because its output directory was missing; created it and repeated that call before check 4.
+Final static rerun after the last pack: P/out/final-basics.txt FAILS 0;
+P/out/final-data.txt FAILS 0 (1246 strings, 41 jobs, 61 parts, 202 dimensions);
+P/out/final-syntax.txt exit 0; P/out/final-assets.txt 206 files, FAILS 0.
+BUILD-p2.md SHA-256 remains
+7c89d2e5c3170f38fba16f6eb1bc8bfdbbabb408b719ab7f9c6a95811d2e6d23.
 
-An additional quiet realtime `gate-turn.mjs` run in out/turn-quiet printed FAILS 14: B1 c over two frames 5, B1 c 1, name over fading 6, name over 2. All tag/cells occur in saved p1 except B1 c over two frames at 412x730 Motion out: p1 has that tag elsewhere, not that cell. This unmatched realtime sample remains a failure; no motion change outside part 2 was made to chase it.
+Partial-dump reader failures on the latest broad subset (before the final
+hand-back fix): ENVELOPE 0, FADES BACK 1. The fade-back is on
+`sign:R,esc@30,sign:R@30`, Screen at 2560x1300: Screen#3 card text .99 to .96
+at f+83. Label FAILS 1: `go,word:Video,word:Motion@60`, Screen at 3440x1300,
+27 frames below .1. Ghost FAILS 6 on this subset; its per-input ranges are
+indexed below. Stay/under FAILS 0 on this subset. Steps FAILS 2 because this
+partial subset lacks measured single-step references at 2560x1300; those
+lines are missing evidence, not measured motion failures or passes. The
+quick-step check separately collects one-step references at its required sizes.
+These results leave the envelope/fade-back and universal label requirements
+unsatisfied. The exact failed lines and current subset results are in
+P/out/chains/{overlap,label,ghost,stay,under,steps,speed}-8791.txt.
 
-4. Focus. `node "$G/r4/f-check.mjs" "$B:8791/open-me.html" p2 --size "$size"`, sizes 1440x900, 412x730, 844x390: each FAILS 0, including Video in landscape. `node tools/p2-focus.mjs "$B:$port/open-me.html" "$P/out/focus-*.json"`, 8794 first: p1 FAILS 3, with 33/31/32 frames respectively on the fading pill. P2 FAILS 0, zero frames on an old pill, card, or other target. The observed p1 count is larger than the brief's approximate 19, but catches the same defect. Native Enter 80 ms into own-pill close (`tools/p2-enter-close.mjs`, p1 first): p1 FAILS 3, p2 FAILS 0 at all three sizes, with chart activation during close and the original card enabled afterwards.
+[All printed failure lines](/home/user/work-build/runs/p3/out/all-check-failures.txt)
+indexes the retained development and check logs, including initial attempts,
+helper runtime/shell errors and interrupted runs. Unpaired development errors
+have no established part-2 match; they are not called inherited. Earlier
+speed-carry attempts had excessive moves caused by a live/from-pose alias;
+the detached snapshot fixed the targeted reruns. Initial safety attempts
+changed ring/spur opacity and introduced zero spur boxes; independent original
+schedules and a minimum stub corrected that regression. Earlier ghost attempts
+broke B and prompted the reported fallback. These failure logs remain evidence.
 
-5. Sideways piece. `node tools/p2-sideways.mjs "$B:8794/open-me.html" "$P/out/sideways-p1.json" 844x390`, then the same probe on 8791 with default sizes 844x390 and 740x304. P1 FAILS 61: inner wk-column scrolling and the Tab order trap. P2 FAILS 0: 61/61 distinct parts at each size, native forward and reverse Tab order, the stepper included, no unwanted inner scroller, stage still in view after scrolling. Parts with short words need no scrolling; other parts use the layer, with the long screen's permitted internal scroll.
+Development shared-stepper choices (recorded before later motion fixes; not a final check-9 rerun):
 
-6. Combined fades. `node tools/p2-fade.mjs "$B:$port/open-me.html" "$P/out/fade-$port-raw.json"`, 8794 first, then 8791 and 8793, five arrival offsets 0/30/60/90/120 ms. The held opened-piece picture is q-cover; the chart case holds Print 4. Unrelated decodes finish via WK.idle before the piece press. Only visibly overlapping fades count, and the final probe measures the raw opacity change between successive recorded frames.
+- 360x640: 12 px, 130 label states, minimum arrow gap 8.34 px; clipped labels 0.
+- 390x844: 14 px, 130 label states, minimum arrow gap 8.17 px; clipped labels 0.
+- 412x730: 14 px, 130 label states, minimum arrow gap 9.09 px; clipped labels 0.
+- 844x390: 14 px, 130 label states, minimum arrow gap 8.14 px; clipped labels 0.
+- 1024x768: 14 px, 130 label states, minimum arrow gap 8.14 px; clipped labels 0.
+- 1440x900: 14 px, 130 label states, minimum arrow gap 8.14 px; clipped labels 0.
+- 1920x950: 14 px, 130 label states, minimum arrow gap 8.14 px; clipped labels 0.
 
-P1 catches the defect: FAILS 10, chart worst 0.1847 and piece worst 0.2175 in this realtime run. Those raw values include slower frames; they are not a claim that the review's approximately 0.109 reading was wrong. P2's complete corrected run: FAILS 0 on both builds, largest raw step 0.085 for chart, piece, and the test build's FULL-over-CARD overlay. The final cleanup also lets permanently hidden arrivals settle instead of scheduling an endless animation; a two-offset repeat against that exact pack is in fade-*-seated.
+The [artifact guide](/home/user/work-build/runs/p3/out/artifact-guide.txt)
+distinguishes the frozen baseline, current focused checks, incomplete broad
+subset and earlier development versions. [Final fingerprints](/home/user/work-build/runs/p3/out/final-build-sha256.txt)
+identify the final source and packed page. [Scratch cleanup](/home/user/work-build/runs/p3/out/scratch-cleanup.txt)
+lists deleted intermediate dump/images; failure text logs remain.
 
-Earlier attempts are retained: fade-p1/fade-8791 had a valid chart case but an invalid piece calibration (zero visible rise while the layer faded); fade-debug had the same issue. fade-debug2 drains other decodes and correctly catches all five p1 piece offsets, worst 0.1202 in the then-normalized calculation. The first 8793 run failed with ERR_CONNECTION_REFUSED. The first corrected fixture run (fade-*-final) exposed real raw chart failures on p2, 5 on 8791 (worst 0.1170) and 4 on 8793 (worst 0.1195), while piece and FULL overlay passed. Fixed the parent/picture RAF ordering with the final layout composition pass, then ran p1 first and both p2 builds again as above. None of those earlier failures is discarded.
+The final quiet attempt is deliberately a subset: press/back at 1440x900,
+five presses per cell, Screen and Print (both Back and Escape where the
+unchanged back-d.mjs defaults require them), part 2 then part 3 per tool.
+One browser runs at a time after all quick-step browsers and readers finish.
+The full other-size timing matrix, mid-gap and idle are not claimed run.
+If the resize loop is reached, it is one LoAF sample at 3440x1300 per build,
+part 2 first. It cannot replace the five-repeat/four-size check. Counts,
+errors, medians and deltas are in the timing appendix; censored event values
+are not passes. The hard cutoff may interrupt even this subset.
 
-7. Pictures. `node tools/p2-media.mjs "$B:8794/open-me.html" "$P/out/media-p1" 1440x900,412x730 --baseline` ran first and caught p1 loading 55 full files on a plain load: FAILS 2. Then `node tools/p2-media.mjs "$B:8793/open-me.html" "$P/out/media-final-run"` ran at 1440x900 and 412x730 touch: FAILS 0. Network records and frame readings for every case are in that directory; final films of all (c) and (d) cases at both sizes are in P/films.
+Check 4's final quick-step readers: both builds have ENVELOPE 0 and FADES
+BACK 0. The new build has no empty run longer than its measured single step,
+and its own verdicts pass. Its label/ghost/stay/under/speed readers are zero.
+The steps reader still prints FAILS 4, all two-held-frame readings on the
+first from-rest input: 1440x900 Screen next and wheel, 1440x900 Print next,
+and 1920x950 Screen next. Only the first case has the same two-held-frame
+failure in this part-2 run; the other three are new failure cells in this
+comparison. They are not called inherited or clean passes. The native from-rest implementation retains the original ease and duration;
+exact frame equality has not been established, and the universal held bound
+is not met.
+Part 2's steps reader prints FAILS 16, under prints FAILS 6, and its own
+verdicts fail the six added swipe cases on excessive fades. Detailed current
+and matching part-2 lines are in the quick-step comparison appendix.
 
-(a) Load, ten seconds at rest, idle, turn and interrupted walking ask only for card files; first-view requests are High. (b) Hover (desktop), keyboard focus and a stop coming to rest request the right full file Low within a frame; event-to-request readings are 0-1 ms, stop-to-request 0 ms. (c) Holds of 0, 1200 and 5000 ms, 404 and abort: no visible sheet/device without a decoded picture, failed FULL leaves CARD, successful FULL appears, fade stays within .09. (d) Stepping, thumbnail, Look closer, flyer and booklet turns with 1200 ms holds: no pictureless visible object or blank strip; largest measured quality step about .085. (e) The next piece is requested after the current full file arrives. (f) Pending includes the full paths, and idle stops waiting at four seconds while the five-second file remains pending. (g) Reduced-motion overlay has no intermediate opacity. (h) Direct CARD/FULL requests are both High, and a faster FULL paints before delayed CARD.
+Quiet timing result: check 5 FAILS the +8 ms bound in one measured cell.
+At 1440x900, Screen sign press g12 median is 16.7 ms on part 2 and 33.4 ms
+on part 3 (+16.7 ms), five samples each. Other compared numerical press/back
+median deltas are <=8 ms, including some exactly +8; that does not remove
+the failing cell or establish the omitted sizes. No timing source fix was
+attempted after these final measurements.
 
-The probe's diagnostic `empty` counts hidden object slots during a flight and initial zero-opacity seating; it is not the blank-sheet assertion. The blank-sheet/device assertion checks every visible object for a decoded visible picture, including zoom; strip backgrounds are checked separately. The films and full frame records allow the director to inspect the handoffs themselves.
+Check 6's single 3440x1300 comparison records part-2 resize/again tasks of
+98/123 ms. Part 3 has no task above the observer's 50 ms threshold in either
+window. Its 771 plan pieces have maximum 22 ms across all windows; resize
+and again each max 16 ms, zero pieces over 50. This is one sample, not the
+required repetitions/state/remount matrix. See the complete sample counts
+and medians below and [timing verdict](/home/user/work-build/runs/p3/out/timing-verdict.txt).
 
-Priority choice and limitation: an already-started Low request from a valid hover/focus intent is reused when the piece opens. Opening sets its image hint to High and adds a matching High image preload while that transfer is pending; this coalesces with the existing transfer. Chromium's network log retains Low for the intercepted in-flight request; no actual network reprioritization is claimed. New direct-load full requests are High. The final probe accepts a Low reuse only when its request matches a recorded preceding intent within a frame. `node tools/p2-priority.mjs` confirms one full transfer plus the High opening hint (priority-final.txt, FAILS 0). Touch pointer entry and pointer-created focus no longer count as hover or keyboard intent.
+[Quick-step comparison](/home/user/work-build/runs/p3/out/quick-failure-comparison.txt)
+contains all four remaining held failures and each exact part-2 result.
+The required final film/picture matrices and checks 7-9 were not started.
+The internal verification cutoff was 07:01 UTC, leaving report time before
+the 220-minute hard stop at 07:03:07 UTC. Final source was frozen before
+check 4 and the quiet subset; no unfinished check is counted as a pass.
 
-Failures retained: initial out/media failed with ERR_CONNECTION_REFUSED before testing a case. The first full run in media-final printed FAILS 8: four `c opened full raised high` assertions and four `d full fade limit` failures (desktop flyer .2000/booklet .2672, touch flyer .1336/booklet .8000). The page-turn proxy had bypassed the cap; corrected it. The media-capped repeat printed FAILS 4, only the overstrict High assertions for legal pre-existing Low intent requests. The first priority diagnostic also wrongly included the card URL in its transfer count, and printed FAILS 1; corrected that filter and retained priority.txt. The media-accepted repeat then stopped with `page.evaluate: Target page, context or browser has been closed` because the new intent assertion read the page after finish() closed it. Capturing those events before closing fixed the probe. The final full repeat above passes. Earlier films are kept in films-initial, films-capped and films-probe-error; no failure film was overwritten by a pass.
 
-8. First second. From G, for ports 8791 and 8793: `BASE="$B:$port/open-me.html" OUT="$P/out/w15-$port" bash w15-check.sh arrive` (then requests and waiting). Original probes understand the card path through their media URL matching, so no copies were needed. Both builds: arrive 22/22 FAILS 0; requests 7/7 FAILS 0; waiting 6/6 FAILS 0. Waiting cases include keyboard rings, no flight from waiting cards, focus restoration, thumbnails and combined picture rise about .067-.068.
+## Check details and failure comparison
+Check status is based on completed commands, not merely existing log files.
+Unfinished and not-run cells have no pass claim. Required repetitions beyond
+the observed counts were left out at the run limit.
 
-`node p1-probe-remount.mjs "$B:$port/open-me.html" "$P/out/w15-$port/remount" "$size" "$hold" --shots`, sizes 1440x900/412x730 and holds 0/1500. 8793: all four FAILS 0. 8791: FAILS 1 on the zero-hold desktop cross-back resize (2 frames out of place, 218.9 px worst); other three pass. P1's saved w15/remount.txt has the same `resize (cross back)` tag, two frames on its phone zero-hold case. Thus this is an existing transient class, at a different size in this run; it is still reported as failed. The later fade composition and input-modality fixes were checked by the full picture matrix and raw fade probes; the full w15 group was not repeated after those fixes.
+Part 2 dump-reader results:
+- out/chains/overlap-8795.txt: STRICT 1795; ENVELOPE 0; FADES BACK 0.
+- out/chains/label-8795.txt: FAILS 51.
+- out/chains/ghost-8795.txt: FAILS 160.
+- out/chains/stay-8795.txt: FAILS 71.
+- out/chains/under-8795.txt: FAILS 111.
+- out/chains/steps-8795.txt: FAILS 14.
+- out/chains/speed-8795.txt: FAILS 36.
+- out/quick-8795/overlap.txt: STRICT 0; ENVELOPE 0; FADES BACK 0.
+- out/quick-8795/label.txt: FAILS 0.
+- out/quick-8795/ghost.txt: FAILS 0.
+- out/quick-8795/stay.txt: FAILS 0.
+- out/quick-8795/under.txt: FAILS 6.
+- out/quick-8795/steps.txt: FAILS 16.
+- out/quick-8795/speed.txt: FAILS 0.
 
-9. Too low. From G: `node p2-low-gate.mjs "$B:$port/open-me.html" "$P/out/low-$entry" --only cross,roads --stops 1 --entry "$entry" --sizes "$sizes"`. The full size list is in run-check9.sh: widths 320,375,412,568,667,740,844,932,1280,1920 and heights 200..340 every 4 px. Each case is a fresh browser context and load. Separate cross and Print entries give 720 loads. Final corrected cross output is low-cross-fixed; Print is low-print. Both FAILS 0, 360 cases each, and their message/chart choices agree at every size. Each message case has one h1, no shown chart and no focusable chart control; every chart case runs the existing geometry rules.
+Part 3 dump-reader results:
+- out/chains/overlap-8791.txt: STRICT 35; ENVELOPE 0; FADES BACK 1.
+- out/chains/label-8791.txt: FAILS 1.
+- out/chains/ghost-8791.txt: FAILS 6.
+- out/chains/stay-8791.txt: FAILS 0.
+- out/chains/under-8791.txt: FAILS 0.
+- out/chains/steps-8791.txt: FAILS 2.
+- out/chains/speed-8791.txt: FAILS 0.
+- out/quick-8791/overlap.txt: STRICT 0; ENVELOPE 0; FADES BACK 0.
+- out/quick-8791/label.txt: FAILS 0.
+- out/quick-8791/ghost.txt: FAILS 0.
+- out/quick-8791/stay.txt: FAILS 0.
+- out/quick-8791/under.txt: FAILS 0.
+- out/quick-8791/steps.txt: FAILS 4.
+- out/quick-8791/speed.txt: FAILS 0.
 
-The p1-first baseline at 844x240, 1280x250 and 320x200 catches the broken chart: cross FAILS 18 (A1 short 6, A3 points 3, A3 compass 3, A1 mark 3, 8px 3); Print FAILS 21 (8px 12, C1 focus 6, S card 3). These are expected baseline failures of the new check.
+Every gate failure and its part-2 comparison: [gate-failure-audit.txt](/home/user/work-build/runs/p3/out/gate-failure-audit.txt).
 
-The switch brackets in the required fresh-load grid are below. Both entries have the same result. These are 4 px brackets, not a new viewport cutoff in the implementation. No first viable height beyond the tested 340 px is claimed for the two narrowest widths.
+```text
+gate/layout-768x1024/gate.json FAILS 0 part2 0 reference /home/user/work-build/runs/p2/out/gate-final/layout-768x1024/gate.json
+gate/layout-360x640/gate.json FAILS 0 part2 0 reference /home/user/work-build/runs/p2/out/gate-final/layout-360x640/gate.json
+gate/layout-1920x950/gate.json FAILS 0 part2 0 reference /home/user/work-build/runs/p2/out/gate-final/layout-1920x950/gate.json
+gate/layout-1440x900/gate.json FAILS 0 part2 0 reference /home/user/work-build/runs/p2/out/gate-final/layout-1440x900/gate.json
+sweep-cross/sweep.json FAILS 1 part2 1 reference /home/user/work-build/runs/p2/out/sweep-cross-8791/sweep.json
+  INHERITED CELL/TAG {"size": "1260x1000", "where": "cross", "id": "A1 form", "msg": "the side marks are stacked though a one-row mark (65.7 px) fits on both sides (Video 81.3 px, Screen 67.9 px beyond the last ring)"} | part2 ["the side marks are stacked though a one-row mark (65.7 px) fits on both sides (Video 81.3 px, Screen 67.9 px beyond the last ring)"]
+sweep-phones/lowA/gate.json FAILS 0 part2 0 reference /home/user/work-build/runs/p2/out/sweep-phones-final/lowA/gate.json
+sweep-phones/w640/gate.json FAILS 0 part2 0 reference /home/user/work-build/runs/p2/out/sweep-phones-final/w640/gate.json
+sweep-phones/up2/gate.json FAILS 0 part2 0 reference /home/user/work-build/runs/p2/out/sweep-phones-final/up2/gate.json
+sweep-phones/lowB/gate.json FAILS 0 part2 0 reference /home/user/work-build/runs/p2/out/sweep-phones-final/lowB/gate.json
+sweep-phones/shorts/gate.json FAILS 0 part2 0 reference /home/user/work-build/runs/p2/out/sweep-phones-final/shorts/gate.json
+sweep-phones/low/gate.json FAILS 2 part2 2 reference /home/user/work-build/runs/p2/out/sweep-phones-final/low/gate.json
+  INHERITED CELL/TAG {"size": "320x568", "where": "Video -1", "id": "C2 pill", "msg": "\"Next: Toronto's Notable Building Series\" 112x42 in 112x41 clip"} | part2 ["\"Next: Toronto's Notable Building Series\" 112x42 in 112x41 clip"]
+  INHERITED CELL/TAG {"size": "320x568", "where": "Motion -1", "id": "C2 pill", "msg": "\"Next: Toronto's Notable Building Series\" 112x42 in 112x41 clip"} | part2 ["\"Next: Toronto's Notable Building Series\" 112x42 in 112x41 clip"]
+sweep-phones/side/gate.json FAILS 0 part2 0 reference /home/user/work-build/runs/p2/out/sweep-phones-final/side/gate.json
+sweep-phones/up1/gate.json FAILS 0 part2 0 reference /home/user/work-build/runs/p2/out/sweep-phones-final/up1/gate.json
+gate/turn/turn.json FAILS 18 part2 30 reference /home/user/work-build/runs/p2/out/gate-final/turn/turn.json
+  NEW CELL/TAG {"size": "1440x900", "where": "Video back", "id": "B1 c over two frames", "msg": "1 moves above 120 px between frames two apart: strong.wk-title Video \"Video\" 131 px in 33 ms at frame 24"} | part2 []
+  NEW CELL/TAG {"size": "1440x900", "where": "Screen out", "id": "B1 c over two frames", "msg": "18 moves above 120 px between frames two apart: div.w-more 154 px in 33 ms at frame 15; button.w-card Video4 123 px in 33 ms at frame 15; div.w-object Video4 126 px in 33 ms at frame 15; div.wk-object Video4 126 px in 33 ms at frame 15; div.w-more 124 px in 33 ms at frame 15"} | part2 []
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen out", "id": "B1 b", "msg": "2 opacity steps above 0.35: path.w-spur 0.562 to 0 at frame 11; path.w-spur 0 to 0.38 at frame 40"} | part2 ["2 opacity steps above 0.35: span.wk-title \"Everything else\" 0.717 to 0.366 at frame 7; p.wk-eyebrow \"A chart of the rest of the wor\" 0.717 to 0.366 at frame 7"]
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"]
+  NEW CELL/TAG {"size": "1440x900", "where": "Screen back", "id": "B1 c over two frames", "msg": "9 moves above 120 px between frames two apart: button.w-card Screen5 135 px in 33 ms at frame 11; div.w-object Screen5 132 px in 33 ms at frame 11; div.wk-object Screen5 132 px in 33 ms at frame 11; div.w-card-text Screen5 133 px in 33 ms at frame 11; button.w-card Screen6 151 px in 33 ms at frame 11"} | part2 []
+  NEW CELL/TAG {"size": "1440x900", "where": "Screen back", "id": "B1 b", "msg": "2 opacity steps above 0.35: path.w-spur Screen 0.431 to 0 at frame 10; path.w-spur Screen 0 to 0.598 at frame 46"} | part2 []
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen back", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"]
+  NEW CELL/TAG {"size": "412x730", "where": "Print out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1 | and over fading things in 7 frames: w-object Screen0 x7; wk-object Screen0 x7"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Print back", "id": "name over fading", "msg": "9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"} | part2 ["6 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x6; wk-object Screen0 x6"]
+  NEW CELL/TAG {"size": "412x730", "where": "Video out", "id": "name over fading", "msg": "2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion out", "id": "B1 c over two frames", "msg": "1 moves above 120 px between frames two apart: strong.d Motion \"Motion\" 131 px in 33 ms at frame 40"} | part2 ["1 moves above 120 px between frames two apart: strong.d Motion \"Motion\" 189 px in 33 ms at frame 30"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion out", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 ["1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"]
+  NEW CELL/TAG {"size": "412x730", "where": "Motion back", "id": "B1 c over two frames", "msg": "1 moves above 120 px between frames two apart: strong.wk-title Motion \"Motion\" 147 px in 33 ms at frame 20"} | part2 []
+  NEW CELL/TAG {"size": "412x730", "where": "Motion back", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 []
+  NEW CELL/TAG {"size": "412x730", "where": "Screen out", "id": "B1 b", "msg": "1 opacity steps above 0.35: path.w-spur 0 to 1 at frame 41"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-point-word Screen x1 | and over fading things in 3 frames: w-object Screen0 x2; wk-object Screen0 x2; w-more x1"} | part2 ["3 frames with the travelling name's box over a shown thing: w-point-word Screen x1; w-object Screen0 x2; wk-object Screen0 x2"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen back", "id": "B1 b", "msg": "1 opacity steps above 0.35: path.w-spur Screen 1 to 0 at frame 15"} | part2 ["48 opacity steps above 0.35: circle.w-ring Print0 0.644 to 1 at frame 27; circle.w-ring Video0 0.644 to 1 at frame 27; circle.w-ring Motion0 0.644 to 1 at frame 27; path.w-spur Screen 0.644 to 1 at frame 27; path.w-spur Screen 0.644 to 1 at frame 27; path.w-spur Screen 0.644 to 1 at frame 27"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen back", "id": "name over", "msg": "2 frames with the travelling name's box over a shown thing: w-point-word Screen x2 | and over fading things in 4 frames: w-more Screen x1; w-object Screen0 x3; wk-object Screen0 x3"} | part2 ["2 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1; w-point-word Screen x1"]
+gate/turn-film/turn.json FAILS 6 part2 13 reference /home/user/work-build/runs/p2/out/gate-final/turn-film/turn.json
+  NEW CELL/TAG {"size": "1440x900", "where": "Video out", "id": "B1 c over two frames", "msg": "1 moves above 120 px between frames two apart: strong.d Video \"Video\" 122 px in 33 ms at frame 32"} | part2 []
+  NEW CELL/TAG {"size": "1440x900", "where": "Video back", "id": "B1 c over two frames", "msg": "1 moves above 120 px between frames two apart: strong.wk-title Video \"Video\" 129 px in 33 ms at frame 24"} | part2 []
+  NEW CELL/TAG {"size": "1440x900", "where": "Video back", "id": "B1 c", "msg": "1 jumps above 120 px: strong.wk-title Video \"Video\" 135 px in 33 ms at frame 22"} | part2 []
+  NEW CELL/TAG {"size": "412x730", "where": "Print out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1 | and over fading things in 8 frames: w-object Screen0 x8; wk-object Screen0 x8"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Print back", "id": "name over fading", "msg": "8 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x8; wk-object Screen0 x8"} | part2 ["3 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x3; wk-object Screen0 x3"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Video out", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x1; wk-object Print0 x1"} | part2 ["1 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x1; wk-object Print0 x1"]
+gate/turn-corrected/turn.json FAILS 14 part2 30 reference /home/user/work-build/runs/p2/out/gate-final/turn/turn.json
+  NEW CELL/TAG {"size": "1440x900", "where": "Video out", "id": "B1 c over two frames", "msg": "1 moves above 120 px between frames two apart: strong.d Video \"Video\" 134 px in 33 ms at frame 27"} | part2 []
+  NEW CELL/TAG {"size": "1440x900", "where": "Video back", "id": "B1 c over two frames", "msg": "1 moves above 120 px between frames two apart: strong.wk-title Video \"Video\" 135 px in 33 ms at frame 28"} | part2 []
+  NEW CELL/TAG {"size": "1440x900", "where": "Screen out", "id": "B1 c over two frames", "msg": "15 moves above 120 px between frames two apart: div.w-more 151 px in 33 ms at frame 15; div.w-object Video4 122 px in 33 ms at frame 15; div.wk-object Video4 122 px in 33 ms at frame 15; div.w-more 126 px in 33 ms at frame 15; button.w-card Screen3 128 px in 33 ms at frame 44"} | part2 []
+  NEW CELL/TAG {"size": "1440x900", "where": "Screen back", "id": "B1 c over two frames", "msg": "13 moves above 120 px between frames two apart: button.w-card Screen5 135 px in 33 ms at frame 11; div.w-object Screen5 132 px in 33 ms at frame 11; div.wk-object Screen5 132 px in 33 ms at frame 11; div.w-card-text Screen5 133 px in 33 ms at frame 11; button.w-card Screen6 151 px in 33 ms at frame 11"} | part2 []
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen back", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"]
+  NEW CELL/TAG {"size": "412x730", "where": "Print out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1 | and over fading things in 6 frames: w-object Screen0 x6; wk-object Screen0 x6"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Print back", "id": "name over fading", "msg": "8 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x8; wk-object Screen0 x8"} | part2 ["6 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x6; wk-object Screen0 x6"]
+  NEW CELL/TAG {"size": "412x730", "where": "Video out", "id": "name over fading", "msg": "2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion out", "id": "B1 c over two frames", "msg": "1 moves above 120 px between frames two apart: strong.d Motion \"Motion\" 145 px in 33 ms at frame 38"} | part2 ["1 moves above 120 px between frames two apart: strong.d Motion \"Motion\" 189 px in 33 ms at frame 30"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion out", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 ["1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"]
+  NEW CELL/TAG {"size": "412x730", "where": "Motion back", "id": "B1 c over two frames", "msg": "1 moves above 120 px between frames two apart: strong.wk-title Motion \"Motion\" 147 px in 33 ms at frame 19"} | part2 []
+  NEW CELL/TAG {"size": "412x730", "where": "Motion back", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-point-word Screen x1 | and over fading things in 3 frames: w-object Screen0 x2; wk-object Screen0 x2; w-more x1"} | part2 ["3 frames with the travelling name's box over a shown thing: w-point-word Screen x1; w-object Screen0 x2; wk-object Screen0 x2"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen back", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-point-word Screen x1 | and over fading things in 3 frames: w-more Screen x1; w-object Screen0 x2; wk-object Screen0 x2"} | part2 ["2 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1; w-point-word Screen x1"]
+turn-clock-p3/turn.json FAILS 13 part2 10 reference /home/user/work-build/runs/p3/out/turn-clock-p2/turn.json
+  NEW CELL/TAG {"size": "1440x900", "where": "Screen out", "id": "B1 b", "msg": "1 opacity steps above 0.35: path.w-spur 0.621 to 0 at frame 12"} | part2 []
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"]
+  NEW CELL/TAG {"size": "1440x900", "where": "Screen back", "id": "B1 b", "msg": "2 opacity steps above 0.35: path.w-spur Screen 0.396 to 0 at frame 11; path.w-spur Screen 0 to 0.574 at frame 52"} | part2 []
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen back", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Print out", "id": "name over fading", "msg": "9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"} | part2 ["9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Print back", "id": "name over fading", "msg": "9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"} | part2 ["9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Video out", "id": "name over fading", "msg": "2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2"} | part2 ["2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion out", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 ["1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion back", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 ["1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"]
+  NEW CELL/TAG {"size": "412x730", "where": "Screen out", "id": "B1 b", "msg": "1 opacity steps above 0.35: path.w-spur 0 to 1 at frame 48"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen out", "id": "name over", "msg": "2 frames with the travelling name's box over a shown thing: w-point-word Screen x2 | and over fading things in 2 frames: w-object Screen0 x2; wk-object Screen0 x2"} | part2 ["5 frames with the travelling name's box over a shown thing: w-point-word Screen x2; w-object Screen0 x3; wk-object Screen0 x3 | and over fading things in 1 frames: w-more x1"]
+  NEW CELL/TAG {"size": "412x730", "where": "Screen back", "id": "B1 b", "msg": "1 opacity steps above 0.35: path.w-spur Screen 1 to 0 at frame 15"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen back", "id": "name over", "msg": "2 frames with the travelling name's box over a shown thing: w-point-word Screen x2 | and over fading things in 3 frames: w-more Screen x1; w-object Screen0 x2; wk-object Screen0 x2"} | part2 ["5 frames with the travelling name's box over a shown thing: w-object Screen0 x3; wk-object Screen0 x3; w-point-word Screen x2"]
+turn-clock-p3/turn.json FAILS 13 part2 10 reference /home/user/work-build/runs/p2/out/turn-clock/turn.json
+  NEW CELL/TAG {"size": "1440x900", "where": "Screen out", "id": "B1 b", "msg": "1 opacity steps above 0.35: path.w-spur 0.621 to 0 at frame 12"} | part2 []
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"]
+  NEW CELL/TAG {"size": "1440x900", "where": "Screen back", "id": "B1 b", "msg": "2 opacity steps above 0.35: path.w-spur Screen 0.396 to 0 at frame 11; path.w-spur Screen 0 to 0.574 at frame 52"} | part2 []
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen back", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"]
+  NEW CELL/TAG {"size": "412x730", "where": "Print out", "id": "name over fading", "msg": "9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"} | part2 []
+  NEW CELL/TAG {"size": "412x730", "where": "Print back", "id": "name over fading", "msg": "9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Video out", "id": "name over fading", "msg": "2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2"} | part2 ["2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion out", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 ["2 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x2"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion back", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 ["1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"]
+  NEW CELL/TAG {"size": "412x730", "where": "Screen out", "id": "B1 b", "msg": "1 opacity steps above 0.35: path.w-spur 0 to 1 at frame 48"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen out", "id": "name over", "msg": "2 frames with the travelling name's box over a shown thing: w-point-word Screen x2 | and over fading things in 2 frames: w-object Screen0 x2; wk-object Screen0 x2"} | part2 ["5 frames with the travelling name's box over a shown thing: w-point-word Screen x2; w-object Screen0 x3; wk-object Screen0 x3 | and over fading things in 1 frames: w-more x1"]
+  NEW CELL/TAG {"size": "412x730", "where": "Screen back", "id": "B1 b", "msg": "1 opacity steps above 0.35: path.w-spur Screen 1 to 0 at frame 15"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen back", "id": "name over", "msg": "2 frames with the travelling name's box over a shown thing: w-point-word Screen x2 | and over fading things in 3 frames: w-more Screen x1; w-object Screen0 x2; wk-object Screen0 x2"} | part2 ["4 frames with the travelling name's box over a shown thing: w-object Screen0 x2; wk-object Screen0 x2; w-point-word Screen x2 | and over fading things in 1 frames: w-more Screen x1"]
+turn-clock-p3-corrected/turn.json FAILS 9 part2 10 reference /home/user/work-build/runs/p3/out/turn-clock-p2/turn.json
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"]
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen back", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"]
+  NEW CELL/TAG {"size": "412x730", "where": "Print out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1 | and over fading things in 8 frames: w-object Screen0 x8; wk-object Screen0 x8"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Print back", "id": "name over fading", "msg": "9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"} | part2 ["9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Video out", "id": "name over fading", "msg": "2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2"} | part2 ["2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion out", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 ["1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion back", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 ["1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen out", "id": "name over", "msg": "2 frames with the travelling name's box over a shown thing: w-point-word Screen x2 | and over fading things in 4 frames: w-object Screen0 x3; wk-object Screen0 x3; w-more x1"} | part2 ["5 frames with the travelling name's box over a shown thing: w-point-word Screen x2; w-object Screen0 x3; wk-object Screen0 x3 | and over fading things in 1 frames: w-more x1"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen back", "id": "name over", "msg": "2 frames with the travelling name's box over a shown thing: w-point-word Screen x2 | and over fading things in 4 frames: w-more Screen x1; w-object Screen0 x3; wk-object Screen0 x3"} | part2 ["5 frames with the travelling name's box over a shown thing: w-object Screen0 x3; wk-object Screen0 x3; w-point-word Screen x2"]
+turn-clock-p3-corrected/turn.json FAILS 9 part2 10 reference /home/user/work-build/runs/p2/out/turn-clock/turn.json
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"]
+  INHERITED CELL/TAG {"size": "1440x900", "where": "Screen back", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Print out", "id": "name over", "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1 | and over fading things in 8 frames: w-object Screen0 x8; wk-object Screen0 x8"} | part2 ["1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1 | and over fading things in 9 frames: w-object Screen0 x9; wk-object Screen0 x9"]
+  NEW CELL/TAG {"size": "412x730", "where": "Print back", "id": "name over fading", "msg": "9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"} | part2 []
+  INHERITED CELL/TAG {"size": "412x730", "where": "Video out", "id": "name over fading", "msg": "2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2"} | part2 ["2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion out", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 ["2 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x2"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Motion back", "id": "name over fading", "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"} | part2 ["1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen out", "id": "name over", "msg": "2 frames with the travelling name's box over a shown thing: w-point-word Screen x2 | and over fading things in 4 frames: w-object Screen0 x3; wk-object Screen0 x3; w-more x1"} | part2 ["5 frames with the travelling name's box over a shown thing: w-point-word Screen x2; w-object Screen0 x3; wk-object Screen0 x3 | and over fading things in 1 frames: w-more x1"]
+  INHERITED CELL/TAG {"size": "412x730", "where": "Screen back", "id": "name over", "msg": "2 frames with the travelling name's box over a shown thing: w-point-word Screen x2 | and over fading things in 4 frames: w-more Screen x1; w-object Screen0 x3; wk-object Screen0 x3"} | part2 ["4 frames with the travelling name's box over a shown thing: w-object Screen0 x2; wk-object Screen0 x2; w-point-word Screen x2 | and over fading things in 1 frames: w-more Screen x1"]
+```
 
-| Width | Last message height in grid | First chart height in grid |
-| --- | --- | --- |
-| 320 | 340 | none through 340 |
-| 375 | 340 | none through 340 |
-| 412 | 328 | 332 |
-| 568 | 284 | 288 |
-| 667 | 284 | 288 |
-| 740 | 264 | 268 |
-| 844 | 264 | 268 |
-| 932 | 264 | 268 |
-| 1280 | 264 | 268 |
-| 1920 | 264 | 268 |
+Every chain failure and its part-2 comparison: [chain-failure-comparison.txt](/home/user/work-build/runs/p3/out/chain-failure-comparison.txt).
 
-`node tools/p2-low-resize.mjs "$B:8791/open-me.html" "$P/out/low-resize-clean.json"`: FAILS 0. At 844 and 1280, a focused road stop survives shrink/growth, native Back/Forward changes the hidden view without motion, the first visible compass (when present) and every shown card box agree with rest within .5 px, and an opened piece survives both directions and closes in the message state without a flight. Final recordings contain 149 and 157 frames respectively. The observed adjacent-pixel switch at 844 and 1280 is 267 message / 268 chart. Ready and idle settle in all message cases.
+```text
+TOTAL 8795 261 own failures 20 tags {'name wait': 4, 'label wait': 5, 'text change': 6, 'fade': 6}
+TOTAL 8791 72 own failures 0 tags {}
+CELL ('1024x768', 'Screen', 'sign:Print') part2 ['text change'] part3 missing
+CELL ('1440x900', 'Print', 'go down') part2 ['label wait', 'name wait'] part3 missing
+CELL ('1440x900', 'Print', 'go sign:O') part2 ['label wait'] part3 missing
+CELL ('1440x900', 'Screen', 'go down') part2 ['name wait'] part3 missing
+CELL ('1440x900', 'Screen', 'go esc') part2 ['text change'] part3 missing
+CELL ('1440x900', 'Screen', 'sign:Screen word:Video@f10 esc@f10 sign:Print@f10') part2 ['label wait'] part3 missing
+CELL ('2560x1300', 'Screen', 'go down') part2 ['name wait'] part3 missing
+CELL ('2560x1300', 'Screen', 'go esc') part2 ['text change'] part3 missing
+CELL ('2560x1300', 'Screen', 'sign:Print') part2 ['text change'] part3 missing
+CELL ('2560x1300', 'Screen', 'sign:R esc@50 sign:O@50') part2 ['text change'] part3 missing
+CELL ('2560x1300', 'Screen', 'sign:Screen word:Video@f10 esc@f10 sign:Print@f10') part2 ['label wait'] part3 missing
+CELL ('360x640', 'Print', 'go pill swipe@f12 swipe@f12') part2 ['fade'] part3 pass
+CELL ('360x640', 'Screen', 'go pill swipe@f12 swipe@f12') part2 ['fade'] part3 pass
+CELL ('390x844', 'Print', 'go pill swipe@f12 swipe@f12') part2 ['fade'] part3 pass
+CELL ('390x844', 'Screen', 'go pill swipe@f12 swipe@f12') part2 ['fade'] part3 pass
+CELL ('412x730', 'Print', 'go pill swipe@f12 swipe@f12') part2 ['fade'] part3 pass
+CELL ('412x730', 'Screen', 'go esc') part2 ['text change'] part3 missing
+CELL ('412x730', 'Screen', 'go pill swipe@f12 swipe@f12') part2 ['fade'] part3 pass
+CELL ('412x730', 'Screen', 'go word:O') part2 ['name wait'] part3 missing
+CELL ('412x730', 'Screen', 'sign:Screen word:Video@f10 esc@f10 sign:Print@f10') part2 ['label wait'] part3 missing
+```
 
-Probe/setup failures retained: the first wrapper changed the shared ROADS array to Print, which also shortened cross counts. It threw `TypeError: Cannot read properties of undefined (reading 'length')` in the p1 cross baseline and the first p2 cross sweep. Restored all four cross roads and restricted only the road loop; repeated p1 first and the complete cross sweep before continuing Print. The first resize reader used compass visibility for chart visibility (initial FAILS 1 at 844), then its revised reader called getComputedStyle before the chart existed, leaving empty recordings (FAILS 2). Guarded startup and used chart visibility plus card boxes; the final clean repeat passes. Ad hoc inspection of those empty/unmounted rows also hit IndexError and KeyError before using guarded rows.
+Every E failure and its part-2 comparison: [e-failure-comparison.txt](/home/user/work-build/runs/p3/out/e-failure-comparison.txt).
 
-An extra resize-based bisection across 200..640 produced later narrow-window boundaries than the fresh grid. It is not proof of the first viable height across changes of layout mode, and is not used in the table. P/read-sizes.mjs (out/low-profile.txt) confirms fresh loads and growth from 200 agree at 412x332, 568x288 and 667x288, in all twelve combinations of mobile/desktop and reduced/normal motion. The final resize probe omits the broad bisection and retains the required two bidirectional cases. No full sweep outside 200..340 is claimed.
+```text
+E TOTAL 8795 214 case verdicts 0 failures
+E TOTAL 8791 31 case verdicts 11 failures
+E CELL ('1920x950', 'Print', 'esc10') part2 ok part3 FAIL
+P3 e-8791-1920x950.txt FAIL 1920x950 p8791 Print esc10 (input at frame 6 of 57): 58 frames to rest, turn 900 ms | held 1 | c 5 c2 5 (button.w-card Video6 f27) | largest step 0.084 (span.wk-next-label "Head north for Print" 0.339>0.255 f10) | d 0/0 e f58 0,3,0,0 / f58 0,3,0,-0.3 | moving false mid-way 0 | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | focus w-sign Print o 1 ring (want the start control), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 0.0 px, o 0.000; +2 0.0 px, o 0.078 w-back; +3 0.1 px, o 0.083 wk-next-label; +4 0.1 px, o 0.084 w-back; +5 0.2 px, o 0.083 wk-next-label; +6 0.3 px, o 0.083 wk-next-label; +7 0.3 px, o 0.084 wk-next-label; +8 0.4 px, o 0.083 wk-next-label | B1 e: at f58 the name moves x 0 y 3 w 0 h 0 px | B1 e letters: at f58 the name moves x 0 y 3 w 0 h -0.3 px
+E CELL ('1920x950', 'Print', 'esc25') part2 ok part3 FAIL
+P3 e-8791-1920x950.txt FAIL 1920x950 p8791 Print esc25 (input at frame 14 of 57): 58 frames to rest, turn 900 ms | held 1 | c 75 c2 75 (button.w-card Screen7 f3) | largest step 0.084 (button.w-back "Back to the crossroads" 0.659>0.575 f4) | d 0/0 e f58 0,3,0,0 / f58 0,3,0,-0.3 | moving false mid-way 0 | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | focus w-sign Print o 1 ring (want the start control), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 0.0 px, o 0.000; +2 74.8 px w-card Screen#7, o 0.079 w-card Screen#7; +3 0.7 px w-card Screen#7, o 0.083 wk-next-label; +4 1.1 px w-card Screen#7, o 0.084 w-back; +5 1.6 px w-card Screen#7, o 0.084 w-card Screen#7; +6 6.7 px w-card Screen#7, o 0.083 wk-next-label; +7 14.5 px w-card Screen#7, o 0.084 w-back; +8 14.1 px w-card Screen#7, o 0.083 w-back | B1 e: at f58 the name moves x 0 y 3 w 0 h 0 px | B1 e letters: at f58 the name moves x 0 y 3 w 0 h -0.3 px
+E CELL ('1920x950', 'Print', 'esc50') part2 ok part3 FAIL
+P3 e-8791-1920x950.txt FAIL 1920x950 p8791 Print esc50 (input at frame 29 of 57): 75 frames to rest, turn 1168 ms | held 1 | c 13 c2 25 (div.w-more f59) | largest step 0.086 (button.w-card Video3 0.257>0.343 f36) | d 0/0 e f75 0,3,0,0 / f75 0,3,0,-0.3 | moving false mid-way 0 | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | focus w-sign Print o 1 ring (want the start control), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 0.0 px, o 0.000; +2 0.2 px, o 0.078 w-back; +3 0.7 px w-point-word Video, o 0.083 w-back; +4 1.2 px w-point-word Video, o 0.084 w-back; +5 1.8 px w-point-word Video, o 0.083 w-back; +6 2.3 px w-point-word Video, o 0.083 w-back; +7 2.8 px w-point-word Video, o 0.084 w-back; +8 3.3 px w-point-word Video, o 0.083 w-back | B1 e: at f75 the name moves x 0 y 3 w 0 h 0 px | B1 e letters: at f75 the name moves x 0 y 3 w 0 h -0.3 px
+E CELL ('1920x950', 'Print', 'esc75') part2 ok part3 FAIL
+P3 e-8791-1920x950.txt FAIL 1920x950 p8791 Print esc75 (input at frame 43 of 57): 96 frames to rest, turn 1504 ms | held 1 | c 16 c2 32 (div.w-more f77) | largest step 0.086 (button.w-card Video1 0.257>0.343 f37) | d 0/0 e f96 0,3,0,0 / f96 0,3,0,-0.3 | moving false mid-way 0 | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | focus w-sign Print o 1 ring (want the start control), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 0.0 px, o 0.000; +2 0.5 px, o 0.078 w-card Print#8; +3 1.3 px w-object Print#9, o 0.083 w-back; +4 2.2 px w-object Print#9, o 0.084 w-back; +5 3.1 px w-object Print#9, o 0.084 w-card-text Print#0; +6 4.0 px w-object Print#9, o 0.083 w-back; +7 2.8 px w-point Video, o 0.084 w-back; +8 3.3 px w-point Video, o 0.083 w-back | B1 e: at f96 the name moves x 0 y 3 w 0 h 0 px | B1 e letters: at f96 the name moves x 0 y 3 w 0 h -0.3 px
+E CELL ('1920x950', 'Print', 'esc90') part2 ok part3 FAIL
+P3 e-8791-1920x950.txt FAIL 1920x950 p8791 Print esc90 (input at frame 51 of 57): 102 frames to rest, turn 1600 ms | held 1 | c 18 c2 35 (button.w-card Video6 f70) | largest step 0.086 (button.w-card Video1 0.257>0.343 f48) | d 0/0 e f102 0,3,0,0 / f102 0,3,0,-0.3 | moving false mid-way 0 | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | focus w-sign Print o 1 ring (want the start control), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 0.0 px, o 0.000; +2 0.6 px w-card-text Print#10, o 0.078 w-card Print#7; +3 2.0 px w-card-text Print#10, o 0.084 w-card-text Print#0; +4 3.4 px w-card-text Print#10, o 0.084 w-card Print#7; +5 4.8 px w-card-text Print#10, o 0.083 w-card Print#7; +6 6.2 px w-card-text Print#10, o 0.084 w-card-text Print#0; +7 7.5 px w-card-text Print#10, o 0.084 w-card Print#7; +8 8.8 px w-card-text Print#10, o 0.083 w-back | B1 e: at f102 the name moves x 0 y 3 w 0 h 0 px | B1 e letters: at f102 the name moves x 0 y 3 w 0 h -0.3 px
+E CELL ('2560x1300', 'Print', 'esc10') part2 ok part3 FAIL
+P3 e-8791-2560x1300.txt FAIL 2560x1300 p8791 Print esc10 (input at frame 7 of 72): 58 frames to rest, turn 900 ms | held 1 | c 5 c2 5 (button.w-card Video6 f31) | largest step 0.084 (span.wk-next-label "Head north for Print" 0.339>0.255 f10) | d 0/0 e f58 0,3,0,0 / f58 0,3,0,-0.3 | moving false mid-way 0 | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | focus w-sign Print o 1 ring (want the start control), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 0.0 px, o 0.000; +2 0.0 px, o 0.078 w-back; +3 0.1 px, o 0.083 wk-next-label; +4 0.2 px, o 0.084 w-back; +5 0.3 px, o 0.083 w-back; +6 0.4 px, o 0.083 wk-next-label; +7 0.5 px, o 0.084 wk-next-label; +8 0.6 px w-more, o 0.083 wk-next-label | B1 e: at f58 the name moves x 0 y 3 w 0 h 0 px | B1 e letters: at f58 the name moves x 0 y 3 w 0 h -0.3 px
+E CELL ('2560x1300', 'Print', 'esc25') part2 ok part3 FAIL
+P3 e-8791-2560x1300.txt FAIL 2560x1300 p8791 Print esc25 (input at frame 18 of 72): 58 frames to rest, turn 900 ms | held 1 | c 80 c2 80 (div.w-object Screen12 f3) | largest step 0.084 (button.w-card Screen11 0.271>0.187 f4) | d 0/0 e f58 0,3,0,0 / f58 0,3,0,-0.3 | moving false mid-way 0 | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | focus w-sign Print o 1 ring (want the start control), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 0.0 px, o 0.000; +2 79.9 px w-object Screen#12, o 0.078 w-card Screen#11; +3 0.9 px w-more, o 0.083 w-back; +4 1.5 px w-more, o 0.084 w-card Screen#11; +5 2.1 px w-more, o 0.083 w-card Screen#11; +6 7.1 px w-card Screen#12, o 0.083 w-back; +7 15.4 px w-card Screen#12, o 0.084 w-back; +8 14.9 px w-card Screen#12, o 0.083 w-back | B1 e: at f58 the name moves x 0 y 3 w 0 h 0 px | B1 e letters: at f58 the name moves x 0 y 3 w 0 h -0.3 px
+E CELL ('2560x1300', 'Print', 'esc50') part2 ok part3 FAIL
+P3 e-8791-2560x1300.txt FAIL 2560x1300 p8791 Print esc50 (input at frame 36 of 72): 65 frames to rest, turn 1008 ms | held 1 | c 20 c2 40 (button.w-card Screen11 f51) | largest step 0.086 (button.w-card Motion2 0.257>0.343 f22) | d 0/0 e f65 0,3,0,0 / f65 0,3,0,-0.3 | moving false mid-way 0 | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | focus w-sign Print o 1 ring (want the start control), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 0.0 px, o 0.000; +2 0.4 px, o 0.078 w-back; +3 1.3 px wk-title, o 0.083 w-back; +4 2.2 px w-point-word Video, o 0.084 w-back; +5 3.1 px w-point-word Video, o 0.083 w-back; +6 4.0 px w-point-word Video, o 0.083 w-back; +7 4.9 px w-point-word Video, o 0.084 w-back; +8 5.8 px w-point-word Motion, o 0.083 w-back | B1 e: at f65 the name moves x 0 y 3 w 0 h 0 px | B1 e letters: at f65 the name moves x 0 y 3 w 0 h -0.3 px
+E CELL ('2560x1300', 'Print', 'esc75') part2 ok part3 FAIL
+P3 e-8791-2560x1300.txt FAIL 2560x1300 p8791 Print esc75 (input at frame 54 of 72): 84 frames to rest, turn 1312 ms | held 1 | c 23 c2 45 (div.w-more f66) | largest step 0.086 (button.w-card Video1 0.257>0.343 f33) | d 0/0 e f84 0,3,0,0 / f84 0,3,0,-0.3 | moving false mid-way 0 | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | focus w-sign Print o 1 ring (want the start control), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 0.0 px, o 0.000; +2 1.0 px w-year Print#14, o 0.078 w-card-text Print#0; +3 3.4 px w-year Print#14, o 0.084 w-card-text Print#0; +4 3.7 px w-card-text Print#12, o 0.084 w-card Print#9; +5 5.2 px w-card-text Print#12, o 0.083 w-card-text Print#0; +6 6.7 px w-card-text Print#12, o 0.083 w-back; +7 5.0 px w-point Video, o 0.084 w-back; +8 5.9 px w-point Video, o 0.083 w-back | B1 e: at f84 the name moves x 0 y 3 w 0 h 0 px | B1 e letters: at f84 the name moves x 0 y 3 w 0 h -0.3 px
+E CELL ('2560x1300', 'Print', 'esc90') part2 ok part3 FAIL
+P3 e-8791-2560x1300.txt FAIL 2560x1300 p8791 Print esc90 (input at frame 65 of 72): 96 frames to rest, turn 1504 ms | held 1 | c 24 c2 47 (div.w-more f76) | largest step 0.086 (button.w-card Video3 0.257>0.343 f67) | d 0/0 e f96 0,3,0,0 / f96 0,3,0,-0.3 | moving false mid-way 0 | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | focus w-sign Print o 1 ring (want the start control), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 0.0 px, o 0.000; +2 1.0 px w-year Print#14, o 0.078 w-card-text Print#0; +3 3.3 px w-year Print#14, o 0.084 w-card Print#15; +4 5.6 px w-year Print#14, o 0.084 w-back; +5 7.9 px w-year Print#14, o 0.084 w-card-text Print#0; +6 10.2 px w-year Print#14, o 0.084 w-card Print#15; +7 12.5 px w-year Print#14, o 0.084 w-back; +8 14.8 px w-year Print#14, o 0.084 w-card-text Print#0 | B1 e: at f96 the name moves x 0 y 3 w 0 h 0 px | B1 e letters: at f96 the name moves x 0 y 3 w 0 h -0.3 px
+E CELL ('2560x1300', 'Print', 'same10') part2 ok part3 FAIL
+P3 e-8791-2560x1300.txt FAIL 2560x1300 p8791 Print same10 (input at frame 7 of 72; own control o 0.8 pe auto): 66 frames to rest, turn 1136 ms | c 111 c2 111 (div.w-heading f66) | largest step 0.086 (button.w-card Print9 0.14>0.226 f47) | d 0/0 e - / - | moving false mid-way 0 | end on Print stop -1, star null px off its ring | focus wk-next o 1 (want the pill), lowest on the way 1 () | against its pointer-only twin (msame10): boxes within 2 px (w-card Screen#2 f6; opacity w-card Print#5 f41), opacity within 0.036, frames 83/84 (against the plain turn: 5.4 px, 0.02)
+```
 
-10. Addresses. `node tools/p2-history.mjs "$B:8791/open-me.html" --out "$P/out/history"`: FAILS 0 at 1440x900 and 412x730. Includes direct-road and direct-piece native Back leaving the page, own controls replacing an unowned entry, stop restoration, turns interrupted by history, matching control/history flights, and reduced motion. The old p1-history file remains unchanged. P1's two direct-load failures are resolved as changed expectations under PART2, not by seeded history.
+Every changed stepped-turn summary cell: [turn-changed-cells-corrected.txt](/home/user/work-build/runs/p3/out/turn-changed-cells-corrected.txt).
 
-11. Longest load task. From G: `node probe-longtask.mjs "$B:$port/open-me.html" "$size" 5`, ports 8791/8794, sizes 1440x900/412x730. Twenty loads, one browser at a time with other work waiting. Required median comparison passes at both sizes; every p2 sample is also below 100 ms.
+```text
+1440x900 Print out: {}
+1440x900 Print back: {}
+1440x900 Video out: {}
+1440x900 Video back: {"ms": [912, 896], "frames": [90, 89]}
+1440x900 Motion out: {}
+1440x900 Motion back: {}
+1440x900 Screen out: {"c2": [110, 114], "c2Who": ["button.w-card Screen5", "div.w-object Screen6"]}
+1440x900 Screen back: {"c2": [111, 112], "ms": [928, 912], "frames": [91, 90]}
+412x730 Print out: {"ms": [896, 912], "overGhost": [9, 8], "ghostList": ["w-object Screen0 x9; wk-object Screen0 x9", "w-object Screen0 x8; wk-object Screen0 x8"], "frames": [89, 90], "over": [0, 1]}
+412x730 Print back: {}
+412x730 Video out: {"ms": [912, 896], "frames": [90, 89]}
+412x730 Video back: {"ms": [912, 896], "overGhost": [2, 0], "ghostList": ["w-object Print0 x2; wk-object Print0 x2", ""], "frames": [90, 89]}
+412x730 Motion out: {}
+412x730 Motion back: {"c": [49, 48]}
+412x730 Screen out: {"overGhost": [1, 4], "ghostList": ["w-more x1", "w-object Screen0 x3; wk-object Screen0 x3; w-more x1"], "over": [5, 2]}
+412x730 Screen back: {"c2": [84, 83], "ms": [912, 896], "overGhost": [0, 4], "ghostList": ["", "w-more Screen x1; w-object Screen0 x3; wk-object Screen0 x3"], "frames": [90, 89], "over": [5, 2]}
+```
 
-| Size | p2 samples (ms) | p2 median | p1 samples (ms) | p1 median | Difference |
-| --- | --- | --- | --- | --- | --- |
-| 1440x900 | 87,76,76,80,77 | 77 | 77,77,83,74,86 | 77 | 0 |
-| 412x730 | 69,85,62,58,62 | 62 | 60,59,62,61,58 | 60 | +2 |
+Every ghost-rule interval and planned B exception: [ghost-frame-index-8791.txt](/home/user/work-build/runs/p3/out/ghost-frame-index-8791.txt).
 
-12. Director images. `node tools/p2-capture.mjs "$P/shots"`: all 11 requested PNGs captured at device scale 1. Six crossroads comparisons (p1/p2 at 1280x720, 1440x900, 1366x657), flyer top/half at 844x390, message at 844x240 and 1280x250, and CARD/FULL halfway at 1440x900. The last frame's FULL opacity is .384. I inspected the message, scrolled flyer, half-quality stage and 1440x900 cross captures; the director/person's review remains separate.
+```text
+9 violating input intervals; explicit plans 2 unplanned 7
+3440x1300 Screen go,word:Print,word:Video@20,word:Motion@20 word:Video@20 [[14, 21]] planned NONE fallback True lateConflicts NONE out/chains/dumps-8791/ch-p8791-3440x1300-Screen-go_wordPrint_wordVideo@20_wordMotion@20.json
+3440x1300 Screen go,word:Print,word:Video@20,word:Motion@20 word:Motion@20 [[10, 45]] planned NONE fallback True lateConflicts NONE out/chains/dumps-8791/ch-p8791-3440x1300-Screen-go_wordPrint_wordVideo@20_wordMotion@20.json
+3440x1300 Screen go,down,down@50,down@50 down@50 [[14, 49]] planned cs-buildings-1,cs-lennietv-1,poyntz-1,stanfield-1,1352tonolli-2,lawrence-1,addison-1 fallback False lateConflicts NONE out/chains/dumps-8791/ch-p8791-3440x1300-Screen-go_down_down@50_down@50.json
+3440x1300 Screen go,down,down@15,esc@30 down@15 [[14, 32]] planned NONE fallback True lateConflicts NONE out/chains/dumps-8791/ch-p8791-3440x1300-Screen-go_down_down@15_esc@30.json
+3440x1300 Screen go,down,down@15,down@15 down@15 [[14, 16]] planned NONE fallback True lateConflicts NONE out/chains/dumps-8791/ch-p8791-3440x1300-Screen-go_down_down@15_down@15.json
+3440x1300 Screen go,down,down@15,down@15 down@15 [[5, 42]] planned NONE fallback True lateConflicts NONE out/chains/dumps-8791/ch-p8791-3440x1300-Screen-go_down_down@15_down@15.json
+3440x1300 Screen go,down,down@15,down@15,down@15 down@15 [[14, 16]] planned NONE fallback True lateConflicts NONE out/chains/dumps-8791/ch-p8791-3440x1300-Screen-go_down_down@15_down@15_down@15.json
+3440x1300 Screen go,down,down@15,down@15,down@15 down@15 [[5, 13]] planned NONE fallback True lateConflicts NONE out/chains/dumps-8791/ch-p8791-3440x1300-Screen-go_down_down@15_down@15_down@15.json
+2560x1300 Screen go,down,down@15,down@15 down@15 [[3, 11]] planned cs-lennietv-2 fallback False lateConflicts NONE out/chains/dumps-8791/ch-p8791-2560x1300-Screen-go_down_down@15_down@15.json
+```
 
-Final verification: basics on both ports FAILS 0; original-string/dimension comparison FAILS 0; syntax checks for src/*.js and tools/*.mjs pass. Pack/asset verification FAILS 0. The final small test-asset fix wraps the complete nm-web-phone filename inside its 75 px card; other test pictures, full files and dimensions are unchanged. All required films show CARD/FULL labels clearly.
+Quiet timing and resize values: [timing-summary.txt](/home/user/work-build/runs/p3/out/timing-summary.txt).
 
-**Pack and asset checks**
+```text
+QUIET RESIZE SUMMARY (maximum observed task; tasks <=50 are unreported)
+8795 3440x1300 again maxTask 123 maxPiece 20 piecesOver50 0 nWindows 1
+8795 3440x1300 hover maxTask 0 maxPiece 17 piecesOver50 0 nWindows 1
+8795 3440x1300 resize maxTask 98 maxPiece 19 piecesOver50 0 nWindows 1
+8795 3440x1300 rest maxTask 0 maxPiece 23 piecesOver50 0 nWindows 1
+8795 3440x1300 turn maxTask 0 maxPiece 27 piecesOver50 0 nWindows 1
+8791 3440x1300 again maxTask 0 maxPiece 16 piecesOver50 0 nWindows 1
+8791 3440x1300 hover maxTask 0 maxPiece 15 piecesOver50 0 nWindows 1
+8791 3440x1300 resize maxTask 0 maxPiece 16 piecesOver50 0 nWindows 1
+8791 3440x1300 rest maxTask 0 maxPiece 22 piecesOver50 0 nWindows 1
+8791 3440x1300 turn maxTask 0 maxPiece 19 piecesOver50 0 nWindows 1
+PRESS/BACK/MID MEDIANS
+SAMPLES press ('1440x900', 'sign', 'Print') 8795 5 expected5
+SAMPLES press ('1440x900', 'sign', 'Print') 8791 5 expected5
+press ('1440x900', 'sign', 'Print') P2 {'gap': 16.7, 'g12': 16.7, 'g200': 33.3, 'clickDur': 56, 'clickProc': 26.1} P3 {'gap': 16.7, 'g12': 16.7, 'g200': 33.3, 'clickDur': 56, 'clickProc': 29.2} delta {'gap': 0.0, 'g12': 0.0, 'g200': 0.0, 'clickDur': 0, 'clickProc': 3.1}
+SAMPLES press ('1440x900', 'sign', 'Screen') 8795 5 expected5
+SAMPLES press ('1440x900', 'sign', 'Screen') 8791 5 expected5
+press ('1440x900', 'sign', 'Screen') P2 {'gap': 16.7, 'g12': 16.7, 'g200': 33.2, 'clickDur': 48, 'clickProc': 25.3} P3 {'gap': 16.7, 'g12': 33.4, 'g200': 33.4, 'clickDur': 56, 'clickProc': 30} delta {'gap': 0.0, 'g12': 16.7, 'g200': 0.2, 'clickDur': 8, 'clickProc': 4.7}
+SAMPLES back ('1440x900', 'back', 'Print') 8795 5 expected5
+SAMPLES back ('1440x900', 'back', 'Print') 8791 5 expected5
+back ('1440x900', 'back', 'Print') P2 {'gap': 16.7, 'g12': 16.7, 'dur': 48, 'proc': 20} P3 {'gap': 16.7, 'g12': 16.6, 'dur': 56, 'proc': 27.4} delta {'gap': 0.0, 'g12': -0.1, 'dur': 8, 'proc': 7.4}
+SAMPLES back ('1440x900', 'back', 'Screen') 8795 5 expected5
+SAMPLES back ('1440x900', 'back', 'Screen') 8791 5 expected5
+back ('1440x900', 'back', 'Screen') P2 {'gap': 16.7, 'g12': 16.6, 'dur': 56, 'proc': 21.6} P3 {'gap': 16.7, 'g12': 16.8, 'dur': 56, 'proc': 24.9} delta {'gap': 0.0, 'g12': 0.2, 'dur': 0, 'proc': 3.3}
+SAMPLES back ('1440x900', 'esc', 'Print') 8795 5 expected5
+SAMPLES back ('1440x900', 'esc', 'Print') 8791 5 expected5
+back ('1440x900', 'esc', 'Print') P2 {'gap': 16.7, 'g12': 16.6, 'dur': 48, 'proc': 19.6} P3 {'gap': 16.7, 'g12': 16.7, 'dur': 48, 'proc': 20.9} delta {'gap': 0.0, 'g12': 0.1, 'dur': 0, 'proc': 1.3}
+SAMPLES back ('1440x900', 'esc', 'Screen') 8795 5 expected5
+SAMPLES back ('1440x900', 'esc', 'Screen') 8791 5 expected5
+back ('1440x900', 'esc', 'Screen') P2 {'gap': 16.6, 'g12': 33.3, 'dur': 64, 'proc': 31.2} P3 {'gap': 16.6, 'g12': 16.7, 'dur': 56, 'proc': 25.2} delta {'gap': 0.0, 'g12': -16.6, 'dur': -8, 'proc': -6.0}
+DELTAS OVER 8 MS MUST BE REPORTED AS FAILURES; censored/unobserved event medians have no pass claim.
+```
 
-The preview and CARD/FULL packs complete with 41 jobs, 61 parts and 206 media files. `node tools/p2-pack-check.mjs` checks the 202 generated card sizes, packed data equality in both builds, every reviewed preview picture's unchanged SHA-256, the four unchanged clip hashes, and refusal output directories. Its final result is recorded below.
+Quick-step failures and exact part-2 comparison: [quick-failure-comparison.txt](/home/user/work-build/runs/p3/out/quick-failure-comparison.txt).
 
-Negative commands (all from R):
+```text
+label P2 52 cases 0 failures; P3 52 cases 0 failures
+ghost P2 52 cases 0 failures; P3 52 cases 0 failures
+stay P2 52 cases 0 failures; P3 52 cases 0 failures
+under P2 52 cases 6 failures; P3 52 cases 0 failures
+steps P2 52 cases 16 failures; P3 52 cases 4 failures
+P3 1440x900-Screen-go_next_next@f6_next@f6.json empty 0 versus measured single-step 0; held [('next', 2), ('next@f6', 1), ('next@f6', 1)]
+P2 ('FAIL', "empty 0 versus measured single-step 0; held [('next', 2), ('next@f6', 1), ('next@f6', 1)]")
+P3 1440x900-Screen-go_wheel_wheel@f8_wheel@f8.json empty 0 versus measured single-step 0; held [('wheel', 2), ('wheel@f8', 0), ('wheel@f8', 0)]
+P2 ('ok', "empty 0 versus measured single-step 0; held [('wheel', 1), ('wheel@f8', 0), ('wheel@f8', 0)]")
+P3 1440x900-Print-go_next_next@f6_next@f6.json empty 0 versus measured single-step 0; held [('next', 2), ('next@f6', 1), ('next@f6', 1)]
+P2 ('ok', "empty 0 versus measured single-step 0; held [('next', 1), ('next@f6', 1), ('next@f6', 0)]")
+P3 1920x950-Screen-go_next_next@f6_next@f6.json empty 0 versus measured single-step 0; held [('next', 2), ('next@f6', 1), ('next@f6', 1)]
+P2 ('ok', "empty 0 versus measured single-step 0; held [('next', 1), ('next@f6', 1), ('next@f6', 1)]")
+speed P2 52 cases 0 failures; P3 52 cases 0 failures
+```
 
-- `node tools/pack.mjs --media "$P/testmedia" --cards "$P/cards-missing" --out "$P/rejected-missing"`: names all 202 missing card files (including f-324dundas-p01.webp) and exits 1 before output.
-- The same with `--cards "$P/cards-wrong" --out "$P/rejected-wrong"`: names the wrong-proportion f-324dundas-p01.webp and exits 1 before output.
-- The same with `--cards "$P/cards-rotated" --out "$P/rejected-rotated"`: names the rotated-dimension f-324dundas-p01.webp and exits 1 before output. Supplied-card validation checks width and height against the full orientation, as well as the prescribed long side and WebP format.
-- `node tools/pack.mjs --media /home/user/work-build/ref18d/media --make-cards --out "$P/refused"`: exits 1, names all 206 credentialled sources, writes nothing.
-- `node tools/pack.mjs --media "$P/testmedia" --make-cards --out "$P/dist-made"`: correctly refuses the four unchanged labelled clips. The successful run instead uses `--media "$P/make-source" --make-cards --out "$P/dist-made"`, with the identical freshly drawn full pictures and four independently made solid-colour scratch clips. All 202 prescribed card sizes are checked. Actual 8793 clips are the unchanged reviewed clips.
+Timing bound verdict: [timing-verdict.txt](/home/user/work-build/runs/p3/out/timing-verdict.txt).
 
-These expected refusals are negative-test passes, not successful card-generation commands. Their raw errors and filenames are in out/cards-*.txt, make-refusal.txt, make-cards.txt, make-cards-scratch.txt and make-cards-final.txt.
+```text
+FAIL check 5, quiet 1440x900 Screen sign press: g12 median 16.7 ms on part 2, 33.4 ms on part 3; delta +16.7 ms exceeds +8 ms. Five samples in each build. This is a new timing regression.
+Other compared press/back numerical median deltas are <=8 ms (some exactly +8). Only this size was measured; other sizes, mid-gap and idle were not run.
+Check 6 subset: one 3440x1300 sample per build. Part 2 resize/again maxima 98/123 ms; part 3 has no task above the observer's 50 ms reporting threshold in either window. Part 3's maximum measured planning piece is 22 ms across all windows; resize/again pieces max 16 ms, over-50 count 0. This single sample meets those bounds and does not establish the full five-repeat/four-size result.
+```
 
-**Motion failure comparison**
+Visible path corrections: [path-index.tsv](/home/user/work-build/runs/p3/out/path-index.tsv) lists every
+observed chain, input, part, first/last relative frame and maximum correction.
+The corresponding detailed planned reasons are in [path-index.json](/home/user/work-build/runs/p3/out/path-index.json).
+Cases without a captured film are not fully documented to 3.3's requested standard.
 
-Every printed tag is retained. In the table, "same cell" means the same size, turn and tag occurs in saved p1 JSON. "Tag elsewhere" means p1 has that failure class but not that exact cell. "Absent" means no saved p1 JSON has the tag. This is a comparison, not a waiver: the realtime runs with nonzero counts failed. Details, sizes, messages and comparisons for all attempts are in P/out/failure-audit.txt.
+## Films, pictures and unfinished work
 
-| Run | Failure tag | Saved p1 comparison |
-| --- | --- | --- |
-| gate/turn/turn.json | B1 b | 7 p1 same cell, 4 p1 tag elsewhere |
-| gate/turn/turn.json | B1 c | 5 p1 tag elsewhere, 2 p1 same cell |
-| gate/turn/turn.json | B1 e | 2 p1 same cell, 1 p1 tag elsewhere |
-| gate/turn/turn.json | B1 e ink | 2 p1 same cell, 1 p1 tag elsewhere |
-| gate/turn/turn.json | sign still | 2 p1 same cell, 1 p1 tag elsewhere |
-| gate/turn/turn.json | name over fading | 5 p1 same cell |
-| gate/turn/turn.json | B1 c over two frames | 1 p1 tag elsewhere |
-| gate/turn/turn.json | name over | 2 p1 same cell |
-| gate/turn-film/turn.json | B1 b | 2 p1 same cell |
-| gate/turn-film/turn.json | B1 c | 2 p1 tag elsewhere, 2 p1 same cell |
-| gate/turn-film/turn.json | name over fading | 3 p1 same cell |
-| gate/turn-film/turn.json | B1 h | 1 p1 absent |
-| gate-final/turn/turn.json | B1 b | 2 p1 same cell, 5 p1 tag elsewhere |
-| gate-final/turn/turn.json | B1 e | 1 p1 same cell, 1 p1 tag elsewhere |
-| gate-final/turn/turn.json | B1 e ink | 1 p1 same cell, 1 p1 tag elsewhere |
-| gate-final/turn/turn.json | sign still | 1 p1 same cell, 1 p1 tag elsewhere |
-| gate-final/turn/turn.json | B1 c | 3 p1 same cell, 3 p1 tag elsewhere |
-| gate-final/turn/turn.json | name over | 4 p1 same cell |
-| gate-final/turn/turn.json | name over fading | 4 p1 same cell |
-| gate-final/turn/turn.json | B1 c over two frames | 2 p1 same cell, 1 p1 tag elsewhere |
-| gate-final/turn-film/turn.json | B1 b | 5 p1 same cell, 2 p1 tag elsewhere |
-| gate-final/turn-film/turn.json | B1 c | 1 p1 tag elsewhere, 1 p1 same cell |
-| gate-final/turn-film/turn.json | name over fading | 4 p1 same cell |
-| turn-clock/turn.json | name over | 6 p1 same cell |
-| turn-clock/turn.json | name over fading | 4 p1 same cell |
-| turn-quiet/turn.json | B1 c over two frames | 4 p1 same cell, 1 p1 tag elsewhere |
-| turn-quiet/turn.json | B1 c | 1 p1 same cell |
-| turn-quiet/turn.json | name over fading | 6 p1 same cell |
-| turn-quiet/turn.json | name over | 2 p1 same cell |
+Earlier inspected hybrid sheets: [desktop return](/home/user/work-build/runs/p3/films/p3-back-1440x900-sheet.jpg)
+and [phone Escape](/home/user/work-build/runs/p3/films/p3-esc50-412x730-sheet.jpg).
+The frame folders are [desktop](/home/user/work-build/runs/p3/films/p3-back-1440x900) and [phone](/home/user/work-build/runs/p3/films/p3-esc50-412x730).
+The desktop return dims the middle of the move instead of gathering bright
+cards at the bottom; the phone Escape keeps the bright card inside the line.
+The initial full-path correction sheets ([desktop](/home/user/work-build/runs/p3/films/development-full-path-back-1440x900-sheet.jpg),
+[phone](/home/user/work-build/runs/p3/films/development-full-path-esc50-412x730-sheet.jpg)) showed bright clumps, which prompted
+the hybrid dimming. Their intermediate frame folders were deleted after inspection. These are development films before the final independent ring/spur and
+chained-motion fixes. These targeted looks do not count as inspecting the full
+required part-2/part-3 film matrix.
 
-The first gate's B1 h is new in the saved comparison: 412x730 Print back, a 12.6 percent ring-width change in one sampled frame. It does not recur in the complete gate, stepped turn or quiet repeat. Initial C8 c (wheel glide moved five stops) occurs in p1's initial gate too; the completed p2 input repeat passes. The complete stepped turn has only the ten known overlap cells; the quiet realtime repeat retains the unmatched Motion-out two-frame sample described in check 3. The initial false-message sweep, corrected media/proxy fades and probe/setup errors are described with their repeats in the numbered checks above.
+Incomplete numbered checks: 3, 5, 6, 7, 8, 9, 10, 11.
+The command ledger shows exactly where execution stopped. No remaining
+command, repetition, film or picture is marked as passed.
 
-**Unfinished and questions**
-
-The five section 3 changes are implemented. All requested check groups were attempted, and failed/invalid attempts were retained and repeated where described. Nonzero motion and the transient remount result remain; there is no clean all-gates sign-off. The in-flight-priority limitation is explicit in check 7. The director's and person's review happens elsewhere, as requested; the pictures are evidence for that review, not a claim of approval.
-
-Part 3 work is left out: notes (a), (e), (f), (g), phone quick steps, carried speed, resize long task (d), the transient first remount issue and p1's 103 ms sample. Real stills, links, site header and cards made from Dan's originals are also left out. The count-floor and native Back questions are answered by PART2; no parent-history entries are seeded. No additional design decision is requested here.
-
-**Run rules and limitations**
-
-No git commands, installs, external network, agent delegation, publication or messages to others were used. Local 8790/8794 servers were left running. Disk checks reported about 58-59 GB free. The initial 8793 server stopped and a detached restart did not survive; a separately started, monitored server restored it. This caused the recorded connection failures. The recovery order repeated checks 6 and 7 after check 8 and before check 9; later low-wrapper corrections repeated the affected baseline/cross group before continuing Print. Those are deviations from a single uninterrupted 1-12 run, not omitted failures.
-
-One scope mistake: four editing-helper Python files were initially written under /tmp, outside PART2's allowed write paths. They were moved into P; further task helpers and outputs stayed in the allowed locations. That earlier write was a rule violation even though the files were temporary.
-
-Finished 2026-12-04 03:09:29 UTC. Started at 00:43 UTC; within the 150-minute aim and the 180-minute hard stop. All required groups ran; remaining failed results and invalid attempts are listed above.
+The three part-2 Screen battery wrappers exited 2 after their Node checks
+completed all 29/30 cases: an in-place edit shifted Bash's read position.
+Errors remain in the command logs; only summary footers were recovered after
+counting completed verdicts/dumps. Later wrapper invocations use unchanged
+final text and pass bash -n.

@@ -148,9 +148,30 @@ W.thing=(part,{align='center',long,pic=0,shadow=true,full=false}={})=>{
  W._pictureOwner(root,obj);observer.observe(root);root._wkFit();return root;
 };
 W.arrow=(direction='right')=>{const s=W.svg('<path d="M1 5h12M9 1l4 4-4 4"/>',14,'wk-arrow','0 0 14 10');s.style.transform='rotate('+({right:0,down:90,left:180,up:270}[direction]||0)+'deg)';return s;};
+// Part 3 shared control: remove this helper and its call to restore the old label size.
+const sharedStepperLabel=true;
+const stepperFonts=new Map();let stepperLabels;
+function fitStepperLabel(next){
+ if(!sharedStepperLabel)return;
+ const style=getComputedStyle(next),width=next.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),key=[width,style.fontFamily,style.fontWeight].join('|');
+ if(width<=0)return;
+ if(!stepperFonts.has(key)){
+  if(!stepperLabels){const labels=[W.word('crossroads'),...W.data.crafts.map((craft,r)=>W.word('head',{direction:W.data.words.directions[r],craft}))];
+   for(const craft of W.data.crafts){const list=W.parts.filter(p=>p.craft===craft).sort((a,b)=>b.job.date.localeCompare(a.job.date)||W.jobs.indexOf(a.job)-W.jobs.indexOf(b.job));list.forEach((p,i)=>labels.push(W.word('next',{name:i>0&&list[i-1].job.id===p.job.id?p.label:p.job.title})));}stepperLabels=[...new Set(labels)];
+  }
+  const probe=el('div');Object.assign(probe.style,{position:'fixed',left:'0',top:'0',visibility:'hidden',pointerEvents:'none',width:width+'px',fontFamily:style.fontFamily,fontWeight:style.fontWeight,lineHeight:'1.15',whiteSpace:'normal',textWrap:'balance'});
+  const labels=stepperLabels.map(text=>{const label=el('span','',text);label.style.display='block';probe.append(label);return label;});document.body.append(probe);
+  let chosen=12;for(const size of [14,13,12]){probe.style.fontSize=size+'px';if(labels.every(label=>label.scrollWidth<=width+.5&&label.getBoundingClientRect().height<=2*size*1.15+.5)){chosen=size;break;}}
+  probe.remove();stepperFonts.set(key,chosen);
+ }
+ next.style.fontSize=stepperFonts.get(key)+'px';
+}
+
+W._fitStepperLabel=fitStepperLabel;
 W.stepper=(root,opts={})=>{
  const e=el('div','wk-stepper'),back=W.button('',()=>opts.onBack?.(),'wk-round wk-back'),next=W.button('',()=>opts.onNext?.(),'wk-next'),label=el('span','wk-next-label');back.setAttribute('aria-label',opts.backLabel||W.word('back'));back.append(W.arrow('left'));next.append(label);e.append(back,next);root.append(e);
- const set=o=>{Object.assign(opts,o);label.textContent=opts.label||'';next.querySelector('svg')?.remove();next.append(W.arrow(opts.arrow));next.disabled=!!opts.nextDisabled;back.disabled=!!opts.backDisabled;back.hidden=!!opts.backHidden;e.hidden=!!opts.hidden;};set(opts);return {el:e,set,destroy(){e.remove();}};
+ const fitLabel=()=>fitStepperLabel(next),observer=new ResizeObserver(fitLabel);observer.observe(next);fitLabel();
+ const set=o=>{Object.assign(opts,o);next.dataset.direction=opts.arrow||'right';label.textContent=opts.label||'';next.querySelector('svg')?.remove();next.append(W.arrow(opts.arrow));next.disabled=!!opts.nextDisabled;back.disabled=!!opts.backDisabled;back.hidden=!!opts.backHidden;e.hidden=!!opts.hidden;};set(opts);return {el:e,set,destroy(){observer.disconnect();e.remove();}};
 };
 W.idle=async()=>{for(let tries=0;tries<400;tries++){await new Promise(r=>setTimeout(r,20));const waiting=[...imageRecords].some(r=>r.asked&&r.im.isConnected&&(!r.arrived&&!r.stalled||r.fading&&onScreen(r.owner)));if(active===0&&!waiting&&![...fullFiles.values(),...cardLoads.values()].some(r=>!r.arrived&&!r.stalled)){await new Promise(r=>requestAnimationFrame(r));return;}}throw Error('Kit animation did not settle');};
 W._concepts={};W._failures={};W.concept=(id,definition)=>{W._concepts[id]=definition;};W._failed=(id,error)=>{W._failures[id]=String(error);};
