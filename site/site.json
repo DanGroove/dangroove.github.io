@@ -1,8 +1,8 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "The journey is the map’s final Preview 38, with its critique loop closed: larger pictures on its cards on a phone and in short or sideways windows, the WANTED poster’s Close kept clear of its title, and a solid comet head. Its pictures and clip now come from the map’s own files, the originals without the preview label. The Laurier chest, which holds Toronto’s Notable Building Series, still opens that case study.",
-    "From build 6 (11:35 PM): you picked A’s Let’s talk card and B’s full-screen phone menu, and every page uses them; on a phone, Menu is a hamburger that turns into an X as the menu opens, and back as it closes. The other takes stay below to try."
+    "Let’s talk now shows your own details: danialendrawes@gmail.com, and your LinkedIn as in/danialend, which opens linkedin.com/in/danialend in a new tab. The phone menu and the LinkedIn link at the end of the journey use the same address.",
+    "From build 8 (1:05 PM): the journey is the map’s final Preview 38, with its critique loop closed: larger pictures on its cards on a phone and in short or sideways windows, the WANTED poster’s Close kept clear of its title, and a solid comet head. Its pictures and clip now come from the map’s own files, the originals without the preview label. The Laurier chest, which holds Toronto’s Notable Building Series, still opens that case study."
   ],
   "pick": {
     "talk": "a",
@@ -130,7 +130,7 @@
     {
       "text": "Let's talk is built and holds the right details: email, LinkedIn, and a current resume or no resume link.",
       "owner": "Staging, you",
-      "state": "Your card (A) picked and built in staging; no resume link for now",
+      "state": "Your card (A) picked and built, with the email and LinkedIn you sent; no resume link for now",
       "kind": "going"
     },
     {

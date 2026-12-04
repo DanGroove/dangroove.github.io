@@ -23,8 +23,9 @@
   for (const k of ['talk', 'menu']) { const v = QS.get(k); if (isTake(v)) TAKE[k] = v; }
   const KEEP = [REVIEW ? 'review' : '', ...Object.keys(TAKE).map(k => k + '=' + TAKE[k])].filter(Boolean).join('&');
   const EMAIL = 'danialendrawes@gmail.com';
-  const LINKEDIN = 'https://www.linkedin.com/in/DanialEnd';
-  const LINKEDIN_SHORT = 'in/DanialEnd';
+  // Dan's own, sent 12-04: the email and the LinkedIn address to show on the site.
+  const LINKEDIN = 'https://www.linkedin.com/in/danialend/';
+  const LINKEDIN_SHORT = 'in/danialend';
 
   // Where each page sits in the tree, from the site's root.
   const PATHS = { journey: '', 'case-studies': 'case-studies/', work: 'work/' };

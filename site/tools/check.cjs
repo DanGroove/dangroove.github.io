@@ -12,7 +12,12 @@ const build = JSON.parse(fs.readFileSync(path.join(DIST, 'build.json'), 'utf8'))
 const cfg = JSON.parse(fs.readFileSync(path.join(SITE, 'site.json'), 'utf8'));
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const want = k => !ONLY.length || ONLY.includes(k);
-const EMAIL = 'danialendrawes@gmail.com', LINKEDIN = 'https://www.linkedin.com/in/DanialEnd';
+// Dan's own (12-04): the email and the LinkedIn address the site shows, and the handle shown for it.
+const EMAIL = 'danialendrawes@gmail.com', LINKEDIN = 'https://www.linkedin.com/in/danialend/', LINKEDIN_SHORT = 'in/danialend';
+// Every LinkedIn link in the open panel: [href, the words shown].
+const panelLinkedIn = page => page.evaluate(() => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('a[href*="linkedin"]')]
+  .map(a => [a.getAttribute('href'), [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), a.target, a.rel]));
+const isLinkedIn = (links, words) => links.length > 0 && links.every(([h, t, target, rel]) => h === LINKEDIN && t === words && target === '_blank' && /noopener/.test(rel));
 const results = [];
 const ok = (area, name, pass, detail = '') => { results.push({ area, name, pass: !!pass, detail }); console.log(`${pass ? 'ok  ' : 'FAIL'} ${area}: ${name}${detail ? ` (${detail})` : ''}`); };
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
@@ -284,6 +289,8 @@ async function phoneMenu(s, area, here, root, { follow: go = ['Journey', '/site/
   if (take === 'b') {
     const ct = await s.page.evaluate(() => { const r = document.getElementById('stg-panel').shadowRoot; return [!!r.querySelector('.ct .pill[data-act="copy"]'), (r.querySelector('.ct .addr') || {}).textContent, !!r.querySelector('.ct a[href*="linkedin"]')]; });
     ok(area, 'the menu holds the address with Copy, and LinkedIn', ct[0] && ct[1] === EMAIL && ct[2], ct.join(' '));
+    const li = await panelLinkedIn(s.page);
+    ok(area, `the menu's LinkedIn reads ${LINKEDIN_SHORT} and leads to ${LINKEDIN} in a new tab`, isLinkedIn(li, LINKEDIN_SHORT), li.map(x => x.slice(0, 2).join(' ')).join(' | '));
   } else {
     const c = await s.page.evaluateHandle(() => document.getElementById('stg-panel').shadowRoot.querySelector('[data-act="talk"]'));
     await clickHandle(s.page, c.asElement()); await s.page.waitForTimeout(500);
@@ -667,7 +674,7 @@ async function checkMap() {
     s.outward.length = 0;
     if (li) await clickHandle(page, li);
     await page.waitForTimeout(800);
-    ok(area, 'end LinkedIn opens the profile in a new tab, the map staying put', s.outward.some(u => u.startsWith(LINKEDIN)) && !!(await visible(page, 'button.ft-talk')), s.outward.join(' ') || 'nothing opened');
+    ok(area, 'end LinkedIn opens the profile in a new tab, the map staying put', s.outward.some(u => u === LINKEDIN) && !!(await visible(page, 'button.ft-talk')), s.outward.join(' ') || 'nothing opened');
     const resume = await page.evaluate(() => [...document.querySelectorAll('.ft-small .ft-link')].some(b => b.textContent.trim() === 'RESUME' && b.offsetParent !== null));
     ok(area, 'no Resume link at the end', !resume);
     const email = await visible(page, '.ft-small .ft-link', { text: 'Email' });
@@ -885,9 +892,11 @@ async function checkTakes() {
     }
     await tabInside(s, area);
     await tryCopy(s, area, '[data-act="copy"]', take === 'a' ? '.pill' : '.hint');
+    const said = await panelLinkedIn(s.page), words = take === 'b' ? 'LinkedIn' : LINKEDIN_SHORT;
+    ok(area, `LinkedIn reads ${words} and leads to ${LINKEDIN} in a new tab`, isLinkedIn(said, words), said.map(x => x.slice(0, 2).join(' ')).join(' | '));
     const li = await inPanel(s.page, 'a[href*="linkedin"]');
     s.outward.length = 0; await clickHandle(s.page, li); await s.page.waitForTimeout(500);
-    ok(area, 'LinkedIn opens the profile in a new tab', s.outward.some(u => u.startsWith(LINKEDIN)) && (await panel(s.page)).open, s.outward[0] || 'no tab');
+    ok(area, 'LinkedIn opens the profile in a new tab', s.outward.some(u => u === LINKEDIN) && (await panel(s.page)).open, s.outward[0] || 'no tab');
     await escapeBack(s, area, opener, word);
     if (take === 'a') {
       await openTalk();

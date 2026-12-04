@@ -418,5 +418,59 @@
       "files": 270,
       "of": 324
     }
+  },
+  {
+    "build": 9,
+    "time": "2026-12-04T19:25:58.129Z",
+    "et": "Dec 4, 2:25 PM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch 7a178fb: the final Preview 38, with its own label-free pictures",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "7a178fbb8e95deff0516de5ca7e660ba5f68dfef",
+          "path": "design/journey-map/dist/journey-joined.html",
+          "media": "design/journey-map/dist/media"
+        },
+        "sha256": "8c2973e97897061026aba5425304267ceff672c6e1912902e9af5f9d8c060708"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch e22fe28, preview 16",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "e22fe28d3c1d03c7d0e45f060cb91549762040d7"
+        },
+        "sha256": "a37c5bea3adf13cd53b37db1830f21cccba3b7239e7994e54dc8dbdd231268e6"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "The reviewed Four winds preview (18d), standing in until Work part 1 lands",
+        "pin": {
+          "file": "/mnt/project-files/work-page/concepts/open-me-2.html",
+          "md5": "6ded3a8c269e45dac4d810474794df17"
+        },
+        "sha256": "a49274e935af09db33843370b783703000e65096c2112f22eb969f75e8137fcc"
+      }
+    ],
+    "kit": "b119a1203dd5521e6c5697869c710e94f013084bc14787cb843eaa079c6585d3",
+    "notes": [
+      "Let’s talk now shows your own details: danialendrawes@gmail.com, and your LinkedIn as in/danialend, which opens linkedin.com/in/danialend in a new tab. The phone menu and the LinkedIn link at the end of the journey use the same address.",
+      "From build 8 (1:05 PM): the journey is the map’s final Preview 38, with its critique loop closed: larger pictures on its cards on a phone and in short or sideways windows, the WANTED poster’s Close kept clear of its title, and a solid comet head. Its pictures and clip now come from the map’s own files, the originals without the preview label. The Laurier chest, which holds Toronto’s Notable Building Series, still opens that case study.",
+      "Colours: one list of 15 brand colours, and each page’s own copy matches it (Journey 11, Case studies 15, Work 15). One name means two colours: “red” is Mark red (Journey --red) but Red (Journey C.red, Case studies --red, Work --red). Nothing shows it today; the shared stylesheet at launch keeps one meaning.",
+      "The staging kit changed (the joins, the header, the Let’s talk panel or the menu)."
+    ],
+    "totals": {
+      "files": 346,
+      "bytes": 123592593
+    },
+    "labelled": {
+      "files": 270,
+      "of": 324
+    }
   }
 ]
