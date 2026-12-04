@@ -77,8 +77,11 @@
   const CASE = id => ({ kind: 'case', id });
   const WORK = job => ({ kind: 'work', job });
   const CARD = { laurier: null, hmc1: WORK('sdu'), mohawk: WORK('spill-the-beans'), hmc2: CASE('hmc-report'), interkom: WORK('melanoma'), lennard: WORK('1king') };
-  // Chest cards name their stop by its short name in .pop-k.
-  const CHEST = { 'Laurier': CASE('buildings'), 'HMC Connections': WORK('sdu'), 'HMC, again': CASE('hmc-report'), 'Interkom': WORK('melanoma'), 'Lennard': WORK('1king') };
+  // Chests, by the map's own hook: the open piece popup carries data-chest, its hoard's id (from bf8be99). Without it,
+  // by the first line of .pop-k, where the piece is from (the Laurier chest holds Toronto's Notable Building Series,
+  // from "Lennard, 2026"; before Preview 38 it read "Laurier").
+  const CHEST = { 'hoard-laurier': CASE('buildings'), 'hoard-hmc1': WORK('sdu'), 'hoard-hmc2': CASE('hmc-report'), 'hoard-interkom': WORK('melanoma'), 'hoard-lennard': WORK('1king') };
+  const CHEST_FROM = { 'Lennard, 2026': CASE('buildings'), 'Laurier': CASE('buildings'), 'HMC Connections': WORK('sdu'), 'HMC, again': CASE('hmc-report'), 'Interkom': WORK('melanoma'), 'Lennard': WORK('1king') };
   const WORDS = { case: 'See the case study', work: 'See it in Work' };
   const hrefFor = t => (t.kind === 'case' ? to('case-studies', '#' + t.id) : to('work'));
   // Work's jobs that have a case study, by the title the opened piece shows.
@@ -292,10 +295,12 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
       mark(b, 'go', { stgHref: hrefFor(t) });
     }
     for (const b of root.querySelectorAll('button.pop-link:not([data-stg])')) {
+      // The map sets data-chest just after filling the popup, in the same task; this runs after it (a microtask).
+      const hook = b.closest('[data-chest]');
       const pop = b.parentElement;
       const k = pop && pop.querySelector('.pop-k');
       const name = k && k.firstChild ? k.firstChild.textContent.trim() : '';
-      const t = CHEST[name];
+      const t = hook ? CHEST[hook.dataset.chest] : CHEST_FROM[name];
       if (!t) continue;
       relabel(b, t);
       mark(b, 'go', { stgHref: hrefFor(t) });

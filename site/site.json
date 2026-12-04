@@ -1,8 +1,8 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "You picked A’s Let’s talk card and B’s full-screen phone menu: every page now uses them (Contact on a laptop, the menu on a phone, and every Let’s talk button). The other takes stay below to try.",
-    "On a phone, Menu is now a hamburger: it turns into an X as the menu opens, in the same spot, and back into a hamburger as it closes."
+    "The journey is the map’s Preview 38 now: your content, with the pictures and the clip in its chests and finds, and its fixes for phones held sideways. The Laurier chest, which holds Toronto’s Notable Building Series, opens that case study.",
+    "From build 6 (11:35 PM): you picked A’s Let’s talk card and B’s full-screen phone menu, and every page uses them; on a phone, Menu is a hamburger that turns into an X as the menu opens, and back as it closes. The other takes stay below to try."
   ],
   "pick": {
     "talk": "a",
@@ -14,12 +14,13 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch c0e91d6, after critique round 3 (Preview 38 is next)",
+      "label": "Map branch bf8be99: Preview 38 with your content, plus its fixes for phones held sideways",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
-        "commit": "c0e91d6c1bda68fc537215b882c2875a55e59ac4",
-        "path": "design/journey-map/dist/journey-joined.html"
+        "commit": "bf8be9911d75fe54d342c84d7a1fca583112a888",
+        "path": "design/journey-map/dist/journey-joined.html",
+        "media": "/home/user/stage/media-src/map-bf8be99"
       }
     },
     {
@@ -65,8 +66,7 @@
     }
   ],
   "standIns": [
-    "Until you pick, the Let’s talk panel and the phone menu are takes B and B, my recommendation.",
-    "One header on all three pages, drawn by staging over each page's own: the mark 64 px in and 32 down, 40 in under 1200 wide, and on a phone 16 in and down with the page's name and Menu. In a window under 680 px tall held sideways it sits 16 down with the smaller mark, as the hero already did.",
+    "One header on all three pages, drawn by staging over each page's own: the mark 64 px in and 32 down, 40 in under 1200 wide, and on a phone 16 in and down with the page's name and the menu button (a hamburger). In a window under 680 px tall held sideways it sits 16 down with the smaller mark, as the hero already did.",
     "Staging relabels the map's card and chest buttons by where they lead, hides the button on the Laurier card, and hides RESUME at the end of the journey.",
     "Work is the reviewed Four winds preview. Staging hides its strip for switching concepts, so the page starts at the top like the other two. Its links to Work open the crossroads, since this preview has no address per road or piece.",
     "Work's chart keeps its own margin (48 px, 32 under 1200 wide, 20 on a phone), so its frame sits a little wider than the header's mark. Work's thread lines them up when it takes the shared header.",
@@ -82,7 +82,7 @@
     {
       "text": "The map has finished its critique loop, you have approved Preview 38, and the Diploma B question is answered.",
       "owner": "Map thread, you",
-      "state": "Round 4 of 5 is next",
+      "state": "Preview 38 is in staging; round 4 of 5 is running",
       "kind": "going"
     },
     {

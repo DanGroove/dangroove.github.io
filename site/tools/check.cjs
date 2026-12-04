@@ -45,7 +45,8 @@ function checkFiles() {
     if (cfg.shareFont !== false) ok('files', `${p.name} packs no copy of Outfit of its own`, !out.toString('latin1').includes(FONT.toString('base64').slice(0, 400)));
   }
   ok('files', 'the shared font is the repo’s Outfit file', fs.readFileSync(path.join(PUB, 'site/staging-kit/fonts', FONT_NAME)).equals(FONT));
-  const sources = { 'site/work/media/': cfg.pages.find(p => p.key === 'work').recipe.media, 'site/case-studies/media/': cfg.pages.find(p => p.key === 'case-studies').recipe.media };
+  const sources = { 'site/media/': cfg.pages.find(p => p.key === 'journey').recipe.media, 'site/work/media/': cfg.pages.find(p => p.key === 'work').recipe.media, 'site/case-studies/media/': cfg.pages.find(p => p.key === 'case-studies').recipe.media };
+  for (const [dir, src] of Object.entries(sources)) if (!src) delete sources[dir];
   for (const [dir, src] of Object.entries(sources)) {
     const mine = build.files.filter(f => f.path.startsWith(dir));
     const bad = mine.filter(f => sha(fs.readFileSync(path.join(src, f.path.slice(dir.length)))) !== f.sha256);
@@ -561,6 +562,8 @@ async function checkBack() {
 // ---------- Journey: the map's hand-offs ----------
 const STOP_TARGETS = { laurier: null, hmc1: ['See it in Work', '/site/work/#winds'], mohawk: ['See it in Work', '/site/work/#winds'], hmc2: ['See the case study', '/site/case-studies/#hmc-report'], interkom: ['See it in Work', '/site/work/#winds'], lennard: ['See it in Work', '/site/work/#winds'] };
 const CHEST_TARGETS = { Laurier: '/site/case-studies/#buildings', 'HMC Connections': '/site/work/#winds', 'HMC, again': '/site/case-studies/#hmc-report', Interkom: '/site/work/#winds', Lennard: '/site/work/#winds' };
+// The map's hook on the open chest popup (bf8be99 on), by the stop the chest is buried near.
+const CHEST_IDS = { Laurier: 'hoard-laurier', 'HMC Connections': 'hoard-hmc1', 'HMC, again': 'hoard-hmc2', Interkom: 'hoard-interkom', Lennard: 'hoard-lennard' };
 async function checkMap() {
   const s = await open('site/?t', { w: 1440, h: 900, ctxOpts: { permissions: ['clipboard-read', 'clipboard-write'] } });
   const { page } = s, area = 'map';
@@ -596,12 +599,19 @@ async function checkMap() {
       const pop = await visible(page, 'button.pop-link');
       if (!pop) { tries[name] = await hoard.getAttribute('aria-label'); continue; }
       chests.add(name);
+      // Its piece: a picture from media/ beside the page (loaded on open) or a drawn one, never "Piece to come".
+      await page.waitForFunction(b => { const p = b.closest('[data-chest]') || b.parentElement, i = p.querySelector('img'); return !i || (i.complete && i.naturalWidth > 0); }, pop, { timeout: 5000 }).catch(() => {});
+      const piece = await pop.evaluate(b => { const p = b.closest('[data-chest]'), q = p || b.parentElement, i = q.querySelector('img'); return { hook: p ? p.dataset.chest : '', empty: !!q.querySelector('.piece-empty'), img: i ? `${(i.getAttribute('src') || '').split('/').pop()} ${i.naturalWidth}x${i.naturalHeight}` : 'drawn', loaded: !i || i.naturalWidth > 0 }; });
+      ok(area, `${name} chest popup carries the map’s hook, data-chest="${CHEST_IDS[name]}"`, piece.hook === CHEST_IDS[name], piece.hook || 'none');
+      ok(area, `${name} chest shows its piece`, !piece.empty && piece.loaded, piece.img);
       await shot(page, `map-chest-${name.replace(/\W+/g, '-').toLowerCase()}`);
       const label = (await pop.textContent()).trim(), expect = CHEST_TARGETS[name], words = expect.includes('case') ? 'See the case study' : 'See it in Work';
       ok(area, `${name} chest button says "${words}"`, label === words, label);
       ok(area, `${name} chest opens ${expect}`, (await follow(s, pop)) === expect);
       // Back to the trail, where stepping goes on.
       await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+      const left = await page.evaluate(() => [...document.querySelectorAll('[data-chest]')].map(e => e.dataset.chest).join(','));
+      ok(area, `${name} chest closed takes its hook off`, !left, left);
       const back = await visible(page, 'button', { text: 'Back to the trail' });
       if (back) { await clickHandle(page, back); await page.waitForTimeout(1200); }
     }

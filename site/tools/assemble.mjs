@@ -57,7 +57,8 @@ function take(page) {
   const r = page.recipe;
   if (r.kind === 'git-file') {
     git(cfg.repo, 'cat-file', '-e', `${r.commit}^{commit}`);
-    return { html: git(cfg.repo, 'show', `${r.commit}:${r.path}`), media: null, pin: { branch: r.branch, commit: r.commit, path: r.path } };
+    // Its pieces, when the page loads them from media/ beside it (kept out of git; a copy staged in the container).
+    return { html: git(cfg.repo, 'show', `${r.commit}:${r.path}`), media: r.media || null, pin: { branch: r.branch, commit: r.commit, path: r.path } };
   }
   if (r.kind === 'git-pack') {
     git(cfg.repo, 'cat-file', '-e', `${r.commit}^{commit}`);

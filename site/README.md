@@ -78,6 +78,10 @@ came in, for comparisons).
   phone once the map starts (the switch moves to the top centre), and in short sideways windows under 1200 wide it
   hangs after the switch while the hero shows (under 816 wide it waits for the map). It goes with the kit.
 - Joins are relative, so the same tree works inside the preview and on the domain.
+- The map's chest buttons are matched by the map's own hook, `data-chest` (the hoard's id) on the open piece popup,
+  and by the first line of `.pop-k` (where the piece is from) when it is missing. The journey's pieces load from
+  `media/` beside it: the map keeps them out of git, so its thread copies them per commit to
+  `/mnt/project-files/journey-page/map-media/<commit>/` and the recipe's `media` names the container's copy.
 - `?review` is carried through every join, so draft marks stay on from page to page.
 - Work is the reviewed Four winds preview (18d) until Work's own build lands: every Work target opens its
   crossroads (`work/#winds`), since that preview has no address per road or piece.
