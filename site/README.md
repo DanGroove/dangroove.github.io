@@ -17,7 +17,15 @@ preview's limits (511 files and 256 MB per version; 255 files and 64 MB per publ
 publish `dist/publish/index.html` as the page, each batch's files with `root` set to `site/dist/publish`, in order,
 to the same preview link.
 
-`check.cjs` options: `--only=files,cover,hero,cases,work,review,map`, `--port=8802`, `--out=check`.
+Once a build is published, keep its `dist/build.json` (outside the repo, for example
+`/home/user/stage/published/build-N.json`). `assemble.mjs --since=<that file>` then also lists only the files that
+changed (`update` in `dist/build.json`), so the next publish sends those and the page, not every picture again.
+
+The cover's pictures of the sketches come from `node site/tools/shots.cjs` (real presses on the assembled build,
+saved as WebP to the folder named in `site.json` under `cover.shots`, outside the repo). Assemble, take the
+pictures, then assemble again so the cover carries them.
+
+`check.cjs` options: `--only=files,cover,hero,cases,work,review,takes,map`, `--port=8802`, `--out=check`.
 `serve.cjs [port]` serves the build locally as the preview does (`<page dir>/__orig.html` serves a page as it
 came in, for comparisons).
 
@@ -26,10 +34,11 @@ came in, for comparisons).
 - `site.json`: each page's recipe and pin, the cover's notes, the stand-ins and the launch checklist.
 - `staging-kit/joins.js`: the only code staging adds to a page, one `<script>` right after its
   `<meta charset>`. It turns the headers' words into links, relabels the map's buttons by where they lead, follows
-  every join, and holds the stand-in Let's talk panel and phone menu. It goes at launch, when each page wires its
-  own joins and the shared header replaces the stand-ins.
+  every join, and holds the stand-in Let's talk panel and phone menu. `?talk=a|b` and `?menu=a|b` swap in the
+  sketches tried from the cover (they ride along every join, like `?review`). It goes at launch, when each page
+  wires its own joins and the shared header replaces the stand-ins.
 - `cover/cover.mjs`: the preview's front page (review only, never part of the site).
-- `tools/`: `assemble.mjs`, `check.cjs`, `serve.cjs`.
+- `tools/`: `assemble.mjs`, `check.cjs`, `serve.cjs`, `shots.cjs`.
 - `BRIEF-S1.md`: the spec for this first step.
 
 ## Rules the kit keeps

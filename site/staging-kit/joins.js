@@ -8,7 +8,12 @@
   const PAGE = (me && me.dataset.page) || '';
   const KIT = me ? new URL('.', me.src).href : '';
   const ROOT = PAGE === 'journey' ? './' : '../';
-  const REVIEW = new URLSearchParams(location.search).has('review');
+  const QS = new URLSearchParams(location.search);
+  const REVIEW = QS.has('review');
+  // A sketch being tried from the cover (talk=a|b, menu=a|b) rides along every join, like the review flag.
+  const TAKE = {};
+  for (const k of ['talk', 'menu']) { const v = QS.get(k); if (v === 'a' || v === 'b') TAKE[k] = v; }
+  const KEEP = [REVIEW ? 'review' : '', ...Object.keys(TAKE).map(k => k + '=' + TAKE[k])].filter(Boolean).join('&');
   const EMAIL = 'danialendrawes@gmail.com';
   const LINKEDIN = 'https://www.linkedin.com/in/DanialEnd';
   const LINKEDIN_SHORT = 'in/DanialEnd';
@@ -20,7 +25,7 @@
   const WORK_HOME = '#winds';
   const to = (page, hash = '') => {
     const h = hash || (page === 'work' ? WORK_HOME : '');
-    return ROOT + PATHS[page] + (REVIEW ? '?review' : '') + h;
+    return ROOT + PATHS[page] + (KEEP ? '?' + KEEP : '') + h;
   };
 
   // The map's hand-offs, by stop. Case ids are the hashes the trench routes on.
@@ -267,43 +272,179 @@ a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
     }
   };
 
-  // ---------- The stand-in panel ----------
+  // ---------- The Let's talk panel and the phone menu ----------
+  // One modal dialog with two views, talk and menu. With nothing named in the address it is the plain stand-in
+  // (take "s"). talk=a|b and menu=a|b try the sketches from the cover page:
+  //   talk A  your card, handed over from Contact: a paper card under the link (a sheet from the bottom on phones)
+  //   talk B  full screen: Ink over the page, the address set big (press it to copy), Close where Contact was
+  //   menu A  a sheet that drops under the header: the three pages and a Let's talk button
+  //   menu B  a full-screen index: the three pages set big and numbered, the email and LinkedIn at the bottom
+  // The sketches redraw the header's mark (and on phones the page's name) exactly where the page has them, so the
+  // header seems to stay put while the panel opens over it.
+  const MARK = '<svg viewBox="0 0 1080 797.3" aria-hidden="true" focusable="false"><path class="g" d="M1078.2 361.1L1068.7 361.1L967.5 361.1L947.1 361.1L931.6 361.1L780.5 361.1L780.5 503.8L911.6 503.8C871.7 591.1 783.6 651.7 681.4 651.7C541.4 651.7 427.6 537.3 428.3 397.3C428.4 375.9 431.2 355 436.3 335.2C436.7 333.8 436.6 332.5 436.2 331.2C418.1 281.3 380.7 240.7 333 218.4C329.7 216.9 325.7 218.3 324.1 221.6C297.6 274.9 282.7 335 282.7 398.6C282.7 618.9 462.7 798.2 683 797.3C902.4 796.4 1080 618.3 1080 398.6C1080 386 1079.4 373.4 1078.2 361.1Z"/><path class="g" d="M596.1 85.3C614.4 103.7 631 123.4 645.8 144.4C647.2 146.5 649.6 147.6 652.1 147.3C661.7 146.2 671.5 145.6 681.4 145.6C771.7 145.6 851 193 895.8 264.3L1024.1 195.1C954.6 78.3 827.1 0 681.4 0C631.9 0 584.6 9 540.9 25.5C535.8 27.4 534.9 34.2 539.3 37.3C559.4 51.6 578.4 67.6 596.1 85.3Z"/><path class="d" d="M368 712C345.6 689.7 325.9 665.3 309 639.1C307.5 636.7 304.6 635.6 301.9 636.2C284.9 639.9 267.3 641.9 249.2 641.9L184.1 641.9L184.1 155.4L247 155.4C382 155.4 493.7 265.9 492.5 401C492.3 422.2 489.3 442.9 484 462.5C483.7 463.8 483.7 465.2 484.1 466.5C505.9 529.7 557.3 579.2 621.7 598.5C624.7 599.4 627.9 598.1 629.5 595.4C662.5 537.3 681.4 470.1 681.4 398.4C681.2 177.9 500.7 0 280.2 0L0 0L0 797.3L282.7 797.3C332.1 797.3 379.5 788.3 423.2 771.8C428.2 769.9 429.1 763.1 424.7 760C404.6 745.7 385.7 729.7 368 712Z"/></svg>';
+  const FONT = 'Outfit, "Staging Outfit", system-ui, sans-serif';
+  const EASE = 'cubic-bezier(.2, .8, .2, 1)';
   const sheetCss = `
 :host { all: initial; }
 dialog { box-sizing: border-box; width: min(440px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 32px; overflow: auto; overscroll-behavior: contain;
   border: 1px solid #2E2B29; border-radius: 16px; background: #151314; color: #F7F6F3;
-  font: 300 16px/1.5 Outfit, "Staging Outfit", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  font: 300 16px/1.5 ${FONT}; -webkit-font-smoothing: antialiased; }
 dialog::backdrop { background: rgba(21, 19, 20, .7); }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: stg-in .15s ease-out; } }
 @keyframes stg-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 719px) { dialog { padding: 20px; } }
 * { box-sizing: border-box; }
-h2 { margin: 0 56px 24px 0; font: 600 28px/1.15 Outfit, "Staging Outfit", system-ui, sans-serif; letter-spacing: -.01em; color: #F7F6F3; outline: none; }
+h2 { margin: 0 56px 24px 0; font: 600 28px/1.15 ${FONT}; letter-spacing: -.01em; color: #F7F6F3; outline: none; }
 .k { margin: 0 0 6px; font-size: 13px; font-weight: 300; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #B9B4AE; }
 .row + .row { margin-top: 20px; padding-top: 20px; border-top: 1px solid #2E2B29; }
 .v { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 44px; }
-.addr { flex: 1 1 200px; min-width: 0; padding: 0; margin: 0; border: 0; background: none; color: #F7F6F3; font: 400 18px/1.3 Outfit, "Staging Outfit", system-ui, sans-serif; outline: none; text-overflow: ellipsis; }
-.addr::selection { background: #F0484F; color: #F7F6F3; }
+.addr { flex: 1 1 200px; min-width: 0; padding: 0; margin: 0; border: 0; background: none; color: #F7F6F3; font: 400 18px/1.3 ${FONT}; outline: none; text-overflow: ellipsis; }
+.addr::selection, .addr *::selection { background: #F0484F; color: #F7F6F3; }
 button, a { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 .pill { display: inline-flex; align-items: center; justify-content: center; min-width: 96px; height: 44px; padding: 0 20px; border: 1px solid #4A4541; border-radius: 999px; background: none; cursor: pointer; font-weight: 500; font-size: 15px; color: #F7F6F3; }
 .pill[data-state="done"] { border-color: #F7F6F3; }
 .link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 18px; font-weight: 400; text-decoration: none; }
-.link svg { width: 14px; height: 14px; }
+.link svg { width: 14px; height: 14px; flex: none; }
 .x { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #4A4541; background: none; cursor: pointer; display: grid; place-items: center; padding: 0; }
 .x svg { width: 14px; height: 14px; }
-ul { list-style: none; margin: 0; padding: 0; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
 li + li { border-top: 1px solid #2E2B29; }
 .menu a, .menu button { display: flex; align-items: center; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; text-align: left; text-decoration: none; cursor: pointer; font-size: 20px; font-weight: 400; color: #F7F6F3; }
 .menu [aria-current] { color: #F0484F; }
 @media (hover: hover) { .pill:hover, .x:hover { border-color: #F7F6F3; } .link:hover, .menu a:not([aria-current]):hover, .menu button:hover { color: #FFFFFF; } }
 :focus-visible { outline: 2px solid #F0484F; outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@keyframes stg-fade { from { opacity: 0; } }
+@keyframes stg-fade-out { to { opacity: 0; } }
+
+/* ---- shared by the sketches: the header drawn again where the page has it ---- */
+.g { fill: var(--g, #F7F6F3); }
+.d { fill: var(--d, #C0262E); }
+.rep-mark { position: absolute; z-index: 2; left: var(--mx); top: var(--my); height: var(--mh); }
+.rep-mark svg { display: block; height: 100%; width: auto; }
+.rep-close, .rep-page { position: absolute; z-index: 2; height: 44px; display: flex; align-items: center; padding: 0; margin: 0; border: 0; background: none;
+  font: 300 var(--cf)/1.2 ${FONT}; letter-spacing: var(--cl); text-transform: uppercase; white-space: nowrap; }
+.rep-close { top: calc(var(--cy) - 22px); right: calc(var(--cr) - 12px); padding: 0 12px; color: #B9B4AE; cursor: pointer; }
+.rep-page { top: calc(var(--py) - 22px); left: var(--px); font-size: var(--pf); letter-spacing: var(--pl); color: #F0484F; pointer-events: none; }
+@media (hover: hover) { .rep-close:hover { color: #F7F6F3; } }
+.rep-close:focus-visible { outline-offset: -6px; border-radius: 12px; }
+
+/* ---- talk A: your card ---- */
+dialog[data-take="a"][data-view="talk"] { width: 400px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 14px;
+  background: #F7F6F3; color: #151314; box-shadow: 0 32px 80px rgba(0, 0, 0, .55), 0 2px 10px rgba(0, 0, 0, .3); }
+dialog[data-take="a"][data-view="talk"].anch { margin: 0; inset: var(--top) var(--right) auto auto; }
+dialog[data-take="a"][data-view="talk"]::backdrop { background: rgba(15, 14, 14, .5); }
+.card { padding: 16px 16px 24px 28px; --g: #1B1E21; --d: #C0262E; }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 26px; }
+.lock { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; line-height: 1; letter-spacing: -.01em; color: #151314; }
+.lock svg { display: block; height: 26px; width: auto; }
+.card .x { position: static; flex: none; border: 0; color: #151314; }
+.card h2 { margin: 0 12px 8px 0; font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -.02em; color: #151314; }
+.card .line { margin: 0 12px 22px 0; font-size: 15px; line-height: 1.45; color: #5F666D; text-wrap: pretty; }
+.crow { margin-right: 12px; padding-top: 12px; border-top: 1px solid #DDD9D1; }
+.crow + .crow { margin-top: 14px; }
+.card .k { margin: 0 0 2px; font-size: 11px; letter-spacing: .14em; color: #5F666D; }
+.card .v { gap: 10px; flex-wrap: nowrap; }
+.card .addr { flex: 1 1 auto; font: 500 17px/1.3 ${FONT}; color: #151314; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-user-select: all; user-select: all; }
+.card .pill { flex: none; min-width: 84px; height: 40px; padding: 0 16px; border-color: #151314; color: #151314; font-size: 14px; }
+.card .pill[data-state="done"] { background: #151314; border-color: #151314; color: #F7F6F3; }
+.card .link { font-size: 17px; font-weight: 500; color: #151314; }
+.card :focus-visible { outline-color: #C0262E; }
+@media (hover: hover) { .card .pill:hover { border-color: #151314; background: #151314; color: #F7F6F3; } .card .x:hover { background: #E9E6E0; } .card .link:hover { color: #C0262E; } }
+@media (max-width: 719px) {
+  dialog[data-take="a"][data-view="talk"] { margin: 0; inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px; width: auto; max-width: none; }
+  .card { padding: 12px 8px 20px 20px; }
+  .card h2 { font-size: 30px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[data-take="a"][data-view="talk"][open] { animation: stg-card .3s ${EASE}; transform-origin: 92% 0; }
+  dialog[data-take="a"][data-view="talk"][open]::backdrop { animation: stg-fade .3s ease-out; }
+  dialog[data-take="a"][data-view="talk"].out { animation: stg-card-out .16s ease-in forwards; }
+  dialog[data-take="a"][data-view="talk"].out::backdrop { animation: stg-fade-out .16s ease-in forwards; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 719px) {
+  dialog[data-take="a"][data-view="talk"][open] { animation: stg-sheet-up .36s ${EASE}; }
+  dialog[data-take="a"][data-view="talk"].out { animation: stg-sheet-down .2s ease-in forwards; }
+}
+@keyframes stg-card { from { opacity: 0; transform: translateY(-12px) scale(.97); } }
+@keyframes stg-card-out { to { opacity: 0; transform: translateY(-8px) scale(.98); } }
+@keyframes stg-sheet-up { from { transform: translateY(calc(100% + 24px)); } }
+@keyframes stg-sheet-down { to { transform: translateY(calc(100% + 24px)); } }
+
+/* ---- talk B and menu B: full screen ---- */
+dialog[data-take="b"] { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; inset: 0; padding: 0; border: 0; border-radius: 0; background: #151314; color: #F7F6F3; }
+dialog[data-take="b"]::backdrop { background: transparent; }
+.full { position: relative; min-height: 100%; display: flex; flex-direction: column; justify-content: center; padding: calc(var(--hh) + 24px) var(--mx) 64px; }
+.full h2 { margin: 0 0 clamp(16px, 2.2vw, 28px); font-weight: 300; font-size: 13px; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #F0484F; }
+.big { display: block; align-self: flex-start; max-width: 100%; padding: 0; margin: 0; border: 0; background: none; text-align: left; cursor: pointer; color: #F7F6F3;
+  font: 800 var(--bf, clamp(40px, 9vw, 136px))/.96 ${FONT}; letter-spacing: -.035em; }
+.big .addr { display: inline; font: inherit; color: inherit; text-overflow: clip; }
+.big .l { display: block; white-space: nowrap; }
+.big .u { background: linear-gradient(#F0484F, #F0484F) no-repeat 0 92% / 0 .07em; transition: background-size .35s ${EASE}; }
+@media (hover: hover) { .big:hover .u { background-size: 100% .07em; } }
+.big:focus-visible { outline-offset: 8px; border-radius: 4px; }
+.big:focus-visible .u, .big[data-state="done"] .u { background-size: 100% .07em; }
+.hint { margin: clamp(24px, 3vw, 44px) 0 0; font-size: 13px; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #9A948D; }
+.big[data-state="done"] ~ .hint { color: #F7F6F3; }
+.outs { margin: clamp(40px, 6vw, 72px) 0 0; }
+.outs .link { font-size: clamp(18px, 1.5vw, 22px); font-weight: 300; color: #B9B4AE; }
+@media (hover: hover) { .outs .link:hover { color: #F7F6F3; } }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[data-take="b"][open] { animation: stg-fade .22s ease-out; }
+  dialog[data-take="b"].out { animation: stg-fade-out .16s ease-in forwards; }
+  .full .rise { animation: stg-rise .6s ${EASE} both; animation-delay: calc(80ms + var(--i, 0) * 70ms); }
+}
+@keyframes stg-rise { from { opacity: 0; transform: translateY(28px); } }
+
+/* ---- menu A: a sheet under the header ---- */
+dialog[data-take="a"][data-view="menu"] { width: 100%; max-width: none; max-height: 100dvh; margin: 0; inset: 0 0 auto 0; padding: 0; border: 0; border-bottom: 1px solid #2E2B29; border-radius: 0; background: #151314; color: #F7F6F3; }
+dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14, .72); }
+.mhead { position: relative; height: var(--hh); }
+.mlist { padding: 0 16px; }
+.mlist li, .mlist li + li { border-top: 1px solid #2E2B29; }
+.mlist a { display: flex; align-items: center; min-height: 64px; font-size: 24px; font-weight: 400; line-height: 1.1; letter-spacing: -.01em; text-decoration: none; color: #F7F6F3; }
+.mlist [aria-current] { color: #F0484F; }
+.mfoot { padding: 16px 16px 24px; border-top: 1px solid #2E2B29; }
+.mtalk { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; border: 1px solid #4A4541; border-radius: 999px; background: none; color: #F7F6F3; font-size: 16px; font-weight: 500; cursor: pointer; }
+@media (hover: hover) { .mtalk:hover { border-color: #F7F6F3; } .mlist a:not([aria-current]):hover { color: #FFFFFF; } }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[data-take="a"][data-view="menu"][open] { animation: stg-unroll .34s ${EASE}; }
+  dialog[data-take="a"][data-view="menu"][open]::backdrop { animation: stg-fade .34s ease-out; }
+  dialog[data-take="a"][data-view="menu"].out { animation: stg-roll .2s ease-in forwards; }
+  dialog[data-take="a"][data-view="menu"].out::backdrop { animation: stg-fade-out .2s ease-in forwards; }
+  .mlist li, .mfoot { animation: stg-drop .42s ${EASE} both; animation-delay: calc(40ms + var(--i, 0) * 40ms); }
+}
+@keyframes stg-unroll { from { clip-path: inset(0 0 calc(100% - var(--hh)) 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes stg-roll { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 calc(100% - var(--hh)) 0); } }
+@keyframes stg-drop { from { opacity: 0; transform: translateY(-10px); } }
+
+/* ---- menu B: a full-screen index ---- */
+.ixw { position: relative; min-height: 100%; display: flex; flex-direction: column; }
+.ix { padding: 8px 16px 32px; }
+.ix li, .ix li + li { border: 0; overflow: hidden; }
+.ix a { display: flex; align-items: baseline; gap: 12px; padding: 4px 0 6px; text-decoration: none; color: #F7F6F3; }
+.ix .n { flex: none; width: 26px; font-size: 12px; font-weight: 300; line-height: 1; letter-spacing: .12em; color: #9A948D; }
+.ix .w { font-size: clamp(40px, 12vw, 64px); font-weight: 800; line-height: 1.02; letter-spacing: -.035em; }
+.ix [aria-current], .ix [aria-current] .n { color: #F0484F; }
+@media (hover: hover) { .ix a:not([aria-current]):hover .w { color: #FFFFFF; } }
+.ct { margin-top: auto; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #2E2B29; }
+.ct .k { margin: 0 0 4px; color: #F0484F; }
+.ct .v { flex-wrap: nowrap; gap: 10px; }
+.ct .addr { flex: 1 1 auto; font-size: 17px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-user-select: all; user-select: all; }
+.ct .pill { flex: none; min-width: 84px; height: 40px; padding: 0 16px; font-size: 14px; }
+.ct .link { font-size: 17px; color: #B9B4AE; }
+@media (prefers-reduced-motion: no-preference) {
+  .ix a { animation: stg-up .62s ${EASE} both; animation-delay: calc(60ms + var(--i, 0) * 60ms); }
+  .ct { animation: stg-fade .5s ease-out both; animation-delay: 280ms; }
+}
+@keyframes stg-up { from { transform: translateY(105%); } }
 `;
   const X = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1L13 13M13 1L1 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
   const UP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.25 12.75 12.5 3.5M5.5 3.25h7.25v7.25" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const [EMAIL_USER, EMAIL_HOST] = EMAIL.split(/(?=@)/);
 
-  let host = null, shadow = null, sheet = { open: false }, opener = null, copied = 0;
+  let host = null, shadow = null, sheet = { open: false, contains: () => false, dataset: {} }, opener = null, copied = 0, closing = 0;
   const build = () => {
     if (host) return;
     host = document.createElement('div');
@@ -312,58 +453,171 @@ li + li { border-top: 1px solid #2E2B29; }
     shadow.innerHTML = `<style>${sheetCss}</style><dialog aria-labelledby="stg-t"></dialog>`;
     sheet = shadow.querySelector('dialog');
     sheet.addEventListener('close', () => {
+      closing++; sheet.classList.remove('out');
       const back = opener; opener = null;
       if (back && back.isConnected) { try { back.focus({ preventScroll: true }); } catch (_) { back.focus(); } }
     });
+    // Escape closes through the same exit as Close, so the sketches can leave the way they came in.
+    sheet.addEventListener('cancel', e => { e.preventDefault(); closeSheet(); });
     document.body.appendChild(host);
   };
 
-  const talkView = () => `<button class="x" type="button" data-act="close" aria-label="Close">${X}</button>
-<h2 id="stg-t" tabindex="-1">Let’s talk</h2>
-<div class="row"><p class="k" id="stg-ek">Email</p><div class="v"><input class="addr" readonly value="${esc(EMAIL)}" aria-labelledby="stg-ek" size="${EMAIL.length}"><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div></div>
-<div class="row"><p class="k">LinkedIn</p><div class="v"><a class="link" href="${esc(LINKEDIN)}" target="_blank" rel="noopener noreferrer">${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a></div></div>`;
-
-  const menuView = () => {
-    const here = { journey: 'journey', 'case-studies': 'case-studies', work: 'work' }[PAGE];
-    const item = (page, name) => `<li><a href="${esc(to(page))}"${here === page ? ' aria-current="page"' : ''}>${name}</a></li>`;
-    return `<button class="x" type="button" data-act="close" aria-label="Close">${X}</button>
-<h2 id="stg-t" tabindex="-1">Menu</h2>
-<nav aria-label="Site menu"><ul class="menu">${item('journey', 'Journey')}${item('case-studies', 'Case studies')}${item('work', 'Work')}<li><button type="button" data-act="talk" aria-haspopup="dialog">Contact</button></li></ul></nav>`;
+  // ---------- Where the header is, so the sketches can draw it again in place ----------
+  const px = n => Math.round(n * 10) / 10 + 'px';
+  const shown = r => r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+  const place = from => {
+    const st = sheet.style, vw = innerWidth, phone = vw < 720;
+    const gut = vw >= 1200 ? 64 : phone ? 16 : 40;
+    const mk = document.querySelector('a.hero-mark, .hdr-mark, .wk-header-mark');
+    let m = mk && mk.getBoundingClientRect();
+    if (!shown(m)) m = null;
+    const mx = m ? m.left : gut, my = m ? m.top : (phone ? 16 : 32), mh = m ? m.height : (phone ? 32 : 44);
+    st.setProperty('--mx', px(mx)); st.setProperty('--my', px(my)); st.setProperty('--mh', px(mh));
+    st.setProperty('--hh', px(my + mh + (phone ? 16 : 20)));
+    // A press inside the panel (the menu's Let's talk) keeps the places worked out when it opened.
+    if (from && sheet.contains && sheet.contains(from)) return;
+    const o = from && from.getBoundingClientRect ? from.getBoundingClientRect() : null;
+    const inHead = shown(o) && o.top < (m ? m.bottom + 12 : 120);
+    const ocs = inHead ? getComputedStyle(from) : null;
+    st.setProperty('--cr', px(inHead ? vw - o.right : gut));
+    st.setProperty('--cy', px(inHead ? o.top + o.height / 2 : my + mh / 2));
+    st.setProperty('--cf', ocs ? ocs.fontSize : '13px');
+    st.setProperty('--cl', ocs ? ocs.letterSpacing : '1.56px');
+    const cur = document.querySelector('.hero-links [aria-current], .hdr-links [aria-current], .wk-header-links [aria-current]');
+    let c = cur && cur.getBoundingClientRect();
+    if (!shown(c)) c = null;
+    const ccs = c ? getComputedStyle(cur) : null;
+    st.setProperty('--px', px(c ? c.left : mx + 120));
+    st.setProperty('--py', px(c ? c.top + c.height / 2 : my + mh / 2));
+    st.setProperty('--pf', ccs ? ccs.fontSize : '13px');
+    st.setProperty('--pl', ccs ? ccs.letterSpacing : '1.56px');
+    sheet.classList.toggle('anch', inHead && !phone);
+    if (inHead) { st.setProperty('--top', px(o.bottom + 18)); st.setProperty('--right', px(vw - o.right)); }
   };
 
-  const show = view => {
-    sheet.innerHTML = view === 'menu' ? menuView() : talkView();
-    sheet.dataset.view = view;
-    const t = sheet.querySelector('h2');
+  // The big address in talk B fills the width it has, on two lines: the name, then the host.
+  const fit = () => {
+    const big = sheet.querySelector('.big');
+    if (!big) return;
+    big.style.removeProperty('--bf');
+    const box = big.parentElement.getBoundingClientRect();
+    const room = box.width - (parseFloat(getComputedStyle(big.parentElement).paddingLeft) || 0) * 2;
+    const wide = Math.max(...[...big.querySelectorAll('.l')].map(l => l.scrollWidth));
+    if (wide > room && room > 0) big.style.setProperty('--bf', px(parseFloat(getComputedStyle(big).fontSize) * room / wide));
+  };
+
+  const PAGE_NAME = { journey: 'Journey', 'case-studies': 'Case studies', work: 'Work' };
+  const head = (withPage) => `<span class="rep-mark">${MARK}</span>${withPage ? `<span class="rep-page" aria-hidden="true">${esc(PAGE_NAME[PAGE] || '')}</span>` : ''}<button class="rep-close" type="button" data-act="close">Close</button>`;
+  const out = (cls) => `<a class="${cls}" href="${esc(LINKEDIN)}" target="_blank" rel="noopener noreferrer">`;
+  const views = {
+    talk: {
+      s: () => `<button class="x" type="button" data-act="close" aria-label="Close">${X}</button>
+<h2 id="stg-t" tabindex="-1">Let’s talk</h2>
+<div class="row"><p class="k" id="stg-ek">Email</p><div class="v"><input class="addr" readonly value="${esc(EMAIL)}" aria-labelledby="stg-ek" size="${EMAIL.length}"><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div></div>
+<div class="row"><p class="k">LinkedIn</p><div class="v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a></div></div>`,
+      a: () => `<div class="card">
+<div class="card-top"><span class="lock">${MARK}<span>Danial Endrawes</span></span><button class="x" type="button" data-act="close" aria-label="Close">${X}</button></div>
+<h2 id="stg-t" tabindex="-1">Let’s talk</h2>
+<p class="line">Send me a note, or say hi on LinkedIn.</p>
+<div class="crow"><p class="k" id="stg-ek">Email</p><div class="v"><span class="addr">${esc(EMAIL)}</span><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div></div>
+<div class="crow"><p class="k">LinkedIn</p><div class="v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a></div></div>
+</div>`,
+      b: () => `${head(false)}<div class="full">
+<h2 id="stg-t" class="rise" style="--i:0" tabindex="-1">Let’s talk</h2>
+<button class="big rise" style="--i:1" type="button" data-act="copy" aria-describedby="stg-hint"><span class="addr"><span class="l"><span class="u">${esc(EMAIL_USER)}</span></span><span class="l"><span class="u">${esc(EMAIL_HOST)}</span></span></span></button>
+<p class="hint rise" style="--i:2" id="stg-hint">Press to copy</p><span class="sr" role="status" aria-live="polite"></span>
+<p class="outs rise" style="--i:3">${out('link')}LinkedIn<span class="sr">, opens in a new tab</span>${UP}</a></p>
+</div>`,
+    },
+    menu: {
+      s: () => {
+        const item = (page, name) => `<li><a href="${esc(to(page))}"${PAGE === page ? ' aria-current="page"' : ''}>${name}</a></li>`;
+        return `<button class="x" type="button" data-act="close" aria-label="Close">${X}</button>
+<h2 id="stg-t" tabindex="-1">Menu</h2>
+<nav aria-label="Site menu"><ul class="menu">${item('journey', 'Journey')}${item('case-studies', 'Case studies')}${item('work', 'Work')}<li><button type="button" data-act="talk" aria-haspopup="dialog">Contact</button></li></ul></nav>`;
+      },
+      a: () => {
+        const item = (page, name, i) => `<li style="--i:${i}"><a href="${esc(to(page))}"${PAGE === page ? ' aria-current="page"' : ''}>${name}</a></li>`;
+        return `<div class="mhead">${head(true)}</div><h2 id="stg-t" class="sr" tabindex="-1">Menu</h2>
+<nav aria-label="Site menu"><ul class="mlist">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}</ul></nav>
+<div class="mfoot" style="--i:3"><button class="mtalk" type="button" data-act="talk" aria-haspopup="dialog">Let’s talk</button></div>`;
+      },
+      b: () => {
+        const item = (page, name, i) => `<li><a style="--i:${i}" href="${esc(to(page))}"${PAGE === page ? ' aria-current="page"' : ''}><span class="n" aria-hidden="true">0${i + 1}</span><span class="w">${name}</span></a></li>`;
+        return `<div class="ixw"><div class="mhead">${head(true)}</div><h2 id="stg-t" class="sr" tabindex="-1">Menu</h2>
+<nav aria-label="Site menu"><ol class="ix">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}</ol></nav>
+<div class="ct"><p class="k" id="stg-ek">Let’s talk</p>
+<div class="v"><span class="addr">${esc(EMAIL)}</span><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div>
+<div class="v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a></div></div></div>`;
+      },
+    },
+  };
+
+  const show = (view, from) => {
+    const take = (view === 'menu' ? TAKE.menu : TAKE.talk) || 's';
+    closing++; sheet.classList.remove('out');
+    sheet.dataset.view = view; sheet.dataset.take = take;
+    place(from);
+    sheet.innerHTML = views[view][take]();
+    if (take === 'b' && view === 'talk') fit();
+    const t = sheet.querySelector('#stg-t');
     if (t) t.focus({ preventScroll: true });
   };
 
   const openSheet = (view, from) => {
     build();
     opener = from || document.activeElement;
+    show(view, from);
     if (!sheet.open) sheet.showModal();
-    show(view);
+    const t = sheet.querySelector('#stg-t');
+    if (t) t.focus({ preventScroll: true });
+    if (sheet.dataset.take === 'b' && view === 'talk') fit();
   };
 
-  const closeSheet = () => { if (sheet.open) sheet.close(); };
+  // The sketches leave the way they came in; the stand-in and reduced motion close at once.
+  const closeSheet = () => {
+    if (!sheet.open || sheet.classList.contains('out')) return;
+    if (sheet.dataset.take === 's' || matchMedia('(prefers-reduced-motion: reduce)').matches) { sheet.close(); return; }
+    const n = ++closing;
+    sheet.classList.add('out');
+    const end = () => { if (n === closing && sheet.open) sheet.close(); };
+    sheet.addEventListener('animationend', function f(e) { if (e.target === sheet && !e.pseudoElement) { sheet.removeEventListener('animationend', f); end(); } });
+    setTimeout(end, 320);
+  };
 
+  const select = el => {
+    if (!el) return;
+    if (el.tagName === 'INPUT') { el.focus(); el.select(); return; }
+    try { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (_) { /* nothing to select with */ }
+  };
   const copy = async btn => {
-    const input = sheet.querySelector('.addr');
+    const addr = sheet.querySelector('.addr');
     const status = sheet.querySelector('[role="status"]');
+    const hint = sheet.querySelector('.hint');
+    const pill = btn.classList.contains('pill');
     let ok = false;
     try { await navigator.clipboard.writeText(EMAIL); ok = true; } catch (_) {
-      try { input.focus(); input.select(); ok = document.execCommand('copy'); } catch (__) { ok = false; }
+      try { select(addr); ok = document.execCommand('copy'); } catch (__) { ok = false; }
     }
     if (ok) {
-      btn.textContent = 'Copied'; btn.dataset.state = 'done';
+      btn.dataset.state = 'done';
+      if (pill) btn.textContent = 'Copied';
+      if (hint) hint.textContent = 'Copied to your clipboard';
       if (status) status.textContent = 'Email address copied';
       const n = ++copied;
-      setTimeout(() => { if (n === copied && btn.isConnected) { btn.textContent = 'Copy'; delete btn.dataset.state; } }, 2000);
+      setTimeout(() => {
+        if (n !== copied || !btn.isConnected) return;
+        delete btn.dataset.state;
+        if (pill) btn.textContent = 'Copy';
+        if (hint) hint.textContent = 'Press to copy';
+      }, 2000);
     } else {
-      input.focus(); input.select();
+      select(addr);
       if (status) status.textContent = 'Email address selected. Copy it with your keyboard.';
     }
   };
+
+  addEventListener('resize', () => { if (sheet.open && sheet.dataset.take === 'b' && sheet.dataset.view === 'talk') fit(); });
 
   // While the panel is open, nothing underneath hears an input. These listeners are registered before the page's
   // own, on window in the capture phase, so they run first, act for the panel, and stop the event there.
@@ -390,7 +644,7 @@ li + li { border-top: 1px solid #2E2B29; }
     const a = act.dataset.act;
     if (a === 'close') closeSheet();
     else if (a === 'copy') copy(act);
-    else if (a === 'talk') show('talk');
+    else if (a === 'talk') show('talk', act);
   };
 
   for (const type of INPUTS) window.addEventListener(type, onPanelInput, { capture: true, passive: false });
@@ -404,5 +658,5 @@ li + li { border-top: 1px solid #2E2B29; }
   if (document.body) upgrade();
 
   // For the staging checks only: what this script did to the page.
-  window.__staging = { page: PAGE, review: REVIEW, to, open: () => sheet.open, view: () => sheet.dataset && sheet.dataset.view };
+  window.__staging = { page: PAGE, review: REVIEW, take: TAKE, to, open: () => sheet.open, view: () => sheet.dataset && sheet.dataset.view };
 })();

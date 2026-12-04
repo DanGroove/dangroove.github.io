@@ -1,7 +1,7 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "First build: the three pages as they are today, joined by working header links and hand-offs."
+    "Two takes each of the Let’s talk panel and the phone menu, working on the real pages. Pick a letter for each under “Pick the Let’s talk panel and the phone menu”. Without one named, the site keeps the plain stand-ins."
   ],
   "pages": [
     {
@@ -59,7 +59,7 @@
     }
   ],
   "standIns": [
-    "The Let's talk panel and the phone Menu are plain stand-ins until you pick a design.",
+    "The Let’s talk panel and the phone Menu are plain stand-ins until you pick one of the takes on this page.",
     "Staging adds Case studies and Work to the hero's header, and Contact to Work's header, at 720 px wide and up. Phones keep each page's own header.",
     "Staging relabels the map's card and chest buttons by where they lead, hides the button on the Laurier card, and hides RESUME at the end of the journey.",
     "Work is the reviewed Four winds preview, with its Preview only strip on top. Its links to Work open the crossroads, since this preview has no address per road or piece.",
@@ -170,6 +170,9 @@
     }
   ],
   "font": "../public/holding/fonts/outfit-latin-wght-normal.woff2",
+  "cover": {
+    "shots": "/home/user/stage/shots"
+  },
   "kinds": {
     "done": "Done",
     "going": "Under way",

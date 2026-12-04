@@ -34,7 +34,7 @@ const KIT_FILES = ['joins.js'];
 
 const args = process.argv.slice(2);
 const RECORD = args.includes('--record');
-for (const a of args) if (a !== '--record') fail(`Unknown argument: ${a}`);
+for (const a of args) if (a !== '--record' && !a.startsWith('--since=')) fail(`Unknown argument: ${a}`);
 
 function fail(msg) { console.error(`assemble: ${msg}`); process.exit(1); }
 const sha256 = b => crypto.createHash('sha256').update(b).digest('hex');
@@ -128,6 +128,18 @@ for (const f of KIT_FILES) fs.copyFileSync(path.join(SITE, 'staging-kit', f), pa
 const font = path.resolve(SITE, cfg.font);
 fs.copyFileSync(font, path.join(KIT, 'fonts', path.basename(font)));
 
+// ---------- The cover's pictures of the sketches (taken by tools/shots.cjs, kept outside the repo) ----------
+const shots = [];
+const SHOTS = cfg.cover && cfg.cover.shots;
+if (SHOTS && fs.existsSync(SHOTS)) {
+  fs.mkdirSync(path.join(PUB, 'cover'), { recursive: true });
+  for (const f of fs.readdirSync(SHOTS).filter(f => f.endsWith('.webp')).sort()) {
+    fs.copyFileSync(path.join(SHOTS, f), path.join(PUB, 'cover', f));
+    shots.push(f.replace(/\.webp$/, ''));
+  }
+}
+if (SHOTS && !shots.length) console.log(`no pictures of the sketches in ${SHOTS} yet: run tools/shots.cjs, then assemble again`);
+
 // ---------- Every file: size, hash, label ----------
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(path.join(dir, f.name)) : [path.join(dir, f.name)]);
 const fileInfo = () => walk(PUB).map(p => {
@@ -159,7 +171,7 @@ const notes = [...(cfg.notes || []), ...changes];
 
 // ---------- The cover ----------
 const launch = cfg.launch.map(it => ({ ...it, state: it.state.replace('{labelled}', `${labelled.files} of ${labelled.of} files still carry it`) }));
-const cover = renderCover({ number, et, pages, notes, standIns: cfg.standIns, launch, kinds: cfg.kinds, totals: null });
+const cover = renderCover({ number, et, pages, notes, standIns: cfg.standIns, launch, kinds: cfg.kinds, shots });
 fs.writeFileSync(path.join(PUB, 'index.html'), cover);
 
 // ---------- Totals and publish batches ----------
@@ -182,8 +194,26 @@ const push = f => {
 first.forEach(push); rest.forEach(push);
 if (cur.files.length) batches.push(cur);
 
+// ---------- An update to a published build: only what changed (--since=<that build's build.json>) ----------
+let update = null;
+const SINCE = (process.argv.find(a => a.startsWith('--since=')) || '').slice(8);
+if (SINCE) {
+  const before = new Map(JSON.parse(fs.readFileSync(SINCE, 'utf8')).files.map(f => [f.path, f.sha256]));
+  const changed = files.filter(f => before.get(f.path) !== f.sha256);
+  const removed = [...before.keys()].filter(p => p !== 'index.html' && !all.some(f => f.path === p));
+  const ub = [];
+  let u = { files: [], bytes: cover0.bytes };
+  for (const f of changed) {
+    if (u.files.length + 1 > BATCH.files - 1 - removed.length || u.bytes + f.bytes > BATCH.bytes) { ub.push(u); u = { files: [], bytes: cover0.bytes }; }
+    u.files.push(f.path); u.bytes += f.bytes;
+  }
+  ub.push(u);
+  update = { since: SINCE, changed: changed.map(f => f.path), removed, batches: ub };
+  console.log(`update since ${path.basename(SINCE)}: ${changed.length} files changed or new, ${removed.length} removed, in ${ub.length} publish${ub.length > 1 ? 'es' : ''}`);
+}
+
 const kitHash = sha256(fs.readFileSync(path.join(SITE, 'staging-kit', 'joins.js')));
-const build = { build: number, time: now.toISOString(), et, pages, kit: kitHash, notes, totals, limits: LIMITS, labelled, batches, files: all };
+const build = { build: number, time: now.toISOString(), et, pages, kit: kitHash, notes, totals, limits: LIMITS, labelled, batches, update, files: all };
 fs.writeFileSync(path.join(DIST, 'build.json'), JSON.stringify(build, null, 2) + '\n');
 fs.rmSync(TMP, { recursive: true, force: true });
 

@@ -71,20 +71,108 @@ td.st{width:24%}
 .st span{display:inline-flex;align-items:baseline;gap:9px}
 .st span::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--k);transform:translateY(-1px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.grp{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:40px 0 16px;font-weight:600;font-size:20px;line-height:1.2}
+.grp:first-of-type{margin-top:8px}
+.grp span{font-weight:300;font-size:15px;color:var(--dim)}
+.takes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.take{display:flex;flex-direction:column;gap:12px;padding:16px 16px 8px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.pic{display:flex;justify-content:center;gap:10px;padding:12px;border-radius:12px;background:#0F0E0E;border:1px solid var(--line)}
+.shot{display:block;border-radius:6px;overflow:hidden;outline-offset:3px;box-shadow:0 0 0 1px #2E2B29}
+.shot img{display:block;width:100%;height:auto}
+.pic .d{flex:1.6 1 0}
+.pic .p{flex:.462 1 0}
+.pic.menu .p{flex:0 1 auto;width:min(42%,190px)}
+.pic.none{aspect-ratio:16/7;align-items:center;color:var(--dim);font-size:14px}
+.take h4{display:flex;align-items:center;gap:12px;margin:4px 0 0;font-weight:600;font-size:22px;line-height:1.2}
+.ltr{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--mid);border-radius:50%;font-size:16px;font-weight:600}
+.what{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.note{margin:-6px 0 0;color:var(--dim);font-size:14px}
+.mix{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:16px}
+.mix-t{margin:0;font-weight:600;font-size:17px}
+.mix fieldset{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;min-width:0}
+.mix legend{float:left;margin-right:6px;padding:0;color:var(--muted);font-size:15px}
+.seg{position:relative;display:inline-block}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-width:44px;height:44px;padding:0 14px;border:1px solid var(--mid);border-radius:999px;font-weight:500}
+.seg input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:2px solid var(--red);outline-offset:3px}
+.mix .door{margin-left:auto}
 .foot{padding-block:0 56px;color:var(--dim);font-size:14px}
 .foot p{margin:0;max-width:46em}
 @media(hover:hover){.door:hover{border-color:var(--ink)}.door.go:hover{background:#fff;border-color:#fff}.tile h3 a:hover,.ways a:hover{color:#fff;text-decoration-color:var(--ink)}}
-@media(max-width:900px){.tiles{grid-template-columns:minmax(0,1fr)}.src{flex:none}}
+@media(max-width:900px){.tiles{grid-template-columns:minmax(0,1fr)}.src{flex:none}.takes{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}
 thead{display:none}
 tr{display:grid;grid-template-columns:2.25em minmax(0,1fr);row-gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
 td{padding:0;border:0}
 td.n{grid-row:span 3;width:auto}
 td.who,td.st{grid-column:2;width:auto;font-size:14px}}
-@media(max-width:480px){.door{flex:1 1 100%;justify-content:center}.priv{font-size:13px}}
+@media(max-width:480px){.door{flex:1 1 100%;justify-content:center}.priv{font-size:13px}.mix .door{margin-left:0}.pic{padding:8px;gap:8px}}
+@media(hover:hover){.seg input:not(:checked)+span:hover{border-color:var(--ink)}.shot:hover{box-shadow:0 0 0 1px var(--muted)}}
 `;
 
-export function renderCover({ number, et, pages, notes, standIns, launch, kinds }) {
+const TAKES = {
+  talk: [
+    ['a', 'Your card', 'Contact hands over your card, with your email, a Copy button and LinkedIn. It drops from the link and the page stays in view behind it. On a phone it rises from the bottom.'],
+    ['b', 'Full screen', 'Contact fills the screen with your address, set big across two lines. One press copies it. LinkedIn sits underneath, and Close takes Contact’s place in the header.'],
+  ],
+  menu: [
+    ['a', 'Drop-down', 'Menu drops a sheet under the header: the three pages, the one you’re on in red, and a Let’s talk button. The page stays dimmed below it.'],
+    ['b', 'Full-screen index', 'Menu fills the screen with the three pages set big and numbered, and your email and LinkedIn at the bottom, so contact is one press away.'],
+  ],
+};
+const ALT = {
+  'talk-a-desk': 'Your card open under Contact on the journey page, on a laptop',
+  'talk-a-phone': 'Your card risen from the bottom of a phone',
+  'talk-b-desk': 'The full-screen panel with the address set big, on a laptop',
+  'talk-b-phone': 'The full-screen panel on a phone',
+  'menu-closed-phone': 'Case studies on a phone, before Menu is pressed',
+  'menu-a-phone': 'The drop-down menu open on a phone',
+  'menu-b-phone': 'The full-screen index open on a phone',
+};
+
+function pickSection(shots) {
+  const img = (name, cls, w, h) => shots.includes(name)
+    ? `<a class="shot ${cls}" href="cover/${name}.webp"><img src="cover/${name}.webp" width="${w}" height="${h}" alt="${esc(ALT[name])}" loading="lazy"></a>` : '';
+  const pic = (names, cls) => {
+    const html = names.map(([n, c, w, h]) => img(n, c, w, h)).join('');
+    return html ? `<div class="pic${cls ? ' ' + cls : ''}">${html}</div>` : '<div class="pic none">Pictures to come</div>';
+  };
+  const talk = ([k, name, what]) => `<li class="take">
+${pic([[`talk-${k}-desk`, 'd', 1440, 900], [`talk-${k}-phone`, 'p', 540, 1169]])}
+<h4><span class="ltr">${k.toUpperCase()}</span>${esc(name)}</h4>
+<p class="what">${esc(what)}</p>
+<p class="ways"><a href="site/?talk=${k}">Try it on the journey: press Contact${ARROW}</a></p>
+</li>`;
+  const menu = ([k, name, what]) => `<li class="take">
+${pic([['menu-closed-phone', 'p', 540, 1169], [`menu-${k}-phone`, 'p', 540, 1169]], 'menu')}
+<h4><span class="ltr">${k.toUpperCase()}</span>${esc(name)}</h4>
+<p class="what">${esc(what)}</p>
+<p class="ways"><a href="site/case-studies/?menu=${k}">Try it on Case studies: press Menu${ARROW}</a></p>
+<p class="note">Menu shows on a phone, or in a window under 720 px wide.</p>
+</li>`;
+  const seg = (name, k, on) => `<label class="seg"><input type="radio" name="${name}" value="${k}"${on ? ' checked' : ''}><span>${k.toUpperCase()}</span></label>`;
+  return `<section class="band sec" aria-labelledby="pick"><div class="wrap">
+<h2 id="pick">Pick the Let’s talk panel and the phone menu</h2>
+<p class="sub">Two takes of each, working on the real pages. Try them, then send me a letter for each, like “A and B”. The pair you pick replaces the stand-ins on every page.</p>
+<h3 class="grp">Let’s talk<span>Opens from Contact on every page</span></h3>
+<ul class="takes">${TAKES.talk.map(talk).join('\n')}</ul>
+<h3 class="grp">Phone menu<span>Opens from Menu on a phone</span></h3>
+<ul class="takes">${TAKES.menu.map(menu).join('\n')}</ul>
+<div class="mix" id="mix">
+<p class="mix-t">Try a pair</p>
+<fieldset><legend>Let’s talk</legend>${seg('talk', 'a', true)}${seg('talk', 'b')}</fieldset>
+<fieldset><legend>Menu</legend>${seg('menu', 'a', true)}${seg('menu', 'b')}</fieldset>
+<a class="door" id="pair" href="site/case-studies/?talk=a&amp;menu=a">Open Case studies with both${ARROW}</a>
+</div>
+<script>(() => { const f = document.getElementById('mix'), a = document.getElementById('pair'); if (!f || !a) return;
+const v = n => (f.querySelector('input[name=' + n + ']:checked') || { value: 'a' }).value;
+const set = () => { a.href = 'site/case-studies/?talk=' + v('talk') + '&menu=' + v('menu'); };
+f.addEventListener('change', set); set(); })();</script>
+</div></section>`;
+}
+
+export function renderCover({ number, et, pages, notes, standIns, launch, kinds, shots = [] }) {
   const addr = p => '/' + p.out.replace(/^site\//, '').replace(/index\.html$/, '');
   const href = (p, review) => p.out.replace(/index\.html$/, '') + (review ? '?review' : '') + (p.hash || '');
   const tile = p => `<li class="tile">
@@ -110,6 +198,7 @@ export function renderCover({ number, et, pages, notes, standIns, launch, kinds 
 <div class="doors"><a class="door go" href="site/">Open the site${ARROW}</a><a class="door" href="site/?review">Open with draft marks</a></div>
 <p class="build">Build ${esc(number)}, made ${esc(et)} ET</p>
 </div></section>
+${pickSection(shots)}
 <section class="band sec" aria-labelledby="in"><div class="wrap">
 <h2 id="in">Inside this build</h2>
 <ul class="tiles">${pages.map(tile).join('\n')}</ul>

@@ -48,5 +48,56 @@
       "files": 270,
       "of": 315
     }
+  },
+  {
+    "build": 2,
+    "time": "2026-12-04T01:45:49.166Z",
+    "et": "Dec 3, 8:45 PM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch c0e91d6, after critique round 3 (Preview 38 is next)",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "c0e91d6c1bda68fc537215b882c2875a55e59ac4",
+          "path": "design/journey-map/dist/journey-joined.html"
+        },
+        "sha256": "16a5a40cd064a7ce6566fb99092fdeb32f1c923126b20390283c55f0cd97b74d"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch e22fe28, preview 16",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "e22fe28d3c1d03c7d0e45f060cb91549762040d7"
+        },
+        "sha256": "a37c5bea3adf13cd53b37db1830f21cccba3b7239e7994e54dc8dbdd231268e6"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "The reviewed Four winds preview (18d), standing in until Work part 1 lands",
+        "pin": {
+          "file": "/mnt/project-files/work-page/concepts/open-me-2.html",
+          "md5": "6ded3a8c269e45dac4d810474794df17"
+        },
+        "sha256": "a49274e935af09db33843370b783703000e65096c2112f22eb969f75e8137fcc"
+      }
+    ],
+    "kit": "de204cbb4e1da3ab479223c61579d62065bc65a416c0f9f59dc4b423cee9969e",
+    "notes": [
+      "Two takes each of the Let’s talk panel and the phone menu, working on the real pages. Pick a letter for each under “Pick the Let’s talk panel and the phone menu”. Without one named, the site keeps the plain stand-ins.",
+      "The joins and the stand-in Let’s talk panel changed."
+    ],
+    "totals": {
+      "files": 328,
+      "bytes": 122474870
+    },
+    "labelled": {
+      "files": 270,
+      "of": 315
+    }
   }
 ]
