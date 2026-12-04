@@ -1,8 +1,8 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "Let’s talk now shows your own details: danialendrawes@gmail.com, and your LinkedIn as in/danialend, which opens linkedin.com/in/danialend in a new tab. The phone menu and the LinkedIn link at the end of the journey use the same address.",
-    "From build 8 (1:05 PM): the journey is the map’s final Preview 38, with its critique loop closed: larger pictures on its cards on a phone and in short or sideways windows, the WANTED poster’s Close kept clear of its title, and a solid comet head. Its pictures and clip now come from the map’s own files, the originals without the preview label. The Laurier chest, which holds Toronto’s Notable Building Series, still opens that case study."
+    "The journey takes the map’s last fix from its critique, the one you picked: on a phone 390 wide, the ravens’ reel now opens under their tree, clear of “final.pdf” and the serpent’s head, with the map raised about 14 px while it is open. Nothing else changes.",
+    "From build 9 (2:45 PM): Let’s talk now shows your own details: danialendrawes@gmail.com, and your LinkedIn as in/danialend, which opens linkedin.com/in/danialend in a new tab. The phone menu and the LinkedIn link at the end of the journey use the same address."
   ],
   "pick": {
     "talk": "a",
@@ -14,11 +14,11 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch 7a178fb: the final Preview 38, with its own label-free pictures",
+      "label": "Map branch 1d9f038: the final Preview 38, with the ravens’ reel fix you picked",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
-        "commit": "7a178fbb8e95deff0516de5ca7e660ba5f68dfef",
+        "commit": "1d9f038845b18f660d786d19724fe6eb99187cd6",
         "path": "design/journey-map/dist/journey-joined.html",
         "mediaPath": "design/journey-map/dist/media"
       }
@@ -82,7 +82,7 @@
     {
       "text": "The map has finished its critique loop, you have approved Preview 38, and the Diploma B question is answered.",
       "owner": "Map thread, you",
-      "state": "Loop closed and your answers in; Preview 38 is in staging; one small phone fix (the ravens’ camera) to come",
+      "state": "Loop closed and your answers built; the ravens’ reel fix is in staging",
       "kind": "going"
     },
     {
