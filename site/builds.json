@@ -1,0 +1,52 @@
+[
+  {
+    "build": 1,
+    "time": "2026-12-04T01:17:09.801Z",
+    "et": "Dec 3, 8:17 PM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch c0e91d6, after critique round 3 (Preview 38 is next)",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "c0e91d6c1bda68fc537215b882c2875a55e59ac4",
+          "path": "design/journey-map/dist/journey-joined.html"
+        },
+        "sha256": "16a5a40cd064a7ce6566fb99092fdeb32f1c923126b20390283c55f0cd97b74d"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch e22fe28, preview 16",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "e22fe28d3c1d03c7d0e45f060cb91549762040d7"
+        },
+        "sha256": "a37c5bea3adf13cd53b37db1830f21cccba3b7239e7994e54dc8dbdd231268e6"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "The reviewed Four winds preview (18d), standing in until Work part 1 lands",
+        "pin": {
+          "file": "/mnt/project-files/work-page/concepts/open-me-2.html",
+          "md5": "6ded3a8c269e45dac4d810474794df17"
+        },
+        "sha256": "a49274e935af09db33843370b783703000e65096c2112f22eb969f75e8137fcc"
+      }
+    ],
+    "kit": "41ea7c7cf934b98cc771a57befe0525378c81cf6e923161c1819176fa90c1b63",
+    "notes": [
+      "First build: the three pages as they are today, joined by working header links and hand-offs."
+    ],
+    "totals": {
+      "files": 321,
+      "bytes": 122311693
+    },
+    "labelled": {
+      "files": 270,
+      "of": 315
+    }
+  }
+]
