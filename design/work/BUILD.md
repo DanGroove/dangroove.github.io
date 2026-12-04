@@ -1,6 +1,6 @@
 # Work page, part 3
 
-Status: Part 3b incomplete: unresolved failures remain; requested check commands completed. See Part 3b below.
+Status: Part 3c C2 retained as directed; verification complete with remaining failures listed below.
 This is a static prototype.
 Part 2's report is preserved unchanged as BUILD-p2.md. No git, install, deploy or
 publish commands were run. Only local HTTP servers were used. All helper sources,
@@ -983,3 +983,298 @@ Per instruction, I did not run the remaining timing modes, resize repetitions/st
 [Scratch cleanup record](/home/user/work-build/runs/p3b/out/scratch-cleanup.txt). Uncited development dumps and duplicate frame-zero pictures were removed after inspection; cited comparison dumps and frames 0-64 are retained.
 
 Incomplete requested check groups: none by command completion; see every printed failure above.
+
+
+## Part 3c
+
+P is /home/user/work-build/runs/p3c; G is /home/user/work-build/gate.
+This section includes PART3C's 09:07 addendum and section 6 correction. The exact-size budget table from
+the first development checkpoint was removed before the final-source freeze.
+No git, install, deployment or external-network command was run. New scratch,
+browser temporary files, logs and films are under P. Gate/review files were
+read without modification.
+
+Final checks completed on unchanged C2. All 128 applicable E cases, all 14 quiet timing cells, all 15 required ghost zero-opacity fixtures, and all 36 road-chain verdicts pass.
+
+Remaining failures are reported without changing C2, as PART3C section 6 directs:
+
+- Battery steps: go1,round holds 2 on the initial Round against part 2's 1; go,pill,round@40,pill@40 holds 2 on the initial pill against part 2's 1. Its interrupted Round holds 1 here versus part 2's 2. The specifically requested first Next holds 1 on both builds.
+- Off-list 1920x1080 go,down,down@15,down@15: empty run 9 against part 2's 8. All other added-size fixture empty runs are within the matched baseline.
+- The battery's original go,down verdict still fails the from-rest name gap: 15 frames here, 16 in part 2, bound 13. The accepted from-rest schedule is retained.
+
+The stepped gate has no new tag or excess opacity cell; the corrected three-run rule has no new recurrence fault. Six cases are skipped by E's unchanged applicability rules, rather than counted as passes.
+
+### Fixes and mechanisms
+
+2.1. Arriving cards wait at zero, rather than .05, while their planned object
+boxes are obstructed. The old envelope still limits their rise. A 192 ms fade
+starts at the safe sampled boundary; no old-envelope fallback is restored.
+The planner uses the same rule at every size: the longest empty run of this
+turn's old envelope is its bound; a native step retains zero. If strict waiting
+would exceed that bound, it selects one clear or least-overlap hint, retains
+that hint, and schedules all other arrivals clear of it. The candidate overlap
+scores and selection time are included in the recorded motion notes.
+
+The reader checks zero for every obstructed non-hint arrival, permits at most
+one hint, rejects overlapping arriving pairs, and prints every unclear hint
+frame. The addendum allows the same-turn rule to choose a hint even when B
+alone would not require it; those cases are separately indexed below. B remains
+the empty-run check where defined. At off-list sizes the complete chain is
+compared with the matched part-2 chain, without any exact-size product rule.
+
+2.2. A turn's pose still reaches its target at the original data-turn-ms. Its
+card opacity clock may continue there until each remaining cap reaches full.
+The other positions, labels and controls have already reached their targets;
+inputs can retarget during the remaining fade. data-moving stays true until
+the last planned fade is complete, so E and the gate read the settled end.
+The final layout no longer removes a late card's cap while it is still faint.
+The former ghost-conflict duration stretch is removed: the speed/path budget
+chooses the pose duration, and visibility finishes on its separate elapsed clock.
+
+2.3. The diagnostic plain/again pairs had identical captured prepared-plan fields, yet
+sampling from performance.now() at different points between RAF callbacks
+painted different points near the safety path's bends. Turns now start on the
+last actual RAF timestamp. A lightweight callback maintains that timestamp and
+is canceled on destroy. The native step's ease and duration are unchanged.
+A trial using document.timeline.currentTime was wrong under Playwright's clock
+and stretched turns; it was replaced, and all of those failed development
+outputs remain separate from the final-source results.
+
+E creates a fresh page for each case. Its second case therefore does not reuse
+the first page's in-memory turn plan. Idle preparation can still finish at a
+different point in those pages; the RAF start gives both paths the same clock.
+The shared learned empty bound was also removed, so a prior turn or idle job
+cannot change the next turn's bound.
+
+2.4. The 2560 word chain previously used a learned bound of 18 while B allowed
+31; that raised an unclear hint the former reader rejected. After the addendum,
+the page uses its same-turn bound, and the reader recognizes the permitted
+extra hint while retaining zero/non-overlap/envelope checks and the independent
+B check. No B values are embedded in the page.
+
+2.5. The previous first-200-ms profile showed clipping's opacity ancestry as a
+large cost. The clip painter now reads the inline opacity values that this
+component owns, instead of repeatedly computing style through the same tree.
+Repeated opacity/ARIA writes are skipped, each static card's picture nodes are
+cached, and the prepared start supplies the measured sign box to seatName,
+avoiding another live layout read on the press. The existing cold path still
+runs immediately; no wait for idle preparation was added. The exact held Next
+case and the quiet medians/retakes below are the acceptance evidence.
+
+2.6. Three real-time gates per build are compared by size, direction and tag.
+Under section 6, a current tag in at least two runs is a new fault only when
+part 2 never shows that tag. Every tag seen in part 2 is listed as its behavior;
+the two earlier 2/3-versus-1/3 recurrences do not trigger a source change. The identical 3b part-2 real-time
+run supplies run 1, followed by two fresh part-2 runs before the three current
+runs. The stepped comparison omits only the accepted stepper label and round
+Back; all other boxes and raw tags remain visible.
+
+### Final-code commands and evidence
+
+The run starts with `python3 P/check-final.py`; after the deliberate user stop,
+`python3 P/resume-pool.py` restarts only the remaining pool and readers. It logs expanded commands,
+actual UTC dates and exit statuses. A zero process exit is not treated as a
+passing gate: the printed verdicts and raw JSON are audited below. The source
+fingerprint and final unchanged-through-checks verification are linked below.
+
+The unchanged part-2 five-press baseline, stepped gate, one real-time gate,
+known ghost/battery/road dumps and E results are reused where the command is
+identical, as PART3C permits. The two new sizes were run on part 2 first in
+this part. Each receives all five listed fixture instances; those five entries
+contain three distinct input sequences, so the duplicated source fixtures are
+recorded as separate repetitions.
+
+| Check | Commands | Result |
+| --- | --- | --- |
+| 1 | `node p3-basics.mjs; node tools/p2-data-check.mjs; node --check; SHA-256 media comparison` | Commands completed. Basics/data/syntax/media hashes. |
+| 2 | `G/r4/press-d.mjs; G/gate-turn.mjs; G/r4/e-check.mjs; p3-chain-battery.sh; p3-chain-step.mjs; ghost/overlap/rev3/steps readers; sheet.py` | Commands completed. Every fix and both addendum sizes. |
+| 3 | `p3-road-chains.sh at four sizes, all readers` | Commands completed. Every own verdict and matched part-2 dump. |
+
+[Expanded commands and actual dates](/home/user/work-build/runs/p3c/out/commands.txt); [all exit statuses](/home/user/work-build/runs/p3c/out/exits.tsv); [progress notes](/home/user/work-build/runs/p3c/progress.md).
+
+Syntax check: PASS, node --check exited 0, as recorded in exits.tsv.
+
+Check 1 results: basics: FAILS 0; data: FAILS 0; syntax: see exit status; assets: media 206 FAILS 0 []. The data check compares 1246 strings, 41 jobs, 61 parts and 202 dimensions; the media check compares 206 files.
+
+### Quiet timing and held frames
+
+| Size / input / road | Five-press result | Final count per build | g12 P2 / current | g200 P2 / current | Paint P2 / current | Handler P2 / current | Final result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1440x900 / sign / Screen | pass | [5, 5] | 16.7 / 16.7 | 16.8 / 16.8 | 56 / 40 | 28.1 / 8 | within bounds |
+| 1440x900 / sign / Print | pass | [5, 5] | 33.3 / 16.6 | 33.3 / 16.7 | 56 / 40 | 30.6 / 7.6 | within bounds |
+| 412x730 / sign / Screen | pass | [5, 5] | 16.7 / 16.7 | 16.7 / 16.8 | 56 / 48 | 27.4 / 8.2 | within bounds |
+| 412x730 / sign / Print | pass | [5, 5] | 16.7 / 16.6 | 16.8 / 16.7 | 56 / 48 | 22.6 / 7.6 | within bounds |
+| 412x730 / word / Screen | pass | [5, 5] | 16.6 / 16.7 | 16.7 / 16.7 | 56 / 48 | 24.7 / 9.5 | within bounds |
+| 412x730 / word / Print | pass | [5, 5] | 16.7 / 16.7 | 33.3 / 16.7 | 56 / 48 | 23.4 / 7.4 | within bounds |
+| 1920x950 / sign / Screen | pass | [5, 5] | 16.7 / 16.6 | 33.3 / 33.3 | 56 / 48 | 23.1 / 8.4 | within bounds |
+| 1920x950 / sign / Print | pass | [5, 5] | 16.7 / 16.7 | 33.3 / 33.4 | 56 / 56 | 21.4 / 7.6 | within bounds |
+| 1920x950 / card / Screen | pass | [5, 5] | 16.7 / 16.7 | 33.3 / 33.3 | 48 / 56 | 8.4 / 8.4 | within bounds |
+| 1920x950 / card / Print | pass | [5, 5] | 16.7 / 16.6 | 16.8 / 16.8 | 48 / 48 | 8.7 / 8.2 | within bounds |
+| 2560x1300 / sign / Screen | pass | [5, 5] | 16.8 / 16.7 | 33.4 / 33.5 | 64 / 64 | 23.5 / 8.1 | within bounds |
+| 2560x1300 / sign / Print | pass | [5, 5] | 16.7 / 16.7 | 33.4 / 33.4 | 64 / 64 | 26.8 / 10.4 | within bounds |
+| 2560x1300 / card / Screen | pass | [5, 5] | 16.7 / 16.6 | 33.3 / 33.4 | 48 / 56 | 8.4 / 9.3 | within bounds |
+| 2560x1300 / card / Print | pass | [5, 5] | 16.7 / 16.7 | 33.4 / 33.3 | 56 / 56 | 8.6 / 8.5 | within bounds |
+
+Five-press misses: 0. Final comparison misses: 0. Every missed cell receives ten presses/build, part 2 first; the original press-d command also records sign presses when it retakes a card cell. The table uses the requested target cell. [Five-press results](/home/user/work-build/runs/p3c/out/timing/compare-five.txt); [final medians and deltas](/home/user/work-build/runs/p3c/out/timing/compare.txt); [superseded C1 retake logs](/home/user/work-build/runs/p3c/out/candidate-c1/timing/retakes). No five-press failure is erased by a retake pass.
+
+No final-source cell required a ten-press retake.
+
+Battery steps 8795: FAILS 1. [Every held count and matched limit](/home/user/work-build/runs/p3c/out/battery-8795/steps.txt).
+
+Battery steps 8791: FAILS 2. [Every held count and matched limit](/home/user/work-build/runs/p3c/out/battery-8791/steps.txt).
+
+A fresh current go,pill calibration supplies the measured single-step empty bound. From-rest held counts use the exact matched part-2 case; interrupted inputs keep the one-frame limit. The requested go,next,esc@30,next@30 line is retained in the steps log, including its first Next.
+
+### Every chain and reader result
+
+- ghost-own: {"cases": 5, "failures": 0, "baselineMatched": 5, "baselineFailures": 0}.
+- offlist-own: {"cases": 10, "failures": 0, "baselineMatched": 10, "baselineFailures": 0}.
+- battery-own: {"cases": 31, "failures": 1, "baselineMatched": 31, "baselineFailures": 1}.
+- roads-own: {"cases": 36, "failures": 0, "baselineMatched": 36, "baselineFailures": 0}.
+- E: {"cases": 128, "failures": 0, "baselineMatched": 128, "baselineFailures": 0, "skippedByE": 12}.
+
+ghost readers (part 2 / current):
+
+- ghost: ['FAILS 5'] / ['FAILS 0']. [part 2](/home/user/work-build/runs/p3c/out/ghost-8795/ghost.txt); [current](/home/user/work-build/runs/p3c/out/ghost-8791/ghost.txt).
+  Zero-line cases / highest unsafe non-hint opacity: 5 / 0.4499 on part 2; 5 / 0.0 current.
+- overlap: ['STRICT 31', 'ENVELOPE 0', 'FADES BACK 0'] / ['STRICT 22', 'ENVELOPE 0', 'FADES BACK 0']. [part 2](/home/user/work-build/runs/p3c/out/ghost-8795/overlap.txt); [current](/home/user/work-build/runs/p3c/out/ghost-8791/overlap.txt).
+- rev3: ['observation rows 5; nonzero label 5, ghost 5, stay 0, under 2; maxima label 3, ghost 424, stay 0, under 5, empty 12'] / ['observation rows 5; nonzero label 5, ghost 5, stay 0, under 0; maxima label 3, ghost 46, stay 0, under 0, empty 12']. [part 2](/home/user/work-build/runs/p3c/out/ghost-8795/rev3.txt); [current](/home/user/work-build/runs/p3c/out/ghost-8791/rev3.txt).
+
+offlist readers (part 2 / current):
+
+- ghost: ['FAILS 10'] / ['FAILS 0']. [part 2](/home/user/work-build/runs/p3c/out/offlist-8795/ghost.txt); [current](/home/user/work-build/runs/p3c/out/offlist-8791/ghost.txt).
+  Zero-line cases / highest unsafe non-hint opacity: 10 / 0.4753 on part 2; 10 / 0.0 current.
+- overlap: ['STRICT 65', 'ENVELOPE 0', 'FADES BACK 0'] / ['STRICT 24', 'ENVELOPE 0', 'FADES BACK 0']. [part 2](/home/user/work-build/runs/p3c/out/offlist-8795/overlap.txt); [current](/home/user/work-build/runs/p3c/out/offlist-8791/overlap.txt).
+- rev3: ['observation rows 10; nonzero label 10, ghost 10, stay 0, under 10; maxima label 4, ghost 403, stay 0, under 16, empty 19'] / ['observation rows 10; nonzero label 10, ghost 10, stay 0, under 0; maxima label 4, ghost 45, stay 0, under 0, empty 19']. [part 2](/home/user/work-build/runs/p3c/out/offlist-8795/rev3.txt); [current](/home/user/work-build/runs/p3c/out/offlist-8791/rev3.txt).
+
+battery readers (part 2 / current):
+
+- steps: ['FAILS 1'] / ['FAILS 2']. [part 2](/home/user/work-build/runs/p3c/out/battery-8795/steps.txt); [current](/home/user/work-build/runs/p3c/out/battery-8791/steps.txt).
+
+roads readers (part 2 / current):
+
+- overlap: ['STRICT 222', 'ENVELOPE 0', 'FADES BACK 0'] / ['STRICT 56', 'ENVELOPE 0', 'FADES BACK 0']. [part 2](/home/user/work-build/runs/p3c/out/roads-8795/overlap.txt); [current](/home/user/work-build/runs/p3c/out/roads-8791/overlap.txt).
+- label: ['FAILS 7'] / ['FAILS 0']. [part 2](/home/user/work-build/runs/p3c/out/roads-8795/label.txt); [current](/home/user/work-build/runs/p3c/out/roads-8791/label.txt).
+- ghost: ['FAILS 33'] / ['FAILS 0']. [part 2](/home/user/work-build/runs/p3c/out/roads-8795/ghost.txt); [current](/home/user/work-build/runs/p3c/out/roads-8791/ghost.txt).
+  Zero-line cases / highest unsafe non-hint opacity: 36 / 1.0 on part 2; 36 / 0.0 current.
+- stay: ['FAILS 7'] / ['FAILS 0']. [part 2](/home/user/work-build/runs/p3c/out/roads-8795/stay.txt); [current](/home/user/work-build/runs/p3c/out/roads-8791/stay.txt).
+- under: ['FAILS 21'] / ['FAILS 0']. [part 2](/home/user/work-build/runs/p3c/out/roads-8795/under.txt); [current](/home/user/work-build/runs/p3c/out/roads-8791/under.txt).
+- speed: ['FAILS 12'] / ['FAILS 0']. [part 2](/home/user/work-build/runs/p3c/out/roads-8795/speed.txt); [current](/home/user/work-build/runs/p3c/out/roads-8791/speed.txt).
+- steps: ['FAILS 0'] / ['FAILS 0']. [part 2](/home/user/work-build/runs/p3c/out/roads-8795/steps.txt); [current](/home/user/work-build/runs/p3c/out/roads-8791/steps.txt).
+- rev3: ['observation rows 36; nonzero label 32, ghost 31, stay 10, under 21; maxima label 27, ghost 871, stay 52, under 35, empty 36'] / ['observation rows 36; nonzero label 32, ghost 25, stay 0, under 0; maxima label 27, ghost 71, stay 0, under 0, empty 36']. [part 2](/home/user/work-build/runs/p3c/out/roads-8795/rev3.txt); [current](/home/user/work-build/runs/p3c/out/roads-8791/rev3.txt).
+
+The raw STRICT and rev3 observations include allowed one-hint obstructions and the accepted from-rest label schedule; they are retained without filtering. Raw rev3 empty counts cover the whole chain; f5 uses its own post-interruption window. The added-size comparison uses the complete recorded chain on both builds. The hint-aware zero reader is the new arrival rule. [Every current failure and exact part-2 verdict/tag](/home/user/work-build/runs/p3c/out/failure-comparison.txt); [all retained printed failures, including development](/home/user/work-build/runs/p3c/out/all-failure-lines.txt). Matching a cell/tag alone does not assert the same cause.
+
+E 1440x900: [every verdict](/home/user/work-build/runs/p3c/out/e-1440x900.txt); [raw case frames](/home/user/work-build/runs/p3c/out/e-1440x900).
+
+E 412x730: [every verdict](/home/user/work-build/runs/p3c/out/e-412x730.txt); [raw case frames](/home/user/work-build/runs/p3c/out/e-412x730).
+
+E 2560x1300: [every verdict](/home/user/work-build/runs/p3c/out/e-2560x1300.txt); [raw case frames](/home/user/work-build/runs/p3c/out/e-2560x1300).
+
+[Every case E itself skipped and its stated reason](/home/user/work-build/runs/p3c/out/e-skips.txt). Skips follow the unchanged E applicability rules; they are not counted as passes.
+
+Off-list empty-run comparisons: [all ten matched fixture results](/home/user/work-build/runs/p3c/out/offlist-empty.txt).
+
+```text
+FAIL ch-p8791-1920x1080-Screen-go_down_down@15_down@15-fixture3.json empty 9 part 2 8
+ok ch-p8791-1920x1080-Screen-go_down_down@f28_down@f28-fixture1.json empty 19 part 2 19
+ok ch-p8791-1920x1080-Screen-go_down_down@f28_down@f28-fixture2.json empty 19 part 2 19
+ok ch-p8791-1920x1080-Screen-go_wordPrint_wordVideo@20_wordMotion@20-fixture4.json empty 11 part 2 11
+ok ch-p8791-1920x1080-Screen-go_wordPrint_wordVideo@20_wordMotion@20-fixture5.json empty 11 part 2 11
+ok ch-p8791-2560x1440-Screen-go_down_down@15_down@15-fixture3.json empty 9 part 2 9
+ok ch-p8791-2560x1440-Screen-go_down_down@f28_down@f28-fixture1.json empty 12 part 2 12
+ok ch-p8791-2560x1440-Screen-go_down_down@f28_down@f28-fixture2.json empty 12 part 2 12
+ok ch-p8791-2560x1440-Screen-go_wordPrint_wordVideo@20_wordMotion@20-fixture4.json empty 10 part 2 10
+ok ch-p8791-2560x1440-Screen-go_wordPrint_wordVideo@20_wordMotion@20-fixture5.json empty 10 part 2 10
+FAILS 1
+```
+
+### Turn gates
+
+Stepped raw tags: part 2 10, current 8. New current cell/tags: []. Opacity cells over max(part 2, .09): [].
+
+| Cell | Largest step P2 | Current | Allowed |
+| --- | --- | --- | --- |
+| 1440x900 Print out | 0.09 | 0.09 | 0.09 |
+| 1440x900 Print back | 0.09 | 0.09 | 0.09 |
+| 1440x900 Video out | 0.09 | 0.09 | 0.09 |
+| 1440x900 Video back | 0.09 | 0.09 | 0.09 |
+| 1440x900 Motion out | 0.09 | 0.09 | 0.09 |
+| 1440x900 Motion back | 0.09 | 0.09 | 0.09 |
+| 1440x900 Screen out | 0.09 | 0.09 | 0.09 |
+| 1440x900 Screen back | 0.09 | 0.09 | 0.09 |
+| 412x730 Print out | 0.09 | 0.09 | 0.09 |
+| 412x730 Print back | 0.09 | 0.09 | 0.09 |
+| 412x730 Video out | 0.09 | 0.09 | 0.09 |
+| 412x730 Video back | 0.09 | 0.09 | 0.09 |
+| 412x730 Motion out | 0.09 | 0.09 | 0.09 |
+| 412x730 Motion back | 0.09 | 0.09 | 0.09 |
+| 412x730 Screen out | 0.09 | 0.09 | 0.09 |
+| 412x730 Screen back | 0.09 | 0.09 | 0.09 |
+
+Real-time raw tag totals: part 2 [15, 12, 14]; current [11, 11, 11]. Recurrence faults: 0 (completion counts also apply). [Every tag and its three-run frequency](/home/user/work-build/runs/p3c/out/real-tag-frequency.tsv); [every message in every run](/home/user/work-build/runs/p3c/out/real-all-tags.json).
+
+| Size / direction / tag | Part 2 occurrences | Current | Fault |
+| --- | --- | --- | --- |
+| 1440x900 / Motion out / B1 c | 0 | 1 | listed; current once |
+| 1440x900 / Motion out / B1 c over two frames | 1 | 0 | Part 2 behavior |
+| 1440x900 / Screen back / B1 c | 0 | 1 | listed; current once |
+| 1440x900 / Screen back / B1 c over two frames | 3 | 2 | Part 2 behavior |
+| 1440x900 / Screen back / name over | 3 | 1 | Part 2 behavior |
+| 1440x900 / Screen out / B1 c | 1 | 1 | Part 2 behavior |
+| 1440x900 / Screen out / B1 c over two frames | 2 | 2 | Part 2 behavior |
+| 1440x900 / Screen out / name over | 1 | 2 | Part 2 behavior |
+| 1440x900 / Video back / B1 c over two frames | 1 | 2 | Part 2 behavior |
+| 1440x900 / Video out / B1 c | 1 | 0 | Part 2 behavior |
+| 1440x900 / Video out / B1 c over two frames | 1 | 1 | Part 2 behavior |
+| 412x730 / Motion back / B1 c over two frames | 1 | 0 | Part 2 behavior |
+| 412x730 / Motion back / name over fading | 2 | 3 | Part 2 behavior |
+| 412x730 / Motion out / B1 c over two frames | 1 | 1 | Part 2 behavior |
+| 412x730 / Motion out / name over fading | 3 | 3 | Part 2 behavior |
+| 412x730 / Print back / name over | 1 | 0 | Part 2 behavior |
+| 412x730 / Print back / name over fading | 2 | 0 | Part 2 behavior |
+| 412x730 / Print out / name over fading | 3 | 3 | Part 2 behavior |
+| 412x730 / Screen back / B1 b | 1 | 0 | Part 2 behavior |
+| 412x730 / Screen back / B1 c over two frames | 0 | 1 | listed; current once |
+| 412x730 / Screen back / name over | 3 | 3 | Part 2 behavior |
+| 412x730 / Screen out / B1 c over two frames | 1 | 0 | Part 2 behavior |
+| 412x730 / Screen out / name over | 3 | 3 | Part 2 behavior |
+| 412x730 / Video back / name over fading | 3 | 0 | Part 2 behavior |
+| 412x730 / Video out / name over fading | 3 | 3 | Part 2 behavior |
+
+[All stepped summary and raw painted-cell changes](/home/user/work-build/runs/p3c/out/turn-comparison-clock.txt). The stepper label and round Back, and only those accepted elements, are excluded from this geometry comparison.
+
+### Hints, paths and inspected films
+
+- [Every unclear hint frame, grouped into inclusive ranges](/home/user/work-build/runs/p3c/out/hint-exceptions.txt).
+- [Full individual exception-frame lists](/home/user/work-build/runs/p3c/out/hint-exceptions.json).
+- [All selected hints and candidate overlap scores](/home/user/work-build/runs/p3c/out/hint-selections.json).
+- [Every rule-selected hint B alone did not need](/home/user/work-build/runs/p3c/out/hints-not-needed-by-B.txt).
+- [All retained and current path cases/frames](/home/user/work-build/runs/p3c/out/path-index.tsv).
+- [Current path reasons and distances](/home/user/work-build/runs/p3c/out/path-index.json).
+- [Unchanged prior path list](/home/user/work-build/runs/p3c/out/path-index-p3b.tsv).
+
+Hint selection summary: {'total': 45, 'notNeededByB': 19, 'offList': 12, 'moreThanOne': 0}. Path rows: {'retained': 529, 'current': 487}.
+
+2560x1300: [current sheet](/home/user/work-build/runs/p3c/films/down-8791-2560x1300-sheet.jpg); [frames 0-64](/home/user/work-build/runs/p3c/films/down-8791-2560x1300).
+
+3440x1300: [current sheet](/home/user/work-build/runs/p3c/films/down-8791-3440x1300-sheet.jpg); [frames 0-64](/home/user/work-build/runs/p3c/films/down-8791-3440x1300).
+
+I inspected both current sheets (f0, f8, ..., f64), plus the full-size 3440 f32 and 2560 f40 frames. At those samples two cards are visible: Motion#2 is a clear arrival higher up the road, and Motion#0 is the recorded hint beside the compass. Its own caption is visible too. The other obstructed arrivals have no .05 silhouettes. Later frames show clear cards brightening separately and the road filling in. Both folders contain every frame 0-64 (frame 1 uses the recorder u suffix). The [visible-object geometry check](/home/user/work-build/runs/p3c/out/film-visible-objects.txt) confirms those two classifications; the sheet hashes are retained for comparison after final regeneration.
+
+
+### Development failures, files and remaining scope
+
+The initial size table was rejected by the addendum and removed. C1 quiet timing missed five five-press cells; all three completed ten-press retakes passed; two retakes were not completed before that checkpoint stopped. That source was then stopped to remove a half-sample visibility lead that could rise before conservative clearance between samples. Its printed results and interrupted command are retained under out/candidate-c1 and are superseded by C2 final-source checks. Development Screen E repeatability failed by 5.4 px before RAF normalization. The document-timeline trial stretched a turn to 151 frames, failed E and caused a stepped-gate click timeout; it was replaced by actual RAF timestamps. One isolated steps-reader run reported a missing calibration reference, while measuring the requested first Next as 1; the final battery adds that reference. Two orchestration calls had JavaScript parse errors before any command ran and were corrected. [failed development gate](/home/user/work-build/runs/p3c/out/preflight-clock.txt); [earlier repeatability failure](/home/user/work-build/runs/p3c/out/develop-e1440x900.txt); [invalid-clock development E](/home/user/work-build/runs/p3c/out/preflight-e1440x900.txt). None is substituted for a final-source pass.
+
+[captured model fields](/home/user/work-build/runs/p3c/out/develop-model1440.txt); [three native checkpoint runs and dumps](/home/user/work-build/runs/p3c/out/native-repeat); [every historical C1 retake result](/home/user/work-build/runs/p3c/out/candidate-c1/timing/retake-summary.txt); [tooling errors and cancellations](/home/user/work-build/runs/p3c/out/development-errors.txt).
+
+Section 6 reclassified the two C2 2/3-versus-1/3 real-time recurrences as Part 2 behavior. The pool was interrupted before C3 began; all C2 source hashes still matched, and the pool was restarted unchanged. Canceled commands and partial outputs are preserved in [interrupted-pool](/home/user/work-build/runs/p3c/out/interrupted-pool). No C3 product change was made.
+
+Files changed: src/winds.js (zero waits, one universal hint bound, settled opacity tail, RAF start and painting cost); src/core.js (static picture-node cache); packed dist; BUILD.md; original part-3 common helper/readers and run-check3/run-check4 step baselines; P tools and evidence. Content/media data and css/base.css were not edited. [Frozen source hashes](/home/user/work-build/runs/p3c/out/final-sha256.txt); [unchanged-through-checks result](/home/user/work-build/runs/p3c/out/final-source-check.txt); [temporary-model-log scan](/home/user/work-build/runs/p3c/out/debug-scan.txt); [report/protected-file integrity](/home/user/work-build/runs/p3c/out/report-integrity.txt).
+
+The original runs/p3/run-check*.sh entry points remain usable through the p3c common helper and current readers; all outputs and browser temporary files go under P. I did not run the other old timing modes, resize/state/remount repetitions, first-second/focus/address checks, low sweep, or additional films for Dan. No gate/review file was edited. [Scratch cleanup record](/home/user/work-build/runs/p3c/out/scratch-cleanup.txt).
+
+Unreadable retained current dumps: [].
+
+Incomplete requested check groups: none by command completion; all failures and comparisons above still apply.

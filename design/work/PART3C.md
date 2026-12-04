@@ -106,3 +106,23 @@ Part 2 first wherever a check compares (reuse 3b's part 2 runs where the command
 - Keep `runs/p3/run-check*.sh` working: I run them after this part.
 - If a rule stops you, leave that piece out and say so.
 - Time: aim to be done in 70 minutes; stop at 90 whatever is left, with the report written.
+
+## 5. Addendum (09:07 UTC, after your 09:05 note)
+
+- The page must not hold values keyed to exact window sizes. The `budgets` table in `winds.js` copies B-p17g.json
+  for nine sizes, so a window one pixel off a checked size takes another path, and real windows (a bookmarks bar,
+  other screens) mostly are off them. Use one rule at every size, for example your `single` (never emptier than the
+  old envelope on this same turn), and nothing that breaks B's zeros. B stays the check where it is defined: empty
+  runs no longer than B. A hint that your rule raises where B alone would not need one is acceptable if it is the
+  clear card or the least-overlap one; list those cases.
+- Also run 2.1's five ghost chains at 2560x1440 and 1920x1080 (sizes not in B's list), part 2 and current, and report
+  them the same way (the zero line, one hint at most, never two overlapping, no fade back, empty runs no longer than
+  part 2's on the same chain).
+- Everything else stands. Your clock still runs from your 08:57 start: aim 70 minutes, stop at 90.
+
+## 6. Correction to 2.6 (09:46 UTC)
+
+Three runs cannot tell 2 of 3 from 1 of 3. A real-time tag that part 2 also shows in any of its runs is part 2's
+behavior, not a new fault: list it, do not fix it. Only a tag that part 2 never shows in its three runs and the
+current build shows in two or more counts. So the two you found at 09:45 (1440x900 Screen out "name over", 1440x900
+Video back "B1 c over two frames") stand as listed. Keep C2 as the final source and finish the remaining checks on it.
