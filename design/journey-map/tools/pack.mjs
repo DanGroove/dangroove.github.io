@@ -1,5 +1,5 @@
 // Packs the prototype into one offline file: dist/journey-map.html. Node, no dependencies.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -75,6 +75,10 @@ const banned = ['src="http', 'url(http', '@import', 'fetch(', 'mailto:', 'href="
 const hits = banned.filter(b => html.includes(b));
 if (hits.length) throw new Error('packed file contains: ' + hits.join(', '));
 if (/assets\/|\.woff2\)|src="main\.mjs"|href="map\.css"/.test(html.replace(/data:[^'"`)]+/g, ''))) throw new Error('a local file reference was left unpacked');
+// E0: only flat JPEG/MP4 files in media may remain as the new external references.
+for(const ref of html.match(/media\/[^\s\"'`<>]+/g)||[])if(!/^media\/[\w.-]+\.(?:jpg|mp4)$/.test(ref))throw new Error('invalid media reference: '+ref);
 mkdirSync(join(ROOT, 'dist'), { recursive: true });
+// E0: media stays external and is copied beside both offline pages.
+cpSync(join(ROOT,'media'),join(ROOT,'dist','media'),{recursive:true});
 writeFileSync(join(ROOT, 'dist', 'journey-map.html'), html);
 console.log(`packed ${order.join(', ')}\ndist/journey-map.html ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB`);

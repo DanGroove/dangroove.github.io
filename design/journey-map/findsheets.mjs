@@ -3,11 +3,11 @@ import { C, COPY, FIND_COPY, FIND_PLAY, FIND_TIMING, COMB, DEPTH } from './data.
 import { VIEW, clamp01, lerp } from './trip.mjs';
 import { rubbingSvg } from './art.mjs';
 import { depthBeam } from './depth.mjs';
-import { findPointer, FD, FIND_BY, D, ease, out3, fEsc, attr, toMap, found, opened, press, closeSheet, findBits, findSvg, findSheet, findSlot, findAngleDelta, findStyle, findSheetFrame, findIdleTime, findIdleAnim } from './findkit.mjs';
+import { findPointer, FD, FIND_BY, D, ease, out3, fEsc, attr, toMap, found, opened, press, closeSheet, findBits, findSvg, findSheet, findSlot, findAngleDelta, findStyle, findSheetFrame, findIdleTime, findIdleAnim, findMediaImage, findMediaLoad } from './findkit.mjs';
 
 export function findBeacon(svg) {
   const f=FIND_BY.beacon,el=svg.querySelector('#f-beacon'),beam=el.querySelector('.bc-beam'),flame=el.querySelector('.bc-flame'),glow=el.querySelector('.bc-glow');
-  const notes=[...svg.querySelectorAll('.bc-note')].map((g,i)=>({g,inner:g.querySelector('.bc-note-in'),en:g.querySelector('.bc-en'),copy:g.querySelector('.bc-note-copy'),todo:g.querySelector('.bc-note-todo'),d:{...FIND_COPY.beaconNotes[i],x:COMB.readings[i][0],y:COMB.readings[i][1]},time:0,read:false,v:0,ev:0,flash:-Infinity}));
+  const notes=[...svg.querySelectorAll('.bc-note')].map((g,i)=>({g,inner:g.querySelector('.bc-note-in'),en:g.querySelector('.bc-en'),copy:g.querySelector('.bc-note-copy'),d:{...FIND_COPY.beaconNotes[i],x:COMB.readings[i][0],y:COMB.readings[i][1]},time:0,read:false,v:0,ev:0,flash:-Infinity}));
   notes.forEach(n=>{attr(n.g,'transform','translate('+n.d.x+' '+n.d.y+')');n.g.classList.add('reading-halo');});
   const o={id:f.id,el,stage:'idle',head:FIND_PLAY.beacon.baseAngle,manualTs:-Infinity,fire:0,level:0,read:notes.map(()=>false),kept:false,drag:false,ember:0,litTs:-Infinity,hearTs:-Infinity,embers:[],beamTurns:0,finalDone:false,stepTs:-Infinity};
   const origin=()=>[f.x+FIND_PLAY.beacon.origin[0]*FIND_PLAY.beacon.scale,f.y+FIND_PLAY.beacon.origin[1]*FIND_PLAY.beacon.scale],pool=svg.querySelector('#f-bits'),ring=findSvg('circle',{class:'l bc-finale-ring',r:0,opacity:0,'pointer-events':'none'});pool.appendChild(ring);
@@ -32,19 +32,19 @@ export function findBeacon(svg) {
     findBits('spark',...O,16,{dir:[-110,-70],speed:[40,80],g:40,life:[.7,1.2],owner:'pyre',stroke:DEPTH.wolves.spark});
     for(let i=0;i<5;i++)findBits('drop',O[0],O[1],1,{dir:[-90,-90],speed:[30,37.5],life:[.7,.8],owner:'pyre',size:[1.6,.4],fill:i%2?DEPTH.wolves.spark:colour});
   };
+  // E2: plain notes measure rendered typography at the cached layout boundary; the wider phone note moves below the trail.
   const wrap=()=>{
     const B=FIND_PLAY.beacon,key=[VIEW.phone,B.noteFont,B.noteScale,B.notePhone,B.noteWidths,B.noteGuard,B.noteGap].join('/');if(o.wrapKey===key)return;o.wrapKey=key;
     for(const[n,i]of notes.map((n,i)=>[n,i])){
       if(!n.copy)continue;const max=(B.noteWidths[i]-B.noteGuard)/((VIEW.phone?B.notePhone:1)*B.noteScale);
-      const linesFor=(text,font,italic)=>{const words=text.split(/\s+/),candidates=new Map(),scratch=findSvg('g',{opacity:0,'pointer-events':'none'});for(let a=0;a<words.length;a++)for(let b=a+1;b<=words.length;b++){const text=words.slice(a,b).join(' '),e=findSvg('text',{'font-size':font,'font-style':italic?'italic':'normal','font-weight':500,'text-rendering':'geometricPrecision'});e.textContent=text;scratch.appendChild(e);candidates.set(text,e);}n.inner.appendChild(scratch);const widths=new Map([...candidates].map(([text,e])=>[text,e.getBBox?.().width??e.getComputedTextLength?.()??text.length*font*.55]));scratch.remove?.();const lines=[];let line='';for(const word of words){const next=line?line+' '+word:word;if(line&&widths.get(next)>max){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);return lines;};
-      const caption=n.todo?linesFor(COPY.todo,B.todoFont,false):[],lines=linesFor(n.d.t.t,B.noteFont,true),copyY=B.lineY+Math.max(0,caption.length-1)*B.todoFont*B.noteLine;
-      const put=(text,lines,y,step)=>{if(!text)return;text.replaceChildren();lines.forEach((line,i)=>{const t=findSvg('tspan',{x:0,y:y+i*step});t.textContent=line;text.appendChild(t);});};put(n.todo,caption,B.todoY,B.todoFont*B.noteLine);put(n.copy,lines,copyY,B.noteFont*B.noteLine);
+      const linesFor=text=>{const words=text.split(/\s+/),scratch=n.copy.cloneNode(false);n.en.appendChild(scratch);const width=t=>{scratch.textContent=t;return scratch.getComputedTextLength();};let best=[text],score=Infinity;if(width(text)>max)for(let k=1;k<words.length;k++){const pair=[words.slice(0,k).join(' '),words.slice(k).join(' ')],w=pair.map(width),d=Math.abs(w[0]-w[1]);if(Math.max(...w)<=max&&d<score){best=pair;score=d;}}scratch.remove?.();return best;};
+      const lines=linesFor(n.d.t),copyY=B.lineY;n.copy.replaceChildren();lines.forEach((line,i)=>{const t=findSvg('tspan',{x:0,y:copyY+i*B.noteFont*B.noteLine});t.textContent=line;n.copy.appendChild(t);});
       n.bottom=copyY+(lines.length-1)*B.noteFont*B.noteLine+B.noteFont*.25;
     }
     // Phones draw the notes 1.7 times larger than their spots are apart, so the second land note moves down until it clears the
     // first at their flash size, its reading spot with it (COMB-R review, 2026-11-27: notes one and two touched on phones).
-    const peak=i=>(VIEW.phone?B.notePhone:1)*(VIEW.phone&&i===2?B.seaPhoneFlash:B.noteScale),[a,b]=notes,[,ay]=COMB.readings[0],[,by]=COMB.readings[1];
-    b.d.y=by+Math.max(0,ay+(a.bottom??B.lineY)*peak(0)+B.noteGap-(by+B.runeY*peak(1)));b.d.y=+b.d.y.toFixed(2);attr(b.g,'transform','translate('+b.d.x+' '+b.d.y+')');
+    const peak=i=>(VIEW.phone?B.notePhone:1)*(VIEW.phone&&i===2?B.seaPhoneFlash:B.noteScale),[a,b]=notes,[,ay]=COMB.readings[0],[,by]=COMB.readings[1];a.d.y=ay+(VIEW.phone?30:0);attr(a.g,'transform','translate('+a.d.x+' '+a.d.y+')');
+    b.d.y=by+Math.max(0,a.d.y+(a.bottom??B.lineY)*peak(0)+B.noteGap-(by+B.runeY*peak(1)));b.d.y=+b.d.y.toFixed(2);attr(b.g,'transform','translate('+b.d.x+' '+b.d.y+')');
   };
   const arrived=(level,t)=>{o.level=Math.max(o.level,level);o.stepTs=t;if(level===notes.length){o.litTs=t+FIND_PLAY.beacon.swellTime;o.finaleFrom=Math.atan2(notes.at(-1).d.y-origin()[1],notes.at(-1).d.x-origin()[0])*180/Math.PI;notes.forEach(n=>n.finalFlash=false);}};
   const read=(n,i)=>{
@@ -119,10 +119,12 @@ export function findRune(svg) {
   const sheet = () => {
     const R = FIND_PLAY.rune, P = FIND_COPY.poster;
     // D7: the unflipped frame owns its first Close; the existing flip controls keep their order.
-    const shown = findSheet(o, 'poster rubbing-sheet', `<div class="pz"><button type="button" class="pz-x jm-close" aria-label="${fEsc(COPY.close)}"><i aria-hidden="true"></i></button><div class="pz-in"><div class="pz-front rubbing-front">${rubbingSvg()}</div><div class="pz-back poster-back"><span class="pz-pin"></span><span class="pz-pin r"></span><b class="pz-h">${fEsc(P.head)}</b><div class="pz-pic"><i></i><s></s></div><b class="pz-who">${fEsc(P.who)}</b><p>${fEsc(P.line1)}<br>${fEsc(P.line2)}</p><b class="pz-rw">${fEsc(P.reward)}</b><span class="pz-stamp">${fEsc(P.stamp)}</span><div class="poster-slot">${findSlot(P.foot)}</div><span class="pz-fold"></span></div></div></div><div class="pz-ctl"><button type="button" class="rub-do">${fEsc(FIND_COPY.rubDo)}</button><button type="button" class="pz-flip" hidden>${fEsc(COPY.flip)}</button></div>`, [f.x, f.y + R.anchor]);
+    const shown = findSheet(o, 'poster rubbing-sheet', `<div class="pz"><button type="button" class="pz-x jm-close" aria-label="${fEsc(COPY.close)}"><i aria-hidden="true"></i></button><div class="pz-in"><div class="pz-front rubbing-front">${rubbingSvg()}</div><div class="pz-back poster-back"><span class="pz-pin"></span><span class="pz-pin r"></span><b class="pz-h">${fEsc(P.head)}</b><div class="pz-pic">${findMediaImage('media/dan-wanted.jpg','Dan')}</div><b class="pz-who">${fEsc(P.who)}</b><p>${fEsc(P.line1)}<br>${fEsc(P.line2)}</p><b class="pz-rw">${fEsc(P.reward)}</b><span class="pz-stamp">${fEsc(P.stamp)}</span><span class="pz-fold"></span></div></div></div><div class="pz-ctl"><button type="button" class="rub-do">${fEsc(FIND_COPY.rubDo)}</button><button type="button" class="pz-flip" hidden>${fEsc(COPY.flip)}</button></div>`, [f.x, f.y + R.anchor]);
     if (!shown) { o.onSheetClose(); return; }
+    // E3: taller paper keeps the original rubbing and pointer map.
+    FD.sheet.style.setProperty('--find-rune-h',R.paperHeight+'px');findMediaLoad(FD.sheet);
     o.pz = FD.sheet.querySelector('.pz'); o.pin = FD.sheet.querySelector('.pz-in'); o.rubbing = FD.sheet.querySelector('.rubbing'); o.circles = FD.sheet.querySelector('.rub-circles'); o.fill = FD.sheet.querySelector('.rub-fill'); o.letters = [...FD.sheet.querySelectorAll('.rub-letter')]; o.stamp = FD.sheet.querySelector('.pz-stamp');
-    o.flipped = false; o.controls = false; o.hinted=false; o.lastRubTs=FD.now; o.stampTs = o.stamped ? -Infinity : Infinity; o.stage = 'sheet'; o.ts = FD.now; o.autoTs = null; o.lastRub = null; o.tilt = [0, 0];
+    o.flipped = false; o.controls = false; o.hinted=false; o.lastRubTs=FD.now; o.stampTs = o.stamped ? -Infinity : Infinity; o.stage = 'sheet'; o.ts = FD.now; o.autoTs = null; o.lastRub = null;
     const bounds = R.cells; o.cells = [];
     for (let j = 0; j < R.grid[1]; j++) for (let i = 0; i < R.grid[0]; i++) o.cells.push([lerp(bounds[0], bounds[2], (i + 0.5) / R.grid[0]), lerp(bounds[1], bounds[3], (j + 0.5) / R.grid[1])]);
     if (!o.read) o.rubbed = o.cells.map(() => false); else { o.readTs = FD.now - R.fill - o.letters.length * R.letter[0] - R.letter[1]; attr(o.fill, 'opacity', 1); }
@@ -138,8 +140,6 @@ export function findRune(svg) {
     o.rubbing.addEventListener('pointerdown', e => { o.rubDown = true; o.rubbing.setPointerCapture(e.pointerId); o.lastRub = null; pointerRub(e); e.preventDefault(); });
     o.rubbing.addEventListener('pointermove', e => { if (o.rubDown) pointerRub(e); });
     o.rubbing.addEventListener('pointerup', () => o.rubDown = false); o.rubbing.addEventListener('pointercancel', () => o.rubDown = false);
-    o.pz.addEventListener('pointermove', e => { if (!FD.hover || FD.rm || o.rubDown) return; const box = o.pz.getBoundingClientRect(); o.tilt = [(0.5 - (e.clientY - box.top) / box.height) * 2 * R.tilt, ((e.clientX - box.left) / box.width - 0.5) * 2 * R.tilt]; });
-    o.pz.addEventListener('pointerleave', () => o.tilt = [0, 0]);
     FD.sheet.querySelector('.rub-do').addEventListener('click', autoStart); FD.sheet.querySelector('.pz-flip').addEventListener('click', flip); FD.sheet.querySelector('.pz-x').addEventListener('click', () => closeSheet());
     found(o.id); if (o.keyboard) autoStart();
   };
@@ -155,9 +155,8 @@ export function findRune(svg) {
     if (o.stage === 'trace' && t - o.ts >= D(R.carving)) { o.stage = 'opening'; queueMicrotask(sheet); return; }
     if (!['sheet', 'closing'].includes(o.stage) || FD.sheetOwner !== o) return;
     const closing = FD.sheetClosing;
-    const fit = Math.min(1, (VIEW.w - FIND_PLAY.kit.sheet.edge) / R.width, (VIEW.h - FIND_PLAY.kit.sheet.edge * 2 - COMB.target) / (R.height + Math.abs(R.controlTop) - R.height / 2));
-    findSheetFrame(o, fit, (VIEW.h - (R.controlTop - R.height / 2) * fit - COMB.target) / 2);
-    findStyle(o.pz, 'transform', `rotateX(${o.tilt[0]}deg) rotateY(${o.tilt[1]}deg)`);
+    const fit = Math.min(1, (VIEW.w - FIND_PLAY.kit.sheet.edge) / R.width, (VIEW.h - FIND_PLAY.kit.sheet.edge * 2 - COMB.target) / (R.paperHeight + Math.abs(R.controlTop) - R.paperHeight / 2));
+    findSheetFrame(o, fit, (VIEW.h - (R.controlTop - R.paperHeight / 2) * fit - COMB.target) / 2);
     if (closing) return;
     if (!o.read && !o.rubs && o.autoTs === null && o.keyboard && t - o.ts >= R.auto[0]) o.autoTs = t;
     if (!o.read && !o.keyboard && t-o.lastRubTs>=R.hintDelay && !o.hinted) { o.hinted=true;FD.sheet.querySelector('.rub-do').insertAdjacentHTML('beforebegin','<span class="rub-hint">'+fEsc(FIND_COPY.rubHint)+'</span>'); }

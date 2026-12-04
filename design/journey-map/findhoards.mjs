@@ -5,7 +5,7 @@ import { pieceIcon, hoardInside, mapLabelRows } from './art.mjs';
 import { cardsSetCraft, arrowSvg } from './cards.mjs';
 import { tlSetCraft } from './timeline.mjs';
 import { JOURNEY, stepsFocus } from './steps.mjs';
-import { findPointer, FD, FIND_BY, D, ease, out3, fEsc, attr, toMap, found, opened, press, showPop, closePop, attend, findBits, findSvg, findFormat, findRange, findLife, findAngleDelta, findReady, findHint, findStyle, findView, findIdleTime } from './findkit.mjs';
+import { findPointer, FD, FIND_BY, D, ease, out3, fEsc, attr, toMap, found, opened, press, showPop, closePop, attend, findBits, findSvg, findFormat, findRange, findLife, findAngleDelta, findReady, findHint, findStyle, findView, findIdleTime, findMediaImage, findMediaLoad } from './findkit.mjs';
 
 export const wayAllStops = () => STOPS.map(s => CRAFTS.every(c => s.crafts.includes(c)));
 export function findWay(svg) {
@@ -204,7 +204,9 @@ export function findHoards(svg) {
       if (FD.popOwner === h) return true;
       const stop = STOPS.find(s => s.id === d.stop), n = h.number;
       const title = !d.image && d.title === COPY.pieceToCome ? '' : '<p class="pop-t">' + fEsc(d.title) + '</p>';
-      const shown = showPop(h, [d.x, d.y - H.anchor], '<p class="pop-k">' + fEsc(stop.short) + '<br>' + fEsc(findFormat(FIND_COPY.hoardTally, { n, t: o.items.length })) + '</p>' + (d.image ? '<img src="' + d.image + '" alt="' + fEsc(d.title) + '">' : '<div class="piece-empty"><svg viewBox="' + H.iconBox.join(' ') + '" aria-hidden="true">' + pieceIcon(d.kind) + '</svg><span>' + fEsc(COPY.pieceToCome) + '</span></div>') + title + '<button class="pop-link" type="button">' + fEsc(COPY.caseStudy) + arrowSvg + '</button>', 'piece');
+      const shown = showPop(h, [d.x, d.y - H.anchor], '<p class="pop-k">' + fEsc(d.from) + '<br>' + fEsc(findFormat(FIND_COPY.hoardTally, { n, t: o.items.length })) + '</p>' + (d.image ? (d.image.startsWith('media/')?findMediaImage(d.image,d.caption):'<img src="'+d.image+'" alt="'+fEsc(d.caption)+'">') : '<div class="piece-empty">'+fEsc(COPY.pieceToCome)+'</div>') + title + '<button class="pop-link" type="button">' + fEsc(COPY.caseStudy) + arrowSvg + '</button>', 'piece');
+      // E7/E9: the piece owns its source; load its image on open.
+      if(shown)findMediaLoad(FD.pop);
       if (shown) FD.pop.style.setProperty('--piece-mark', PALETTES[stop.palette].mark);
       return shown;
     };

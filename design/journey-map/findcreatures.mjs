@@ -2,7 +2,7 @@
 import { STOPS, MAP, FIND_COPY, FIND_PLAY, FIND_TIMING, RAVEN_RIG, COPY } from './data.mjs';
 import { JORM, jormPoint, jormSegment, jormSubTail, ravenPose, ravenPoseTransforms } from './art.mjs';
 import { clamp01, lerp, VIEW } from './trip.mjs';
-import { FD, FIND_BY, ease, out3, fEsc, attr, toMap, found, opened, press, showPop, closePop, closeSheet, attend, findBits, findFormat, findRange, findSheet, findSlot, findReady, findStyle, findSheetFrame, findIdleTime, findIdleDelta, findIdleVisible } from './findkit.mjs';
+import { FD, FIND_BY, ease, out3, fEsc, attr, toMap, found, opened, press, showPop, closePop, closeSheet, attend, findBits, findFormat, findRange, findSheet, findSlot, findReady, findStyle, findSheetFrame, findIdleTime, findIdleDelta, findIdleVisible, findMediaImage, findMediaLoad } from './findkit.mjs';
 
 export function findRavens(svg) {
   const R = FIND_PLAY.raven, G = RAVEN_RIG, f = FIND_BY.ravens, el = svg.querySelector('#f-ravens'), gifts = el.querySelector('.rv-gifts');
@@ -43,6 +43,8 @@ export function findRavens(svg) {
   };
   press(el, request);
   o.reduce = () => {
+    // E10: reduced motion pauses the clip and restores its opt-in still.
+    if(o.stage==='reel'&&FD.rm){o.video.pause();o.video.parentElement.classList.remove('media-playing');findMediaLoad(FD.sheet);FD.sheet.querySelector('.reel-play').hidden=false;return;}
     if (!['flight','hear','landing'].includes(o.stage) && !o.queued) return;
     if (o.stage === 'flight' || o.stage === 'landing') o.next = o.activeBird;
     o.stage = 'rest'; o.queued = o.hearPending = false;
@@ -51,8 +53,8 @@ export function findRavens(svg) {
   o.hear = () => { if (FD.rm) return; if (o.stage === 'rest') start('hear', 0); else o.hearPending = true; };
   // Seed the first painted Close and restore the fit for the next sheet.
   const reelUnit=k=>{FD.sheetFit=k;findStyle(FD.sheet,'--sheet-unit',1/k);};
-  o.onSheetClose = () => { o.stage = 'rest'; reelUnit(o.reelFit); };
-  o.onSheetReopen = () => { if (FD.now-o.ts < FIND_PLAY.kit.sheet.grow+FIND_TIMING.reel) return; o.ts=FD.now-FIND_PLAY.kit.sheet.grow; if (!FD.rm) { const ring=FD.sheet.querySelector('.ring-p'); ring.getAnimations().forEach(a=>a.cancel()); ring.animate([{strokeDashoffset:R.reel.ring},{strokeDashoffset:0}],{duration:FIND_TIMING.reel*1000,fill:'forwards'}); } };
+  o.onSheetClose = () => { o.video?.pause(); o.stage = 'rest'; reelUnit(o.reelFit); };
+  o.onSheetReopen = () => { if(o.video?.ended){o.video.currentTime=0;if(!FD.rm)o.video.play().catch(()=>{});} };
   o.undo = () => { if (FD.sheetOwner === o) closeSheet(); if (FD.popOwner === o) closePop(); };
   // CRIT37-R1 A7: avoid the birds.
   // CRIT37-R1 hand review A7: separate the reel/Close from all birds, tree and Huginn, including its outgoing node.
@@ -73,12 +75,18 @@ export function findRavens(svg) {
     // Grow in the clear band itself; growing from the gift crosses the raven on the way there.
     o.sheetResize();const c=FD.st.cam;anchor=[(o.reelX-c.tx)/c.s,(o.reelY-c.ty)/c.s];
     // D7: the primary Close is first inside the player; a named group keeps its button accessible.
-    const shown = findSheet(o, 'reel', '<div class="iris"><div class="iris-in"><div class="player" role="group" aria-label="' + fEsc(FIND_COPY.reelLabel) + '"><button type="button" class="reel-close jm-close" aria-label="' + fEsc(COPY.close) + '"><i aria-hidden="true"></i></button><p class="reel-k pop-k">' + fEsc(FIND_COPY.muninn) + '</p><i class="sh sh1"></i><i class="sh sh2"></i><i class="sh sh3"></i><div class="reel-slot">' + findSlot(FIND_COPY.reelToCome) + '</div>' + R.reel.ringSvg + '<span class="tc">' + FIND_COPY.ravenTime.join(R.reel.timeJoin) + '</span></div></div></div>', anchor);
+    const shown = findSheet(o, 'reel', '<div class="iris"><div class="iris-in"><div class="player" role="group" aria-label="'+fEsc(FIND_COPY.reelLabel)+'"><button type="button" class="reel-close jm-close" aria-label="'+fEsc(COPY.close)+'"><i aria-hidden="true"></i></button><p class="reel-k pop-k">'+fEsc(FIND_COPY.reelLabel)+'</p><div class="reel-media media-frame"><video muted playsinline preload="none"></video><img data-media="media/ob-logo-end.jpg" alt="'+fEsc(FIND_COPY.reelLabel)+'"><div class="media-fail">'+COPY.pieceToCome+'</div></div><button type="button" class="reel-play"'+(FD.rm?'':' hidden')+'>Play</button>'+R.reel.ringSvg+'<span class="tc">00:00 / --:--</span></div></div></div>', anchor);
     if (!shown) { o.stage = 'rest'; return; }
     reelUnit(FD.rm?o.reelFit:FIND_PLAY.kit.sheet.from);
     FD.sheet.querySelector('.reel-close')?.addEventListener('click', () => closeSheet());
-    o.iris = FD.sheet.querySelector('.iris'); o.irisIn = FD.sheet.querySelector('.iris-in'); o.sh = [...FD.sheet.querySelectorAll('.sh')]; o.tc = FD.sheet.querySelector('.tc');
-    if (!FD.rm) FD.sheet.querySelector('.ring-p').animate([{ strokeDashoffset: R.reel.ring }, { strokeDashoffset: 0 }], { duration: FIND_TIMING.reel * 1000, fill: 'forwards' });
+    o.iris = FD.sheet.querySelector('.iris'); o.irisIn = FD.sheet.querySelector('.iris-in'); o.tc = FD.sheet.querySelector('.tc');
+    // E10: media events own progress and closing, outside the camera frame.
+    const v=o.video=FD.sheet.querySelector('video'),ring=FD.sheet.querySelector('.ring-p'),box=v.parentElement,play=FD.sheet.querySelector('.reel-play'),tc=o.tc,time=x=>{const n=Math.round(x);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');};v.muted=true;v.playsInline=true;ring.style.strokeDashoffset=R.reel.ring;
+    const update=()=>{const d=v.duration;if(Number.isFinite(d)){tc.textContent=time(v.currentTime)+R.reel.timeJoin+time(d);ring.style.strokeDashoffset=R.reel.ring*(1-v.currentTime/d);}};
+    // E0: a failed clip leaves its fallback text clear of Play.
+    const start=()=>{if(!v.getAttribute('src')){v.preload='auto';v.src='media/ob-logo.mp4';}v.play().catch(()=>play.hidden=!!v.error);};
+    play.addEventListener('click',()=>{play.hidden=true;if(v.getAttribute('src'))v.currentTime=0;FD.sheet.querySelector('.reel-close').focus({preventScroll:true});start();});v.addEventListener('loadedmetadata',update);v.addEventListener('timeupdate',update);v.addEventListener('playing',()=>{box.classList.add('media-ready','media-playing');box.querySelector('.media-fail')?.remove();});v.addEventListener('ended',()=>{update();closeSheet();});v.addEventListener('error',()=>{box.classList.remove('media-ready','media-playing');if(!box.querySelector('.media-fail'))box.insertAdjacentHTML('beforeend','<div class="media-fail">'+COPY.pieceToCome+'</div>');});
+    if(FD.rm)findMediaLoad(FD.sheet);else start();
     o.stage = 'reel'; o.ts = o.motionTs = FD.now;
   };
   const landed = index => {
@@ -191,13 +199,9 @@ export function findRavens(svg) {
     if (o.stage === 'reel') {
       if (FD.sheetOwner !== o) o.stage = 'rest';
       else {
-        const e = t - o.ts;
         const fit = o.reelFit;
         findSheetFrame(o, fit, o.reelY, o.iris, o.irisIn, o.reelX);
-        const q = clamp01((e - (FD.rm ? 0 : FIND_PLAY.kit.sheet.grow)) / FIND_TIMING.reel), digits = Math.min(FIND_TIMING.reel, Math.floor(q * FIND_TIMING.reel));
-        if (digits !== o.digits) { o.digits = digits; const tc = o.tc; queueMicrotask(() => { if (tc.isConnected) tc.textContent = findFormat(R.reel.tc, { n: digits, end: FIND_COPY.ravenTime[1] }); }); }
-        if (!FD.rm) o.sh.forEach((s, i) => { const M = R.reel.motion, mt = t - (o.motionTs ?? o.ts); findStyle(s, 'transform', 'translate(' + Math.sin(mt * (M[0] + i * M[1]) + i * M[2]) * M[3] + 'px,' + Math.cos(mt * (M[4] + i * M[5]) + i) * M[6] + 'px) rotate(' + mt * M[7] * (i - 1) + 'deg)'); });
-        if (q === 1 && !FD.sheetClosing) queueMicrotask(() => closeSheet());
+
       }
     }
   };
@@ -226,7 +230,8 @@ export function findSerpent(svg) {
   const caption = () => { const text = o.stage === 'asleep' ? FIND_COPY.serpentShippedHint : FIND_COPY.hints.serpent; if (FD.hint && FD.focusId === o.id && FD.hint.textContent !== text) FD.hint.textContent = text; };
   const reward = () => {
     o.stage = 'asleep'; o.kept = true; o.openAmount = o.tailOut = 1; o.stamped = true; o.shippedAt = FD.now; o.held = false; o.playing = false; caption();
-    queueMicrotask(() => showPop(o, [f.x + S.popup[0], f.y + S.popup[1]], '<p class="pop-k">' + fEsc(FIND_COPY.serpentFed) + '</p>' + findSlot(FIND_COPY.serpentLines[o.round % FIND_COPY.serpentLines.length]), '', 'above'));
+    // E1: the existing status region announces shipping without adding an overlay.
+    if(FD.say)FD.say.textContent=FIND_COPY.serpentShippedHint;
   };
   const swell = (duration, horn = false) => { const slot = swells.find(s => !s.live); if (slot && !FD.rm) Object.assign(slot, { live: true, ts: FD.now, duration, horn, u: 0 }); };
   const consumeQueue = () => { if (!o.queued) return; o.queued--; queueMicrotask(start); };

@@ -5,9 +5,9 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 const S = '/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad';
 // A resumed run keeps new captures separate from the preserved pre-restart evidence.
-const O = resolve(process.env.CRIT37_OUT || join(S, 'codex/crit37dan')), require = createRequire(join(S, 'crit37/r1/integrity/s/lib.cjs'));
+const O = resolve(process.env.CRIT37_OUT || join(S, 'codex/crit37e')), require = createRequire(join(S, 'crit37/r1/integrity/s/lib.cjs'));
 const { chromium } = require('playwright');
-const label = process.argv[2] || 'build', root = resolve(process.argv[3] || (label === 'before' ? join(O,'ref') : label === 'reference' ? join(S, 'crit37/v37r2') : 'dist'));
+const label = process.argv[2] || 'build', root = resolve(process.argv[3] || (label === 'before' ? join(O,'ref') : label === 'reference' ? join(S, process.env.CONTENT?'crit37/v37dan':'crit37/v37r2') : 'dist'));
 const wanted = (process.env.ITEMS || '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15').split(',').map(Number);
 const sizes = [[1920,950,1],[1920,950,2],[1440,900,1],[412,915,1],[390,844,1]].filter(s=>!process.env.SIZES||process.env.SIZES.split(',').includes(s[0]+'x'+s[1]+'x'+s[2])), short = [[915,412,1],[844,390,1],[730,412,1]];
 const rows = [], errors = [], pictures = [];
@@ -21,13 +21,16 @@ async function open(size, reduced = false, file = process.env.PAGE || 'journey-m
   const browser=await chromium.launch({timeout:60000,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});browsers.add(browser);
   const ctx = await browser.newContext({ viewport: {width:w,height:h}, deviceScaleFactor:dsf, hasTouch:touch, isMobile:touch, reducedMotion:reduced?'reduce':'no-preference' });
   await ctx.route(/^https?:/, r => r.abort());
-  if(!realtime)await ctx.addInitScript(clock);else await ctx.addInitScript(()=>{const present=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));window.__vc={get now(){return performance.now()},present,render:false};});
+  // CONTENT selects fixed animation frames at the existing 50 ms dt cap; native media keeps its own clock.
+  if(!realtime)await ctx.addInitScript(process.env.CONTENT?clock.replace('1000/60','50'):clock);else await ctx.addInitScript(()=>{const present=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));window.__vc={get now(){return performance.now()},present,render:false};});
   const p = await ctx.newPage();
   p.on('pageerror', e => errors.push(file+' '+w+' '+e.message));
   p.on('console',m=>{if(m.type()==='error')errors.push(file+' '+w+' console: '+m.text());});
   await p.route('file://**', async r => {
+    // E0: binary media must retain its bytes; only the page receives test-only state exposure.
+    if(!new URL(r.request().url()).pathname.endsWith('.html')){await r.continue();return;}
     const src=readFileSync(new URL(r.request().url()),'utf8'), at=src.indexOf('// ---- main.mjs ----'), end=src.indexOf('</script>',at);
-    const expose=`\nglobalThis.__crit={DP,depthDeckAlpha,depthVisibility,depthPoint,SK,FD,TRIP_EL,VIEW,SC,TL,FN,EX,COPY,STOPS,MAP,FINDS,FIND_COPY,FIND_PLAY,TRAIL,COAST_B,tripState,findView,tripCardCover,CAMERA,STEPS,LABELS,labelScale,tripXCamera,DATE_NOW,COAST_A,DEPTH,progressForDate,progressForStop,holdStart,stepsScrubEnd:typeof stepsScrubEnd==='function'?stepsScrubEnd:null,tlStop:typeof tlStop==='function'?tlStop:null};\n`;
+    const expose=`\nglobalThis.__crit={starsFrame,DP,depthDeckAlpha,depthVisibility,depthPoint,SK,FD,TRIP_EL,VIEW,SC,TL,FN,EX,COPY,STOPS,MAP,FINDS,FIND_COPY,FIND_PLAY,TRAIL,COAST_B,tripState,findView,tripCardCover,CAMERA,STEPS,LABELS,labelScale,tripXCamera,DATE_NOW,COAST_A,DEPTH,progressForDate,progressForStop,holdStart,stepsScrubEnd:typeof stepsScrubEnd==='function'?stepsScrubEnd:null,tlStop:typeof tlStop==='function'?tlStop:null};\n`;
     await r.fulfill({body:src.slice(0,end)+expose+src.slice(end),contentType:'text/html'});
   });
   await p.goto('file://'+join(root,file));
@@ -113,7 +116,7 @@ if(!process.env.LIB&&process.env.ROUND2){
  try{await R2.run({open,record,rows,errors,O,label,root,browsers});}finally{for(const b of browsers)await b.close();writeFileSync(join(O,label+'-B'+(process.env.BITEMS||'1_2_3_4_5_6_7').replaceAll(',','_')+(process.env.CRIT37_B3_COPY?'-'+process.env.CRIT37_B3_COPY:'')+'.json'),JSON.stringify({label,rows,errors,pictures},null,2)+'\n');}
  if(rows.some(r=>!r.ok)||errors.length)process.exitCode=1;
 }
-if(!process.env.LIB&&!process.env.ROUND2&&!process.env.ROUND3&&!process.env.DAN){
+if(!process.env.LIB&&!process.env.ROUND2&&!process.env.ROUND3&&!process.env.DAN&&!process.env.CONTENT){
 try {
 for (const item of wanted) {
 try {
@@ -257,3 +260,6 @@ if(!process.env.LIB&&process.env.ROUND3){try{await R3.run();}finally{for(const b
 
 // Dan's checks share the existing real-input harness and keep every result beside its frozen reference.
 if(!process.env.LIB&&process.env.DAN){const{runDan}=await import(join(O,'dan-checks.mjs'));try{await runDan({open,record,O,label,rows,errors,browsers,boxes,R3});}finally{for(const b of browsers)await b.close();writeFileSync(join(O,label+'-D'+(process.env.DITEMS||'all').replaceAll(',','_')+(process.env.RUN?'-'+process.env.RUN:'')+'.json'),JSON.stringify({label,rows,errors,pictures},null,2)+'\n');}if(rows.some(r=>!r.ok&&!r.data?.blocked)||errors.length)process.exitCode=1;}
+
+// CONTENT: native opens and media events check Dan's supplied content without changing the packed page.
+if(!process.env.LIB&&process.env.CONTENT){const{runContent}=await import(join(O,'content-checks.mjs'));try{await runContent({open,record,O,label,rows,errors});}finally{for(const b of browsers)await b.close();writeFileSync(join(O,label+'-CONTENT'+(process.env.RUN?'-'+process.env.RUN:'')+'.json'),JSON.stringify({label,rows,errors,pictures},null,2)+'\n');}if(rows.some(r=>!r.ok)||errors.length)process.exitCode=1;}

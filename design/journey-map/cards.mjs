@@ -1,5 +1,6 @@
 // The fixed map shield, its growing callout and the join are one article throughout.
 import { STOPS, PALETTES, COPY, CRAFTS, MAP, DEPTH, CARD_CLOSE, CARD_GROW, CARD_TAIL, MARK, WORLD, COMB, CAMERA } from './data.mjs';
+import { findMediaImage, findMediaLoad } from './findkit.mjs';
 import { shieldSvg, cardTailSvg } from './art.mjs';
 import { VIEW, STOP_U, tripCardPlace, toScreen, smooth, easeIO, lerp, tripVisible, tripCardCover } from './trip.mjs';
 import { JOURNEY, stepsReturnFromExplore } from './steps.mjs';
@@ -26,7 +27,7 @@ export function * cardsBuildSteps(container, onGo, rm = false) {
   cardsBootStyles();
   for (const [i, s] of STOPS.entries()) {
     const p = PALETTES[s.palette], cp = s.copy, a = document.createElement('article');
-    a.className = `stop lay-${p.layout}${p.panel ? ' has-panel' : ''}`; a.id = `stop-${s.id}`; a.setAttribute('aria-labelledby', `h-${s.id}`);
+    a.className = `stop${cp.piece?'':' no-piece'} lay-${p.layout}${p.panel ? ' has-panel' : ''}`; a.id = `stop-${s.id}`; a.setAttribute('aria-labelledby', `h-${s.id}`);
     const vars = { '--g': p.ground, '--tx': p.text, '--sub': p.sub, '--btn': p.button, '--btx': p.buttonText, '--pill': p.pill, '--ptx': p.pillText, '--band': p.band, '--hd': p.headline, '--mk': p.mark, '--hair': p.hairline };
     p.shield.forEach((v, j) => { vars['--shield-' + 'abc'[j]] = v; });
     if (p.panel) Object.assign(vars, { '--panel': p.panel, '--panel-text': p.panelText, '--panel-hair': p.panelHair, '--panel-btn': p.panelButton, '--panel-btx': p.panelButtonText });
@@ -36,14 +37,14 @@ export function * cardsBuildSteps(container, onGo, rm = false) {
     if (p.logoH) vars['--logo-h'] = p.logoH + 'px';
     if (p.chipText) vars['--chtx'] = p.chipText;
     Object.entries(vars).forEach(([k, v]) => a.style.setProperty(k, v));
-    const piece = cp.piece ? `<img src="${cp.piece}" alt="${esc(cp.caption)}">` : `<div class="c-empty">${COPY.pieceToCome}</div>`;
+    const piece = cp.piece ? (cp.piece.startsWith('media/') ? findMediaImage(cp.piece,cp.caption,cp.focus) : `<img src="${cp.piece}" alt="${esc(cp.caption)}">`) : '';
     const steps = cp.steps ? `<ol class="c-steps">${cp.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
     a.innerHTML = `<button class="st-btn" type="button" aria-label="${esc(COPY.stoneGo.replace('{name}', s.name).replace('{dates}', s.dates))}">${shieldSvg()}</button>
 <div class="c-shadow" aria-hidden="true"><div class="c-sh"></div></div>${rm ? '' : cardTailSvg().replace(' viewBox="0 0 1 1"', '')}<div class="c-card"><div class="face"><div class="c-in">
 <header class="c-top"><img class="c-logo" src="${p.logo}" alt="${esc(s.name)}"><span class="c-pill">${esc(s.dates)}</span>${rm ? '' : `<button class="c-close" type="button" aria-label="${esc(COPY.cardClose.replace('{name}', s.name))}"><i aria-hidden="true"></i></button>`}</header>
 <h2 class="c-h" id="h-${s.id}">${esc(cp.headline)}</h2><div class="c-panel"><div class="c-body"><div class="c-main"><p class="c-role">${esc(s.role)}</p><p class="c-para">${esc(cp.para)}</p>${steps}
  </div><div class="c-take"><p class="c-kick">${COPY.took}</p><p class="c-took">${esc(cp.took)}</p></div>
-<div class="c-side"><figure class="c-piece">${piece}${cp.caption ? `<figcaption>${esc(cp.caption)}</figcaption>` : ''}</figure></div></div>
+${piece ? `<div class="c-side"><figure class="c-piece">${piece}${cp.caption ? `<figcaption>${esc(cp.caption)}</figcaption>` : ''}</figure></div>` : ''}</div>
 <div class="c-foot"><ul class="c-crafts">${CRAFTS.map(c => `<li class="${s.crafts.includes(c) ? 'lit' : ''}"><i></i>${c}</li>`).join('')}</ul>
 <button class="c-btn" type="button" aria-label="${esc(COPY.caseStudy + ': ' + s.name)}">${COPY.caseStudy}${arrowSvg}</button></div></div></div></div></div>`;
     a.querySelectorAll('.c-crafts li').forEach((li, j) => { li.setAttribute('aria-label', (s.crafts.includes(CRAFTS[j]) ? COMB.craftLit : COMB.craftUnlit).replace('{craft}', CRAFTS[j])); li.classList.toggle('craft-used', s.crafts.includes(CRAFTS[j])); });
@@ -58,6 +59,8 @@ export function * cardsBuildSteps(container, onGo, rm = false) {
       CD.list[i].keyboardOpen = e.detail === 0; CD.onGo(i);
     });
     a.querySelector('.face').inert = !rm;
+    // E0: load at the existing inert boundary, without frame polling.
+    if(rm)findMediaLoad(a,true);else if(globalThis.MutationObserver)new MutationObserver(()=>{if(!a.querySelector('.face').inert)findMediaLoad(a);}).observe(a.querySelector('.face'),{attributes:true,attributeFilter:['inert']});
     a.querySelector('.c-close')?.addEventListener('click', () => cardsClose(i));
     const travellerRing = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); travellerRing.setAttribute('class', 'st-traveller'); travellerRing.setAttribute('aria-hidden', 'true'); travellerRing.innerHTML='<circle/>'; a.appendChild(travellerRing);
     container.appendChild(a);
@@ -267,4 +270,4 @@ function cardsTailFrame(c,f) {
 }
 export const cardsList = () => CD.list;
 
-export function cardsReduced(on) { CD.rm = on; }
+export function cardsReduced(on) { CD.rm = on; if(on)CD.list.forEach(c=>findMediaLoad(c.el,true)); }

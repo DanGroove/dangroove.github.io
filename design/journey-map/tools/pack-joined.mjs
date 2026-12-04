@@ -1,7 +1,7 @@
 // Writes the joined page twice: joined.html (for development, served from the repository root) and
 // dist/journey-joined.html (one offline file). The hero's markup comes from the copy's own pageMarkup('play').
 // Run: node tools/pack-joined.mjs
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -120,6 +120,10 @@ if (https.length) problems.push('addresses: ' + [...new Set(https)].join(', '));
 if (/<link\b|<script[^>]*\ssrc=|@import|assets\/[\w\/.-]+\.(png|jpg)|url\((?!data:|#|\$\{)[^)]*\.woff2/i.test(bare)) problems.push('an outside file reference');
 if (problems.length) throw new Error('dist/journey-joined.html: ' + problems.join('; '));
 
+// E0: only flat JPEG/MP4 files in media may remain as the new external references.
+for(const ref of html.match(/media\/[^\s\"'`<>]+/g)||[])if(!/^media\/[\w.-]+\.(?:jpg|mp4)$/.test(ref))throw new Error('invalid media reference: '+ref);
 mkdirSync(join(ROOT, 'dist'), { recursive: true });
+// E0: media stays external and is copied beside both offline pages.
+cpSync(join(ROOT,'media'),join(ROOT,'dist','media'),{recursive:true});
 writeFileSync(join(ROOT, 'dist', 'journey-joined.html'), html);
 console.log(`joined.html written\nmap modules: ${order.join(', ')}\ndist/journey-joined.html ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB`);
