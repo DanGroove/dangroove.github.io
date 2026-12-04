@@ -73,7 +73,7 @@ function mount(root) {
  let frameBounds=null;
  const rect=el=>{const r=el.getBoundingClientRect(),f=frameBounds||frame.getBoundingClientRect(),scale=el.matches?.('.wk-next')?(parseFloat(getComputedStyle(el).scale)||1):1,w=r.width/scale,h=r.height/scale;return{x:r.x-(w-r.width)/2-f.x-1,y:r.y-(h-r.height)/2-f.y-1,w,h};};
  const setVisible=(el,v,control=false)=>{if(turnMove?.retarget&&turnMove.alphas?.has(el)){if(turnMove.chained)v=retargetOpacity(turnMove,el,turnMove.q,turnMove.ms);else{const pair=turnMove.alphas.get(el),a=pair[0],b=pair[1],q=turnMove.q,span=el===key||el===back||el===step.el.querySelector('.wk-back')?250/turnMove.ms:.4;if(b<.01)v=a*(1-clamp(q/span,0,1));else if(el===roadSubtitle||el.matches('.w-compass,.w-point,.w-road-line,.w-rhumb'))v=mix(a,b,clamp((q-.6)/.4,0,1));else if(a<.01)v=b*clamp((q-(1-span))/span,0,1);else v=mix(a,b,q);}}if(!turnMove&&roadFade?.alphas.has(el)){const[a,b]=roadFade.alphas.get(el),q=roadFade.q;if(el.matches('.w-compass,.w-point,.w-road-line,.w-rhumb')){v=mix(a,b,clamp(q*motion.ms/300,0,1));}else v=b<.01?a*(1-clamp(q/.4,0,1)):a<1?mix(a,b,clamp((q-.6)/.4,0,1)):b;}if(!planning&&!projecting&&!firstSeating&&!resizing&&!turnMove&&!roadFade&&!W.rm()&&el.matches('.w-compass,.w-point,.w-road-line,.w-rhumb'))v=restOpacity(el,v);v=paintCardOpacity(el,v);
- if(carryFrame?.alphas.has(el))v=carryFrame.alphas.get(el);const alphaText=String(v);if(el.style.opacity!==alphaText)el.style.opacity=alphaText;if(el._windNode!==undefined&&nodes[el._windNode].el===el){if(v>=.5&&!el._wkLeaving)W._showPictures(el);}const hiddenText=String(v<.01);if(el.getAttribute('aria-hidden')!==hiddenText)el.setAttribute('aria-hidden',hiddenText);if(control){el.tabIndex=v>.5?0:-1;el.style.pointerEvents=v>.5?'auto':'none';if(!planning&&(el===compass||points.includes(el)))el.inert=v<.5;}};
+ if(carryFrame?.alphas.has(el))v=carryFrame.alphas.get(el);const alphaText=String(v);if(el.style.opacity!==alphaText)el.style.opacity=alphaText;if(el._windNode!==undefined&&nodes[el._windNode].el===el){if(!planning&&!projecting&&v>=.5&&!el._wkLeaving)W._showPictures(el);}const hiddenText=String(v<.01);if(el.getAttribute('aria-hidden')!==hiddenText)el.setAttribute('aria-hidden',hiddenText);if(control){el.tabIndex=v>.5?0:-1;el.style.pointerEvents=v>.5?'auto':'none';if(!planning&&(el===compass||points.includes(el)))el.inert=v<.5;}};
  const at=(el,x,y)=>{const value=`translate(${x}px,${y}px)`;if(el.style.transform!==value)el.style.transform=value;};
  function ink(el){const range=document.createRange();range.selectNodeContents(el);const b=range.getBoundingClientRect(),f=frameBounds||frame.getBoundingClientRect();return{x:b.x-f.x-1,y:b.y-f.y-1,w:b.width,h:b.height};}
  let inkMeasures=new Map(),textMeasures=new Map(),markMeasures=new Map(),pointMeasures=new Map();
@@ -716,7 +716,7 @@ function mount(root) {
   mores.forEach((m,r)=>{const b=morePlan[r];at(m,b.x-(b.dx||0),b.y-(b.dy||0));m.style.width=b.w+'px';const moreText=W.word('more',{n:(lists[r].length-counts[r])});if(!turnMove&&m.lastElementChild.textContent!==moreText)m.lastElementChild.textContent=moreText;if(turnMove){const p=turnMove.cross.mores[r],dx=p.x-crossCentre.x,dy=p.y-crossCentre.y,a=rad(th);at(m,ox+dx*Math.cos(a)-dy*Math.sin(a),oy+dx*Math.sin(a)+dy*Math.cos(a));if(m.lastElementChild.textContent!==p.text)m.lastElementChild.textContent=p.text;setVisible(m,turnAlpha(p.visible,false));}else setVisible(m,t<.01&&lists[r].length>counts[r]?1:0);});
   const a=rad(th),sx=ox+state.vx*Math.cos(a)-state.vy*Math.sin(a),sy=oy+state.vx*Math.sin(a)+state.vy*Math.cos(a);at(star,sx-13,sy-13);progressRing.style.transform=`translateX(${(focus<0?0:(focus+1)/lists[road].length)*pg.w-4.5}px)`;
 
-  turnHeading();if(turnMove?.retarget)retargetHeading(turnMove);if(turnMove)paintCardPaths(turnMove);if(!planning&&!projecting)paintClip(th,ox,oy);root.dataset.focus=String(focus);root.dataset.moving=String(!!motion||!!pendingTurn||!!retargetRequest||pieceReturning||restFades.size>0);W._composeOpacity?.();
+  turnHeading();if(turnMove?.retarget)retargetHeading(turnMove);if(turnMove)paintCardPaths(turnMove);if(!planning&&!projecting)paintClip(th,ox,oy);root.dataset.focus=String(focus);root.dataset.moving=String(!!motion||!!pendingTurn||!!retargetRequest||pieceReturning||restFades.size>0);if(!planning&&!projecting)W._composeOpacity?.();
  }
  function paintClip(th,ox,oy){
   frameClipPath.setAttribute('d',`M7 7H${fw-7}V${fh-7}H7Z`);
@@ -800,7 +800,7 @@ function mount(root) {
   try{const end=performance.now()+6;do{result=work.job.next();}while(!result.done&&performance.now()<end);
    if(!result.done){work.context=saveContext();return;}
    const geometry={fw,fh,phone,short,view,road,focus,state,crossPlan,crossSigns,morePlan,roadSizes,crossSizes,gaps,firsts,crossCentre,fixedBoxes,clipBase,freeTop,freeBottom,crossDiam,roadDiam,roadBase,progressBox,rawRoadDiameter,phoneSet,keyless,keyRoom,frameBounds,inkMeasures,textMeasures,markMeasures,pointMeasures,crossMemo};
-   const facts=nodes.map(n=>Object.fromEntries(['bw','bh','rows','measure','inkWidth','crossCaptionFit','roadCaptionFit','shown'].map(k=>[k,n[k]]))),metrics=years.map(y=>y.metric),titleHTML=crossTitle.innerHTML;
+   const facts=nodes.map(n=>Object.fromEntries(['bw','bh','rows','measure','inkWidth','crossCaptionFit','roadCaptionFit','shown'].map(k=>[k,n[k]]))),metrics=years.map(y=>y.metric),titleHTML=crossTitle.innerHTML,kindHTML=signs.map(e=>e.querySelector('.w-sign-kinds').innerHTML);
    restore();planning=false;resizing=true;finishTurn();
    ({fw,fh,phone,short,view,road,focus,state,crossPlan,crossSigns,morePlan,roadSizes,crossSizes,gaps,firsts,crossCentre,fixedBoxes,clipBase,freeTop,freeBottom,crossDiam,roadDiam,roadBase,progressBox,rawRoadDiameter,phoneSet,keyless,keyRoom,frameBounds,inkMeasures,textMeasures,markMeasures,pointMeasures,crossMemo}=geometry);
    nodes.forEach((n,i)=>Object.assign(n,facts[i]));years.forEach((y,i)=>y.metric=metrics[i]);words(false);
@@ -809,7 +809,7 @@ function mount(root) {
     for(const name of ['style','class','hidden','tabindex','aria-hidden','disabled','d','transform','width','height','cx','cy']){if(copy.hasAttribute(name))live.setAttribute(name,copy.getAttribute(name));else live.removeAttribute(name);}
     for(const [key,value] of Object.entries(copy.dataset))live.dataset[key]=value;
    }
-   crossTitle.innerHTML=titleHTML;layout();setLow(result.value.lacksRoom);
+   crossTitle.innerHTML=titleHTML;signs.forEach((e,i)=>e.querySelector('.w-sign-kinds').innerHTML=kindHTML[i]);layout();setLow(result.value.lacksRoom);
    if(work.wasLow&&!tooLow)W.reseatPictures?.(nodes.filter(n=>n.shown).map(n=>n.obj));
    work.scene.copy.remove();planWorld.host.remove();resizeWork=null;resizing=false;
    if(view==='cross')W.address.settled();openQueuedPiece();settleMotion();queuePlans();

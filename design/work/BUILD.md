@@ -1,6 +1,6 @@
 # Work page, part 3
 
-Status: Part 3c C2 retained as directed; verification complete with remaining failures listed below.
+Status: Part 3d partial; C2 motion retained and stall fix unfixed. Final checks and omissions are listed below.
 This is a static prototype.
 Part 2's report is preserved unchanged as BUILD-p2.md. No git, install, deploy or
 publish commands were run. Only local HTTP servers were used. All helper sources,
@@ -1278,3 +1278,141 @@ The original runs/p3/run-check*.sh entry points remain usable through the p3c co
 Unreadable retained current dumps: [].
 
 Incomplete requested check groups: none by command completion; all failures and comparisons above still apply.
+
+## Part 3d
+
+Report updated: Fri Dec  4 13:54:44 UTC 2026. Start was the recorded Fri Dec 4 12:35:05 UTC 2026.
+
+**Section 2.1 is not fixed.** Final source retains C2 motion, including synchronous startPending and the old frameClock start. The motion experiment was removed after it regressed E. This is a partial Part 3d result, not a passing no-stall build.
+
+Final retained changes are the picture fade clock/parent-opacity cache in src/core.js, picture-only guards against updating or releasing live fades during planning/projected layouts in src/winds.js, and publication of the freshly resized kind-list HTML. CSS is back to C2. dist/open-me.html and dist/work.html were repacked. Data and media content were retained.
+
+The fade clock begins on its first RAF. Recomposition reuses that frame time and ceiling. The guards keep unpainted endpoint/idle layouts from modifying the live picture fade. Resize publication copies the kind lists computed in the resized measuring world, along with their styles and boxes.
+
+Verification of retained scope: normalized winds exactly equals the original C2 snapshot after removing only those picture/resize edits: True; CSS byte-for-byte C2: True. [retention-proof.txt](/home/user/work-build/runs/p3d/out/final/retention-proof.txt); [final source/packed hashes](/home/user/work-build/runs/p3d/out/final/final-sha256.txt).
+
+### Final-source checks
+
+Only out/final/ contains checks of this final source. Earlier out/ and out/final-c2/ results are superseded candidates, not final-code passes.
+
+| Check / command | Completion | Result |
+|---|---|---|
+| node P/p3-basics.mjs | done, exit 0 | ok 8791 412x730 errors ; ok 8791 one h1; FAILS 0 |
+| node tools/p2-data-check.mjs | done, exit 0 | Compared every original string character-for-character in data and packed output: 1246 each strings; jobs 41 parts 61; Compared picture dimensions with reviewed packed page: 202; FAILS 0 |
+| node --check, each src/*.js and tools/*.mjs | done, exit 0 | NOT RUN |
+| SHA-256 every dist/media file against ref18d/media | done, exit 0 | media 206 FAILS 0 [] |
+
+Picture command: `node G/probe-arrive.mjs <8791> F/arrive-N 412x730 1200 --early Print`, five quiet runs. P2 review q2 has 0/5 failures.
+
+| Run | Completion | FAILS | Largest step/frame |
+|---|---|---:|---:|
+| 1 | done, exit 0 | 0 | 0.081 |
+| 2 | done, exit 0 | 0 | 0.073 |
+| 3 | done, exit 0 | 0 | 0.085 |
+| 4 | done, exit 0 | 0 | 0.085 |
+| 5 | done, exit 0 | 0 | 0.085 |
+
+Resize command: byte-identical supplied `cross-return-x.mjs --builds p2=<8795>,p3=<8791> --sizes <group> --resize`; all 50 sizes distributed over eight groups. P2 is read first at each size. These are reduced-motion geometry reads, after the quiet fade browsers closed.
+
+| Group | Completion |
+|---|---|
+| 0 | done, exit 0 |
+| 1 | done, exit 0 |
+| 2 | done, exit 0 |
+| 3 | done, exit 0 |
+| 4 | done, exit 0 |
+| 5 | done, exit 0 |
+| 6 | done, exit 0 |
+| 7 | done, exit 0 |
+
+Recorded size blocks: 50/50 (50 unique). Shared tap-timeout sizes: ['320x480', '800x260'], 12 state comparisons. Extra differences: 0; page-error blocks: 0.
+
+| Retained-motion check | Completion | Printed result |
+|---|---|---|
+| road-chains 1440x900 | NOT COMPLETE | 7 own ok; 0 own FAIL; raw output retained |
+| gate-turn --clock | done, exit 0 | 0 own ok; 0 own FAIL; raw output retained |
+| ghost fixture 1, 2560x1300 | done, exit 0 | 1 own ok; 0 own FAIL; raw output retained |
+| ghost fixture 2, 2560x1300 | done, exit 0 | 1 own ok; 0 own FAIL; raw output retained |
+| ghost fixture 3, 2560x1300 | done, exit 0 | 1 own ok; 0 own FAIL; raw output retained |
+| ghost fixture 4, 2560x1300 | done, exit 0 | 1 own ok; 0 own FAIL; raw output retained |
+| ghost fixture 5, 2560x1300 | done, exit 0 | 1 own ok; 0 own FAIL; raw output retained |
+| roads overlap | NOT COMPLETE | no summary yet |
+| roads label | NOT COMPLETE | no summary yet |
+| roads ghost | NOT COMPLETE | no summary yet |
+| roads stay | NOT COMPLETE | no summary yet |
+| roads under | NOT COMPLETE | no summary yet |
+| roads speed | NOT COMPLETE | no summary yet |
+| roads steps | NOT COMPLETE | no summary yet |
+| roads rev3 | NOT COMPLETE | no summary yet |
+| ghost-1 ghost | NOT COMPLETE | no summary yet |
+| ghost-1 overlap | NOT COMPLETE | no summary yet |
+| ghost-1 rev3 | NOT COMPLETE | no summary yet |
+| ghost-2 ghost | NOT COMPLETE | no summary yet |
+| ghost-2 overlap | NOT COMPLETE | no summary yet |
+| ghost-2 rev3 | NOT COMPLETE | no summary yet |
+| ghost-3 ghost | NOT COMPLETE | no summary yet |
+| ghost-3 overlap | NOT COMPLETE | no summary yet |
+| ghost-3 rev3 | NOT COMPLETE | no summary yet |
+| ghost-4 ghost | NOT COMPLETE | no summary yet |
+| ghost-4 overlap | NOT COMPLETE | no summary yet |
+| ghost-4 rev3 | NOT COMPLETE | no summary yet |
+| ghost-5 ghost | NOT COMPLETE | no summary yet |
+| ghost-5 overlap | NOT COMPLETE | no summary yet |
+| ghost-5 rev3 | NOT COMPLETE | no summary yet |
+
+Clock gate P2/current raw failures: 10/8; tags P2 lacks: []; opacity-cell excesses: [].
+
+
+### Discarded experiment and failures
+
+I first profiled sign10 at 2560x1300 on P2 and C2 before editing. The matched 300 ms profile put about 97 ms in C2's complete numeric planning job versus about 34 ms in P2. Peak samples dominated, with ghost/safety passes and layout/clipping reads also costly. The first exploratory profile missed the retarget; it was repeated with the supplied reader sequence before choosing the change.
+
+I tried (c), both slicing and cheaper planning: deterministic work counts, 16 ms peak samples with 8 ms safety guards, fewer passes, cached measurements, a fixed future handover and a first-painted-pose clock. It did not meet the six-ms ceiling or timing bounds. The experiment's full quiet suite reached 17.6 ms per numeric piece and 36.2 ms per idle piece; 114/114 held/rest and 7/40 continuing planned starts missed their deadline. Three from-rest timing cells failed the +8 ms comparison. E produced 81 ok and 47 FAIL across 128 applicable cases, with six skips; new failures included two-frame holds and missing picked-name/hand-over frames.
+
+The motion, geometry/cache and containment changes were therefore removed. The remaining picture/resize edits do not change the plan's decisions. The earlier five-run fade result passed on the experiment; a subsequent C2 candidate without the picture guards failed 1/5 at 0.103. That failure was retained and led to the final picture guards and another five-run check above.
+
+The experimental pool was interrupted. The first attempt to stop it by enumerating cross-session PIDs found none; Ctrl-C of its execution session then returned 130, just after a repack. Any recording active during that repack is invalid. The later final-c2 candidate pool was interrupted before the final guard edits. Neither interrupted batch is presented as a final-code check.
+
+[experimental/baseline profiles](/home/user/work-build/runs/p3d/out/profiles.md); [experimental bounds table](/home/user/work-build/runs/p3d/out/real-bounds.md); [every experimental/P2 emitted long task](/home/user/work-build/runs/p3d/out/long-tasks.md); [experimental rest timing](/home/user/work-build/runs/p3d/out/rest-timing.md); [development checks](/home/user/work-build/runs/p3d/out/development-audit.md). All completed and partial output remains under P. A report-helper compile failed once on an unescaped apostrophe, was corrected, and the helper syntax then passed.
+
+### Not run on the final source
+
+The full required mid-real/early-real matrix, fresh final CPU profiles, press-d/back-d matrix and full E at 1440/2560 were not rerun after removing the motion experiment. They are NOT RUN on this final source, not passes. Section 2.1 remains the original C2 fault. Additional E at 412, roads at 412/2560 and the 1440 Screen battery are not triggered by the retained picture/resize-only changes; the conditional experiment recordings are non-final. No extra history/focus/remount/film matrix was run.
+
+Any unfinished final commands in the tables above remain NOT COMPLETE. The 80-minute limit stopped further work; no complete Part 3d claim is made. No git, install, external-network or deployment command was run. All new scratch/output is under P. Gate/review files were not edited. Existing p3 check wrappers route to P with their supporting tools and passed shell syntax. BUILD-p2.md retains SHA-256 7c89d2e5c3170f38fba16f6eb1bc8bfdbbabb408b719ab7f9c6a95811d2e6d23.
+
+[expanded commands](/home/user/work-build/runs/p3d/out/commands.txt); [process exits](/home/user/work-build/runs/p3d/out/exits.tsv); [actual date -u notes](/home/user/work-build/runs/p3d/progress.md).
+
+
+| Section 2.1 bound | Required / P2 comparison | Final source |
+|---|---|---|
+| Long tasks after input | none, except the specified P2 allowances | NOT RUN; C2 synchronous job retained |
+| Planning pieces | <=6 ms everywhere | NOT FIXED; full synchronous planning retained |
+| RAF gaps | median/worst <= P2 +17/+17 ms | NOT RUN |
+| Continuing still frames | 0 | NOT RUN |
+| Sign/next/escape/early skip | <=1.5 | NOT RUN |
+| Reversal/rest hold | median <= P2 +8 ms | NOT RUN |
+| Moving gaps | median/worst <= P2 +8/+17 ms | NOT RUN |
+| First step | no greater than prepared reference | NOT RUN |
+| word20 skip | no greater than P2 worst at that size | NOT RUN |
+| Clock | first painted pose after planning | NOT FIXED; old frameClock behavior retained |
+| Same frames / 15-percent first speed | full E/stepped checks | Full final E NOT RUN; available reader results above |
+
+
+Combined final ghost readers (all five completed fixtures):
+```text
+ZERO ch-p8791-2560x1300-Screen-go_down_down@f28_down@f28.json: highest neither-clear-nor-hint arriving opacity 0
+ZERO ch-p8791-2560x1300-Screen-go_down_down@f28_down@f28.json: highest neither-clear-nor-hint arriving opacity 0
+ZERO ch-p8791-2560x1300-Screen-go_down_down@15_down@15.json: highest neither-clear-nor-hint arriving opacity 0
+ZERO ch-p8791-2560x1300-Screen-go_wordPrint_wordVideo@20_wordMotion@20.json: highest neither-clear-nor-hint arriving opacity 0
+ZERO ch-p8791-2560x1300-Screen-go_wordPrint_wordVideo@20_wordMotion@20.json: highest neither-clear-nor-hint arriving opacity 0
+FAILS 0
+STRICT 23
+ENVELOPE 0
+FADES BACK 0
+```
+
+Final source SHA-256 verification and debug/model-log scan: [source-check.txt](/home/user/work-build/runs/p3d/out/final/source-check.txt); [debug-scan.txt](/home/user/work-build/runs/p3d/out/final/debug-scan.txt).
+
+[every printed final failure line](/home/user/work-build/runs/p3d/out/final/failures.txt)
+

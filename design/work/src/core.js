@@ -92,13 +92,14 @@ const imageRecords=new Set(),decodedPictures=new Set();let imageSession=null;
 const onScreen=e=>{if(!e?.isConnected)return false;const r=e.getBoundingClientRect();if(!r.width||!r.height||r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)return false;for(let n=e;n&&n.nodeType===1;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.visibility==='hidden'||n!==e&&+c.opacity===0)return false;}return true;};
 // The 250 ms arrival clock describes painted opacity. Divide out an ancestor's
 // entrance instead of multiplying two ramps; keep a per-frame ceiling as well.
-const opacityFades=new Set();
-W._composeOpacity=()=>{for(const paint of opacityFades)paint(document.timeline.currentTime);};
+const opacityFades=new Set();let opacityFrame=null;const opacityParents=new Map();
+const parentOpacity=e=>{if(!e)return 1;if(opacityParents.has(e))return opacityParents.get(e);const value=+getComputedStyle(e).opacity*parentOpacity(e.parentElement);opacityParents.set(e,value);return value;};
+W._composeOpacity=()=>{opacityParents.clear();for(const paint of opacityFades)paint();};
 W._fadeOpacity=(owner,{instant=false,start=document.timeline.currentTime,spur=null,strength=1,from=0,proxy=false}={})=>{
  if(instant||W.rm()){owner.style.opacity='1';if(spur)spur.style.strokeOpacity=String(strength);return Promise.resolve();}
- return new Promise(resolve=>{let parentAtStart=1;for(let e=owner.parentElement;e;e=e.parentElement)parentAtStart*=+getComputedStyle(e).opacity;let previous=from*parentAtStart,frameStart=previous,last=-Infinity,done=false;
- const paint=t=>{if(done)return false;if(!owner.isConnected){done=true;opacityFades.delete(paint);resolve();return false;}if(Math.abs(t-last)>.5){frameStart=previous;last=t;}let parent=1;for(let e=owner.parentElement;e;e=e.parentElement)parent*=+getComputedStyle(e).opacity;
- const desired=Math.max(from,Math.min(1,(t-start)/250)),visible=Math.min(desired,parent,frameStart+.085),alpha=parent?Math.min(1,visible/parent):desired;previous=visible;owner.style.opacity=String(alpha);if(spur)spur.style.strokeOpacity=String(alpha*strength);
+ return new Promise(resolve=>{let parentAtStart=1;for(let e=owner.parentElement;e;e=e.parentElement)parentAtStart*=+getComputedStyle(e).opacity;let previous=from*parentAtStart,frameStart=previous,last=null,first=null,done=false;
+ const paint=t=>{if(done)return false;if(!owner.isConnected){done=true;opacityFades.delete(paint);resolve();return false;}if(t!==undefined&&t!==last){frameStart=previous;last=t;if(first===null)first=t;if(opacityFrame!==t){opacityParents.clear();opacityFrame=t;}}if(last===null)return true;const parent=parentOpacity(owner.parentElement);
+ const desired=Math.max(from,Math.min(1,(last-first)/250)),visible=Math.min(desired,parent,frameStart+.085),alpha=parent?Math.min(1,visible/parent):desired;previous=visible;owner.style.opacity=String(alpha);if(spur)spur.style.strokeOpacity=String(alpha*strength);
  if(desired>=1&&alpha>=.99999&&(parent>=.99999||parent<=.00001)){done=true;opacityFades.delete(paint);owner.style.opacity='1';resolve();return false;}return true;};
  opacityFades.add(paint);const tick=t=>{if(paint(t))requestAnimationFrame(tick);};requestAnimationFrame(tick);});
 };
