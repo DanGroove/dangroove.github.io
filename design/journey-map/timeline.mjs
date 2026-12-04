@@ -1,5 +1,5 @@
 // The timeline bar: a quiet instrument pinned to the bottom; in the footer it becomes the rule under the name.
-import { STOPS, PALETTES, COPY, FIND_PLAY } from './data.mjs';
+import { STOPS, PALETTES, COPY, FIND_PLAY, C } from './data.mjs';
 import { yearOf, DATE_NOW, progressForStop, progressForDate, holdStart, VIEW, smooth, lerp, easeIO } from './trip.mjs';
 
 export const TL = { el: null, track: null, head: null, rows: null, fades: [], blocks: [], tip: null, count: null, trackW: 1, viewW: 1, sx: 1, dx: 0, dy: 0, ox: 0, oy: 0, val: '', drag: null, off: 0, rm: false };
@@ -10,7 +10,7 @@ function tlStyle(el, key, value) {
   el.style[key] = value; cache[key] = { text, value: el.style[key] }; tlWrites.set(el, cache);
 }
 // CRIT37-R1 A2: keep progress readable.
-const TL_DIM = .06, TL_SHRINK = .45;
+const TL_DIM = .06; let TL_SHRINK = .45;
 const Y0 = 2016;
 const xOf = d => (d - Y0) / (DATE_NOW - Y0);
 const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => o[k]);
@@ -88,6 +88,8 @@ export function tlStop(on) {
   if (width !== TL.trackW) { TL.trackW = width; TL.track.style.width = width + 'px'; }
 }
 export function tlResize(ruleRect) {
+  // D3: retain the desktop pose while phone bars retain enough area for the luminance comparison.
+  TL_SHRINK = VIEW.phone ? .1 : .45; TL.el.style.setProperty('--mid',VIEW.phone?C.tlMid:C.mid);
   const el = TL.el; el.style.transform = 'none';
   TL.viewRect = TL.view.getBoundingClientRect(); TL.viewW = TL.viewRect.width;
   TL.trackW = VIEW.phone ? TL.viewW * 2.4 : TL.viewW; TL.track.style.width = TL.trackW + 'px';

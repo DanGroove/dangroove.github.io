@@ -350,6 +350,8 @@ export function placePop() {
 function findSheetBars() {
   // CRIT37-R1 A7: refit on resize.
   FD.sheetOwner?.sheetResize?.();
+  // D7: the generic Close belongs inside its actual frame; no reveal-time layout read is needed.
+  const panel=FD.sheet.querySelector('.player,.pz,.hm-panel');if(panel&&FD.dismiss.parentElement!==panel)panel.prepend(FD.dismiss);
   const tl = document.getElementById('tl');
   if (tl) tl.inert = !!FD.sheetOwner && VIEW.h <= 440 && VIEW.w > 640;
 }
@@ -425,11 +427,11 @@ export function findKitBuild(svg, pop, sheet, base, rm) {
   for (let i = 0; i < FIND_PLAY.bits.pool; i++) { const el = findSvg('path'); el.style.display = 'none'; pool.appendChild(el); FD.bits.push({ el, live: false, serial: -1 }); }
   FD.star = document.createElement('div'); FD.star.className = 'find-star'; FD.star.setAttribute('aria-hidden', 'true');
   FD.star.innerHTML = `<svg viewBox="-1 -1 2 2"><path d="${starPath(0, 0, 1)}"/></svg>`; pop.parentElement.appendChild(FD.star);
-  FD.dismiss = document.createElement('button'); FD.dismiss.id = 'sheet-dismiss'; FD.dismiss.className = 'sheet-dismiss'; FD.dismiss.type = 'button'; FD.dismiss.textContent = COPY.close; FD.dismiss.hidden = true; sheet.after?.(FD.dismiss); FD.dismiss.addEventListener('click', () => closeSheet());
+  FD.dismiss = document.createElement('button'); FD.dismiss.id = 'sheet-dismiss'; FD.dismiss.className = 'sheet-dismiss jm-close'; FD.dismiss.type = 'button'; FD.dismiss.innerHTML = '<i aria-hidden="true"></i>'; FD.dismiss.hidden = true; sheet.after?.(FD.dismiss); FD.dismiss.addEventListener('click', () => closeSheet());
   findKitStyle(); window.addEventListener('resize', () => requestAnimationFrame(findSheetBars));
   // an open sheet keeps Tab and Shift+Tab inside it (B-4)
   sheet.addEventListener('keydown', e => {
-    if (e.key === 'Tab' && FD.sheetOwner) { const f = [...sheet.querySelectorAll('button:not([hidden]):not([disabled]),[tabindex="0"]'), ...(FD.dismiss.hidden ? [] : [FD.dismiss])], i = f.indexOf(document.activeElement); if (!f.length || (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0)?.focus(); } return; }
+    if (e.key === 'Tab' && FD.sheetOwner) { const f = [...new Set([...(FD.dismiss.hidden ? [] : [FD.dismiss]), ...sheet.querySelectorAll('button:not([hidden]):not([disabled]),[tabindex="0"]')])].filter(e=>e.checkVisibility?.({checkVisibilityCSS:true})??true), i = f.indexOf(document.activeElement); if (!f.length || (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0)?.focus(); } return; }
     if (e.key === 'Escape' || FD.sheetOwner?.id === 'hammer') return;
     e.stopPropagation(); if (!['Enter', ' '].includes(e.key) || !e.target.closest?.('button')) e.preventDefault(); });
   sheet.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });

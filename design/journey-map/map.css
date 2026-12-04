@@ -260,13 +260,13 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .jm-explore .go { animation: exploreRow var(--explore-row-fade) var(--explore-row-delay) linear both; }
 @keyframes exploreRow { from { opacity: 0; } to { opacity: 1; } }
 .jm-explore .go-back { width: auto; padding: 0 var(--go-gap); display: flex; align-items: center; gap: var(--go-gap); border-radius: var(--go-h); }
-.jm-steps .c-close { position: relative; flex: none; width: var(--card-close-hit); height: var(--card-close-hit); display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--tx); background: var(--g); cursor: pointer; }
+.jm-steps .c-close, .sheet .jm-close, .sheet-dismiss.jm-close { position: relative; flex: none; width: var(--card-close-hit); height: var(--card-close-hit); display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--tx,var(--paper)); background: var(--g,var(--ink)); cursor: pointer; }
 /* L-10: the close on the date pill's line; on a band card, in the band */
 .jm-steps .lay-band .c-close { color: var(--g); background: var(--band); }
 .jm-steps .stop[data-state="open"] .c-close { pointer-events: auto; }
-.c-close i { position: relative; width: var(--card-close-icon); height: var(--card-close-icon); }
-.c-close i::before, .c-close i::after { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: var(--card-close-stroke); background: currentColor; transform: rotate(45deg); }
-.c-close i::after { transform: rotate(-45deg); }
+.c-close i, .jm-close i { position: relative; width: calc(var(--card-close-icon) * var(--sheet-unit,1)); height: calc(var(--card-close-icon) * var(--sheet-unit,1)); }
+.c-close i::before, .c-close i::after, .jm-close i::before, .jm-close i::after { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: calc(var(--card-close-stroke) * var(--sheet-unit,1)); background: currentColor; transform: rotate(45deg); }
+.c-close i::after, .jm-close i::after { transform: rotate(-45deg); }
 .jm-steps .c-logo { min-width: 0; }
 .jm-steps .face { overflow: hidden; }
 .jm-steps .c-in { height: auto; min-height: 100%; }
@@ -515,7 +515,7 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .mm-stop { width: 44px; height: 44px; margin: calc(var(--oy) - 22px) 0 0 calc(var(--ox) - 22px); }
 .st-btn { display: grid; place-items: center; }
 .st-btn .stone { flex: none; }
-.c-close:focus-visible { outline: 2px solid var(--ink); box-shadow: 0 0 0 4px var(--paper); outline-offset: 0; }
+.c-close:focus-visible, .jm-close:focus-visible { outline: 2px solid var(--ink); box-shadow: 0 0 0 4px var(--paper); outline-offset: 0; }
 .c-crafts { font-size: 11px; }
 .c-compact .c-crafts { font-size: 9px; }
 .c-crafts .lit { text-decoration: underline; text-underline-offset: 3px; }
@@ -534,7 +534,6 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .pop-link, .pz-ctl button, .ft-link { min-height: 44px; min-width: 44px; }
 .pop-exit { pointer-events: none; }
 .pop-exit .pop-in { pointer-events: none; }
-.reel-close { position: absolute; left: -36px; top: 120px; min-width: 72px; min-height: 44px; color: var(--paper); background: var(--ink); border: 1px solid var(--note); border-radius: 24px; pointer-events: auto; font: inherit; }
 .hm-card { overflow: visible; }
 .hm-panel button, .pz-ctl button { min-height: calc(44px * var(--sheet-unit, 1)); min-width: calc(44px * var(--sheet-unit, 1)); }
 .hm-card h2 { letter-spacing: -.02em; }
@@ -577,7 +576,6 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 }
 .rm *, .rm *::before, .rm *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 
-.sheet-dismiss { position: absolute; z-index: 7; top: 48px; right: 16px; min-width: 72px; min-height: 44px; padding: 0 16px; border: 1px solid var(--note); border-radius: 24px; background: var(--ink); color: var(--paper); font: 600 13px Outfit, sans-serif; pointer-events: auto; }
 .sheet-dismiss[hidden] { display: none; }
 .jm-focus .mk { pointer-events: none; }
 @media (max-height: 440px) and (min-width: 641px) { .go { bottom: 44px; } .tl { height: 44px; } .tl-tick { top: 20px; } .tl-tick b { top: 7px; } .tl-base { top: 23px; } .tl-head { top: 16px; } }
@@ -597,7 +595,7 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 
 .find-hint:empty { visibility: hidden !important; opacity: 0 !important; } .jm-focus[data-find="all-found"] .label-anchor text { opacity: 1 !important; }
 .jm-sheet-open.jm-focus .find-hint, .jm-sheet-open.jm-explore .find-hint { opacity: 0; visibility: hidden; }
-@media (max-height: 440px) { .hm-card { gap: 4px; padding: 8px; } .hm-card p { line-height: 14px; } .hm-card h2 { font-size: 21px; } .hm-card .find-slot { padding: 4px; } .hm-end-close { display: none; } }
+@media (max-height: 440px) { .hm-card { gap: 4px; padding: 8px; } .hm-card p { line-height: 14px; } .hm-card h2 { font-size: 21px; } .hm-card .find-slot { padding: 4px; }  }
 .tl-count-space { flex: none; width: 110px; } .tl-count-screen { position: absolute; z-index: 5; top: 0; right: 28px; bottom: auto; padding: 5px 8px; line-height: 1; border-radius: 12px; background: var(--ink); pointer-events: auto; translate: 0 calc(100vh - 39px); transition: translate .3s, opacity .3s; }  .rm .tl-count-space { display: none; } @media (max-width: 640px) { .tl-count-space { width: 92px; } .tl-count-screen { right: 16px; translate: 0 calc(100vh - var(--go-bar) - 35px); }  .jm-explore[data-beat="end"] .tl-count-screen { translate: 0 calc(100vh - var(--go-bar) - 35px); } }
 @media (max-width: 640px) { html:has(.stop[data-state="open"], .stop[data-state="moving"]) .tl-count-screen { translate: 0 48px; } }
 .tl-count-screen, .marker-layer { opacity: 0; }
@@ -715,7 +713,6 @@ html:not(.rm) .tl-ticks { transform: translateZ(0); }
 /* CRIT37-R1 A13: scroll the review away. */
 .rm .jm-review { position: absolute; }
 /* CRIT37-R1 A7: clear the border; keep touch size. */
-.reel-close { left: calc(-36px * var(--sheet-unit, 1)); min-width: calc(72px * var(--sheet-unit, 1)); font-size: calc(13px * var(--sheet-unit, 1)); top: calc(var(--find-reel-w) * 11 / 32 + 9px * var(--sheet-unit, 1)); min-height: calc(45px * var(--sheet-unit, 1)); }
 /* CRIT37-R1 A5/A6: avoid label/control collisions. */
 @media (min-width: 641px) and (max-height: 440px) {
   /* B3: clear the serpent; keep the ceiling. */
@@ -735,3 +732,24 @@ html:not(.rm) .tl-ticks { transform: translateZ(0); }
 .explore-key { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; translate: 0 16px; }
 .explore-key .label-scale { transform: scale(var(--key-scale)); }
 .explore-key .mk-size { transform: scale(var(--key-marker)); }
+
+/* CRIT37-DAN D3: phone digits and unvisited ink stay readable while a stop is open. */
+@media(max-width:640px){.tl-tick b{font-size:13px;top:3px}}
+/* CRIT37-DAN D7: every sheet uses the card's circle and crossed strokes; touch belongs to that button. */
+.sheet .jm-close,.sheet-dismiss.jm-close{position:absolute;z-index:8;right:calc(8px * var(--sheet-unit,1));top:calc(8px * var(--sheet-unit,1));left:auto;bottom:auto;width:calc(var(--card-close-hit) * var(--sheet-unit,1));height:calc(var(--card-close-hit) * var(--sheet-unit,1));pointer-events:auto}
+
+/* D7: the hit pad covers fractional layout and the last part of sheet growth; the visible circle stays unchanged. */
+.c-close::before,.jm-close::before{content:'';position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);background:transparent}
+.jm-close::before{width:calc(46px * var(--sheet-unit,1));height:calc(46px * var(--sheet-unit,1))}
+.sheet[inert] .jm-close{visibility:hidden}.jm-close[hidden]{display:none!important}
+/* D7: reserve the shared Close corner so it cannot cover game vitals or the end-card heading. */
+.hammer-sheet .hm-header{padding-right:calc(52px * var(--sheet-unit,1))}
+.hm-card:has(.hm-end-close) h2{max-width:100%;padding-right:calc(52px * var(--sheet-unit,1))}
+
+/* D9: raise only text that would render below nine pixels; the player/art fit is unchanged. */
+.reel .pop-k{font-size:max(var(--find-kicker),calc(9px * var(--reel-type-unit,1)))}
+.reel .find-slot{font-size:max(var(--find-slot-font),calc(9px * var(--reel-type-unit,1)))}
+.reel .tc{font-size:max(12px,calc(9px * var(--reel-type-unit,1)))}
+
+/* D3: visited phone fills need light too for the drawn-box mean, not only a taller row. */
+@media(max-width:640px){.tl-blk em{background:linear-gradient(to bottom,color-mix(in srgb,var(--mk),var(--paper) 65%) 0 75%,color-mix(in srgb,var(--mk2),var(--paper) 65%) 75% 100%)}}

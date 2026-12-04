@@ -13,7 +13,9 @@ export function findMist(svg) {
     if (o.lifted) return;
     const Q = FIND_PLAY.mist; o.lifted = o.kept = true; o.liftTs = FD.now; o.stage = FD.rm ? 'lifted' : 'lifting';
     for (let i = 0; i < Q.puffs; i++) findBits('wisp', Q.box[0] + (i + 0.5) * Q.box[2] / Q.puffs, Q.box[1] + Q.box[3] / 2, 1, { ...Q.puff, dir: Q.east });
-    if (FD.rm) attr(cloud, 'opacity', 0);
+    // D12: move the mask and fog together; the lifted pose survives later view changes.
+    if (FD.rm) { o.sweep?.cancel(); attr(drift,'opacity',0); }
+    else o.sweep=drift.animate([{transform:drift.getAttribute('transform')||'translate(0px,0px)',opacity:1},{transform:'translate('+Q.box[2]+'px,0px)',opacity:0}],{duration:Q.lift*1000,easing:'linear',fill:'forwards'});
   };
   const wipe = (p, r, manual, previous = null) => {
     if (manual) found(o.id);
@@ -38,7 +40,9 @@ export function findMist(svg) {
   el.addEventListener('pointerup', () => o.down = false); el.addEventListener('pointercancel', () => o.down = false);
   const third = () => { found(o.id); const cells = centres(), n = Math.ceil(cells.length / FIND_PLAY.mist.thirds), remaining = o.cleared.map((v, i) => v ? -1 : i).filter(i => i >= 0); remaining.slice(0, n).forEach(i => wipe(cells[i], FIND_PLAY.mist.finger, true)); };
   press(el, e => { if (e.type === 'keydown' || !e.detail) third(); else { o.lastW = null; pointer(e, FIND_PLAY.mist.press); } });
-  o.hear = () => { if (!FD.rm) { o.hearTs = FD.now; o.hearing = true; } };
+  // D12: neither a hear nor a live reduced-motion switch may bring back lifted fog.
+  o.reduce=()=>{if(o.lifted){o.sweep?.cancel();attr(drift,'opacity',0);o.stage='lifted';}};
+  o.hear = () => { if (!FD.rm&&!o.lifted) { o.hearTs = FD.now; o.hearing = true; } };
   o.onEscape = () => o.down = false;
   // Every frame from findsFrame, even while a moving camera pauses the finds.
   o.travel = () => {
@@ -47,9 +51,10 @@ export function findMist(svg) {
   };
   o.tick = t => {
     const Q = FIND_PLAY.mist;
-    const q = FD.rm ? 1 : clamp01((t - o.hearTs) / Q.hear[1]); attr(drift, 'transform', `translate(${Q.hear[0] * Math.sin(Math.PI * q)} 0)`); if (q === 1) o.hearing = false;
+    const q = FD.rm ? 1 : clamp01((t - o.hearTs) / Q.hear[1]); if(!o.lifted) attr(drift, 'transform', `translate(${Q.hear[0] * Math.sin(Math.PI * q)} 0)`); if (q === 1) o.hearing = false;
     if (o.lifted) {
-      const age = t - o.liftTs, fade = FD.rm ? 1 : clamp01(age / Q.lift); attr(cloud, 'opacity', Q.alpha * (1 - fade));
+      // D12: retain the stage and glint clock without fighting the one sweep animation.
+      const age = t - o.liftTs, fade = FD.rm ? 1 : clamp01(age / Q.lift);
       if (fade === 1) o.stage = 'lifted';
       glints.forEach((g, i) => { const k = FD.rm ? 1 : clamp01((age - Q.lift - i * Q.glintGap) / Q.glintTime), pulse = Math.sin(Math.PI * k); attr(g, 'opacity', pulse); attr(g, 'transform', `translate(${Q.glintAt[0]} ${Q.glintAt[1]}) rotate(${Q.glintTurn * k}) scale(${pulse}) translate(${-Q.glintAt[0]} ${-Q.glintAt[1]})`); });
       o.playing = !FD.rm && age < Q.lift + (glints.length - 1) * Q.glintGap + Q.glintTime;

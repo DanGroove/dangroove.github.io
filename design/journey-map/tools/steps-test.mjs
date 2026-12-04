@@ -184,10 +184,13 @@ cardsClose(); cardsOverride(tripState(BEATS[3].P), 0, false); cardState = tripSt
 const reducedCards = new StepNode(); cardsBuild(reducedCards, () => {}, true); stepAssert(reducedCards.querySelectorAll('.c-close').length === 0, 'reduced-motion cards must have no close button');
 console.log('ok: six card X controls; local reopen focuses X without scrolling; mid-move X cannot focus departed mark; departure forgets override; reduced-motion list has no X');
 
+// CRIT37-DAN D6, 2026-12-04: Dan approved framing the phone X lower (his item 6). The phone X camera no longer caps
+// the X at xBand[1]; its map frame's bottom rests on the floor (CAMERA.xGap above the timeline) at the fitted scale.
+// The old upper-band clause is replaced by that floor; the lower band, the margins and the timeline clearance still bind.
 for(const [w,h,tl] of [[1440,900,120],[390,844,96]]){
   tripResize(w,h,tl);const x=tripState(BEATS.find(b=>b.id==='x').P);
   if(w>640){const bottom=toScreen(x,[0,CAMERA.frameBottom])[1],top=h-56-STEPS.nav.gap-STEPS.nav.h;stepAssert(bottom<=top-12,'desktop X frame crosses stepper');}
-  else{const g=CAMERA.xGroupPhone,X=toScreen(x,MAP.x),A=toScreen(x,[MAP.x[0]+g[0],MAP.x[1]]),B=toScreen(x,[MAP.x[0]+g[1],MAP.x[1]]),bottom=toScreen(x,[0,CAMERA.frameBottom])[1],floor=h-STEPS.nav.bar-CAMERA.timeline;stepAssert(A[0]>=16-1e-8&&B[0]<=w-16+1e-8,'phone X and words remain inside margins with Toronto in the group');stepAssert(X[1]>=CAMERA.xBand[0]*(h-STEPS.nav.bar)-1e-6&&X[1]<=CAMERA.xBand[1]*(h-STEPS.nav.bar)+1e-6&&bottom<=floor,'phone X in its band, map edge above the timeline');}
+  else{const g=CAMERA.xGroupPhone,X=toScreen(x,MAP.x),A=toScreen(x,[MAP.x[0]+g[0],MAP.x[1]]),B=toScreen(x,[MAP.x[0]+g[1],MAP.x[1]]),bottom=toScreen(x,[0,CAMERA.frameBottom])[1],floor=h-STEPS.nav.bar-CAMERA.timeline;stepAssert(A[0]>=16-1e-8&&B[0]<=w-16+1e-8,'phone X and words remain inside margins with Toronto in the group');stepAssert(X[1]>=CAMERA.xBand[0]*(h-STEPS.nav.bar)-1e-6&&Math.abs(bottom-(floor-CAMERA.xGap))<=.5&&bottom<=floor,'phone X frame rests on its floor above the timeline, X not above its band');}
 }
 const rush=SEQ.find(s=>s.kind==='rush'),rest=SEQ.find(s=>s.kind==='rest');JOURNEY.set(rush.a);stepsFrame(stepClock+=50);stepAssert(!go.hidden,'X beat needs its Dig control');go.querySelector('.go-next').focus();JOURNEY.next();stepAssert(go.hidden||go.classList.contains('go-leaving'),'rush start must fade stepper');
 for(let P=rush.a+.001;P<rest.a;P+=1){JOURNEY.set(P);stepsFrame(stepClock+=50);stepAssert(go.hidden||go.classList.contains('go-leaving'),'stepper shown during rush/blast/settle');}

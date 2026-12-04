@@ -121,6 +121,8 @@ export function tripResize(w, h, tlH) {
   VIEW.ox = (w - MAP.w * VIEW.s0) / 2; VIEW.oy = short ? 8 : m + (availH - m - MAP.h * VIEW.s0) / 2;
   // A5 changes only the overview; preserve the previous focus and stop scale.
   VIEW.sT = s0 * (VIEW.phone ? CAMERA.pushScalePhone : CAMERA.pushScale);
+  // D6: fit both phone X poses once per resize; live camera evaluation only copies the cached pose.
+  VIEW.xPhonePose=null;if(VIEW.phone)VIEW.xPhonePose=[tripXCamera(false),tripXCamera()];
   if (TRIP_EL.scrim) TRIP_EL.scrim.style.height = WORLD.scrim[VIEW.phone ? 1 : 0] + 'px';
   if (TRIP_EL.base) tripBaseBox(w, h);
 }
@@ -172,7 +174,8 @@ function tripLegendLayout(k){
   });
 }
 // The X beat's view. Phones: the X and its label centred across the screen at the trip's scale, as low as lets the map's
-// bottom edge rest on the floor above the timeline (inside the xBand). Portrait tablets keep the desktop scale and the floor.
+// bottom edge rest on the floor above the timeline (CRIT37-DAN D6: at the fitted scale, with no xBand cap on phones).
+// Portrait tablets keep the desktop scale, the floor and the xBand.
 export function tripXCamera(frameGroup = true) {
   const band = CAMERA.xBand;
   // Frame the actual group, including the whole Toronto skyline. Keep the
@@ -189,9 +192,12 @@ export function tripXCamera(frameGroup = true) {
     return { ...base, cx:MAP.x[0], cy:MAP.x[1], ax, ay:base.ay+(MAP.x[1]-base.cy)*s, s };
   };
   if (VIEW.phone) {
+    if(VIEW.xPhonePose)return {...VIEW.xPhonePose[+frameGroup]};
     const g = CAMERA.xGroupPhone, h = VIEW.h - STEPS.nav.bar, s = Math.min(VIEW.sT, (VIEW.w - 2 * CAMERA.xMargin) / (g[1] - g[0]));
-    const floor = h - CAMERA.timeline - CAMERA.xGap, ay = Math.max(band[0] * h, Math.min(band[1] * h, floor - (CAMERA.frameBottom - MAP.x[1]) * s));
-    return fitGroup({ cx: MAP.x[0] + (g[0] + g[1]) / 2, cy: MAP.x[1], s, ax: VIEW.w / 2, ay });
+    const floor = h - CAMERA.timeline - CAMERA.xGap;
+    // D6: the fitted scale, rather than the old band cap, determines the phone floor.
+    const fitted=fitGroup({ cx: MAP.x[0] + (g[0] + g[1]) / 2, cy: MAP.x[1], s, ax: VIEW.w / 2, ay:floor });
+    fitted.ay=floor-(CAMERA.frameBottom-MAP.x[1])*fitted.s;return fitted;
   }
   const base = camTrip(X_U, 1), floor = VIEW.h - CAMERA.timeline - STEPS.nav.gap - STEPS.nav.h - CAMERA.xGap;
   base.ay = CAMERA.xAnchorY * VIEW.h;
@@ -548,6 +554,10 @@ export function tripMeasureLabels() {
     if (words.includes('MOHAWKFJELL')) t.el.setAttribute('transform', 'translate(0 16)');
     if (t.el.getBBox && typeof DOMPoint !== 'undefined') { const b = t.el.getBBox(), m = t.el.transform.baseVal.consolidate()?.matrix, corners = [[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].map(([x,y]) => m ? new DOMPoint(x,y).matrixTransform(m) : {x,y}); t.b = [Math.min(...corners.map(p=>p.x))-2, Math.min(...corners.map(p=>p.y))-2, Math.max(...corners.map(p=>p.x))+2, Math.max(...corners.map(p=>p.y))+2]; }
   });
+  // D10: only the overview coordinates change; middle anchors and every stop/explore placement remain intact.
+  if(short){const host=E.title.querySelector('.label-scale'),b=host.getBBox(),m=E.title.transform.baseVal.consolidate()?.matrix,left=Math.min(E.title.querySelector('text').getBBox().x,(host.parentElement.transform.baseVal.consolidate()?.matrix.e||0)+b.x*labelScale('small',VIEW.s0))+(m?.e||0),right=Math.min(...E.rows.filter(r=>!r.row.stopSub&&STOPS.findIndex(s=>s.id===r.row.stop)>=3).map(r=>r.overview[0]+r.box.x*labelScale(r.row.kind,VIEW.s0)));
+    for(const r of E.rows)if(r.row.stop&&!(r.row.stop==='x'&&r.row.stopSub))r.overview[0]=(STOPS.findIndex(s=>s.id===r.row.stop)>=3?right:left)-r.box.x*labelScale(r.row.kind,VIEW.s0);
+  }
   E.exploreReady = false;
   tripMeasureExploreLabels();
   // Resize rebuilt the normal text while Explore is already open. Publish its fresh seed immediately.

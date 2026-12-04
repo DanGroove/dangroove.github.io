@@ -545,3 +545,5 @@ window.__jm.focus          // the id of the find that holds the camera, or null 
 ## 19. FINDS-BUILD.md
 
 Write, for the part you built: what you built, find by find; every place you departed from this brief and why; what you could not check without a browser, as a list the review can work through; the slots Dan has to fill, as a list. Part B appends to the file Part A wrote.
+
+<!-- 2026-12-03, CRIT37-DAN D12: replaces section 11's opacity-only lift with one approximately one-second eastward Web Animation on mist-drift, including its wipe mask. Only hands lift the bank; reduced motion clears it immediately. -->

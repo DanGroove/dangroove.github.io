@@ -1,6 +1,6 @@
 // A single completion accent, started by the eleventh count landing.
-import { FINDS, FIND_PLAY } from './data.mjs';
-import { clamp01 } from './trip.mjs';
+import { FINDS, FIND_PLAY, C } from './data.mjs';
+import { clamp01, VIEW } from './trip.mjs';
 import { JOURNEY, stepsFocus, stepsRelease } from './steps.mjs';
 import { FD, attr, ease, findSvg, findView } from './findkit.mjs';
 
@@ -17,6 +17,11 @@ export function findAll(svg) {
     if (FD.rm) attr(frame, 'stroke-opacity', Q.frameAlpha);
     else {
       const wait = (o.ts - FD.now) * 1000;
+      // D5: a soft paper sprite underlays the dash, keeping the particle pool last; native motion needs no frame writer.
+      const gradient=findSvg('radialGradient',{id:'comet-glow'});gradient.innerHTML='<stop stop-color="'+C.paper+'"/><stop offset="1" stop-color="'+C.paper+'" stop-opacity="0"/>';svg.querySelector('defs').append(gradient);
+      const head=findSvg('circle',{class:'comet-head',r:4.5/VIEW.s0,fill:'url(#comet-glow)',opacity:0,'pointer-events':'none'});comet.parentElement.prepend(head);o.head=head;const[x,y,w,h]=Q.frame;head.style.offsetPath='path("M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z")';head.style.offsetRotate='0deg';head.style.willChange='offset-distance,opacity';
+      head.animate([{offsetDistance:Q.dash[0]+'%'},{offsetDistance:(100+Q.dash[0])+'%'}],{delay:wait,duration:Q.time*1000,easing:'linear',fill:'forwards'});
+      head.animate([{opacity:1,offset:0},{opacity:1,offset:Q.time/(Q.time+Q.fade)},{opacity:0,offset:1}],{delay:wait,duration:(Q.time+Q.fade)*1000,easing:'linear',fill:'forwards'});
       comet.animate([{ strokeDashoffset: Q.length }, { strokeDashoffset: 0 }], { delay: wait, duration: Q.time * 1000, fill: 'forwards' });
       frame.animate([{ strokeOpacity: frame.getAttribute('stroke-opacity') }, { strokeOpacity: Q.frameAlpha }], { delay: wait + Q.time * 1000, duration: Q.fade * 1000, fill: 'forwards' });
     }
