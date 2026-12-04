@@ -5,7 +5,54 @@ W.word=(key,values={})=>{let value=key.split('.').reduce((v,k)=>v[k],D.words);re
 W.data=D;W.jobs=D.jobs;W.parts=[];const jobs=new Map(),parts=new Map();
 for(const j of W.jobs){jobs.set(j.id,j);for(const p of j.parts){p.job=j;W.parts.push(p);parts.set(p.id,p);}}
 W.job=id=>typeof id==='object'?id:jobs.get(id);W.part=id=>typeof id==='object'?id:parts.get(id);W.client=id=>D.clients[id];
-W.pic=name=>{const p=S[name];if(!p)throw Error('Unknown picture: '+name);return {src:'media/'+name+'.webp',w:p.w,h:p.h};};
+const cardFiles=new Set(window.WK_CARDS||[]),fullFiles=new Map(),cardLoads=new Map(),pictureUsers=new Map(),backgroundUsers=new Map();
+const cardPath=name=>'media/'+(cardFiles.has(name)?'card/':'')+name+'.webp';
+W.cardMode=cardFiles.size>0;
+const fullPath=name=>cardFiles.has(name)&&Math.max(S[name].w,S[name].h)<=292?cardPath(name):'media/'+name+'.webp';
+W.pic=name=>{const p=S[name];if(!p)throw Error('Unknown picture: '+name);return {src:fullFiles.get(name)?.decoded?fullPath(name):cardPath(name),w:p.w,h:p.h};};
+W.fullPic=name=>({...W.pic(name),src:fullPath(name)});
+W.requestFull=(names,priority='low')=>Promise.all(names.map(name=>{
+ if(fullPath(name)===cardPath(name)&&decodedPictures.has(name))return Promise.resolve();
+ let file=fullFiles.get(name);if(file){if(priority==='high'){file.im.fetchPriority='high';if(!file.arrived&&file.priority!=='high'){file.priority='high';const hint=document.createElement('link');hint.rel='preload';hint.as='image';hint.fetchPriority='high';hint.href=file.src;file.priorityHint=hint;document.head.append(hint);}}return file.done;}
+ const im=new Image();let resolve;const done=new Promise(r=>resolve=r);file={im,name,priority,src:fullPath(name),asked:true,arrived:false,decoded:false,stalled:false,done};fullFiles.set(name,file);im.decoding='async';im.fetchPriority=priority;
+ const finish=ok=>{if(file.arrived)return;file.arrived=true;file.decoded=ok;file.priorityHint?.remove();clearTimeout(file.timer);if(ok){for(const user of pictureUsers.get(name)||[])upgradePicture(user);for(const user of backgroundUsers.get(name)||[])user();}resolve();};
+ im.onload=()=>im.decode().then(()=>finish(true),()=>finish(false));im.onerror=()=>finish(false);file.timer=setTimeout(()=>file.stalled=true,4000);im.src=file.src;return done;
+}));
+W.ensureCards=(names,priority='low')=>Promise.all(names.map(name=>{
+ if(decodedPictures.has(name)||fullFiles.get(name)?.decoded)return Promise.resolve();
+ const ready=card=>{const full=fullFiles.get(name);return full?Promise.race([card,full.done.then(()=>full.decoded?undefined:new Promise(()=>{}))]):card;};let r=cardLoads.get(name);if(r)return ready(r.done);const im=new Image();let resolve;const done=new Promise(r=>resolve=r);r={im,src:cardPath(name),arrived:false,stalled:false,done};cardLoads.set(name,r);im.fetchPriority=priority;im.decoding='async';
+ const finish=ok=>{r.arrived=true;clearTimeout(r.timer);if(ok)decodedPictures.add(name);resolve();};im.onload=()=>im.decode().then(()=>finish(true),()=>finish(false));im.onerror=()=>finish(false);r.timer=setTimeout(()=>{r.stalled=true;resolve();},4000);im.src=r.src;return ready(done);
+}));
+W.firstPictures=part=>part.book?.views?.[0]?.pics||part.pics.slice(0,1);
+W.prefetchPart=(part,priority='low')=>W.requestFull(W.firstPictures(W.part(part)),priority);
+W.backgroundPicture=(node,name)=>{
+ if(!backgroundUsers.has(name))backgroundUsers.set(name,new Set());
+ const upgrade=()=>{const file=fullFiles.get(name);if(!file?.decoded||!node.isConnected||node.style.backgroundImage.includes(file.src))return;
+ const over=W.el('div','wk-full-surface');Object.assign(over.style,{position:'absolute',inset:'0',backgroundImage:'url("'+file.src+'")',backgroundSize:node.style.backgroundSize,backgroundPosition:node.style.backgroundPosition,backgroundRepeat:'no-repeat',pointerEvents:'none',opacity:'0'});node.prepend(over);W._track(W._fadeOpacity(over).then(()=>{node.style.backgroundImage='url("'+file.src+'")';over.remove();}));backgroundUsers.get(name).delete(upgrade);
+ };backgroundUsers.get(name).add(upgrade);if(fullFiles.get(name)?.decoded)upgrade();node._wkBackgroundCleanup=()=>backgroundUsers.get(name)?.delete(upgrade);
+};
+function upgradePicture(r,{from=0,start=document.timeline.currentTime}={}){
+ const file=fullFiles.get(r.name);if(!file?.decoded||!r.im.isConnected||(r.im.getAttribute('src')||'').endsWith(file.src)||r.upgrading)return;
+ if(!r.arrived){if(!r.asked){r.src=file.src;return;}r.src=file.src;r.im.src=file.src;r.im.decode().then(()=>arrive(r),()=>{});return;}if(!r.drawn||r.fading&&!r.full||getComputedStyle(r.im).visibility==='hidden'){r.upgradeWaiting=true;return;}
+ r.upgradeWaiting=false;
+ const im=r.im;if(!r.full){im.src=file.src;return;}
+ r.upgrading=true;const over=im.cloneNode();over.removeAttribute('data-wk-pic');over.removeAttribute('data-wk-wait');over.classList.add('wk-full-image');over.setAttribute('aria-hidden','true');over.alt='';over.src=file.src;over.style.opacity=String(from);over.style.visibility='';im.after(over);
+ const place=()=>{Object.assign(over.style,{position:'absolute',left:im.offsetLeft+'px',top:im.offsetTop+'px',width:getComputedStyle(im).width,height:getComputedStyle(im).height,maxWidth:'none',pointerEvents:'none'});};place();const ro=new ResizeObserver(place);ro.observe(im);
+ W._track(W._fadeOpacity(over,{from,start,proxy:r.proxy}).then(()=>{im.src=file.src;over.remove();ro.disconnect();r.upgrading=false;}));
+}
+
+const imagesIn=root=>[...(root?.matches?.('img')?[root]:[]),...(root?.querySelectorAll?.('img:not(.wk-full-image)')||[])];
+const namedImage=(root,name)=>imagesIn(root).find(im=>im.dataset.wkName===name);
+const qualityOver=im=>im?.parentElement&&[...im.parentElement.children].find(e=>e!==im&&e.matches?.('.wk-full-image')&&e.dataset.wkName===im.dataset.wkName);
+W._resumeFull=root=>{for(const im of imagesIn(root)){const r=im._wkArrival;if(r?.upgradeWaiting){const from=r.flightPhase||0;r.flightPhase=0;upgradePicture(r,{from,start:document.timeline.currentTime-from*250});}}};
+W._inheritPictures=async(root,source,{proxy=false}={})=>{
+ const records=[];for(const im of imagesIn(root)){const name=im.dataset.wkName;if(!name)continue;const src=namedImage(source,name),over=qualityOver(src),phase=over?+getComputedStyle(over).opacity:0;qualityOver(im)?.remove();
+ const r={im,name,full:true,proxy,src:im.getAttribute('src'),owner:im,session:null,asked:true,arrived:true,drawn:true,cached:true,fading:false,upgradeWaiting:true,flightPhase:phase};im._wkArrival=r;imageRecords.add(r);if(!pictureUsers.has(name))pictureUsers.set(name,new Set());pictureUsers.get(name).add(r);records.push(r);
+ }await Promise.all(records.filter(r=>!decodedPictures.has(r.name)&&!fullFiles.get(r.name)?.decoded).map(r=>r.im.decode().catch(()=>{})));
+};
+W._handoffPictures=(copy,destination)=>{for(const im of imagesIn(destination)){const name=im.dataset.wkName,r=im._wkArrival,source=namedImage(copy,name),file=fullFiles.get(name);if(!r||!source||!file?.decoded)continue;const over=qualityOver(source),full=(source.getAttribute('src')||'').endsWith(file.src);r.upgradeWaiting=false;
+ if(full){im.src=file.src;continue;}im.src=source.currentSrc||source.src;const from=over?+getComputedStyle(over).opacity:0;upgradePicture(r,{from,start:document.timeline.currentTime-from*250});
+ }};
 W.lead=(job,craft)=>{job=W.job(job);return job?.parts.find(p=>p.craft===craft)||job?.parts[0];};
 W.rm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;W.phone=()=>innerWidth<720;
 W.el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -26,27 +73,40 @@ let flightCleanup=null;
 W.fly=(fromEl,toEl,{ms=500}={})=>W._track((async()=>{
  flightCleanup?.();const a=W._picture(fromEl),b=W._picture(toEl);if(!a||!b||W.rm())return;
  if(!W._drawn(fromEl)||!W._drawn(toEl))return;
- const av=a.style.visibility,bv=b.style.visibility;let copy=null,live=true;
- const clear=()=>{if(!live)return;live=false;a.style.visibility=av;b.style.visibility=bv;if(copy){copy.getAnimations().forEach(animation=>animation.cancel());copy.remove();}if(flightCleanup===clear)flightCleanup=null;};flightCleanup=clear;b.style.visibility='hidden';
+ const av=a.style.visibility,bv=b.style.visibility,aq=a.tagName==='IMG'?qualityOver(a):null,bq=b.tagName==='IMG'?qualityOver(b):null,aqv=aq?.style.visibility,bqv=bq?.style.visibility;let copy=null,live=true;
+ const clear=()=>{if(!live)return;live=false;a.style.visibility=av;b.style.visibility=bv;if(aq)aq.style.visibility=aqv;if(bq)bq.style.visibility=bqv;if(copy)W._handoffPictures(copy,b);W._resumeFull(a);W._resumeFull(b);if(copy){copy.getAnimations().forEach(animation=>animation.cancel());copy.remove();}if(flightCleanup===clear)flightCleanup=null;};flightCleanup=clear;b.style.visibility='hidden';if(bq)bq.style.visibility='hidden';
  try{
-  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(!live)return;
-  const image=b.tagName==='IMG'?b:b.querySelector('img');if(image&&!image.complete)await Promise.race([image.decode().catch(()=>{}),new Promise(r=>setTimeout(r,800))]);if(!live)return;
+  if(!W.cardMode)await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(!live)return;
+  const image=b.tagName==='IMG'?b:b.querySelector('img');if(image&&!image.complete&&!(W.cardMode&&(decodedPictures.has(image.dataset.wkName)||fullFiles.get(image.dataset.wkName)?.decoded)))await Promise.race([image.decode().catch(()=>{}),new Promise(r=>setTimeout(r,800))]);if(!live)return;
   const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();if(!ar.width||!br.width)return;
-  copy=a.cloneNode(true);W._unwait(copy);copy.removeAttribute('id');copy.removeAttribute('data-wk-pic');copy.className=(typeof copy.className==='string'?copy.className:'')+' wk-flight';copy.setAttribute('aria-hidden','true');
+  copy=a.cloneNode(true);if(a.tagName==='IMG'){const im=copy;copy=el('div');Object.assign(im.style,{position:'absolute',inset:'0',width:'100%',height:'100%',maxWidth:'none',maxHeight:'none',objectFit:getComputedStyle(a).objectFit,objectPosition:getComputedStyle(a).objectPosition});copy.append(im);}W._unwait(copy);copy.removeAttribute('id');copy.removeAttribute('data-wk-pic');copy.className=(typeof copy.className==='string'?copy.className:'')+' wk-flight';copy.setAttribute('aria-hidden','true');
   const cs=getComputedStyle(a);Object.assign(copy.style,{left:ar.left+'px',top:ar.top+'px',width:ar.width+'px',height:ar.height+'px',objectFit:cs.objectFit,objectPosition:cs.objectPosition,overflow:cs.overflow,borderRadius:cs.borderRadius,outline:cs.outline,padding:cs.padding,background:cs.background,color:cs.color,font:cs.font,visibility:'visible'});
   const sourceImages=a.querySelectorAll?.('img')||[],copyImages=copy.querySelectorAll?.('img')||[];sourceImages.forEach((im,i)=>{const style=getComputedStyle(im);Object.assign(copyImages[i].style,{objectFit:style.objectFit,objectPosition:style.objectPosition});});copy.querySelectorAll?.('video').forEach(v=>v.remove());
-  a.style.visibility='hidden';document.body.append(copy);copy.scrollTop=a.scrollTop;
+  await W._inheritPictures(copy,a);a.style.visibility='hidden';if(aq)aq.style.visibility='hidden';document.body.append(copy);W._resumeFull(copy);copy.scrollTop=a.scrollTop;
   await W.animate(copy,[{transform:'translate(0,0) scale(1,1)'},{transform:`translate(${br.left-ar.left}px,${br.top-ar.top}px) scale(${br.width/ar.width},${br.height/ar.height})`}],{duration:ms});
  }finally{clear();}
 })());
 const observer=new ResizeObserver(entries=>{for(const {target}of entries)target._wkFit?.();});
 const imageRecords=new Set(),decodedPictures=new Set();let imageSession=null;
 const onScreen=e=>{if(!e?.isConnected)return false;const r=e.getBoundingClientRect();if(!r.width||!r.height||r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)return false;for(let n=e;n&&n.nodeType===1;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.visibility==='hidden'||n!==e&&+c.opacity===0)return false;}return true;};
-const paintArrival=(r,instant=false,start=document.timeline.currentTime)=>{if(r.drawn||!r.arrived||r.owner._wkPictures?.some(x=>!x.arrived))return Promise.resolve();const owner=r.owner,group=owner._wkPictures||[r];for(const x of group){x.drawn=true;x.fading=!instant&&!W.rm();}owner.dataset.wkWait='';if(!r.fading){owner.style.opacity='1';if(r.spur)r.spur.style.strokeOpacity=String(r.spurBase);return Promise.resolve();}const timing={duration:250,easing:'linear',fill:'both'},animations=[owner.animate([{opacity:0},{opacity:1}],timing)];if(r.spur)animations.push(r.spur.animate([{strokeOpacity:0},{strokeOpacity:r.spurBase}],timing));for(const animation of animations)animation.startTime=start;return Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{owner.style.opacity='1';if(r.spur)r.spur.style.strokeOpacity=String(r.spurBase);for(const x of group)x.fading=false;animations.forEach(a=>a.cancel());});};
+// The 250 ms arrival clock describes painted opacity. Divide out an ancestor's
+// entrance instead of multiplying two ramps; keep a per-frame ceiling as well.
+const opacityFades=new Set();
+W._composeOpacity=()=>{for(const paint of opacityFades)paint(document.timeline.currentTime);};
+W._fadeOpacity=(owner,{instant=false,start=document.timeline.currentTime,spur=null,strength=1,from=0,proxy=false}={})=>{
+ if(instant||W.rm()){owner.style.opacity='1';if(spur)spur.style.strokeOpacity=String(strength);return Promise.resolve();}
+ return new Promise(resolve=>{let parentAtStart=1;for(let e=owner.parentElement;e;e=e.parentElement)parentAtStart*=+getComputedStyle(e).opacity;let previous=from*parentAtStart,frameStart=previous,last=-Infinity,done=false;
+ const paint=t=>{if(done)return false;if(!owner.isConnected){done=true;opacityFades.delete(paint);resolve();return false;}if(Math.abs(t-last)>.5){frameStart=previous;last=t;}let parent=1;for(let e=owner.parentElement;e;e=e.parentElement)parent*=+getComputedStyle(e).opacity;
+ const desired=Math.max(from,Math.min(1,(t-start)/250)),visible=Math.min(desired,parent,frameStart+.085),alpha=parent?Math.min(1,visible/parent):desired;previous=visible;owner.style.opacity=String(alpha);if(spur)spur.style.strokeOpacity=String(alpha*strength);
+ if(desired>=1&&alpha>=.99999&&(parent>=.99999||parent<=.00001)){done=true;opacityFades.delete(paint);owner.style.opacity='1';resolve();return false;}return true;};
+ opacityFades.add(paint);const tick=t=>{if(paint(t))requestAnimationFrame(tick);};requestAnimationFrame(tick);});
+};
+const paintArrival=(r,instant=false,start=document.timeline.currentTime)=>{if(r.drawn)return r.fade||Promise.resolve();if(!r.arrived||r.owner._wkPictures?.some(x=>!x.arrived))return Promise.resolve();if(r.reseat&&!r.reseat.released){if(r.reseat.records.every(x=>x.arrived))r.reseat.release();return Promise.resolve();}const owner=r.owner,group=owner._wkPictures||[r],card=owner.closest('.w-card');if(card&&(card._wkLeaving||card.closest('.c-winds')?.dataset.moving==='true'&&+card.style.opacity<.5)){r.releaseLater=true;return Promise.resolve();}if(r.releaseLater)instant=false;for(const x of group){x.drawn=true;x.releaseLater=false;x.fading=!instant&&!W.rm();}owner.dataset.wkWait='';const fade=W._fadeOpacity(owner,{instant,start,spur:r.spur,strength:r.spurBase});for(const x of group)if(x.full&&x.upgradeWaiting)upgradePicture(x);const done=fade.then(()=>{for(const x of group){x.fading=false;if(x.upgradeWaiting)upgradePicture(x);}});for(const x of group)x.fade=done;return done;};
+W._showPictures=card=>{for(const im of card.querySelectorAll('img')){const r=im._wkArrival;if(r?.releaseLater)paintArrival(r,r.cached);}};
 const releaseOthers=s=>{if(!s||s.released)return;s.released=true;for(const r of s.records)if(!r.asked)askPicture(r,'low');};
 const releaseFirst=s=>{if(!s||s.firstReleased)return;s.firstReleased=true;clearTimeout(s.cap);const start=document.timeline.currentTime,fades=[];for(const r of s.first)if(r.arrived)fades.push(paintArrival(r,r.cached,start));releaseOthers(s);Promise.all(fades).then(()=>s.resolve());};
-const arrive=r=>{if(r.arrived)return;r.arrived=true;r.cached=r.cached||(!r.waited&&decodedPictures.has(r.name));clearTimeout(r.stallTimer);if(r.im.naturalWidth)decodedPictures.add(r.name);const s=r.session;if(s?.retired){if(r.im.isConnected)paintArrival(r,r.cached);return;}if(s?.first.has(r)&&!s.firstReleased){if([...s.first].every(x=>x.arrived))releaseFirst(s);}else paintArrival(r,r.cached);};
-function askPicture(r,priority='low'){if(r.asked)return;r.asked=true;r.im.fetchPriority=priority;r.im.loading='eager';if(!r.arrived)r.stallTimer=setTimeout(()=>{r.stalled=true;},4000);r.im.src=r.src;if(r.im.complete&&r.im.naturalWidth){if(decodedPictures.has(r.name)){r.cached=true;arrive(r);}else r.im.decode().catch(()=>{}).then(()=>arrive(r));}}
+const arrive=r=>{if(r.arrived)return;r.arrived=true;r.cached=r.cached||(!r.waited&&decodedPictures.has(r.name));clearTimeout(r.stallTimer);if(r.im.naturalWidth)decodedPictures.add(r.name);if(fullFiles.get(r.name)?.decoded)r.upgradeWaiting=true;const s=r.session;if(s?.retired){if(r.im.isConnected)paintArrival(r,r.cached);return;}if(s?.first.has(r)&&!s.firstReleased){if(r.direct)paintArrival(r,r.cached);if([...s.first].every(x=>x.arrived))releaseFirst(s);}else paintArrival(r,r.cached);};
+function askPicture(r,priority='low'){if(r.asked)return;r.asked=true;r.im.fetchPriority=priority;r.im.loading='eager';if(!r.arrived)r.stallTimer=setTimeout(()=>{r.stalled=true;},4000);r.im.src=r.src;if(decodedPictures.has(r.name)||cardFiles.has(r.name)&&fullFiles.get(r.name)?.decoded&&r.src===fullPath(r.name)){r.cached=true;arrive(r);}else if(r.im.complete&&r.im.naturalWidth){if(decodedPictures.has(r.name)){r.cached=true;arrive(r);}else r.im.decode().catch(()=>{}).then(()=>arrive(r));}}
 W._beginImages=(root,defer=false)=>{if(imageSession){imageSession.retired=true;clearTimeout(imageSession.cap);imageSession.resolve();}let resolve;const done=new Promise(r=>resolve=r);imageSession={root,defer,records:[],first:new Set(),released:!defer,firstReleased:false,resolve,done};return imageSession;};
 W.firstView=(root,objects)=>{const s=imageSession;if(!s||s.root!==root||s.seated)return;s.seated=true;const allowed=objects?new Set(objects.flatMap(e=>[...e.querySelectorAll('img')])):null;for(const r of s.records)if(allowed?allowed.has(r.im):onScreen(r.owner))s.first.add(r);for(const r of s.first)askPicture(r,'high');s.cap=setTimeout(()=>releaseFirst(s),800);if([...s.first].every(r=>r.arrived))releaseFirst(s);};
 W._imagesMounted=s=>{if(!s.seated&&!s.defer)W.firstView(s.root);return s.done;};
@@ -56,11 +116,17 @@ W._pictureOwner=(root,owner=root)=>{const rs=[...root.querySelectorAll('img')].m
 W.pictureSpur=(root,spur,strength)=>{const r=root.querySelector('img')?._wkArrival;if(!r)return;r.spur=spur;r.spurBase=strength??(+getComputedStyle(spur).strokeOpacity||.43);spur.style.strokeOpacity=r.drawn?String(r.spurBase):'0';};
 W._drawn=e=>{const rs=[...(e?.matches?.('img')?[e]:[]),...(e?.querySelectorAll?.('img')||[])].map(im=>im._wkArrival).filter(Boolean);return rs.every(r=>r.drawn&&!r.fading);};
 W._unwait=e=>{for(const n of [e,...e.querySelectorAll('[data-wk-wait]')]){if(n.hasAttribute('data-wk-wait'))n.style.opacity='1';n.removeAttribute('data-wk-wait');if(n._wkArrival){n._wkArrival.drawn=true;n._wkArrival.fading=false;}}};
-Object.defineProperty(W,'pending',{get:()=>[...new Set([...imageRecords].filter(r=>r.asked&&!r.arrived&&r.im.isConnected).map(r=>r.name))]});
+Object.defineProperty(W,'pending',{get:()=>[...new Set([...imageRecords].filter(r=>r.asked&&!r.arrived&&r.im.isConnected).map(r=>r.src.slice(6)).concat([...fullFiles.values(),...cardLoads.values()].filter(r=>!r.arrived).map(r=>r.src.slice(6))))]});
+W.reseatPictures=objects=>{
+ const records=objects.flatMap(e=>[...e.querySelectorAll('img')].map(im=>im._wkArrival).filter(Boolean));if(!records.length)return;
+ let resolve;const done=new Promise(r=>resolve=r),gate={records,released:false,release(){if(gate.released)return;gate.released=true;clearTimeout(gate.cap);const start=document.timeline.currentTime;Promise.all(records.filter(r=>r.arrived).map(r=>paintArrival(r,false,start))).then(resolve);}};
+ for(const r of records){r.reseat=gate;r.drawn=false;r.owner.style.opacity='0';if(r.spur)r.spur.style.strokeOpacity='0';}
+ gate.cap=setTimeout(()=>gate.release(),800);if(records.every(r=>r.arrived))gate.release();W._track(done);
+};
 W._requestImage=im=>{if(W._initialPiece)return;if(im?._wkArrival)askPicture(im._wkArrival,'low');};
-W.image=(name,part,{defer=false}={})=>{const s=W.pic(name),im=el('img');im.width=s.w;im.height=s.h;im.alt=W.word('imageName',{label:part.label,title:part.job.title});im.loading='lazy';im.decoding='async';im.draggable=false;im.setAttribute('data-wk-pic','');im.dataset.wkWait='';im.style.opacity='0';const session=imageSession?.root?.isConnected&&(!W.opened||W._initialPiece)?imageSession:null,r={im,name,src:s.src,owner:im,session,asked:false,arrived:false,drawn:false,cached:false};im._wkArrival=r;requestAnimationFrame(()=>r.waited=true);imageRecords.add(r);session?.records.push(r);im.addEventListener('load',()=>{const decode=()=>im.decode().catch(()=>{}).then(()=>arrive(r));if(session&&session.firstReleased&&!session.first.has(r)&&!session.pressed)session.done.then(decode);else decode();},{once:true});im.addEventListener('error',()=>arrive(r),{once:true});if(!defer&&(!session?.defer||session.released))askPicture(r,'low');return im;};
-new MutationObserver(records=>{for(const record of records)for(const node of record.removedNodes){if(node.nodeType!==1||node.isConnected)continue;for(const im of [node,...node.querySelectorAll('img')])if(im._wkArrival){imageRecords.delete(im._wkArrival);clearTimeout(im._wkArrival.stallTimer);}if(node.matches('.wk-thing'))observer.unobserve(node);for(const thing of node.querySelectorAll('.wk-thing'))observer.unobserve(thing);}}).observe(document.body,{childList:true,subtree:true});
-W.thing=(part,{align='center',long,pic=0,shadow=true}={})=>{
+W.image=(name,part,{defer=false,full=false,proxy=false}={})=>{const s=W.pic(name),im=el('img');im.width=s.w;im.height=s.h;im.style.aspectRatio=s.w+'/'+s.h;im.alt=W.word('imageName',{label:part.label,title:part.job.title});im.loading='lazy';im.decoding='async';im.draggable=false;im.setAttribute('data-wk-pic','');im.dataset.wkWait='';im.style.opacity='0';const session=imageSession?.root?.isConnected&&(!W.opened||W._initialPiece)?imageSession:null,r={im,name,full,proxy,direct:full&&W._initialPiece&&W.cardMode,src:s.src,owner:im,session,asked:false,arrived:false,drawn:false,cached:false};im.dataset.wkName=name;im._wkArrival=r;if(!pictureUsers.has(name))pictureUsers.set(name,new Set());pictureUsers.get(name).add(r);if(full)W.requestFull([name],'high');requestAnimationFrame(()=>r.waited=true);imageRecords.add(r);session?.records.push(r);im.addEventListener('load',()=>{const decode=()=>im.decode().catch(()=>{}).then(()=>arrive(r));if(session&&session.firstReleased&&!session.first.has(r)&&!session.pressed)session.done.then(decode);else decode();},{once:true});im.addEventListener('error',()=>arrive(r),{once:true});if(!defer&&(!session?.defer||session.released))askPicture(r,'low');return im;};
+new MutationObserver(records=>{for(const record of records)for(const node of record.removedNodes){if(node.nodeType!==1||node.isConnected)continue;for(const im of [node,...node.querySelectorAll('img')])if(im._wkArrival){imageRecords.delete(im._wkArrival);pictureUsers.get(im._wkArrival.name)?.delete(im._wkArrival);clearTimeout(im._wkArrival.stallTimer);}node._wkBackgroundCleanup?.();for(const e of node.querySelectorAll('.wk-turn-face'))e._wkBackgroundCleanup?.();if(node.matches('.wk-thing'))observer.unobserve(node);for(const thing of node.querySelectorAll('.wk-thing'))observer.unobserve(thing);}}).observe(document.body,{childList:true,subtree:true});
+W.thing=(part,{align='center',long,pic=0,shadow=true,full=false}={})=>{
  part=W.part(part);const name=part.pics[pic]||part.pics[0],size=name?W.pic(name):{w:16,h:9},natural=part.kind!=='long',kind=part.object==='video'&&!name?'tv':part.object,device=['screen','phone','laptop','tv'].includes(kind),video=part.kind==='video'||part.object==='video';
  const root=el('div','wk-thing'+(align==='bottom'||align==='bottom left'?' wk-bottom':'')+(align==='bottom left'||align==='center left'?' wk-left':'')+(natural?'':' wk-long')),obj=el('div','wk-object wk-object-'+kind+(natural?' wk-natural':''));root.append(obj);
  const edge=['flyer','booklet','report'].includes(kind)||kind==='post'&&part.pics.length>1?3:0;if(edge){obj.style.marginBottom=edge+'px';obj.style.marginRight=edge+'px';}let ratio=size.w/size.h;
@@ -69,7 +135,7 @@ W.thing=(part,{align='center',long,pic=0,shadow=true}={})=>{
  if(kind==='flyer'||kind==='post'&&part.pics.length>1)obj.append(el('span','wk-paper-second'));
  if(kind==='booklet'||kind==='report')obj.append(el('span','wk-page-edges'));
  const face=el('div','wk-face');let frame=null,neck=null,foot=null;
- if(name)face.append(W.image(name,part));else{const card=el('div','wk-title-card');card.setAttribute('data-wk-pic','');card.append(el('strong','',part.job.title));if(part.length)card.append(el('span','wk-eyebrow',part.length));face.append(card);}
+ if(name)face.append(W.image(name,part,{full}));else{const card=el('div','wk-title-card');card.setAttribute('data-wk-pic','');card.append(el('strong','',part.job.title));if(part.length)card.append(el('span','wk-eyebrow',part.length));face.append(card);}
  if(device||kind==='email'){frame=el('div','wk-device');face.setAttribute('data-wk-pic','');face.querySelector('img')?.removeAttribute('data-wk-pic');frame.append(face);neck=el('span','wk-device-neck');foot=el('span','wk-device-foot');obj.append(frame,neck,foot);}else obj.append(face);
  if(video){const play=el('span','wk-play-mark');play.append(W.svg('<path d="M7 4l12 8-12 8Z"/>',14,'wk-play-icon'));face.append(play);}
  const dimensions=sw=>{const sh=sw/ratio,b=kind==='tv'?5:6,fw=sw+2*b,fh=sh+2*b;if(kind==='phone')return {w:fw,h:fh,fw,fh};if(kind==='laptop'){const w=fw/.88,stand=Math.max(3,w*.035);return {w,h:fh+stand,fw,fh,stand};}const stand=Math.max(6,fw*(kind==='tv'?.08:.15));return {w:fw,h:fh+stand,fw,fh,stand};};
@@ -86,7 +152,7 @@ W.stepper=(root,opts={})=>{
  const e=el('div','wk-stepper'),back=W.button('',()=>opts.onBack?.(),'wk-round wk-back'),next=W.button('',()=>opts.onNext?.(),'wk-next'),label=el('span','wk-next-label');back.setAttribute('aria-label',opts.backLabel||W.word('back'));back.append(W.arrow('left'));next.append(label);e.append(back,next);root.append(e);
  const set=o=>{Object.assign(opts,o);label.textContent=opts.label||'';next.querySelector('svg')?.remove();next.append(W.arrow(opts.arrow));next.disabled=!!opts.nextDisabled;back.disabled=!!opts.backDisabled;back.hidden=!!opts.backHidden;e.hidden=!!opts.hidden;};set(opts);return {el:e,set,destroy(){e.remove();}};
 };
-W.idle=async()=>{for(let tries=0;tries<400;tries++){await new Promise(r=>setTimeout(r,20));const waiting=[...imageRecords].some(r=>r.asked&&r.im.isConnected&&(!r.arrived&&!r.stalled||r.fading&&onScreen(r.owner)));if(active===0&&!waiting){await new Promise(r=>requestAnimationFrame(r));return;}}throw Error('Kit animation did not settle');};
+W.idle=async()=>{for(let tries=0;tries<400;tries++){await new Promise(r=>setTimeout(r,20));const waiting=[...imageRecords].some(r=>r.asked&&r.im.isConnected&&(!r.arrived&&!r.stalled||r.fading&&onScreen(r.owner)));if(active===0&&!waiting&&![...fullFiles.values(),...cardLoads.values()].some(r=>!r.arrived&&!r.stalled)){await new Promise(r=>requestAnimationFrame(r));return;}}throw Error('Kit animation did not settle');};
 W._concepts={};W._failures={};W.concept=(id,definition)=>{W._concepts[id]=definition;};W._failed=(id,error)=>{W._failures[id]=String(error);};
 let resolveReady;W.ready=new Promise(r=>resolveReady=r);W._ready=resolveReady;W.opened=null;
 })();

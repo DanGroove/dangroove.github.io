@@ -1,524 +1,217 @@
-Part 1 build report. Updated 2026-12-04 00:20:43 UTC.
+# Work page, part 2
 
-The static prototype is packed in dist/ and served at http://127.0.0.1:8791/open-me.html. This is a port of reviewed part 18d. It has not been published or signed off by a visual reviewer. The unmet requirements and every check result are below.
+The unchanged part 1 report is BUILD-p1.md. This report covers the local static prototype only. No publication or human visual sign-off is claimed.
 
-All ten checks ran. Final compass fades, focus, input-during-turn, first-arrival probes and load-time median comparisons pass. Remaining unmet or unmatched results are the same-layout card-count floors, native Back from a direct load without a parent entry, one isolated real-time turn jump, and the initial phone resize/remount failure (later repeats pass). One final desktop load sample is 103 ms against the brief's 100 ms budget, although the required median comparison passes. Full comparisons and all earlier failures are retained below.
+The reviewed-media preview is http://127.0.0.1:8791/open-me.html. The scratch CARD/FULL build is http://127.0.0.1:8793/open-me.html. Outputs, progress notes, films, and director pictures are under /home/user/work-build/runs/p2/.
 
-**Files and use**
+**Files and implementation**
 
-- `BUILD.md`: This report, with commands, comparisons, failures and unresolved decisions.
+- src/winds.js: preview-height crossroads scale; measured too-low decision; message state and seating after it; full-image intent from pointer, keyboard focus, and a completed stop move; immediate own-pill focus callback.
+- src/core.js: card-file manifest lookup, shared full-image requests and decode state, priority hints for reused requests, pending paths and four-second stalls, decoded stand-ins, bounded painted opacity, reseating cohorts, and picture/fade handoffs across flights.
+- src/open.js: one scrolling landscape layer with sticky stage, explicit forward/reverse control order, immediate own-pill focus transfer, full-size stages and zoom, preserved pictures while selecting or stepping, and next-view/next-piece prefetch.
+- src/paper.js: decoded card/full sources in page-turn halves and strip backgrounds, continued quality fades, and flat-sheet handoffs. The reviewed paper geometry and turn paths remain.
+- css/base.css: landscape scrolling/sticky stage/footer rules and chart-pill visibility during the piece's own return.
+- css/winds.css: the centred message and hidden/inert chart state.
+- data.json: only two new message strings and their draft flags. The 1,246 original strings, 41 jobs, 61 parts, and 202 dimensions remain unchanged.
+- tools/pack.mjs: --cards and --make-cards, WebP/dimension/proportion validation, credential preflight before any output, and packed card manifest. No-card packing retains the preview's files unchanged.
+- tools/p2-history.mjs: copy of p1-history.mjs with normal direct-load browser Back expectations. The old probe remains.
+- Other tools/p2-*.mjs: basics/data/pack checks, calibrated object-box comparison, immediate focus, landscape controls, combined fades, network/picture matrix, low-state resize, and director captures. New gate/p2-low-gate.mjs is a copy of the original geometry gate with a message branch and fresh Print loads.
+- BUILD-p1.md: unchanged original report. BUILD.md: this report. dist/ remains ignored; test media and other artifacts are outside the repository.
 
-- `BRIEF.md and PART1.md`: The provided instructions, read only and unchanged.
+**Section 3, in order**
 
-- `.gitignore`: The supplied dist/ exclusion, unchanged.
+3.1. Only the upright desktop crossroads scale uses the preview's former frame height: fh - 54 when the window is at least 720 wide and more than 420 high, otherwise fh. The scale remains clamp(min(fw / 1500, previewHeight / 900), .45, .8). The phone and low scales, road sizes, layout selection, and placement procedure remain the reviewed ones. The comparisons below include all eleven standard sizes, 1366x657, 1280x650, and the two same-frame reference windows.
 
-- `data.json`: The unchanged reviewed work records (41 jobs, 61 parts), tokens, keyed words and format strings, draft flags, and 202 picture dimensions. Client chip values occur in the client records; duplicate token names refer to their generated custom properties.
+3.2. Browser Back from a directly loaded road or piece leaves to the actual preceding browser entry. No parent entries are seeded. Own inward controls still replace an unowned direct-load entry. p2-history checks both direct roads and direct pieces against their real preceding entry.
 
-- `shell.html`: One Four winds section and the toast status region.
+3.3. A landscape phone at 420 high or less has one outer scrolling layer, with the stage and words beside each other and the stage sticky in view. The words and thumbnails do not create inner scrolling boxes; the long screen keeps its own permitted scrolling. Tab and Shift+Tab use the visible enabled controls in DOM order. The piece's final pill transfers focus to the chart pill synchronously before awaiting an entrance or close; the chart becomes non-inert for that transfer. In message state the header mark receives focus, since no chart control may take focus there. The existing moving/idle hold continues through close and turn-back. Other close paths retain their existing focus destination.
 
-- `css/base.css`: The shared styles needed by the chart and opened piece; preview/demo styles and unused helpers removed, draft marks scoped to review mode, colour literals replaced by tokens.
+The picture arrival uses a 250 ms linear clock for painted opacity, divided by the current ancestor opacity rather than multiplying independent ramps. A .085 per-frame ceiling and a final composition pass after chart layout leave room below .09; page-turn proxies use the same ceiling. Reduced motion is immediate. Page-turn proxies continue the same decoded picture and fade phase across their handoffs.
 
-- `css/winds.css`: The reviewed chart styles, with the compass-family CSS opacity transitions removed.
+3.4. The low crossroads requires a card on each horizontal road, matching the gate's A1 short rule. The message decision measures the low plan's whole compass and words, title, marks and pill, their gaps, and each of the four road starts with its first card. It does not compare the viewport with a new height cutoff. The round Back retains its reviewed gutter position; only the pill has the specified frame-bounds requirement, and the round button still participates in gap checks. Both crossroads and roads use the same decision. The header, border, dotted line and knots remain. The two draft strings are in data; the title chooses 18 down to 15 px by fit, and help is 13 px Dim. There is still one h1.
 
-- `src/mark.js`: The reviewed mark drawing, byte-for-byte unchanged.
+The address, view and stop survive the message. History changes the hidden chart state without a turn. Returning to enough room seats the current view before showing it and groups its pictures with the 800 ms cap. Shrinking hides the chart immediately. An opened piece remains usable; its close has no flight to the hidden chart. Ready and idle settle in this state.
 
-- `src/paper.js`: The reviewed paper-turn implementation, byte-for-byte unchanged.
+3.5. The pack supplies a manifest without changing data for different media. Card paths are media/card/<name>.webp. A source no larger than 292 is its own card file. Generated cards use ImageMagick convert, long side 292 and WebP quality 82. Supplied cards must be WebP, the prescribed long side, and within one pixel of the full file's short-side proportion. Missing and wrong names stop the pack before writing.
 
-- `src/core.js`: The retained kit, word lookup, data and picture hooks, objects and stepper. Initial deep-linked pieces participate in first-view picture arrival.
+--make-cards scans every named source, including the clips, for the bytes c2pa before creating output. It refuses the reviewed media. The actual test set has 202 original flat FULL pictures at the data dimensions, 202 independently drawn CARD pictures, and the four reviewed clips copied unchanged. Because those clips are labelled, --make-cards also correctly refuses that direct test folder. Its successful size test uses the identical test full pictures in a separate scratch source plus four solid-colour scratch clips. The actual 8793 build retains the unchanged reviewed clips. No reviewed picture or clip was re-encoded.
 
-- `src/open.js`: The retained opened piece, data-driven words, view-address updates, instant initial opening, part-selector road synchronization, and a close promise for rapid history navigation.
+Only card files load with the chart. The first view is high priority, the rest low after arrival/cap/input. Full requests come from opening, pointer/focus intent, a completed focused-stop move, the next stage view, and the next piece after the current piece's full file arrives. A press sets High hints on an existing Low request; Chromium may retain the original network priority, as recorded in check 7. Stages, zoom, reading sheets and page turns retain decoded CARD until FULL decodes, then fade FULL over it. Selection keeps the old picture until its replacement has a decoded stand-in. Flights use the displayed source and continue its quality phase at the handoff. Full failures leave CARD, stalls cease holding idle after four seconds, and pending uses paths relative to media/. No-card preview mode uses the full file as the card source and copies all reviewed media unchanged.
 
-- `src/winds.js`: The reviewed layout, turn planning and input code. Added initial view seating, history integration, queued piece opening after a history retarget, and clock-driven compass fades.
+**Pack, serve, and check commands**
 
-- `src/address.js`: Canonical hashes, document titles, history ownership, remembered stops, popstate handling and replacement/push rules. Own returns consume their history entry at the final turn frame, allowing a new target during the return to replace the existing entry.
-
-- `src/start.js`: Review mode, explicit Outfit loading before mounting, and the original ready/picture hooks for the single chart.
-
-- `tools/pack.mjs`: The single-file packer; copies 202 pictures and 4 clips without changing their bytes. Produces open-me.html and the work.html body fragment, both with a title.
-
-- `tools/serve.mjs`: The adapted reviewed server: default document, byte ranges and Cache-Control: no-cache, with media inside the selected dist folder.
-
-- `tools/p1-history.mjs`: Real-input history, deep-link, focus/motion, resize and reduced-motion checks at desktop and touch sizes. --sizes and --cases allow focused reruns.
-
-- `tools/p1-data-check.mjs`: Character-for-character source and packed-data audit, plus reviewed picture dimensions.
-
-- `tools/p1-fade-style.mjs`: Computed-transition and under-0.5 inertness check.
-
-- `tools/p1-capture.mjs`: Low-window measurements, the layout threshold and director captures.
-
-- `dist/`: Ignored packed output and private media copies, using the supplied .gitignore. No private media was placed elsewhere in the repository.
-
-From the repository root:
+Run from /home/user/dangroove.github.io/design/work:
 
 ```sh
-node design/work/tools/pack.mjs --media /home/user/work-build/ref18d/media
-node design/work/tools/pack.mjs --media /home/user/work-build/ref18d/media --review --out /home/user/work-build/runs/p1/review
-node design/work/tools/serve.mjs --dist design/work/dist --port 8791
-```
-
-The existing 8791 process was restarted by the user after the container restart at about 23:31. Its PID and log are in /home/user/work-build/runs/p1/srv8791.pid and /home/user/work-build/runs/p1/srv8791.log. Repacking changes the files it serves; a source-only change requires a new pack. Stop the PID from srv8791.pid before starting a replacement server. The 8790 reference server was left alone.
-
-**Changes against 18d, in section 3 order**
-
-3.1: Split the reviewed source into shell.html, css/, src/ and tools/. The source diff is [source-diff.txt](/home/user/work-build/runs/p1/out/source-diff.txt). Unchanged mark.js and paper.js are preserved verbatim.
-
-3.2: Removed Sift, Layers, #pv, #pv-note, the About draft switch, tab routing, demo.js, their styles, and unused flip/x/compact/lede/pending helpers. --pv-h is zero everywhere. Header and frame offsets retain the reviewed rules, giving the required extra 54 or 50 pixels except sideways phones. Header links retain their inert stand-in behavior. No layout or size rule was retuned. This produces the count-floor conflict recorded under check 2.
-
-3.3: Moved displayed and accessible copy into words and all colours into data. Counts, kind plurals and year marks remain computed. All 1,246 original strings were compared character-for-character in data.json and again in the decoded packed data; none differs. Static copy was compared with the reviewed kit/chart source. The new view-title and number/name templates are explicit new format strings. The three reviewed data corrections remain. The 202 picture widths/heights match the reviewed packed page. The supplied media/index.json omits cs-obu-anim-still even though the file exists; its exact reviewed packed dimensions, 1920 by 1080, were used. No media substitute was made. The packer now needs only the named files from the media folder, since dimensions are centralized in data.json.
-
-3.4: Default words have no draft underline. ?review and --review enable the original .d marks, and URL changes retain the query. The preview switch is gone.
-
-3.5: Added crossroads, craft and part hashes; invalid hashes normalize by replacement, and a part under the wrong craft uses its own craft. Outward moves push; road changes, walks and piece changes replace. Owned inward moves traverse history; unowned initial entries replace. Stops are in history state. Back/Forward use the chart controls and piece flights; a piece reached during a turn waits for its retargeted road, and a rapid Forward during closing reopens after closing. Initial roads and pieces are seated before drawing, with no initial turn or flight. Outfit is explicitly loaded before mounting: removing the preview strip had removed the initial text that requested the font. The final same-task seating order is restored to the reviewed source so clipping is computed with visible elements. Titles come from data. The direct-load native Back limitation is recorded under check 7.
-
-3.6: Removed CSS opacity transitions from compass, point buttons, road lines and rays. Turns fade out over the first 40 percent and restore over the last 40 percent. Road moves and rest/drag fades use a linear 300 ms clock, starting with the move, retaining the preview duration while bounding per-frame steps. A new turn captures the current values. The duration planner uses the same compass-word envelope as the rendered fade. Controls under 0.5 are inert, untabbable and have no pointer events.
-
-3.7: Adapted pack and serve as described above. Font, styles, scripts and data are inline. The only resource requests are local media; the YouTube watch base is an inert-until-used link from data. Missing named media stops packing with the names. Fragment output is work.html.
-
-3.8: Kept the WK API, ready/idle/pending/opened hooks, all Four winds/opened-piece class names and data attributes, and data-moving/data-turn-ms/w-turning. The Illustrator app class name remains the same decoded identifier; its CSS selector uses an equivalent escape. JSON serialization also escapes that abbreviation, preserving its exact value while avoiding a false match in the requested packed-word scan. SVG namespaces are derived from a parsed SVG, removing a non-link namespace URL from that scan.
-
-**Checks and comparisons**
-
-All commands below use the local servers. G=/home/user/work-build/gate, P=/home/user/work-build/runs/p1, and R=/home/user/dangroove.github.io/design/work. Logs and diagnostic pictures are under P/out; the director pictures are under P/shots. No git commands, installs or external network requests were used. Disk checks showed about 59 GB free after the initial 60 GB reading. The container restart killed the first focus attempt; it was rerun from the start. Earlier connection-refused attempts and check-helper errors are retained, rather than counted as completed checks.
-
-1. Basics.
-
-```sh
-cd "$R"
-for file in src/*.js tools/*.mjs; do node --check "$file"; done
 node tools/pack.mjs --media /home/user/work-build/ref18d/media
-node tools/p1-data-check.mjs
-node /home/user/work-build/runs/p1/basics.cjs
+node tools/pack.mjs --media /home/user/work-build/runs/p2/testmedia --cards /home/user/work-build/runs/p2/testmedia/card --out /home/user/work-build/runs/p2/dist-test
+node tools/pack.mjs --media /home/user/work-build/runs/p2/make-source --make-cards --out /home/user/work-build/runs/p2/dist-made
+node tools/serve.mjs --dist dist --port 8791
+node tools/serve.mjs --dist /home/user/work-build/runs/p2/dist-test --port 8793
 ```
 
-Results: FAILS 0, FAILS 0 in [final-basics.txt](/home/user/work-build/runs/p1/out/final-basics.txt); data audit FAILS 0. The final scan checks forbidden words, URLs, ellipsis and line-clamp; the only allowed URL is the YouTube watch base. Desktop and touch loads check page/console errors and review mode. The initial helper used a boolean process.exitCode, which Node 22 rejected; it was fixed to 0/1. The initial literal scan matched the unchanged Illustrator abbreviation and SVG namespace; equivalent encoding/namespace derivation resolved those matches. See [basics-initial.txt](/home/user/work-build/runs/p1/out/basics-initial.txt). This new packaging check has no supplied 18d counterpart.
+The 8791 server already existed. The 8793 server was started separately, with its log at runs/p2/server8793.log. The 8790 and 8794 servers were left running. --review still supports the existing review mode. The runnable check commands and captured outputs are also in runs/p2/run-check*.sh, run-tail-checks.sh and run-rest.sh.
 
-Baked review mode and server headers: [review-baked.txt](/home/user/work-build/runs/p1/out/review-baked.txt), [serve-headers.txt](/home/user/work-build/runs/p1/out/serve-headers.txt).
+**Checks, commands, results, and comparisons**
 
-2. Gate.
+The commands below use R=/home/user/dangroove.github.io/design/work, P=/home/user/work-build/runs/p2, G=/home/user/work-build/gate, and B=http://127.0.0.1. Unless stated otherwise they ran sequentially, with one browser. Full stdout/stderr and JSON are in P/out; films are in P/films. A nonzero failure count is a failure, even where part 1 has the same tag.
 
-```sh
-cd "$G"
-SRC="$R/src,$R/css" bash gate-all.sh http://127.0.0.1:8791/open-me.html "$P/out/gate" layout input turn open
-node gate-input.mjs http://127.0.0.1:8791/open-me.html "$P/out/input-quiet"
-node gate-turn.mjs http://127.0.0.1:8791/open-me.html "$P/out/turn-isolated"
-node gate-turn.mjs http://127.0.0.1:8791/open-me.html "$P/out/turn-film-isolated" --roads Print,Video --film
-node gate-turn.mjs http://127.0.0.1:8791/open-me.html "$P/out/turn-stepped" --clock
-```
+1. Basics. From R: `node tools/p2-basics.mjs`, `node tools/p2-data-check.mjs`, and `for file in src/*.js tools/*.mjs; do node --check "$file"; done`. Initial basics: FAILS 0 on both 8791 and 8793, desktop and touch, no page errors, one h1. The address scan finds only the reviewed YouTube URL. Original p1-data-check initially printed two failures for the two new message strings; the p2 copy allows exactly those additions and checks all 1,246 original strings character-for-character in source and packed page and all 202 dimensions: FAILS 0. Final repeats are recorded below.
 
-All four layout groups pass, covering all eleven sizes and every stop. All 61 pieces pass at each of 360x640, 390x844, 412x730 and 1440x900. The initial concurrent input run had one C8 c wheel failure (40 events took 1419 ms and moved five stops); the sequential rerun has FAILS 0, matching 18d. Initial concurrent turn/film results were 22/13; isolated reruns are 12/4, compared with supplied 18d real-time 13/7. The stepped turn is 10 on both builds, with the existing travelling-name overlap findings. Real-time c2 sampling still includes an unmatched 1440x900 Video-back sample, 129 px in 33 ms; 18d has this tag on other cells, but not that exact cell in its supplied real-time run. Neither stepped build has a motion-speed failure. This is reported as an unmatched printed result, not a full pass of the no-new-failure condition.
+2. Gate. `SRC="$R/src,$R/css" bash "$G/gate-all.sh" "$B:8791/open-me.html" "$P/out/gate-final" layout input turn open`. All eleven layout sizes: FAILS 0. Input: FAILS 0. Open: all 61 parts at each of 360x640, 390x844, 412x730 and 1440x900, FAILS 0. Realtime turn: FAILS 30; film turn: FAILS 13. These are NOT clean motion passes. Every tag/cell comparison is in the failure appendix; a quieter repeat is check 3. The first gate attempt was killed with exit 143 before completion (P/out/gate); its input wheel result failed once. The complete monitored repeat above passed input. The original results remain.
 
-The required same-layout count floor also fails. The reviewed cross-card scale grows with frame height; keeping that rule enlarges objects and reduces horizontal counts in two windows. Changing it would violate 3.2, "Do not re-tune anything to the taller frame." This portion was left unmet instead of changing the reviewed rule. Counts are north/east/south/west:
+`bash "$G/sweep-cross.sh" "$B:$port/open-me.html" "$P/out/sweep-cross-$port"` and the corresponding `sweep-phones.sh`, for 8791 and 8794. Cross: 433 sizes; p2 has A1 form at 1260x1000, p1 has that size and 1360x800. No new failing size, and all 433 upright/low choices match. Final phone sweep (`out/sweep-phones-final`) has only C2 pill at 320x568, Video -1 and Motion -1: 112x42 text in 112x41 clip. The p1 sweep has exactly those same two failures. The initial p2 phone sweep wrongly hid the chart in several otherwise usable short windows: tags A1 more, A1 short, A3 points, A3 compass, P tap, press, C4 years, walk, plus C2 pill. Those new failures were real; they came from applying frame bounds to the reviewed round Back in its gutter. Corrected the measurement and repeated the entire phone sweep. Initial logs are retained.
 
-| Size | Layout (both) | 18d | Part 1 | Count floor |
-|---|---|---|---|---|
-| 360x640 | upright | 1/1/1/1 | 1/1/1/1 | pass |
-| 390x844 | upright | 1/1/1/1 | 1/1/1/1 | pass |
-| 412x730 | upright | 1/1/1/1 | 1/1/1/1 | pass |
-| 768x1024 | upright | 5/2/3/2 | 6/2/3/2 | pass |
-| 1024x768 | upright | 1/3/1/2 | 2/3/1/2 | pass |
-| 1280x720 | upright | 1/6/1/4 | 1/5/1/4 | FAIL |
-| 1440x900 | upright | 2/6/1/5 | 2/5/1/4 | FAIL |
-| 1920x950 | upright | 2/7/1/8 | 3/7/2/8 | pass |
-| 2560x1300 | upright | 5/7/5/13 | 6/7/5/13 | pass |
-| 730x412 | low | 0/3/1/2 | 0/3/1/2 | pass |
-| 844x390 | low | 0/3/0/3 | 0/3/0/3 | pass |
+`node tools/p2-boxes.mjs "$B:$port/open-me.html" "$P/out/boxes-*.json"`, 8794 first, then 8791. Final calibrated p1 comparison: FAILS 2, at 1280x720 and 1440x900. Final p2: FAILS 0, largest same-layout object width/height error 0.000 px, every count floor met. The first box run omitted #winds on 18d and measured its other demo instead, giving empty reference boxes; that apparent pass was invalid. The probe now explicitly opens #winds; both comparisons were repeated and retained as boxes-*-final.
 
-No layout classification changes among these eleven cells. Every upright cell still has cards on both side roads and each road shows its first card where it can fit. The low-window measurements below show the new threshold. The zero counts on some sideways arms are the same as 18d.
+Counts below are Print/Video/Motion/Screen (N/E/S/W). The first two extra rows use different layouts, so their object-box comparison is intentionally not asserted. The same-frame 18d windows are included separately.
 
-After the font-startup correction, the crossroads were checked again at all eleven sizes: FAILS 0. Counts above use that final run; no size or placement rule changed.
+| Window | 18d | p2 | Layout |
+| --- | --- | --- | --- |
+| 360x640 | 1/1/1/1 | 1/1/1/1 | upright |
+| 390x844 | 1/1/1/1 | 1/1/1/1 | upright |
+| 412x730 | 1/1/1/1 | 1/1/1/1 | upright |
+| 768x1024 | 5/2/3/2 | 6/2/3/2 | upright |
+| 1024x768 | 1/3/1/2 | 2/3/1/2 | upright |
+| 1280x720 | 1/6/1/4 | 2/6/1/4 | upright |
+| 1440x900 | 2/6/1/5 | 2/6/1/5 | upright |
+| 1920x950 | 2/7/1/8 | 3/7/2/8 | upright |
+| 2560x1300 | 5/7/5/13 | 6/7/5/13 | upright |
+| 730x412 | 0/3/1/2 | 0/3/1/2 | low |
+| 844x390 | 0/3/0/3 | 0/3/0/3 | low |
+| 1366x657 | 0/6/5/6 | 1/7/1/6 | 18d low, p2 upright |
+| 1280x650 | 0/6/5/6 | 1/6/1/5 | 18d low, p2 upright |
+| 1366x711 (18d same frame) | 1/7/0/5 | - | upright |
+| 1280x704 (18d same frame) | 1/6/0/4 | - | upright |
 
-3. Compass fade.
+3. Turn/input. From G: `node gate-turn.mjs "$B:8791/open-me.html" "$P/out/turn-clock" --clock`; `node r4/e-check.mjs "$B:8791/open-me.html" --size "$size" --roads Print,Screen --tag p2 --out "$P/out/e"`; `bash director/road-chains.sh "$P/out/chains/road-$size.txt" "$size" p2="$B:8791/open-me.html" "$P/out/chains"`, sizes 1440x900 and 412x730. Stepped turn: FAILS 10 (name over 6, name over fading 4); all ten tag/cells also occur in saved p1 outputs. No stepped speed/opacity failure. E: FAILS 0 at both sizes. Road chains: 0 of 10 desktop and 0 of 6 phone. The initial desktop chain call failed because its output directory was missing; created it and repeated that call before check 4.
 
-```sh
-cd "$G"
-node p1-fades-rt.mjs http://127.0.0.1:8790/open-me.html base18d --all-fades --size 412x730 --touch --runs 3 --chain "word:Screen,rest,pill,ms:145,back"
-node p1-fades-rt.mjs http://127.0.0.1:8791/open-me.html p1 --all-fades --size 412x730 --touch --runs 3 --chain "word:Screen,rest,pill,ms:145,back"
-for road in Screen Print; do node p1-chain-step.mjs http://127.0.0.1:8791/open-me.html p1 --size 412x730 --road "$road" --chains "go,next,esc@30,next@30;go,pill,back@30" --dump "$P/out/fade-chains"; done
-node "$R/tools/p1-fade-style.mjs" http://127.0.0.1:8791/open-me.html
-```
+An additional quiet realtime `gate-turn.mjs` run in out/turn-quiet printed FAILS 14: B1 c over two frames 5, B1 c 1, name over fading 6, name over 2. All tag/cells occur in saved p1 except B1 c over two frames at 412x730 Motion out: p1 has that tag elsewhere, not that cell. This unmatched realtime sample remains a failure; no motion change outside part 2 was made to chase it.
 
-p1-fades-rt.mjs is a new copy of director/rays-rt.mjs with all-family reporting. p1-chain-step.mjs is a new copy whose verdict includes all compass-family frames, including CSS-faded frames. The real-time tests ran after director end2/end3, with one browser at a time. Every part 1 family passes 0.09 in all three runs. Values are per 16.7 ms frame:
+4. Focus. `node "$G/r4/f-check.mjs" "$B:8791/open-me.html" p2 --size "$size"`, sizes 1440x900, 412x730, 844x390: each FAILS 0, including Video in landscape. `node tools/p2-focus.mjs "$B:$port/open-me.html" "$P/out/focus-*.json"`, 8794 first: p1 FAILS 3, with 33/31/32 frames respectively on the fading pill. P2 FAILS 0, zero frames on an old pill, card, or other target. The observed p1 count is larger than the brief's approximate 19, but catches the same defect. Native Enter 80 ms into own-pill close (`tools/p2-enter-close.mjs`, p1 first): p1 FAILS 3, p2 FAILS 0 at all three sizes, with chart activation during close and the original card enabled afterwards.
 
-| Build/run | Compass | Words | Road lines | Rays |
-|---|---|---|---|---|
-| 18d 1 | 0.3805 | 0.3805 | 0.3805 | 0.0668 |
-| 18d 2 | 0.2239 | 0.2239 | 0.2239 | 0.0668 |
-| 18d 3 | 0.3806 | 0.3806 | 0.3806 | 0.0668 |
-| p1 1 | 0.0557 | 0.0557 | 0.0557 | 0.0557 |
-| p1 2 | 0.0557 | 0.0557 | 0.0557 | 0.0557 |
-| p1 3 | 0.0557 | 0.0557 | 0.0557 | 0.0557 |
+5. Sideways piece. `node tools/p2-sideways.mjs "$B:8794/open-me.html" "$P/out/sideways-p1.json" 844x390`, then the same probe on 8791 with default sizes 844x390 and 740x304. P1 FAILS 61: inner wk-column scrolling and the Tab order trap. P2 FAILS 0: 61/61 distinct parts at each size, native forward and reverse Tab order, the stepper included, no unwanted inner scroller, stage still in view after scrolling. Parts with short words need no scrolling; other parts use the layer, with the long screen's permitted internal scroll.
 
-Both Screen chains and both Print chains pass 0.095; the largest overall step is 0.083. Computed styles show none/0s for the four wrappers; the word span has the default all/0s, so no opacity transition runs. At opacity about 0.412 the compass and points are inert, tabIndex -1, pointer-events none. See [fade-style.txt](/home/user/work-build/runs/p1/out/fade-style.txt). The 18d failures above reproduce the accepted fault; part 1 resolves it.
+6. Combined fades. `node tools/p2-fade.mjs "$B:$port/open-me.html" "$P/out/fade-$port-raw.json"`, 8794 first, then 8791 and 8793, five arrival offsets 0/30/60/90/120 ms. The held opened-piece picture is q-cover; the chart case holds Print 4. Unrelated decodes finish via WK.idle before the piece press. Only visibly overlapping fades count, and the final probe measures the raw opacity change between successive recorded frames.
 
-4. Input during a turn.
+P1 catches the defect: FAILS 10, chart worst 0.1847 and piece worst 0.2175 in this realtime run. Those raw values include slower frames; they are not a claim that the review's approximately 0.109 reading was wrong. P2's complete corrected run: FAILS 0 on both builds, largest raw step 0.085 for chart, piece, and the test build's FULL-over-CARD overlay. The final cleanup also lets permanently hidden arrivals settle instead of scheduling an endless animation; a two-offset repeat against that exact pack is in fade-*-seated.
 
-```sh
-cd "$G"
-for size in 1440x900 412x730; do
-  node r4/e-check.mjs http://127.0.0.1:8791/open-me.html --size "$size" --roads Print,Screen --tag p1 --out "$P/out/e"
-  bash director/road-chains.sh "$P/out/chains/road-$size.txt" "$size" p1=http://127.0.0.1:8791/open-me.html "$P/out/chains"
-done
-```
+Earlier attempts are retained: fade-p1/fade-8791 had a valid chart case but an invalid piece calibration (zero visible rise while the layer faded); fade-debug had the same issue. fade-debug2 drains other decodes and correctly catches all five p1 piece offsets, worst 0.1202 in the then-normalized calculation. The first 8793 run failed with ERR_CONNECTION_REFUSED. The first corrected fixture run (fade-*-final) exposed real raw chart failures on p2, 5 on 8791 (worst 0.1170) and 4 on 8793 (worst 0.1195), while piece and FULL overlay passed. Fixed the parent/picture RAF ordering with the final layout composition pass, then ran p1 first and both p2 builds again as above. None of those earlier failures is discarded.
 
-1440x900: E FAILS 0; road chains FAILS 0. 18d has zero for both. E covers both Print and Screen; chains cover 10 desktop and 6 phone cases.
+7. Pictures. `node tools/p2-media.mjs "$B:8794/open-me.html" "$P/out/media-p1" 1440x900,412x730 --baseline` ran first and caught p1 loading 55 full files on a plain load: FAILS 2. Then `node tools/p2-media.mjs "$B:8793/open-me.html" "$P/out/media-final-run"` ran at 1440x900 and 412x730 touch: FAILS 0. Network records and frame readings for every case are in that directory; final films of all (c) and (d) cases at both sizes are in P/films.
 
-412x730: E FAILS 0; road chains FAILS 0. 18d has zero for both. E covers both Print and Screen; chains cover 10 desktop and 6 phone cases.
+(a) Load, ten seconds at rest, idle, turn and interrupted walking ask only for card files; first-view requests are High. (b) Hover (desktop), keyboard focus and a stop coming to rest request the right full file Low within a frame; event-to-request readings are 0-1 ms, stop-to-request 0 ms. (c) Holds of 0, 1200 and 5000 ms, 404 and abort: no visible sheet/device without a decoded picture, failed FULL leaves CARD, successful FULL appears, fade stays within .09. (d) Stepping, thumbnail, Look closer, flyer and booklet turns with 1200 ms holds: no pictureless visible object or blank strip; largest measured quality step about .085. (e) The next piece is requested after the current full file arrives. (f) Pending includes the full paths, and idle stops waiting at four seconds while the five-second file remains pending. (g) Reduced-motion overlay has no intermediate opacity. (h) Direct CARD/FULL requests are both High, and a faster FULL paints before delayed CARD.
 
-The subsequent history changes do not change chart paths. Their interrupted Back/Forward behavior is exercised by check 7.
+The probe's diagnostic `empty` counts hidden object slots during a flight and initial zero-opacity seating; it is not the blank-sheet assertion. The blank-sheet/device assertion checks every visible object for a decoded visible picture, including zoom; strip backgrounds are checked separately. The films and full frame records allow the director to inspect the handoffs themselves.
 
-5. Focus, rerun after restart.
+Priority choice and limitation: an already-started Low request from a valid hover/focus intent is reused when the piece opens. Opening sets its image hint to High and adds a matching High image preload while that transfer is pending; this coalesces with the existing transfer. Chromium's network log retains Low for the intercepted in-flight request; no actual network reprioritization is claimed. New direct-load full requests are High. The final probe accepts a Low reuse only when its request matches a recorded preceding intent within a frame. `node tools/p2-priority.mjs` confirms one full transfer plus the High opening hint (priority-final.txt, FAILS 0). Touch pointer entry and pointer-created focus no longer count as hover or keyboard intent.
 
-```sh
-cd "$G"
-for size in 1440x900 412x730; do node r4/f-check.mjs http://127.0.0.1:8791/open-me.html p1 --size "$size"; done
-```
+Failures retained: initial out/media failed with ERR_CONNECTION_REFUSED before testing a case. The first full run in media-final printed FAILS 8: four `c opened full raised high` assertions and four `d full fade limit` failures (desktop flyer .2000/booklet .2672, touch flyer .1336/booklet .8000). The page-turn proxy had bypassed the cap; corrected it. The media-capped repeat printed FAILS 4, only the overstrict High assertions for legal pre-existing Low intent requests. The first priority diagnostic also wrongly included the card URL in its transfer count, and printed FAILS 1; corrected that filter and retained priority.txt. The media-accepted repeat then stopped with `page.evaluate: Target page, context or browser has been closed` because the new intent assertion read the page after finish() closed it. Capturing those events before closing fixed the probe. The final full repeat above passes. Earlier films are kept in films-initial, films-capped and films-probe-error; no failure film was overwritten by a pass.
 
-1440x900: FAILS 0; 18d FAILS 0.
+8. First second. From G, for ports 8791 and 8793: `BASE="$B:$port/open-me.html" OUT="$P/out/w15-$port" bash w15-check.sh arrive` (then requests and waiting). Original probes understand the card path through their media URL matching, so no copies were needed. Both builds: arrive 22/22 FAILS 0; requests 7/7 FAILS 0; waiting 6/6 FAILS 0. Waiting cases include keyboard rings, no flight from waiting cards, focus restoration, thumbnails and combined picture rise about .067-.068.
 
-412x730: FAILS 0; 18d FAILS 0.
+`node p1-probe-remount.mjs "$B:$port/open-me.html" "$P/out/w15-$port/remount" "$size" "$hold" --shots`, sizes 1440x900/412x730 and holds 0/1500. 8793: all four FAILS 0. 8791: FAILS 1 on the zero-hold desktop cross-back resize (2 frames out of place, 218.9 px worst); other three pass. P1's saved w15/remount.txt has the same `resize (cross back)` tag, two frames on its phone zero-hold case. Thus this is an existing transient class, at a different size in this run; it is still reported as failed. The later fade composition and input-modality fixes were checked by the full picture matrix and raw fade probes; the full w15 group was not repeated after those fixes.
 
-6. The first second.
+9. Too low. From G: `node p2-low-gate.mjs "$B:$port/open-me.html" "$P/out/low-$entry" --only cross,roads --stops 1 --entry "$entry" --sizes "$sizes"`. The full size list is in run-check9.sh: widths 320,375,412,568,667,740,844,932,1280,1920 and heights 200..340 every 4 px. Each case is a fresh browser context and load. Separate cross and Print entries give 720 loads. Final corrected cross output is low-cross-fixed; Print is low-print. Both FAILS 0, 360 cases each, and their message/chart choices agree at every size. Each message case has one h1, no shown chart and no focusable chart control; every chart case runs the existing geometry rules.
 
-```sh
-cd "$G"
-for stage in arrive requests waiting; do BASE=http://127.0.0.1:8791/open-me.html OUT="$P/out/w15" bash w15-check.sh "$stage"; done
-for args in "1440x900 0" "1440x900 1500" "412x730 0" "412x730 1500"; do node p1-probe-remount.mjs http://127.0.0.1:8791/open-me.html "$P/out/w15/remount" $args --shots; done
-```
+The p1-first baseline at 844x240, 1280x250 and 320x200 catches the broken chart: cross FAILS 18 (A1 short 6, A3 points 3, A3 compass 3, A1 mark 3, 8px 3); Print FAILS 21 (8px 12, C1 focus 6, S card 3). These are expected baseline failures of the new check.
 
-arrive: 22 completed probe results, 0 nonzero; all FAILS 0. 18d: all 22 results FAILS 0.
+The switch brackets in the required fresh-load grid are below. Both entries have the same result. These are 4 px brackets, not a new viewport cutoff in the implementation. No first viable height beyond the tested 340 px is claimed for the two narrowest widths.
 
-requests: 7 completed probe results, 0 nonzero; all FAILS 0. 18d: all 7 results FAILS 0.
+| Width | Last message height in grid | First chart height in grid |
+| --- | --- | --- |
+| 320 | 340 | none through 340 |
+| 375 | 340 | none through 340 |
+| 412 | 328 | 332 |
+| 568 | 284 | 288 |
+| 667 | 284 | 288 |
+| 740 | 264 | 268 |
+| 844 | 264 | 268 |
+| 932 | 264 | 268 |
+| 1280 | 264 | 268 |
+| 1920 | 264 | 268 |
 
-waiting: 6 completed probe results, 0 nonzero; all FAILS 0. 18d: all 6 results FAILS 0.
+`node tools/p2-low-resize.mjs "$B:8791/open-me.html" "$P/out/low-resize-clean.json"`: FAILS 0. At 844 and 1280, a focused road stop survives shrink/growth, native Back/Forward changes the hidden view without motion, the first visible compass (when present) and every shown card box agree with rest within .5 px, and an opened piece survives both directions and closes in the message state without a flight. Final recordings contain 149 and 157 frames respectively. The observed adjacent-pixel switch at 844 and 1280 is 267 message / 268 chart. Ready and idle settle in all message cases.
 
-remount: 4 completed probe results, 1 nonzero; FAILS 0, FAILS 0, FAILS 1, FAILS 0. 18d: no matching output supplied.
+Probe/setup failures retained: the first wrapper changed the shared ROADS array to Print, which also shortened cross counts. It threw `TypeError: Cannot read properties of undefined (reading 'length')` in the p1 cross baseline and the first p2 cross sweep. Restored all four cross roads and restricted only the road loop; repeated p1 first and the complete cross sweep before continuing Print. The first resize reader used compass visibility for chart visibility (initial FAILS 1 at 844), then its revised reader called getComputedStyle before the chart existed, leaving empty recordings (FAILS 2). Guarded startup and used chart visibility plus card boxes; the final clean repeat passes. Ad hoc inspection of those empty/unmounted rows also hit IndexError and KeyError before using guarded rows.
 
-The p1 remount copy removes only Sift/Layers tab steps and retains window changes and dragging. Wrapper exit statuses are saved in w15-arrive.log, w15-requests.log and w15-waiting.log. The per-probe FAILS lines are reported above.
+An extra resize-based bisection across 200..640 produced later narrow-window boundaries than the fresh grid. It is not proof of the first viable height across changes of layout mode, and is not used in the table. P/read-sizes.mjs (out/low-profile.txt) confirms fresh loads and growth from 200 agree at 412x332, 568x288 and 667x288, in all twelve combinations of mobile/desktop and reduced/normal motion. The final resize probe omits the broad bisection and retains the required two bidirectional cases. No full sweep outside 200..340 is claimed.
 
-The first phone hold-0 remount run reported two old-layout frames after rotation back (Screen1 still shown). No 18d remount output was supplied. The one repeat is FAILS 0; the first failure remains in the audit. Resize task restructuring is explicitly deferred by PART1 section 4.
+10. Addresses. `node tools/p2-history.mjs "$B:8791/open-me.html" --out "$P/out/history"`: FAILS 0 at 1440x900 and 412x730. Includes direct-road and direct-piece native Back leaving the page, own controls replacing an unowned entry, stop restoration, turns interrupted by history, matching control/history flights, and reduced motion. The old p1-history file remains unchanged. P1's two direct-load failures are resolved as changed expectations under PART2, not by seeded history.
 
-After the font correction, four arrival cases (both sizes, holds 0 and 1200) all passed: FAILS 0, FAILS 0, FAILS 0, FAILS 0. The phone hold-0 remount was also repeated on the final build: FAILS 0. The original unmatched resize failure remains recorded.
+11. Longest load task. From G: `node probe-longtask.mjs "$B:$port/open-me.html" "$size" 5`, ports 8791/8794, sizes 1440x900/412x730. Twenty loads, one browser at a time with other work waiting. Required median comparison passes at both sizes; every p2 sample is also below 100 ms.
 
-7. Addresses.
+| Size | p2 samples (ms) | p2 median | p1 samples (ms) | p1 median | Difference |
+| --- | --- | --- | --- | --- | --- |
+| 1440x900 | 87,76,76,80,77 | 77 | 77,77,83,74,86 | 77 | 0 |
+| 412x730 | 69,85,62,58,62 | 62 | 60,59,62,61,58 | 60 | +2 |
 
-```sh
-cd "$R"
-node tools/p1-history.mjs http://127.0.0.1:8791/open-me.html --out "$P/out/history"
-```
+12. Director images. `node tools/p2-capture.mjs "$P/shots"`: all 11 requested PNGs captured at device scale 1. Six crossroads comparisons (p1/p2 at 1280x720, 1440x900, 1366x657), flyer top/half at 844x390, message at 844x240 and 1280x250, and CARD/FULL halfway at 1440x900. The last frame's FULL opacity is .384. I inspected the message, scrolled flyer, half-quality stage and 1440x900 cross captures; the director/person's review remains separate.
 
-Initial full 68-case result: FAILS 4; [history.txt](/home/user/work-build/runs/p1/out/history.txt). history.json indexes per-case JSON files with navigation indices/IDs/URLs, history state and frame boxes. Each case is written as it finishes. The checks cover outward and inward controls, road replacement, walking, piece steps/other roads, Back/Forward and paired paths/flights, interrupted history, deep-link normalization and first seating, reload, resize, review and reduced motion. 18d has no per-view-address feature, so these are new requirements without an 18d pass/fail counterpart.
+Final verification: basics on both ports FAILS 0; original-string/dimension comparison FAILS 0; syntax checks for src/*.js and tools/*.mjs pass. Pack/asset verification FAILS 0. The final small test-asset fix wraps the complete nm-web-phone filename inside its 75 px card; other test pictures, full files and dimensions are unchanged. All required films show CARD/FULL labels clearly.
 
-```sh
-node tools/p1-history.mjs http://127.0.0.1:8791/open-me.html --out "$P/out/history-confirm" --cases "^load|native Back from|browser Back at"
-node tools/p1-history.mjs http://127.0.0.1:8791/open-me.html --out "$P/out/history-final-loads" --cases "^load"
-```
-
-Two initial phone failures were probe setup errors: the reference pill aimed north before the Screen press, while the returned pill correctly aimed west. The corrected probe aims Screen through real keyboard input before recording the reference. The 18-case confirmation is FAILS 2: all 16 load/title/mid-turn cases pass, and only the two direct-load native Back cases fail. The final post-font-fix twelve deep-load/reload/title cases are FAILS 0. Across the original 68 distinct behavioral cases, 66 pass after correcting the reference and two remain unmet. The original FAILS 4 output is retained, rather than relabeled as a clean full run.
-
-Direct native Back remains limited: when a valid road or piece is loaded without a parent entry, the page cannot make the browser navigate to a nonexistent parent without adding history entries. Own inward controls replace the loaded entry as required. The probe explicitly reports the direct-piece native Back failure instead of silently seeding extra history. This same lack of a seeded parent applies to a directly loaded road. Permission to seed parent entries would be a different history contract; see questions below.
-
-8. Low windows.
-
-```sh
-node "$R/tools/p1-capture.mjs" http://127.0.0.1:8791/open-me.html low "$P/out/low-shots"
-```
-
-Measured results (crossroads counts and road-start counts are separate):
-
-| Window | Layout | Mode | Crossroads N/E/S/W | Print road start |
-|---|---|---|---|---|
-| 375x553 | upright | small-no-key | 1/1/1/1 | 1 |
-| 360x560 | upright | small-no-key | 1/1/1/1 | 1 |
-| 1366x657 | upright | desktop | 1/7/0/5 | 7 |
-| 1280x585 | low | short | 0/6/5/6 | 5 |
-
-At the 1280 px switch: 1280x649 low 0/6/6/6; 1280x650 upright 1/6/0/4. Measurement/capture command FAILS 0; [low.txt](/home/user/work-build/runs/p1/out/low.txt).
-
-The measured upright 1366x657 and boundary 1280x650 crossroads show zero Motion cards under the retained placement rules. These zero counts are explicitly recorded for review; no placement or size rule was retuned. The low-window command checks capture errors and records measurements; its FAILS 0 is not a separate visual sign-off.
-
-18d switches at 1280x704/703 according to the brief. The part 1 threshold above uses the same measured-room rule. Crossroads and Print-start pictures at 375x553 and 1280x585 are in /home/user/work-build/runs/p1/out/low-shots.
-
-9. Longest task of a load, isolated.
-
-```sh
-cd "$G"
-for size in 1440x900 412x730; do
-  node probe-longtask.mjs http://127.0.0.1:8790/open-me.html "$size" 5
-  node probe-longtask.mjs http://127.0.0.1:8791/open-me.html "$size" 5
-done
-```
-
-| Size | 18d median ms | p1 median ms | p1 minus 18d | Limit |
-|---|---|---|---|---|
-| 1440x900 | 89 | 85 | -4 | pass |
-| 412x730 | 77 | 66 | -11 | pass |
-
-The first paired run was desktop 87 versus 89 ms and phone 97 versus 77 ms: phone FAILED the +10 ms limit. A local font-state probe showed Outfit still unloaded at mount, loading only afterward. The empty shell had no text to initiate a font request, so fonts.ready alone was insufficient. Explicit font loading before mount removed that fallback layout work; the final five-load medians are above. Final ranges are desktop 81 to 103 ms and phone 61 to 99 ms; one desktop sample still exceeds the 100 ms budget in the brief. The required median comparison passes. Before/after evidence is in font-start-before.txt and font-start-after.txt; the font bytes are identical to 18d. This fix does not alter layout rules.
-
-Each command closes its browser before the next. Only part 1 needed a new five-load run after the startup correction; the same isolated five-load 18d medians were used for comparison. Five fresh-context loads per build/size; medians use the middle of five. Full timings and ranges are in the baseline longtask logs and the two final -fontfix logs under out/. The initial failed phone run is retained separately.
-
-10. Director pictures.
-
-```sh
-node "$R/tools/p1-capture.mjs" http://127.0.0.1:8791/open-me.html shots "$P/shots"
-```
-
-Result: FAILS 0. Device scale is 1. Requested files:
-
-- /home/user/work-build/runs/p1/shots/1920x950-crossroads.png
-
-- /home/user/work-build/runs/p1/shots/1920x950-opened-piece.png
-
-- /home/user/work-build/runs/p1/shots/1920x950-print-stop3.png
-
-- /home/user/work-build/runs/p1/shots/412x730-crossroads.png
-
-- /home/user/work-build/runs/p1/shots/412x730-opened-piece.png
-
-- /home/user/work-build/runs/p1/shots/412x730-print-stop3.png
-
-- /home/user/work-build/runs/p1/shots/844x390-crossroads.png
-
-**Failure tags and every failure line**
-
-The following audit includes earlier attempts and expected baseline failures, not just final results. Zero summaries are already reported above. The per-turn categories retain the original script names. A real-time-only sample is not silently treated as a pass because a stepped run passes.
-
-main concurrent:
-
-- B1 b; 1440x900 Print out; 18d: no. 205 opacity steps above 0.35: circle.w-ring Video0 0.933 to 0.563 at frame 6; circle.w-ring Video1 0.933 to 0.563 at frame 6; circle.w-ring Video2 0.933 to 0.563 at frame 6; circle.w-ring Video3 0.933 to 0.563 at frame 6; circle.w-ring Video4 0.933 to 0.563 at frame 6; circle.w-ring Motion0 0.933 to 0.563 at frame 6
-
-- B1 b; 1440x900 Print back; 18d: no. 2 opacity steps above 0.35: span.wk-title Print "Everything else" 0.307 to 0.755 at frame 21; p.wk-eyebrow Print "A chart of the rest of the wor" 0.307 to 0.755 at frame 21
-
-- B1 b; 1440x900 Video back; 18d: no. 2 opacity steps above 0.35: span.wk-title Video "Everything else" 0.542 to 0.929 at frame 25; p.wk-eyebrow Video "A chart of the rest of the wor" 0.542 to 0.929 at frame 25
-
-- B1 c; 1440x900 Video back; 18d: no. 1 jumps above 120 px: strong.wk-title Video "Video" 126 px in 33 ms at frame 14
-
-- B1 b; 1440x900 Motion back; 18d: no. 4 opacity steps above 0.35: span.wk-title Motion "Everything else" 0.141 to 0.657 at frame 24; p.wk-eyebrow Motion "A chart of the rest of the wor" 0.141 to 0.657 at frame 24; button.w-back Motion "Back to the crossroads" 0.825 to 0.425 at frame 24; button.wk-round Motion 0.825 to 0.425 at frame 24
-
-- B1 c; 1440x900 Screen out; 18d: no. 18 jumps above 120 px: button.w-card Video3 120 px in 33 ms at frame 9; button.w-card Video4 127 px in 33 ms at frame 9; div.w-object Video4 130 px in 33 ms at frame 9; div.wk-object Video4 130 px in 33 ms at frame 9; div.w-object Screen2 122 px in 33 ms at frame 22
-
-- B1 b; 1440x900 Screen back; 18d: no. 4 opacity steps above 0.35: span.wk-title Screen "Everything else" 0.485 to 0.938 at frame 22; p.wk-eyebrow Screen "A chart of the rest of the wor" 0.485 to 0.938 at frame 22; button.w-back Screen "Back to the crossroads" 0.568 to 0.168 at frame 22; button.wk-round Screen 0.568 to 0.168 at frame 22
-
-- B1 c; 1440x900 Screen back; 18d: no. 15 jumps above 120 px: button.w-card Screen2 123 px in 33 ms at frame 8; div.w-object Screen2 125 px in 33 ms at frame 8; div.wk-object Screen2 125 px in 33 ms at frame 8; button.w-card Screen3 168 px in 33 ms at frame 8; div.w-object Screen3 162 px in 33 ms at frame 8
-
-- B1 e; 1440x900 Screen back; 18d: yes, tag in other cells only. at the hand-over (frame 23, heading to signpost) the name's box moves by x 4.9, y 0, width 0, height 0 px
-
-- B1 e ink; 1440x900 Screen back; 18d: yes, tag in other cells only. at the hand-over (frame 23, heading to signpost) the name's letters moves by x 4.9, y 0, width 0, height -0.3 px
-
-- sign still; 1440x900 Screen back; 18d: yes, tag in other cells only. at the hand-over frame the picked signpost's other lines move: "Screen" by x 4.9, y 0
-
-- B1 b; 412x730 Print out; 18d: no. 52 opacity steps above 0.35: span.wk-title 0.823 to 0.386 at frame 5; span.w-title-line "Everything" 0.823 to 0.386 at frame 5; span.w-title-line "else" 0.823 to 0.386 at frame 5; p.wk-eyebrow "A chart of the rest of the wor" 0.823 to 0.386 at frame 5; circle.w-ring Video0 0.568 to 0.197 at frame 6; circle.w-ring Motion0 0.568 to 0.197 at frame 6
-
-- name over fading; 412x730 Print out; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x1; wk-object Screen0 x1
-
-- B1 b; 412x730 Print back; 18d: no. 6 opacity steps above 0.35: span.wk-title Print 0.229 to 0.758 at frame 32; p.wk-eyebrow Print "A chart of the rest of the wor" 0.229 to 0.758 at frame 32; button.w-back Print "Back to the crossroads" 0.745 to 0.346 at frame 32; button.wk-round Print 0.745 to 0.346 at frame 32; span.w-title-line "Everything" 0.229 to 0.758 at frame 32; span.w-title-line "else" 0.229 to 0.758 at frame 32
-
-- name over fading; 412x730 Print back; 18d: yes, same tag and cell. 6 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x6; wk-object Screen0 x6
-
-- B1 c; 412x730 Video out; 18d: no. 1 jumps above 120 px: strong.d Video "Video" 144 px in 33 ms at frame 12
-
-- name over fading; 412x730 Video out; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x1; wk-object Print0 x1
-
-- B1 c over two frames; 412x730 Video back; 18d: yes, tag in other cells only. 1 moves above 120 px between frames two apart: strong.wk-title Video "Video" 141 px in 33 ms at frame 26
-
-- name over fading; 412x730 Video back; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x1; wk-object Print0 x1
-
-- name over fading; 412x730 Motion back; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a fading thing (0.1 to 0.5): "7 pieces" x1
-
-- name over; 412x730 Screen out; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a shown thing: w-point-word Screen x1; w-object Screen0 x1; wk-object Screen0 x1
-
-- name over; 412x730 Screen back; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1; w-point-word Screen x1 | and over fading things in 1 frames: w-more Screen x1
-
-main film concurrent:
-
-- B1 b; 1440x900 Print out; 18d: no. 85 opacity steps above 0.35: circle.w-ring Video0 0.776 to 0.406 at frame 6; circle.w-ring Video1 0.776 to 0.406 at frame 6; circle.w-ring Video2 0.776 to 0.406 at frame 6; circle.w-ring Video3 0.776 to 0.406 at frame 6; circle.w-ring Video4 0.776 to 0.406 at frame 6; circle.w-ring Motion0 0.776 to 0.406 at frame 6
-
-- B1 e; 1440x900 Print back; 18d: yes, same tag and cell. at the hand-over (frame 27, heading to signpost) the name's box moves by x 7.1, y 0.2, width 0, height 0 px
-
-- B1 e ink; 1440x900 Print back; 18d: yes, same tag and cell. at the hand-over (frame 27, heading to signpost) the name's letters moves by x 7.1, y 0.2, width 0, height -0.3 px
-
-- sign still; 1440x900 Print back; 18d: yes, same tag and cell. at the hand-over frame the picked signpost's other lines move: "Print" by x 7.1, y 0.2
-
-- B1 b; 1440x900 Video out; 18d: no. 4 opacity steps above 0.35: span.wk-title "Everything else" 0.776 to 0.246 at frame 6; p.wk-eyebrow "A chart of the rest of the wor" 0.776 to 0.246 at frame 6; button.w-back "Back to the crossroads" 0.331 to 0.731 at frame 6; button.wk-round 0.331 to 0.731 at frame 6
-
-- B1 c; 1440x900 Video out; 18d: no. 1 jumps above 120 px: strong.d Video "Video" 164 px in 33 ms at frame 10
-
-- B1 c; 1440x900 Video back; 18d: no. 1 jumps above 120 px: strong.wk-title Video "Video" 135 px in 33 ms at frame 15
-
-- B1 b; 412x730 Print out; 18d: no. 4 opacity steps above 0.35: span.wk-title 0.732 to 0.284 at frame 7; span.w-title-line "Everything" 0.732 to 0.284 at frame 7; span.w-title-line "else" 0.732 to 0.284 at frame 7; p.wk-eyebrow "A chart of the rest of the wor" 0.732 to 0.284 at frame 7
-
-- name over; 412x730 Print out; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1 | and over fading things in 1 frames: w-object Screen0 x1; wk-object Screen0 x1
-
-- name over fading; 412x730 Print back; 18d: yes, same tag and cell. 4 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x4; wk-object Screen0 x4
-
-- name over fading; 412x730 Video out; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2
-
-- B1 c; 412x730 Video back; 18d: no. 1 jumps above 120 px: strong.wk-title Video "Video" 129 px in 33 ms at frame 19
-
-- name over fading; 412x730 Video back; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x1; wk-object Print0 x1
-
-early sequential:
-
-- B1 c over two frames; 1440x900 Video out; 18d: yes, same tag and cell. 1 moves above 120 px between frames two apart: strong.d Video "Video" 126 px in 33 ms at frame 22
-
-- B1 c over two frames; 1440x900 Video back; 18d: yes, tag in other cells only. 1 moves above 120 px between frames two apart: strong.wk-title Video "Video" 179 px in 33 ms at frame 24
-
-- B1 c; 1440x900 Video back; 18d: no. 1 jumps above 120 px: strong.wk-title Video "Video" 135 px in 17 ms at frame 23
-
-- B1 c over two frames; 1440x900 Screen out; 18d: yes, same tag and cell. 6 moves above 120 px between frames two apart: button.w-card Video3 124 px in 33 ms at frame 20; div.w-object Video3 124 px in 33 ms at frame 20; div.wk-object Video3 124 px in 33 ms at frame 20; button.w-card Video4 134 px in 33 ms at frame 20; div.w-object Video4 137 px in 33 ms at frame 20
-
-- B1 c over two frames; 1440x900 Screen back; 18d: yes, same tag and cell. 21 moves above 120 px between frames two apart: button.w-card Screen3 124 px in 33 ms at frame 12; div.w-card-text Screen3 121 px in 33 ms at frame 12; button.w-card Screen4 135 px in 33 ms at frame 12; div.w-object Screen4 136 px in 33 ms at frame 12; div.wk-object Screen4 136 px in 33 ms at frame 12
-
-- name over; 1440x900 Screen back; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1
-
-- name over; 412x730 Print out; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1 | and over fading things in 7 frames: w-object Screen0 x7; wk-object Screen0 x7
-
-- name over; 412x730 Print back; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1 | and over fading things in 8 frames: w-object Screen0 x8; wk-object Screen0 x8
-
-- name over fading; 412x730 Video out; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2
-
-- name over fading; 412x730 Video back; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2
-
-- name over fading; 412x730 Motion out; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): "7 pieces" x2
-
-- name over fading; 412x730 Motion back; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a fading thing (0.1 to 0.5): "7 pieces" x1
-
-- B1 c over two frames; 412x730 Screen out; 18d: yes, tag in other cells only. 1 moves above 120 px between frames two apart: strong.d Screen "Screen" 124 px in 33 ms at frame 14
-
-- name over; 412x730 Screen out; 18d: yes, same tag and cell. 4 frames with the travelling name's box over a shown thing: w-point-word Screen x1; w-object Screen0 x3; wk-object Screen0 x3
-
-- name over; 412x730 Screen back; 18d: yes, same tag and cell. 5 frames with the travelling name's box over a shown thing: w-object Screen0 x3; wk-object Screen0 x3; w-point-word Screen x2 | and over fading things in 1 frames: w-more Screen x1
-
-stepped:
-
-- name over; 1440x900 Screen out; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1
-
-- name over; 1440x900 Screen back; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1
-
-- name over fading; 412x730 Print out; 18d: yes, same tag and cell. 9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9
-
-- name over fading; 412x730 Print back; 18d: yes, same tag and cell. 9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9
-
-- name over fading; 412x730 Video out; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2
-
-- name over fading; 412x730 Video back; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2
-
-- name over fading; 412x730 Motion out; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a fading thing (0.1 to 0.5): "7 pieces" x1
-
-- name over fading; 412x730 Motion back; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a fading thing (0.1 to 0.5): "7 pieces" x1
-
-- name over; 412x730 Screen out; 18d: yes, same tag and cell. 5 frames with the travelling name's box over a shown thing: w-point-word Screen x2; w-object Screen0 x3; wk-object Screen0 x3
-
-- name over; 412x730 Screen back; 18d: yes, same tag and cell. 5 frames with the travelling name's box over a shown thing: w-object Screen0 x3; wk-object Screen0 x3; w-point-word Screen x2 | and over fading things in 1 frames: w-more Screen x1
-
-isolated:
-
-- B1 c over two frames; 1440x900 Video out; 18d: yes, same tag and cell. 1 moves above 120 px between frames two apart: strong.d Video "Video" 132 px in 33 ms at frame 33
-
-- B1 c over two frames; 1440x900 Video back; 18d: yes, tag in other cells only. 1 moves above 120 px between frames two apart: strong.wk-title Video "Video" 129 px in 33 ms at frame 29
-
-- B1 c over two frames; 1440x900 Screen out; 18d: yes, same tag and cell. 16 moves above 120 px between frames two apart: div.w-more 136 px in 33 ms at frame 14; div.w-more 123 px in 33 ms at frame 14; button.w-card Video3 121 px in 33 ms at frame 17; div.w-object Video3 121 px in 33 ms at frame 17; div.wk-object Video3 121 px in 33 ms at frame 17
-
-- name over; 1440x900 Screen back; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1
-
-- name over fading; 412x730 Print out; 18d: yes, same tag and cell. 9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9
-
-- name over fading; 412x730 Print back; 18d: yes, same tag and cell. 9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9
-
-- name over fading; 412x730 Video out; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2
-
-- name over fading; 412x730 Video back; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2
-
-- name over fading; 412x730 Motion out; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): "7 pieces" x2
-
-- name over fading; 412x730 Motion back; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): "7 pieces" x2
-
-- name over; 412x730 Screen out; 18d: yes, same tag and cell. 5 frames with the travelling name's box over a shown thing: w-point-word Screen x2; w-object Screen0 x3; wk-object Screen0 x3
-
-- name over; 412x730 Screen back; 18d: yes, same tag and cell. 4 frames with the travelling name's box over a shown thing: w-object Screen0 x2; wk-object Screen0 x2; w-point-word Screen x2 | and over fading things in 1 frames: w-more Screen x1
-
-isolated film:
-
-- name over; 412x730 Print out; 18d: yes, same tag and cell. 1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1 | and over fading things in 8 frames: w-object Screen0 x8; wk-object Screen0 x8
-
-- name over fading; 412x730 Print back; 18d: yes, same tag and cell. 9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9
-
-- name over fading; 412x730 Video out; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2
-
-- name over fading; 412x730 Video back; 18d: yes, same tag and cell. 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2
-
-The requested bracket-pattern search also finds these control/trace labels (they are not all failure tags): [ERR_INVALID_ARG_TYPE], [Motion], [Print], [Screen], [Video].
-
-- `basics-initial.txt`: FAIL literal scan: Illustrator Ai identifier remains from unchanged data and CSS [18d: new data/packaging check; initial issue resolved]
-
-- `basics-initial.txt`: FAILS 1 [18d: new data/packaging check; initial issue resolved]
-
-- `count-comparison.txt`: 1280x720 | False {'Print': 1, 'Video': 6, 'Motion': 1, 'Screen': 4} | False {'Print': 1, 'Video': 5, 'Motion': 1, 'Screen': 4} | FAIL counts lower [18d: count-floor requirement unmet; 18d counts higher]
-
-- `count-comparison.txt`: 1440x900 | False {'Print': 2, 'Video': 6, 'Motion': 1, 'Screen': 5} | False {'Print': 2, 'Video': 5, 'Motion': 1, 'Screen': 4} | FAIL counts lower [18d: count-floor requirement unmet; 18d counts higher]
-
-- `fades-base18d.txt`: FAIL base18d 412x730 touch [word:Screen rest pill ms:145 back] run 1: end cross  -1; 254 frames | largest opacity step 0.381 (w-road-line Print 0.775>0.395, 34 ms after back (dt 17)) | fastest fade 0.381 a 16.7 ms frame (w-road-line Print, 34 ms after back (dt 17)) | largest move 40.0 px a 16.7 ms frame (wk-title Screen, 291 ms after word:Screen (dt 17)); read from back (the first input during a turn) | POPS 12: w-road-line Print 0.78>0.39 34 ms after back (dt 17); w-road-line Video 0.78>0.39 34 ms after back (dt 17); w-road-line Motion 0.78>0.39 34 ms after back (dt 17); w-compass Screen 0.78>0.39 34 ms after back (dt 17) | fast fades 24: w-road-line Print 1.00>0.78 17 ms after back (dt 17); w-road-line Video 1.00>0.78 17 ms after back (dt 17); w-road-line Motion 1.00>0.78 17 ms after back (dt 17) [18d: 18d itself; expected fault reproduction]
-
-- `fades-base18d.txt`: FADE CLASSES run 1: w-compass=0.3805 FAIL over 0.09 | w-point-word=0.3805 FAIL over 0.09 | w-road-line=0.3805 FAIL over 0.09 | w-rhumb=0.0668 ok [18d: 18d itself; expected fault reproduction]
-
-- `fades-base18d.txt`: FAIL base18d 412x730 touch [word:Screen rest pill ms:145 back] run 2: end cross  -1; 253 frames | largest opacity step 0.224 (w-road-line Print 1.000>0.776, 7 ms after back (dt 17)) | fastest fade 0.224 a 16.7 ms frame (w-road-line Print, 7 ms after back (dt 17)) | largest move 40.6 px a 16.7 ms frame (wk-title Screen, 308 ms after word:Screen (dt 17)); read from back (the first input during a turn) | fast fades 38: w-back Screen 0.02>0.15 91 ms after word:Screen (dt 17); wk-round Screen 0.02>0.15 91 ms after word:Screen (dt 17); w-road-line Print 1.00>0.78 7 ms after back (dt 17) [18d: 18d itself; expected fault reproduction]
-
-- `fades-base18d.txt`: FADE CLASSES run 2: w-compass=0.2239 FAIL over 0.09 | w-point-word=0.2239 FAIL over 0.09 | w-road-line=0.2239 FAIL over 0.09 | w-rhumb=0.0668 ok [18d: 18d itself; expected fault reproduction]
-
-- `fades-base18d.txt`: FAIL base18d 412x730 touch [word:Screen rest pill ms:145 back] run 3: end cross  -1; 248 frames | largest opacity step 0.381 (w-road-line Print 0.775>0.395, 24 ms after back (dt 17)) | fastest fade 0.381 a 16.7 ms frame (w-road-line Print, 24 ms after back (dt 17)) | largest move 38.6 px a 16.7 ms frame (wk-title Screen, 326 ms after word:Screen (dt 33)); read from back (the first input during a turn) | POPS 12: w-road-line Print 0.78>0.39 24 ms after back (dt 17); w-road-line Video 0.78>0.39 24 ms after back (dt 17); w-road-line Motion 0.78>0.39 24 ms after back (dt 17); w-compass Screen 0.78>0.39 24 ms after back (dt 17) | fast fades 72: w-ring Print#0 1.00>0.86 76 ms after word:Screen (dt 17); w-ring Video#0 1.00>0.86 76 ms after word:Screen (dt 17); w-ring Motion#0 1.00>0.86 76 ms after word:Screen (dt 17) [18d: 18d itself; expected fault reproduction]
-
-- `fades-base18d.txt`: FADE CLASSES run 3: w-compass=0.3806 FAIL over 0.09 | w-point-word=0.3806 FAIL over 0.09 | w-road-line=0.3806 FAIL over 0.09 | w-rhumb=0.0668 ok [18d: 18d itself; expected fault reproduction]
-
-- `gate/input.txt`: FAIL 1440x900 C8 c: 40 events of 30 px over 1419 ms moved 5 stops (want 1 to 4) [18d: not present in 18d input; sequential rerun zero]
-
-- `gate/input.txt`: FAILS 1 [18d: not present in 18d input; sequential rerun zero]
-
-- `gate/turn-film.txt`: FAILS 13 [18d: see per-turn tag/cell comparison above]
-
-- `gate/turn.txt`: FAILS 22 [18d: see per-turn tag/cell comparison above]
-
-- `gate-run.txt`: --- input.txt: FAILS 1 exit 0 [18d: compare check-specific result above]
-
-- `gate-run.txt`: --- turn-film.txt: FAILS 13    412x730 Video back: 1 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x1; wk-object Print0 x1 [18d: compare check-specific result above]
-
-- `gate-run.txt`: --- turn.txt: FAILS 22 exit 0 [18d: compare check-specific result above]
-
-- `history-confirm.txt`: FAIL 1440x900 native Back from a directly loaded piece leaves its road | native Back left the page: no parent road entry [18d: new address requirement; no 18d counterpart]
-
-- `history-confirm.txt`: FAIL 412x730 native Back from a directly loaded piece leaves its road | native Back left the page: no parent road entry [18d: new address requirement; no 18d counterpart]
-
-- `history-confirm.txt`: FAILS 2 [18d: new address requirement; no 18d counterpart]
-
-- `history.txt`: FAIL 1440x900 native Back from a directly loaded piece leaves its road | page.evaluate: TypeError: Cannot read properties of null (reading 'dataset')     at eval (eval at evaluate (:311:30), <anonymous>:1:132)     at UtilityScript.evaluate (<anonymous>:313:16) [18d: new address requirement; no 18d counterpart]
-
-- `history.txt`: FAIL 412x730 native Back from a directly loaded piece leaves its road | page.evaluate: TypeError: Cannot read properties of null (reading 'dataset')     at eval (eval at evaluate (:311:30), <anonymous>:1:132)     at UtilityScript.evaluate (<anonymous>:313:16) [18d: new address requirement; no 18d counterpart]
-
-- `history.txt`: FAIL 412x730 browser Back at 30 percent of outward turn | Back endpoint differs from Escape/rest wk-next-label d| [18d: probe reference mismatch, corrected and rerun passes; not an 18d app failure]
-
-- `history.txt`: FAIL 412x730 browser Back at 60 percent of outward turn | Back endpoint differs from Escape/rest wk-next-label d| [18d: probe reference mismatch, corrected and rerun passes; not an 18d app failure]
-
-- `history.txt`: FAILS 4 [18d: new address requirement; no 18d counterpart]
-
-- `turn-film-isolated.txt`: FAILS 4 [18d: see per-turn tag/cell comparison above]
-
-- `turn-isolated.txt`: FAILS 12 [18d: see per-turn tag/cell comparison above]
-
-- `turn-quiet.txt`: FAILS 15 [18d: see per-turn tag/cell comparison above]
-
-- `turn-stepped.txt`: FAILS 10 [18d: see per-turn tag/cell comparison above]
-
-- `w15/remount.txt`: 412x730 hold 0 (other size 730x412) | 566 frames | FAILS 1 [18d: compare check-specific result above]
-
-- `w15/remount.txt`:    FAIL resize (cross back): 2 of 62 frames show the chart out of place, worst a whole card or the compass (Screen1 shown here and not in the reference at 0 ms after the step) [18d: compare check-specific result above]
-
-**Left out and questions**
-
-The count-floor adjustment was left out because the reviewed height-driven scale and the explicit no-retuning rule conflict with that floor. Native Back on a direct load without a parent remains unmet as described above. The two corrected probe-reference failures are retained as test setup errors in the audit. The two native direct-load failures are new unmet requirements, not failures inherited from 18d.
-
-The later-part items remain as requested: separate card/full-size media loading; notes (a), (e), (f), (g); quick phone steps and speed carry-over; resize task splitting; the remaining opened-piece issues; a too-low-window message; real stills/animations/links/header; and site media from originals. No client media has been re-encoded or cleared for publication. No human visual sign-off is claimed.
-
-Questions for the next decision: May the cross-card scaling rule change to keep all same-layout count floors? May a direct link seed parent history entries so native Back has a parent, or should direct-load Back retain normal browser behavior? No approval was requested during this run; the constrained portions were left for the report.
-
-All ten requested checks ran. None was omitted. The final startup correction was followed by new five-load part 1 benchmarks, all-eleven-size crossroads checks, four arrival probes, twelve deep-link cases, a phone remount repeat, refreshed low/director pictures, and final syntax/data/error/literal/review checks. Unchanged road motion and piece behavior keep their earlier complete gate results.
-
-The first focus run was interrupted by the container restart and replaced by a complete rerun. Timing runs after director end2/end3 used one browser at a time. Earlier concurrent timing diagnostics remain in the audit.
+**Pack and asset checks**
+
+The preview and CARD/FULL packs complete with 41 jobs, 61 parts and 206 media files. `node tools/p2-pack-check.mjs` checks the 202 generated card sizes, packed data equality in both builds, every reviewed preview picture's unchanged SHA-256, the four unchanged clip hashes, and refusal output directories. Its final result is recorded below.
+
+Negative commands (all from R):
+
+- `node tools/pack.mjs --media "$P/testmedia" --cards "$P/cards-missing" --out "$P/rejected-missing"`: names all 202 missing card files (including f-324dundas-p01.webp) and exits 1 before output.
+- The same with `--cards "$P/cards-wrong" --out "$P/rejected-wrong"`: names the wrong-proportion f-324dundas-p01.webp and exits 1 before output.
+- The same with `--cards "$P/cards-rotated" --out "$P/rejected-rotated"`: names the rotated-dimension f-324dundas-p01.webp and exits 1 before output. Supplied-card validation checks width and height against the full orientation, as well as the prescribed long side and WebP format.
+- `node tools/pack.mjs --media /home/user/work-build/ref18d/media --make-cards --out "$P/refused"`: exits 1, names all 206 credentialled sources, writes nothing.
+- `node tools/pack.mjs --media "$P/testmedia" --make-cards --out "$P/dist-made"`: correctly refuses the four unchanged labelled clips. The successful run instead uses `--media "$P/make-source" --make-cards --out "$P/dist-made"`, with the identical freshly drawn full pictures and four independently made solid-colour scratch clips. All 202 prescribed card sizes are checked. Actual 8793 clips are the unchanged reviewed clips.
+
+These expected refusals are negative-test passes, not successful card-generation commands. Their raw errors and filenames are in out/cards-*.txt, make-refusal.txt, make-cards.txt, make-cards-scratch.txt and make-cards-final.txt.
+
+**Motion failure comparison**
+
+Every printed tag is retained. In the table, "same cell" means the same size, turn and tag occurs in saved p1 JSON. "Tag elsewhere" means p1 has that failure class but not that exact cell. "Absent" means no saved p1 JSON has the tag. This is a comparison, not a waiver: the realtime runs with nonzero counts failed. Details, sizes, messages and comparisons for all attempts are in P/out/failure-audit.txt.
+
+| Run | Failure tag | Saved p1 comparison |
+| --- | --- | --- |
+| gate/turn/turn.json | B1 b | 7 p1 same cell, 4 p1 tag elsewhere |
+| gate/turn/turn.json | B1 c | 5 p1 tag elsewhere, 2 p1 same cell |
+| gate/turn/turn.json | B1 e | 2 p1 same cell, 1 p1 tag elsewhere |
+| gate/turn/turn.json | B1 e ink | 2 p1 same cell, 1 p1 tag elsewhere |
+| gate/turn/turn.json | sign still | 2 p1 same cell, 1 p1 tag elsewhere |
+| gate/turn/turn.json | name over fading | 5 p1 same cell |
+| gate/turn/turn.json | B1 c over two frames | 1 p1 tag elsewhere |
+| gate/turn/turn.json | name over | 2 p1 same cell |
+| gate/turn-film/turn.json | B1 b | 2 p1 same cell |
+| gate/turn-film/turn.json | B1 c | 2 p1 tag elsewhere, 2 p1 same cell |
+| gate/turn-film/turn.json | name over fading | 3 p1 same cell |
+| gate/turn-film/turn.json | B1 h | 1 p1 absent |
+| gate-final/turn/turn.json | B1 b | 2 p1 same cell, 5 p1 tag elsewhere |
+| gate-final/turn/turn.json | B1 e | 1 p1 same cell, 1 p1 tag elsewhere |
+| gate-final/turn/turn.json | B1 e ink | 1 p1 same cell, 1 p1 tag elsewhere |
+| gate-final/turn/turn.json | sign still | 1 p1 same cell, 1 p1 tag elsewhere |
+| gate-final/turn/turn.json | B1 c | 3 p1 same cell, 3 p1 tag elsewhere |
+| gate-final/turn/turn.json | name over | 4 p1 same cell |
+| gate-final/turn/turn.json | name over fading | 4 p1 same cell |
+| gate-final/turn/turn.json | B1 c over two frames | 2 p1 same cell, 1 p1 tag elsewhere |
+| gate-final/turn-film/turn.json | B1 b | 5 p1 same cell, 2 p1 tag elsewhere |
+| gate-final/turn-film/turn.json | B1 c | 1 p1 tag elsewhere, 1 p1 same cell |
+| gate-final/turn-film/turn.json | name over fading | 4 p1 same cell |
+| turn-clock/turn.json | name over | 6 p1 same cell |
+| turn-clock/turn.json | name over fading | 4 p1 same cell |
+| turn-quiet/turn.json | B1 c over two frames | 4 p1 same cell, 1 p1 tag elsewhere |
+| turn-quiet/turn.json | B1 c | 1 p1 same cell |
+| turn-quiet/turn.json | name over fading | 6 p1 same cell |
+| turn-quiet/turn.json | name over | 2 p1 same cell |
+
+The first gate's B1 h is new in the saved comparison: 412x730 Print back, a 12.6 percent ring-width change in one sampled frame. It does not recur in the complete gate, stepped turn or quiet repeat. Initial C8 c (wheel glide moved five stops) occurs in p1's initial gate too; the completed p2 input repeat passes. The complete stepped turn has only the ten known overlap cells; the quiet realtime repeat retains the unmatched Motion-out two-frame sample described in check 3. The initial false-message sweep, corrected media/proxy fades and probe/setup errors are described with their repeats in the numbered checks above.
+
+**Unfinished and questions**
+
+The five section 3 changes are implemented. All requested check groups were attempted, and failed/invalid attempts were retained and repeated where described. Nonzero motion and the transient remount result remain; there is no clean all-gates sign-off. The in-flight-priority limitation is explicit in check 7. The director's and person's review happens elsewhere, as requested; the pictures are evidence for that review, not a claim of approval.
+
+Part 3 work is left out: notes (a), (e), (f), (g), phone quick steps, carried speed, resize long task (d), the transient first remount issue and p1's 103 ms sample. Real stills, links, site header and cards made from Dan's originals are also left out. The count-floor and native Back questions are answered by PART2; no parent-history entries are seeded. No additional design decision is requested here.
+
+**Run rules and limitations**
+
+No git commands, installs, external network, agent delegation, publication or messages to others were used. Local 8790/8794 servers were left running. Disk checks reported about 58-59 GB free. The initial 8793 server stopped and a detached restart did not survive; a separately started, monitored server restored it. This caused the recorded connection failures. The recovery order repeated checks 6 and 7 after check 8 and before check 9; later low-wrapper corrections repeated the affected baseline/cross group before continuing Print. Those are deviations from a single uninterrupted 1-12 run, not omitted failures.
+
+One scope mistake: four editing-helper Python files were initially written under /tmp, outside PART2's allowed write paths. They were moved into P; further task helpers and outputs stayed in the allowed locations. That earlier write was a rule violation even though the files were temporary.
+
+Finished 2026-12-04 03:09:29 UTC. Started at 00:43 UTC; within the 150-minute aim and the 180-minute hard stop. All required groups ran; remaining failed results and invalid attempts are listed above.

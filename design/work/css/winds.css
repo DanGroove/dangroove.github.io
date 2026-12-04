@@ -134,3 +134,8 @@ html body .c-winds .w-point:focus-visible .w-point-word{outline:2px solid var(--
 .c-winds.w-seating .w-frame>:not(.w-knot),.c-winds.w-seating>.wk-stepper{visibility:hidden!important}
 
 .c-winds .w-rhumb{transition:none}
+
+.c-winds .w-too-low{position:absolute;inset:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center}
+.c-winds .w-too-low .wk-title{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.04}
+.c-winds .w-too-low>p:last-child{font-size:13px;color:var(--dim);text-wrap:balance}
+.c-winds.w-is-too-low :is(.w-chart,.w-heading,.w-back,.w-key,.w-progress,.wk-stepper){visibility:hidden!important;pointer-events:none!important}

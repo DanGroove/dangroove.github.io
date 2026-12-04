@@ -8,8 +8,8 @@ W._paperTurn=async function(root,oldSheet,newSheet,part,from,to){
  const left=viewBox.width/2-pageWidth,top=(viewBox.height-height)/2;
  const overlay=el('div','wk-turn'),book=el('div','wk-turn-book'),leaf=el('div','wk-turn-leaf'),cast=el('div','wk-turn-cast'),shadow=el('div','wk-turn-shadow');
  Object.assign(overlay.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px',perspective:width*2.5+'px'});overlay.append(shadow,book);book.append(cast,leaf);
- const info=(view,side)=>{const v=views[view],single=v.span===1||v.pics.length===2,name=v.pics[v.pics.length===2&&side==='right'?1:0];return {src:W.pic(name).src,width:single?pageWidth:width,offset:single||side!=='right'?0:pageWidth};};
- const half=(view,side)=>{const node=el('div','wk-turn-under wk-turn-'+side),s=info(view,side),im=W.image(views[view].pics[views[view].pics.length===2&&side==='right'?1:0],part);im.removeAttribute('data-wk-pic');W._unwait(im);Object.assign(im.style,{position:'absolute',left:-s.offset+'px',top:0,width:s.width+'px',height:height+'px',maxWidth:'none'});node.append(im);return node;};
+ const info=(view,side)=>{const v=views[view],single=v.span===1||v.pics.length===2,name=v.pics[v.pics.length===2&&side==='right'?1:0];return {name,src:W.pic(name).src,width:single?pageWidth:width,offset:single||side!=='right'?0:pageWidth};};
+ const half=(view,side)=>{const node=el('div','wk-turn-under wk-turn-'+side),s=info(view,side),im=W.image(views[view].pics[views[view].pics.length===2&&side==='right'?1:0],part,{full:true,proxy:true});im.removeAttribute('data-wk-pic');W._unwait(im);Object.assign(im.style,{position:'absolute',left:-s.offset+'px',top:0,width:s.width+'px',height:height+'px',maxWidth:'none'});node.append(im);return node;};
  if(!closed)book.prepend(half(low,'left'));if(!ending)book.insertBefore(half(high,'right'),cast);
  const strips=[],tones=[],gutters=[],faces=[],count=12,step=pageWidth/count,bleed=1.2;let parent=leaf;
  const gutter=(node,x)=>{const g=el('span','wk-turn-gutter');g.style.width=width*.03+'px';g.style.left=x+'px';node.append(g);gutters.push(g);};
@@ -18,7 +18,7 @@ W._paperTurn=async function(root,oldSheet,newSheet,part,from,to){
   const strip=el('div','wk-turn-strip');strip.style.width=step+'px';parent.append(strip);parent=strip;strips.push(strip);
   for(const [back,view,side]of [[false,low,closed?'full':'right'],[true,high,'left']]){
    const piece=back?count-1-j:j,s=info(view,side),a=j?bleed/2:0,b=j<count-1?bleed/2:0,face=el('div','wk-turn-face'+(back?' wk-turn-back':' wk-turn-front')),tone=el('span','wk-turn-tone');
-   Object.assign(face.style,{left:-a+'px',width:step+a+b+'px',backgroundImage:'url("'+s.src+'")',backgroundSize:s.width+'px '+height+'px',backgroundPosition:-(piece*step+s.offset-(back?b:a))+'px 0px'});face.append(tone);strip.append(face);faces.push(face);tones.push({node:tone,j,back});if(!j&&(back||!closed))gutter(face,(back?step+b:a)-width*.015);
+   Object.assign(face.style,{left:-a+'px',width:step+a+b+'px',backgroundImage:'url("'+s.src+'")',backgroundSize:s.width+'px '+height+'px',backgroundPosition:-(piece*step+s.offset-(back?b:a))+'px 0px'});W.backgroundPicture(face,s.name);face.append(tone);strip.append(face);faces.push(face);tones.push({node:tone,j,back});if(!j&&(back||!closed))gutter(face,(back?step+b:a)-width*.015);
   }
  }
  const clamp=x=>Math.max(0,Math.min(1,x)),ramp=x=>{x=clamp(x);return x*x*(3-2*x);};
@@ -35,8 +35,8 @@ W._paperTurn=async function(root,oldSheet,newSheet,part,from,to){
  motion(cast,poses.map(p=>({offset:p.q,transform:`translateX(${p.edge-pageWidth*.05}px) scaleX(${p.softness})`,opacity:p.shade*p.ink})));
  for(const {node,j,back}of tones)motion(node,poses.map(p=>({offset:p.q,opacity:p.ink*.5*(1-Math.max(0,Math.cos(p.angles[j]*Math.PI/180)*(back?-1:1)))})));
  for(const [j,s]of strips.entries())motion(s,poses.map(p=>({offset:p.q,transform:`rotateY(${p.angles[j]-(j?p.angles[j-1]:0)}deg)`})));
- const oldFlat=oldSheet.cloneNode(true),newFlat=newSheet.cloneNode(true);W._unwait(oldFlat);W._unwait(newFlat);for(const [node,original]of [[oldFlat,oldSheet],[newFlat,newSheet]]){const r=original.getBoundingClientRect();node.removeAttribute('data-wk-pic');Object.assign(node.style,{visibility:'visible',position:'absolute',left:r.left-viewBox.left-left+'px',top:r.top-viewBox.top-top+'px',width:r.width+'px',height:r.height+'px',zIndex:3});overlay.append(node);}
+ const oldFlat=oldSheet.cloneNode(true),newFlat=newSheet.cloneNode(true);W._unwait(oldFlat);W._unwait(newFlat);for(const [node,original]of [[oldFlat,oldSheet],[newFlat,newSheet]]){const r=original.getBoundingClientRect();node.removeAttribute('data-wk-pic');Object.assign(node.style,{visibility:'visible',position:'absolute',left:r.left-viewBox.left-left+'px',top:r.top-viewBox.top-top+'px',width:r.width+'px',height:r.height+'px',zIndex:3});await W._inheritPictures(node,original,{proxy:true});overlay.append(node);W._resumeFull(node);}
  motion(oldFlat,[{offset:0,opacity:1,easing:'steps(1,end)'},{offset:.02,opacity:0},{offset:1,opacity:0}]);motion(newFlat,[{offset:0,opacity:0,easing:'steps(1,end)'},{offset:.98,opacity:1},{offset:1,opacity:1}]);
- try{await W._track(animations[0].finished.catch(()=>{}));}finally{newSheet.style.visibility='';oldSheet.style.visibility='';overlay.remove();animations.forEach(a=>a.cancel());}
+ try{await W._track(animations[0].finished.catch(()=>{}));}finally{newSheet.style.visibility='';oldSheet.style.visibility='';W._handoffPictures(newFlat,newSheet);overlay.remove();W._resumeFull(newSheet);W._resumeFull(oldSheet);animations.forEach(a=>a.cancel());}
 };
 })();

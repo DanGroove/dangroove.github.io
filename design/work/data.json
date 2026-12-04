@@ -2915,7 +2915,9 @@
         "one": "video",
         "other": "videos"
       }
-    }
+    },
+    "tooLowTitle": "The chart needs a taller window.",
+    "tooLowHelp": "Make this window taller, or turn your phone upright."
   },
   "drafts": {
     "allSentences": true,
@@ -2962,7 +2964,9 @@
       "header": true,
       "headerNav": true,
       "document": true,
-      "kinds": true
+      "kinds": true,
+      "tooLowTitle": true,
+      "tooLowHelp": true
     },
     "jobs": {
       "324dundas": {

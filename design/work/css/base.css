@@ -42,7 +42,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,.wk-focus:focus-visible
 .wk-stage-main{height:100%;min-height:0;min-width:0}
 .wk-stage-controls,.wk-thumbs,.wk-video-note{min-width:0}
 
-body:has(>.wk-open) .wk-stepper:not(.wk-open .wk-stepper){visibility:hidden!important;pointer-events:none!important}
+body:has(>.wk-open:not(.wk-returning)) .wk-stepper:not(.wk-open .wk-stepper){visibility:hidden!important;pointer-events:none!important}
 
 .wk-thing.wk-left{justify-content:flex-start}
 
@@ -103,3 +103,17 @@ html body .wk-zoom:focus-visible{outline-offset:-4px!important}
 }
 
 @media(orientation:landscape) and (max-height:420px){:root{--pv-h:0px}}
+
+/* A sideways phone has one page scroller; the object stays beside its words. */
+@media(orientation:landscape) and (max-height:420px){
+ .wk-open{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,40%);grid-template-rows:max-content;align-items:start;gap:24px;padding:16px var(--gr) 96px var(--gl);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .wk-open-top{display:contents}
+ .wk-open .wk-close{position:fixed;top:12px;right:var(--gr)}
+ .wk-open .wk-column{overflow:visible;padding:0;min-height:0}
+ .wk-open .wk-stage{position:sticky;top:0;height:calc(100dvh - 112px);margin:0;display:grid;grid-template-rows:minmax(0,1fr);gap:8px}
+ .wk-open .wk-stage-main{height:100%;max-height:none}
+ .wk-open .wk-stage-main>.wk-thing{position:relative;top:auto;left:auto;height:100%;transform:none}
+ .wk-open .wk-thumbs{overflow:visible;flex-wrap:wrap}
+ html body .wk-open>.wk-stepper{position:fixed;bottom:16px;overflow:visible}
+ .wk-open>.wk-stepper::before{content:"";position:absolute;z-index:-1;left:calc((100% - 100vw)/2);width:100vw;top:-12px;bottom:-16px;background:var(--ink);border-top:1px solid var(--line)}
+}
