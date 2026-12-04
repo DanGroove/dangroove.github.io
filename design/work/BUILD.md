@@ -1,6 +1,6 @@
 # Work page, part 3
 
-Status: Part 3d partial; C2 motion retained and stall fix unfixed. Final checks and omissions are listed below.
+Status: Part 3e partial; clock anchor built, but the required battery comparison and real-time limits fail. Full final results are recorded below.
 This is a static prototype.
 Part 2's report is preserved unchanged as BUILD-p2.md. No git, install, deploy or
 publish commands were run. Only local HTTP servers were used. All helper sources,
@@ -1416,3 +1416,523 @@ Final source SHA-256 verification and debug/model-log scan: [source-check.txt](/
 
 [every printed final failure line](/home/user/work-build/runs/p3d/out/final/failures.txt)
 
+## Part 3e
+
+P = /home/user/work-build/runs/p3e; G = /home/user/work-build/gate. This section reports only Part 3e. Earlier sections remain historical. Start: 17:38:22 UTC, 4 December 2026. Report written: Fri Dec  4 18:26:28 UTC 2026.
+
+Final result: partial. The exact RAF anchor is implemented. Both road comparisons pass, all 128 applicable E cases pass, and there is no new turn-gate tag ID. The required battery comparison fails (15/30 differing chains). Six mid-turn runs exceed skip limits, one early-start hold median exceeds its limit, and two arrival probes fail. Every result is listed below.
+
+The planned-turn clock is now anchored in its first painting RAF: that callback timestamp minus the interval between the last two painted frames before input, clamped to 4-34 ms. The ongoing RAF clock and velocity sampler retain their previous readings. The saved interval travels with pending turns, retarget snapshots and prepared starts. All turn q/elapsed values, fades, name handover, card paths and tails retain their existing shared elapsed clock. The original RAF argument can be stale after a long task; the measured recurrence and alternate-probe failures below remain unresolved. Native motions already read performance.now() after their work and are unchanged. The velocity sampler is unchanged. The plan, its decisions, synchronous startPending loop, duration and geometry are unchanged. Only src/winds.js and the two packed HTML files changed for this fix; core.js and CSS are unchanged.
+
+Picture arrival review: core._fadeOpacity already sets its first timestamp from its first RAF, rather than the passed pre-read start option. No pre-plan arrival clock was found; core.js was left byte-identical to part 3d. The ten-run results below are the observation, including any failure. Item 4 consumed only the ten sequential probes plus source review, under 15 minutes.
+
+### Check 1: basics, data, syntax, media
+
+Commands, from design/work:
+```text
+node tools/pack.mjs --media /home/user/work-build/ref18d/media
+node P/p3-basics.mjs
+node tools/p2-data-check.mjs
+for f in src/*.js tools/*.mjs; do node --check "$f" || exit; done
+python3 - (inline media bodies preserved as P/media-all-reference.py and P/media-packed.py; outputs in P/out/media*.txt)
+python3 P/audit-source.py (final source, debug-log and served-build audit)
+```
+pack-final.txt:
+```text
+Packed 41 jobs, 61 parts, 206 media files into /home/user/dangroove.github.io/design/work/dist
+```
+basics.txt:
+```text
+ok 8791 forbidden words
+ok 8791 no ellipsis or clamp
+ok 8791 address scan ["https://www.youtube.com/watch?v="]
+ok 8791 1440x900 errors 
+ok 8791 one h1
+ok 8791 412x730 errors 
+ok 8791 one h1
+FAILS 0
+```
+data.txt:
+```text
+Compared every original string character-for-character in data and packed output: 1246 each strings; jobs 41 parts 61
+Compared picture dimensions with reviewed packed page: 202
+FAILS 0
+```
+syntax.txt:
+```text
+No stdout; exit 0.
+```
+media-packed.txt:
+```text
+Packed media 206 SHA-256 comparisons; FAILS 0 []
+Unpacked reference-only files: ['cs-hmc-home-top.webp', 'cs-ltv-board.webp', 'cs-obu-anim-1b.webp', 'cs-obu-old.webp', 'index.json']
+```
+source-final-audit.txt:
+```text
+core.js byte-identical to Part 3d: True
+BUILD-p2.md SHA-256: 7c89d2e5c3170f38fba16f6eb1bc8bfdbbabb408b719ab7f9c6a95811d2e6d23
+Debug/model/log lines in source and packed HTML: []
+Served 8791 2559f807aa4e5b5bd261eb04484b059e917fce019cf6f3fa84c66d8dcbaecad2 matches expected: True
+Served 8797 b18308031be726268bd2b5500311b2d60beef46d318b0282d3101184aa99fd32 matches expected: True
+FAILS 0 []
+```
+```text
+media 206 reference 211 FAILS 5 ['cs-obu-anim-1b.webp', 'cs-ltv-board.webp', 'cs-obu-old.webp', 'cs-hmc-home-top.webp', 'index.json']
+```
+The initial all-reference-set media check reported five missing files because it included five reference files that the pack does not ship. It is retained as a failed check definition, not erased. Every one of the 206 shipped files then matched its reference SHA-256; the unused reference extras are listed above.
+
+### Check 2: paired stepped frames, E and turn gate
+
+Each road/battery command included both builds in one call. Tags: p8797 = unchanged part 3d on 8797; p8791 = final part 3e on 8791.
+```text
+BUILDS=p8797=http://127.0.0.1:8797/open-me.html,p8791=http://127.0.0.1:8791/open-me.html
+bash P/p3-road-chains.sh P/out/roads-1440x900.txt 1440x900 "$BUILDS" P/out/dumps-roads-1440x900
+bash P/p3-road-chains.sh P/out/roads-412x730.txt 412x730 "$BUILDS" P/out/dumps-roads-412x730
+bash P/p3-chain-battery.sh P/out/battery.txt 1440x900 Screen "$BUILDS" P/out/dumps-battery
+python3 /home/user/work-build/rev/p3d/tools/dump-compare.py <each dump folder> p8797 p8791
+node G/r4/e-check.mjs http://127.0.0.1:8791/open-me.html --size <412x730,1440x900,2560x1300 each> --roads Print,Screen --tag p8791 --out P/out/e-<size>
+node G/gate-turn.mjs http://127.0.0.1:8791/open-me.html P/out/gate --clock
+```
+roads-1440x900:
+```text
+ok 1440x900 p8791 Screen [sign:Video sign:Motion@20]: 69 frames from sign:Motion@20 | held sign:Motion@20 0 | largest opacity step 0.083 (w-ring Print#0 0.428>0.344 f+3 after sign:Motion@20) | largest move 101.7 px (wk-eyebrow Motion f+2 after sign:Motion@20), two apart 101.7 (wk-eyebrow Motion f+2 after sign:Motion@20) | end on Motion stop -1, star null px off its ring | f5 (single, B 13): no card 0; label under 0.1 0 (bound 13, leaving: w-card Print#0, w-object Print#0, wk-object Print#0); name under 0.1 -; two names 0; text changes 0; first arrival w-card-text Motion#0 at f+13 with leaving at 0.00; end against rest boxes within 0.00 px (-), opacity within 0.000 (-) | sign:Video o 1 pe auto; sign:Motion@20 o 0.51 pe auto
+  ok 1440x900 p8791 Screen [sign:Print sign:Video@20 sign:Motion@20 esc@50]: 108 frames from sign:Video@20 | held sign:Video@20 0, sign:Motion@20 0, esc@50 1 | largest opacity step 0.083 (w-ring Motion#0 0.428>0.344 f+3 after sign:Video@20) | largest move 111.9 px (wk-eyebrow Video f+2 after sign:Video@20), two apart 111.9 (wk-eyebrow Video f+2 after sign:Video@20) | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | f5 (single, B 13): no card 1 from f+13 after sign:Motion@20; label under 0.1 3 (bound 13); name under 0.1 -; two names 0; text changes 0; first arrival w-card Print#1 at f+13 with leaving at 0.00; end against rest - | sign:Print o 1 pe auto; sign:Video@20 o 0.51 pe auto; sign:Motion@20 o 1 pe auto
+  ok 1440x900 p8791 Screen [go word:Print word:Video@20 word:Motion@20]: 81 frames from word:Video@20 | held word:Video@20 1, word:Motion@20 1 | largest opacity step 0.083 (w-ring Screen#0 0.428>0.344 f+3 after word:Video@20) | largest move 43.4 px (w-year Motion#0 f+40 after word:Motion@20), two apart 63.0 (w-card Motion#6 f+50 after word:Motion@20) | end on Motion stop -1, star null px off its ring | f5 (word, B 15): no card 8 from f+7 after word:Video@20; label under 0.1 3 (bound 15); name under 0.1 9; two names 0; text changes 0; first arrival w-card Motion#0 at f+3 with leaving at 0.00; end against rest boxes within 0.00 px (-), opacity within 0.000 (-) | word:Print o 1 pe auto; word:Video@20 o 1 pe auto; word:Motion@20 o 1 pe auto
+FAILS 0 of 20 lines; done 18:09:43
+```
+```text
+same 1440x900-Screen-go_down_down@15_down@15 (86 frames)
+same 1440x900-Screen-go_down_down@15_down@15_down@15 (96 frames)
+same 1440x900-Screen-go_down_down@15_esc@30 (100 frames)
+same 1440x900-Screen-go_down_down@50_down@50 (131 frames)
+same 1440x900-Screen-go_wordPrint_wordVideo@20_wordMotion@20 (93 frames)
+same 1440x900-Screen-go_wordVideo_wordMotion@20 (81 frames)
+same 1440x900-Screen-go_wordVideo_wordMotion@60 (104 frames)
+same 1440x900-Screen-signPrint_signVideo@20_signMotion@20 (91 frames)
+same 1440x900-Screen-signPrint_signVideo@20_signMotion@20_esc@50 (119 frames)
+same 1440x900-Screen-signVideo_signMotion@20 (80 frames)
+DIFFER 0 of 10 chains
+```
+roads-412x730:
+```text
+ok 412x730 p8791 Screen [word:Video word:Motion@20]: 69 frames from word:Motion@20 | held word:Motion@20 0 | largest opacity step 0.083 (w-ring Print#0 0.428>0.344 f+3 after word:Motion@20) | largest move 33.8 px (wk-eyebrow Motion f+2 after word:Motion@20), two apart 33.8 (wk-eyebrow Motion f+2 after word:Motion@20) | end on Motion stop -1, star null px off its ring | f5 (word, B 13): no card 0; label under 0.1 0 (bound 13, leaving: w-card Print#0, w-object Print#0, wk-object Print#0); name under 0.1 -; two names 0; text changes 0; first arrival w-card-text Motion#0 at f+13 with leaving at 0.00; end against rest boxes within 0.00 px (-), opacity within 0.000 (-) | word:Video o 1 pe auto; word:Motion@20 o 1 pe auto
+  ok 412x730 p8791 Screen [go word:Print word:Video@20 word:Motion@20]: 81 frames from word:Video@20 | held word:Video@20 1, word:Motion@20 1 | largest opacity step 0.083 (wk-next-label Video 0.417>0.333 f+9 after word:Video@20) | largest move 9.8 px (w-card Motion#1 f+39 after word:Motion@20), two apart 19.6 (w-card Motion#1 f+40 after word:Motion@20) | end on Motion stop -1, star null px off its ring | f5 (word, B 13): no card 7 from f+8 after word:Video@20; label under 0.1 3 (bound 13); name under 0.1 8; two names 0; text changes 0; first arrival w-card Motion#1 at f+3 with leaving at 0.00; end against rest boxes within 0.00 px (-), opacity within 0.000 (-) | word:Print o 1 pe auto; word:Video@20 o 1 pe auto; word:Motion@20 o 1 pe auto
+  ok 412x730 p8791 Screen [word:Print word:Video@20 word:Motion@20 esc@50]: 108 frames from word:Video@20 | held word:Video@20 0, word:Motion@20 0, esc@50 1 | largest opacity step 0.083 (w-ring Motion#0 0.428>0.344 f+3 after word:Video@20) | largest move 39.7 px (wk-eyebrow Video f+2 after word:Video@20), two apart 39.7 (wk-eyebrow Video f+2 after word:Video@20) | end crossroads: boxes within 0.00 px (-), opacity within 0.000 (-) | f5 (single, B 13): no card 4 from f+5 after word:Motion@20; label under 0.1 3 (bound 13); name under 0.1 -; two names 0; text changes 0; first arrival w-card Print#0 at f+13 with leaving at 0.00; end against rest - | word:Print o 1 pe auto; word:Video@20 o 1 pe auto; word:Motion@20 o 1 pe auto
+FAILS 0 of 12 lines; done 18:16:39
+```
+```text
+same 412x730-Screen-go_wordPrint_wordVideo@20_wordMotion@20 (92 frames)
+same 412x730-Screen-go_wordVideo_wordMotion@20 (80 frames)
+same 412x730-Screen-go_wordVideo_wordMotion@60 (103 frames)
+same 412x730-Screen-wordPrint_wordVideo@20_wordMotion@20 (92 frames)
+same 412x730-Screen-wordPrint_wordVideo@20_wordMotion@20_esc@50 (119 frames)
+same 412x730-Screen-wordVideo_wordMotion@20 (80 frames)
+DIFFER 0 of 6 chains
+```
+battery:
+```text
+FAIL 1440x900 p8791 Screen [go down]: 69 frames from down | held - | largest opacity step 0.083 (w-card Screen#5 0.762>0.678 f+5 after down) | largest move 35.9 px (w-card Screen#6 f+15 after down), two apart 71.9 (w-card Screen#6 f+15 after down) | end on Print stop -1, star null px off its ring | f5 (down, B 13): no card 13 from f+23 after down; label under 0.1 0 (bound 13); name under 0.1 15; two names 0; text changes 0; first arrival -; end against rest boxes within 0.00 px (-), opacity within 0.000 (-) | the road's name under 0.1 for 15 frames from f+22 after down (B 13)
+  ok 1440x900 p8791 Screen [go1 pill]: 40 frames from pill | held - | largest opacity step 0.000 (-) | largest move 0.0 px (wk-next-label Screen f+1 after pill), two apart 0.0 (wk-next-label Screen f+2 after pill) | end on Screen stop 1, star 0 px off its ring | f5 (single, B 13): no card 0; label under 0.1 0 (bound 13); name under 0.1 0; two names 0; text changes 0; first arrival -; end against rest boxes within 0.00 px (-), opacity within 0.000 (-) | pill o 1 pe auto
+  ok 1440x900 p8791 Screen [go1 round]: 40 frames from round | held - | largest opacity step 0.000 (-) | largest move 0.0 px (-), two apart 0.0 (-) | end on Screen stop -1, star null px off its ring | f5 (single, B 13): no card 0; label under 0.1 0 (bound 13); name under 0.1 -; two names 0; text changes 0; first arrival -; end against rest boxes within 0.00 px (-), opacity within 0.000 (-) | round o 1 pe auto
+FAILS 2 of 60 lines; done 18:18:54
+```
+```text
+same 1440x900-Screen-go1_pill (40 frames)
+DIFF 1440x900-Screen-go1_pill_pill@f28_esc@f28: frame 2: w-star Screen box 0.052 px, opacity 1.000/1.000
+DIFF 1440x900-Screen-go1_round: frame 1: w-star Screen box 0.070 px, opacity 1.000/1.000
+DIFF 1440x900-Screen-go1_round_esc@f28: frame 1: w-star Screen box 0.233 px, opacity 1.000/1.000
+DIFF 1440x900-Screen-go1_round_signO@f28: frame 1: w-star Screen box 0.135 px, opacity 1.000/1.000
+same 1440x900-Screen-go_back_pill@50_back@40 (121 frames)
+same 1440x900-Screen-go_down (69 frames)
+same 1440x900-Screen-go_down_down@15_down@15 (86 frames)
+same 1440x900-Screen-go_esc_pill@50_esc@30 (115 frames)
+same 1440x900-Screen-go_esc_pill@f1 (70 frames)
+same 1440x900-Screen-go_esc_signO@50_esc@30 (120 frames)
+same 1440x900-Screen-go_esc_signR@30 (86 frames)
+DIFF 1440x900-Screen-go_next_esc@30_next@30: frame 1: w-star Screen box 0.212 px, opacity 1.000/1.000
+DIFF 1440x900-Screen-go_pill_back@30: frame 1: w-star Screen box 0.293 px, opacity 1.000/1.000
+DIFF 1440x900-Screen-go_pill_back@f28: frame 1: w-star Screen box 0.280 px, opacity 1.000/1.000
+same 1440x900-Screen-go_pill_esc@30_pill@30 (87 frames)
+DIFF 1440x900-Screen-go_pill_esc@f1: frame 1: w-star Screen box 0.119 px, opacity 1.000/1.000
+DIFF 1440x900-Screen-go_pill_esc@f28: frame 1: w-star Screen box 0.280 px, opacity 1.000/1.000
+DIFF 1440x900-Screen-go_pill_pill@30_pill@30: frame 1: w-star Screen box 0.052 px, opacity 1.000/1.000
+DIFF 1440x900-Screen-go_pill_round@40_pill@40: frame 1: w-star Screen box 0.296 px, opacity 1.000/1.000
+DIFF 1440x900-Screen-go_pill_signO@30: frame 1: w-star Screen box 0.042 px, opacity 1.000/1.000
+DIFF 1440x900-Screen-go_pill_signO@f28: frame 1: w-star Screen box 0.200 px, opacity 1.000/1.000
+same 1440x900-Screen-go_rs_esc_pill@50_esc@30 (115 frames)
+same 1440x900-Screen-go_rs_esc_signO@50_esc@30 (120 frames)
+DIFF 1440x900-Screen-go_rs_pill_esc@30: frame 1: w-star Screen box 0.041 px, opacity 1.000/1.000
+same 1440x900-Screen-go_signO (69 frames)
+DIFF 1440x900-Screen-go_wheel_wheel@10_wheel@10: frame 1: w-star Screen box 0.214 px, opacity 1.000/1.000
+same 1440x900-Screen-signR_esc@30_signR@30 (104 frames)
+same 1440x900-Screen-signR_esc@50_signO@50 (126 frames)
+same 1440x900-Screen-signR_signO@20_signMotion@20_esc@50 (122 frames)
+DIFFER 15 of 30 chains
+```
+Raw failing chain verdicts (both builds retained):
+```text
+FAIL 1440x900 p8797 Screen [go down]: 69 frames from down | held - | largest opacity step 0.083 (w-card Screen#5 0.762>0.678 f+5 after down) | largest move 35.9 px (w-card Screen#6 f+15 after down), two apart 71.9 (w-card Screen#6 f+15 after down) | end on Print stop -1, star null px off its ring | f5 (down, B 13): no card 13 from f+23 after down; label under 0.1 0 (bound 13); name under 0.1 15; two names 0; text changes 0; first arrival -; end against rest boxes within 0.00 px (-), opacity within 0.000 (-) | the road's name under 0.1 for 15 frames from f+22 after down (B 13)
+FAIL 1440x900 p8791 Screen [go down]: 69 frames from down | held - | largest opacity step 0.083 (w-card Screen#5 0.762>0.678 f+5 after down) | largest move 35.9 px (w-card Screen#6 f+15 after down), two apart 71.9 (w-card Screen#6 f+15 after down) | end on Print stop -1, star null px off its ring | f5 (down, B 13): no card 13 from f+23 after down; label under 0.1 0 (bound 13); name under 0.1 15; two names 0; text changes 0; first arrival -; end against rest boxes within 0.00 px (-), opacity within 0.000 (-) | the road's name under 0.1 for 15 frames from f+22 after down (B 13)
+```
+e-412x730.txt:
+```text
+ok 412x730 p8791 Screen next30 (input at frame 17 of 58; focus on wk-next o 1): 58 frames to rest, turn 900 ms | held 0 | c 32 c2 32 (div.w-heading f58) | largest step 0.084 (span.wk-next-label "Head north for Print" 0.917>0.833 f3) | d 0/0 e - / - | moving false mid-way 0 | end on Screen stop 0, star 0 px off its ring | focus wk-next o 1 ring (want the pill), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 9.6 px w-object Video#0, o 0.000; +2 8.7 px w-more Screen, o 0.083 w-sign Print; +3 9.0 px w-more Screen, o 0.084 wk-next-label Screen; +4 9.2 px w-more Screen, o 0.084 w-sign Print; +5 9.4 px w-more Screen, o 0.083 w-sign Print; +6 7.2 px w-point-word Video, o 0.084 wk-next-label Screen; +7 7.3 px w-point-word Video, o 0.083 wk-next-label Screen; +8 7.4 px w-point-word Video, o 0.083 wk-next-label Screen
+  ok 412x730 p8791 Screen next60 (input at frame 35 of 58; focus on wk-next o 1): 58 frames to rest, turn 900 ms | held 0 | c 32 c2 32 (div.w-heading f58) | largest step 0.084 (span.wk-next-label "Head north for Print" 0.917>0.833 f3) | d 0/0 e - / - | moving false mid-way 0 | end on Screen stop 0, star 0 px off its ring | focus wk-next o 1 ring (want the pill), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 6.6 px w-card Screen#0, o 0.000; +2 6.2 px w-point-word Motion, o 0.083 wk-next-label Screen; +3 6.3 px w-point-word Motion, o 0.084 wk-next-label Screen; +4 6.3 px w-point-word Motion, o 0.083 wk-next-label Screen; +5 6.4 px w-point-word Motion, o 0.083 wk-next-label Screen; +6 6.4 px w-point-word Motion, o 0.084 wk-next-label Screen; +7 6.4 px w-point-word Motion, o 0.083 wk-next-label Screen; +8 6.4 px w-point-word Motion, o 0.083 wk-next-label Screen
+  ok 412x730 p8791 Screen down30 (input at frame 17 of 58; focus on wk-next): 58 frames to rest, turn 900 ms | held 0 | c 32 c2 32 (div.w-heading f58) | largest step 0.084 (span.wk-next-label "Head north for Print" 0.917>0.833 f3) | d 0/0 e - / - | moving false mid-way 0 | end on Screen stop 0, star 0 px off its ring | focus wk-next o 1 ring (want the pill), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 9.6 px w-object Video#0, o 0.000; +2 8.7 px w-more Screen, o 0.083 w-sign Print; +3 9.0 px w-more Screen, o 0.084 wk-next-label Screen; +4 9.2 px w-more Screen, o 0.084 w-sign Print; +5 9.4 px w-more Screen, o 0.083 w-sign Print; +6 7.2 px w-point-word Video, o 0.084 wk-next-label Screen; +7 7.3 px w-point-word Video, o 0.083 wk-next-label Screen; +8 7.4 px w-point-word Video, o 0.083 wk-next-label Screen
+412x730 p8791 FAILS 0
+```
+e-1440x900.txt:
+```text
+ok 1440x900 p8791 Screen wheel30 (input at frame 19 of 64): 58 frames to rest, turn 900 ms | held 0 | c 91 c2 91 (div.w-heading f58) | largest step 0.084 (span.wk-next-label "Head west for Screen" 0.917>0.833 f3) | d 0/0 e - / - | moving false mid-way 0 | end on Screen stop 0, star 0 px off its ring | focus wk-next o 1 (want the pill), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 51.8 px w-more Screen, o 0.000; +2 51.9 px w-more Screen, o 0.083 w-sign Print; +3 51.8 px w-more Screen, o 0.084 wk-next-label Screen; +4 51.6 px w-more Screen, o 0.083 wk-next-label Screen; +5 34.3 px w-card Screen#4, o 0.083 wk-next-label Screen; +6 33.7 px w-card Screen#4, o 0.084 wk-next-label Screen; +7 33.1 px w-card Screen#4, o 0.083 wk-next-label Screen; +8 32.6 px w-card Screen#4, o 0.083 wk-next-label Screen
+  ok 1440x900 p8791 Screen wheel60 (input at frame 38 of 64): 58 frames to rest, turn 900 ms | held 0 | c 91 c2 94 (button.w-card Screen6 f4) | largest step 0.084 (span.wk-next-label "Head west for Screen" 0.917>0.833 f3) | d 0/0 e - / - | moving false mid-way 0 | end on Screen stop 0, star 0 px off its ring | focus wk-next o 1 (want the pill), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 51.6 px w-card Screen#6, o 0.000; +2 49.6 px w-card Screen#6, o 0.083 wk-next-label Screen; +3 47.7 px w-card Screen#6, o 0.084 wk-next-label Screen; +4 45.9 px w-card Screen#6, o 0.083 wk-next-label Screen; +5 44.1 px w-card Screen#6, o 0.083 w-card Screen#1; +6 42.3 px w-card Screen#6, o 0.084 wk-next-label Screen; +7 40.6 px w-card Screen#6, o 0.083 w-card Screen#1; +8 38.9 px w-card Screen#6, o 0.083 w-card Screen#1
+  ok 1440x900 p8791 Screen down30 (input at frame 19 of 64; focus on wk-next): 58 frames to rest, turn 900 ms | held 0 | c 111 c2 111 (div.w-heading f58) | largest step 0.084 (circle.w-ring Screen0 0.917>0.833 f3) | d 0/0 e f1 0,0,0,0 / f1 0,0,0,0.3 | moving false mid-way 0 | end on Print stop -1, star null px off its ring | focus wk-next o 1 ring (want the pill), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 12.6 px w-object Video#0, o 0.000; +2 12.4 px w-more Print, o 0.083 w-sign Print; +3 14.8 px w-more Print, o 0.084 w-sign Print; +4 17.5 px w-more Print, o 0.064 w-card Print#0; +5 12.4 px w-point-word Motion, o 0.064 w-card Print#0; +6 12.8 px w-point-word Motion, o 0.064 w-card Print#0; +7 13.1 px w-point-word Motion, o 0.064 w-card Print#0; +8 13.5 px w-point-word Motion, o 0.064 w-card Print#0
+1440x900 p8791 FAILS 0
+```
+e-2560x1300.txt:
+```text
+ok 2560x1300 p8791 Screen wheel30 (input at frame 36 of 121): 70 frames to rest, turn 1104 ms | held 0 | c 91 c2 108 (div.w-year Screen13 "'22" f55) | largest step 0.084 (span.wk-next-label "Head west for Screen" 0.917>0.833 f3) | d 0/0 e - / - | moving false mid-way 0 | end on Screen stop 0, star 0 px off its ring | focus wk-next o 1 (want the pill), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 36.6 px w-card Screen#12, o 0.000; +2 63.3 px w-object Screen#5, o 0.084 w-card Screen#4; +3 35.3 px w-card Screen#12, o 0.084 wk-next-label Screen; +4 36.3 px w-card Screen#12, o 0.083 w-card Screen#2; +5 37.1 px w-card Screen#12, o 0.084 w-card Screen#3; +6 39.7 px w-object Screen#5, o 0.084 wk-next-label Screen; +7 45.6 px w-object Screen#5, o 0.083 w-card Screen#2; +8 39.4 px w-card Screen#12, o 0.083 wk-next-label Screen
+  ok 2560x1300 p8791 Screen wheel60 (input at frame 73 of 121): 58 frames to rest, turn 900 ms | held 0 | c 91 c2 91 (div.w-heading f58) | largest step 0.084 (span.wk-next-label "Head west for Screen" 0.917>0.833 f3) | d 0/0 e - / - | moving false mid-way 0 | end on Screen stop 0, star 0 px off its ring | focus wk-next o 1 (want the pill), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 38.1 px w-card Screen#12, o 0.000; +2 37.1 px w-object Screen#12, o 0.083 wk-next-label Screen; +3 37.2 px w-object Screen#12, o 0.084 wk-next-label Screen; +4 37.3 px w-object Screen#12, o 0.084 w-card Screen#3; +5 37.4 px w-object Screen#12, o 0.083 w-card Screen#3; +6 37.5 px w-object Screen#12, o 0.084 wk-next-label Screen; +7 37.7 px w-object Screen#12, o 0.083 w-card Screen#2; +8 37.8 px w-object Screen#12, o 0.084 w-card Screen#2
+  ok 2560x1300 p8791 Screen down30 (input at frame 36 of 121; focus on wk-next): 97 frames to rest, turn 1536 ms | held 0 | c 111 c2 111 (div.w-heading f97) | largest step 0.084 (circle.w-ring Screen0 0.917>0.833 f3) | d 0/0 e f1 0,0,0,0 / f1 0,0,0,0.3 | moving false mid-way 0 | end on Print stop -1, star null px off its ring | focus wk-next o 1 ring (want the pill), lowest on the way 1 () | first frames after the input (largest move and opacity change against the frame before): +1 13.8 px w-object Screen#11, o 0.000; +2 12.0 px w-card Screen#11, o 0.084 w-card Screen#4; +3 13.5 px w-object Screen#11, o 0.084 w-card Screen#0; +4 15.0 px w-more Print, o 0.083 w-sign Print; +5 16.6 px w-more Print, o 0.084 w-card Screen#3; +6 14.8 px w-card Screen#3, o 0.084 w-card Screen#0; +7 15.7 px w-object Screen#3, o 0.083 w-card Screen#4; +8 16.5 px w-card Screen#3, o 0.084 w-card Screen#3
+2560x1300 p8791 FAILS 0
+```
+E applicability skips (not passes):
+```text
+-- 412x730 p8791 Screen minert60: a live control (button.w-point[Print] at 1.00) is under the point where Print's control was, at this frame; case skipped
+  -- 412x730 p8791 Screen inert60: a live control (button.w-point[Print] at 1.00) is under the point where Print's control was, at this frame; case skipped
+  -- 2560x1300 p8791 Print msame30: a live control (button.w-card[Print]#0 at 1.00) is under the point of the own control, at this frame; case skipped
+  -- 2560x1300 p8791 Print same30: a live control (button.w-card[Print]#0 at 1.00) is under the point of the own control, at this frame; case skipped
+  -- 2560x1300 p8791 Screen msame30: a live control (button.w-compass at 1.00) is under the point of the own control, at this frame; case skipped
+  -- 2560x1300 p8791 Screen same30: a live control (button.w-compass at 1.00) is under the point of the own control, at this frame; case skipped
+```
+Supplementary aligned diagnostic (does not replace the required comparison):
+```text
+python3 P/aligned-followup.py
+```
+The existing --aligned flag aligns each input with a RAF. The helper reruns only the 15 differing battery chains, both builds sequentially in one call, with separate dumps; the exact expanded node commands are in P/out/aligned-followup.txt.
+```text
+same 1440x900-Screen-go1_pill_pill@f28_esc@f28 (125 frames)
+same 1440x900-Screen-go1_round (40 frames)
+same 1440x900-Screen-go1_round_esc@f28 (98 frames)
+same 1440x900-Screen-go1_round_signO@f28 (97 frames)
+same 1440x900-Screen-go_next_esc@30_next@30 (87 frames)
+same 1440x900-Screen-go_pill_back@30 (79 frames)
+same 1440x900-Screen-go_pill_back@f28 (98 frames)
+same 1440x900-Screen-go_pill_esc@f1 (71 frames)
+same 1440x900-Screen-go_pill_esc@f28 (98 frames)
+same 1440x900-Screen-go_pill_pill@30_pill@30 (59 frames)
+same 1440x900-Screen-go_pill_round@40_pill@40 (65 frames)
+same 1440x900-Screen-go_pill_signO@30 (78 frames)
+same 1440x900-Screen-go_pill_signO@f28 (97 frames)
+same 1440x900-Screen-go_rs_pill_esc@30 (79 frames)
+same 1440x900-Screen-go_wheel_wheel@10_wheel@10 (40 frames)
+DIFFER 0 of 15 chains
+```
+The required unaligned DIFFER 15/30 above remains a failure. The unchanged-build native calibration also failed 1/1. Aligned DIFFER 0/15 supports input-to-frame phase variation as the explanation for these native differences; it does not replace the required result.
+
+Gate raw output summary:
+```text
+412x730 Print out: 9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9
+   412x730 Video out: 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2
+   412x730 Motion out: 1 frames with the travelling name's box over a fading thing (0.1 to 0.5): "7 pieces" x1
+   412x730 Motion back: 2 frames with the travelling name's box over a fading thing (0.1 to 0.5): "7 pieces" x2
+```
+The required P2 comparison reuses /home/user/work-build/runs/p3c/out/gate-p2-clock/turn.json. Raw tags and new-tag comparison are listed below.
+
+### Check 3: quiet real time
+
+```text
+node P/mid-real.mjs http://127.0.0.1:8791/open-me.html p8791 --size <412x730,1440x900,2560x1300,3440x1300 each> --runs 5 --kinds esc50,sign10,next6,word20
+node P/early-real.mjs http://127.0.0.1:8791/open-me.html p8791 --size <412x730,1440x900,2560x1300 each> --runs 5
+node P/early-real.mjs http://127.0.0.1:8791/open-me.html p8791 --size <412x730,1440x900,2560x1300 each> --runs 5 --idle --rest 2500
+```
+All real-time commands ran sequentially, one browser at a time. The supplied 12:50 readers were copied without changes. The director part 3d baselines are /home/user/work-build/rev/p3d/out/v/mid-8791-<size>.jsonl, early-8791-<size>.jsonl and idle2500-8791-<size>.jsonl. Every emitted long-task vector, including empty and negative-start vectors, is listed in [long-tasks.md](/home/user/work-build/runs/p3e/out/long-tasks.md). The plan remains synchronous and expensive; this patch changes the clock only.
+
+### Check 4: ten early arrival probes
+
+```text
+for N in {1..10}; do node "$G/probe-arrive.mjs" http://127.0.0.1:8791/open-me.html "$P/out/arrive-$N" 412x730 1200 --early Print; done
+```
+Part 3d reference: nine of ten largest steps 0.073-0.090; one 0.103 on the first fade frame. Every current run is listed below.
+
+## Quiet mid-turn readings
+
+Times are ms. Current/baseline medians are shown in that order. Baseline is the director part 3d file. Each skip value must meet its cap; all timing medians must be at most baseline + 8 ms.
+
+| Size | Kind | n | All five skips | Cap | holdMs current/base | stillMs current/base | gmax current/base | Result |
+|---|---|---:|---|---:|---|---|---|---|
+| 412x730 | esc50 | 5 | 1, 1, 1.01, 1, 1 | 1.5 | 73.4/81.2 | 83.4/81.2 | 33.4/50.0 | PASS |
+| 412x730 | sign10 | 5 | 1.02, 1.02, 1, 1.18, 1.04 | 1.5 | 4.2/12.4 | 50.1/100.1 | 50.1/100.1 | PASS |
+| 412x730 | next6 | 5 | 1, 1, 1, 1, 1 | 1.5 | 5.9/6.5 | 33.3/33.4 | 33.3/33.4 | PASS |
+| 412x730 | word20 | 5 | 1.5, 1.29, 1.29, 1.29, 1.29 | 1.5 | 23.9/21.0 | 133.3/133.3 | 16.8/33.4 | PASS |
+| 1440x900 | esc50 | 5 | 1, 1, 1, 1, 1 | 1.5 | 23.7/16.7 | 33.4/50.1 | 33.3/50.0 | PASS |
+| 1440x900 | sign10 | 5 | 1.18, 1.07, 1.1, 1.19, 1.07 | 1.5 | 10.4/13.2 | 50.0/66.7 | 50.0/66.7 | PASS |
+| 1440x900 | next6 | 5 | 1.01, 1, 1.01, 1, 1 | 1.5 | 22.8/21.5 | 33.3/33.4 | 16.7/16.8 | PASS |
+| 1440x900 | word20 | 5 | 1.23, 4.32, 1.08, 1.08, 1.08 | 1.5 | 19.7/20.2 | 366.6/366.7 | 33.4/66.7 | FAIL: skip r1=4.32 > 1.5 |
+| 2560x1300 | esc50 | 5 | 1, 1, 1, 1, 1 | 1.5 | 25.8/24.8 | 50.0/66.6 | 33.4/66.6 | PASS |
+| 2560x1300 | sign10 | 5 | 1.15, 1.09, 1.2, 1.22, 1.17 | 1.5 | 15.6/30.3 | 66.6/83.4 | 66.6/83.4 | PASS |
+| 2560x1300 | next6 | 5 | 1, 1, 1.01, 1, 1 | 1.5 | 23.9/22.7 | 33.5/49.9 | 16.8/33.4 | PASS |
+| 2560x1300 | word20 | 5 | 1.29, 1.53, 1.29, 1.53, 1.5 | 2.5 | 21.6/18.0 | 133.3/133.4 | 33.4/66.7 | PASS |
+| 3440x1300 | esc50 | 5 | 1, 1, 1, 1, 1 | 1.5 | 18.0/25.8 | 50.1/66.7 | 49.9/66.7 | PASS |
+| 3440x1300 | sign10 | 5 | 1.54, 1.2, 1.52, 1.22, 1.13 | 1.5 | 28.5/27.7 | 83.3/116.7 | 83.3/116.7 | FAIL: skip r0=1.54 > 1.5; skip r2=1.52 > 1.5 |
+| 3440x1300 | next6 | 5 | 1, 1.99, 1, 1, 1 | 1.5 | 22.8/16.8 | 33.3/33.4 | 16.8/33.4 | FAIL: skip r1=1.99 > 1.5 |
+| 3440x1300 | word20 | 5 | 3.54, 5.96, 1.56, 1.56, 1.12 | 1.6 | 19.4/11.7 | 133.4/166.7 | 50.0/50.1 | FAIL: skip r0=3.54 > 1.6; skip r1=5.96 > 1.6 |
+
+Word-change skip comparison with part 3d:
+
+| Size | Current median/worst | Part 3d median/worst |
+|---|---:|---:|
+| 412x730 | 1.29/1.50 | 1.80/2.00 |
+| 1440x900 | 1.08/4.32 | 4.35/4.35 |
+| 2560x1300 | 1.50/1.53 | 4.32/5.23 |
+| 3440x1300 | 1.56/5.96 | 3.46/5.02 |
+
+## Quiet early readings
+
+| Size | Kind | n | All five skips | holdMs current/base | Result |
+|---|---|---:|---|---|---|
+| 412x730 | early | 5 | 1, 1, 1, 1, 1 | 68.4/50.5 | FAIL: holdMs median 68.4 > 58.5 |
+| 412x730 | idle2500 | 5 | 1, 1, 1, 1, 1 | 53.1/45.5 | PASS |
+| 1440x900 | early | 5 | 1.19, 1.19, 1.19, 1.19, 1.19 | 23.2/47.1 | PASS |
+| 1440x900 | idle2500 | 5 | 1.19, 1.02, 1.19, 1.19, 1.13 | 21.9/41.2 | PASS |
+| 2560x1300 | early | 5 | 0.94, 0.95, 0.94, 0.99, 0.95 | 36.1/59.0 | PASS |
+| 2560x1300 | idle2500 | 5 | 0.96, 0.96, 0.96, 0.95, 0.99 | 21.8/53.2 | PASS |
+
+## Arrival probe
+
+| Run | Largest step/frame | Verdict |
+|---:|---:|---|
+| 1 | 0.090 | FAILS 0 |
+| 2 | 0.085 | FAILS 0 |
+| 3 | 0.090 | FAILS 0 |
+| 4 | 0.090 | FAILS 0 |
+| 5 | 0.090 | FAILS 0 |
+| 6 | 0.081 | FAILS 0 |
+| 7 | 0.091 | FAILS 1 |
+| 8 | 0.090 | FAILS 0 |
+| 9 | 0.090 | FAILS 0 |
+| 10 | 0.093 | FAILS 1 |
+
+## Turn gate comparison
+
+Current raw failures 8; P2 raw failures 10. New tag IDs: 0. New size/direction/tag cells: 1.
+
+The one additional size/direction/tag tuple is 412x730 Print out, name over fading. P2 reported one shown overlap plus nine fading overlaps under name over; current reports only the same nine fading overlaps. The hard-overlap category is absent. This changes the category of that cell; it does not introduce a new tag ID or additional fading frames.
+
+```json
+{
+ "current_raw": [
+  {
+   "size": "1440x900",
+   "where": "Screen out",
+   "id": "name over",
+   "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"
+  },
+  {
+   "size": "1440x900",
+   "where": "Screen back",
+   "id": "name over",
+   "msg": "1 frames with the travelling name's box over a shown thing: w-object Screen0 x1; wk-object Screen0 x1"
+  },
+  {
+   "size": "412x730",
+   "where": "Print out",
+   "id": "name over fading",
+   "msg": "9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"
+  },
+  {
+   "size": "412x730",
+   "where": "Video out",
+   "id": "name over fading",
+   "msg": "2 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Print0 x2; wk-object Print0 x2"
+  },
+  {
+   "size": "412x730",
+   "where": "Motion out",
+   "id": "name over fading",
+   "msg": "1 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x1"
+  },
+  {
+   "size": "412x730",
+   "where": "Motion back",
+   "id": "name over fading",
+   "msg": "2 frames with the travelling name's box over a fading thing (0.1 to 0.5): \"7 pieces\" x2"
+  },
+  {
+   "size": "412x730",
+   "where": "Screen out",
+   "id": "name over",
+   "msg": "2 frames with the travelling name's box over a shown thing: w-point-word Screen x2 | and over fading things in 3 frames: w-object Screen0 x2; wk-object Screen0 x2; w-more x1"
+  },
+  {
+   "size": "412x730",
+   "where": "Screen back",
+   "id": "name over",
+   "msg": "2 frames with the travelling name's box over a shown thing: w-point-word Screen x2 | and over fading things in 4 frames: w-more Screen x1; w-object Screen0 x3; wk-object Screen0 x3"
+  }
+ ],
+ "new_ids": [],
+ "new_cells": [
+  {
+   "size": "412x730",
+   "where": "Print out",
+   "id": "name over fading",
+   "msg": "9 frames with the travelling name's box over a fading thing (0.1 to 0.5): w-object Screen0 x9; wk-object Screen0 x9"
+  }
+ ]
+}
+```
+
+## Failed or incomplete required cells
+
+- 1440x900 word20: skip r1=4.32 > 1.5
+- 3440x1300 sign10: skip r0=1.54 > 1.5; skip r2=1.52 > 1.5
+- 3440x1300 next6: skip r1=1.99 > 1.5
+- 3440x1300 word20: skip r0=3.54 > 1.6; skip r1=5.96 > 1.6
+- 412x730 early: holdMs median 68.4 > 58.5
+- arrive 7: FAILS 1
+- arrive 10: FAILS 1
+
+
+### Development checks and limitations
+
+The first overbroad clock experiment changed native motion and reset its velocity timestamp: native-chain preflight DIFFER 1/2 (0.380 px); retarget chain identical. Restricting anchoring to planned turns and restoring the sampler gave DIFFER 1/2 (0.046 px) on the native/retarget pair. Those were pre-final development results. The first complete 1440 timing cell on this final timestamp-anchor source retained a 4.32 word20 skip. A response-only runtime probe found a callback with RAF time 21 ms after input but live time 83 ms after input, after a 69 ms plan. The following RAF then charged that delay again. Response-only probes of alternate clock handling are preserved in P/out/clock-probe*.txt; they were not production edits. A live-time-on-every-tick source experiment was then packed; its 412 readings introduced sign skips 2.49 and 2.40 and a Next skip 2.13. That experiment was stopped with exit 130 and removed. The exact first final-source bytes were restored and verified against the original manifest, including both packed HTML files (all OK). The completed 412 and 1440 cells on those same bytes are final evidence; every remaining cell ran after restoration. No live-time override or extra frame scheduling remains. The stopped earlier timing batch returned exit 130 and its partial readings are in P/out/development-clock1; they are not counted in the final results. A two-run unchanged p8797 native-chain calibration also differed, by 0.264 px at its first star frame (DIFFER 1/1). The final requested paired results above are reported as measured; that calibration does not convert any final DIFFER into a pass.
+
+Response-only probe commands used TMPDIR=P/tmp and NODE_OPTIONS=--require P/runtime-probe[-perf,-fresh,-once,-timeline].cjs with node P/mid-real.mjs http://127.0.0.1:8791/open-me.html <probe-tag> --size 1440x900 --runs <5,3,3,3,1 respectively> --kinds word20. They changed only the HTTP response in the browser; no log was added to repository code. Results:
+
+clock-probe.txt:
+Runs 5; skips [4.37, 4.96, 1.08, 1.08, 1.44]; holdMs [20.9, 19.9, 18.1, 23.3, 20.6]. [Full output](/home/user/work-build/runs/p3e/out/clock-probe.txt).
+clock-probe-perf.txt:
+Runs 3; skips [1.75, 1.13, 1.44]; holdMs [20.4, 23.6, 21.2]. [Full output](/home/user/work-build/runs/p3e/out/clock-probe-perf.txt).
+clock-probe-fresh.txt:
+Runs 3; skips [1.13, 1.13, 1.13]; holdMs [89.2, 73.2, 55.6]. [Full output](/home/user/work-build/runs/p3e/out/clock-probe-fresh.txt).
+clock-probe-once.txt:
+Runs 3; skips [3.03, 1.64, 1.98]; holdMs [12.4, 23.7, 21]. [Full output](/home/user/work-build/runs/p3e/out/clock-probe-once.txt).
+clock-probe-timeline.txt:
+Runs 1; skips [1.13]; holdMs [23.6]. [Full output](/home/user/work-build/runs/p3e/out/clock-probe-timeline.txt).
+Report-helper verification: a py_compile check initially found a SyntaxError after the optional diagnostic section was inserted on a compound-statement line. It was corrected immediately; the final helper compile passed. This helper failure did not change product code or browser results.
+
+No git, installs, deployment or external network commands were run. New helpers, temporary browser profiles, logs and outputs are under P; TMPDIR=P/tmp for every browser. Gate/review tools and protected briefs were not edited. No temporary model/debug log remains in src or packed output. Part 2 report preservation and core equality are recorded above.
+
+Exact expanded check commands and actual UTC dates: [commands.txt](/home/user/work-build/runs/p3e/out/commands.txt). Process exit statuses: [exits.tsv](/home/user/work-build/runs/p3e/out/exits.tsv). A zero exit is not treated as proof of a gate pass. Progress: [progress.md](/home/user/work-build/runs/p3e/progress.md). Final source: [SHA-256 manifest](/home/user/work-build/runs/p3e/out/final-sha256.txt), [patch](/home/user/work-build/runs/p3e/out/final-source.diff), [unchanged-through-checks](/home/user/work-build/runs/p3e/out/final-source-check.txt).
+
+Completion audit:
+```text
+mid 412x730 esc50: runs [0, 1, 2, 3, 4]
+mid 412x730 sign10: runs [0, 1, 2, 3, 4]
+mid 412x730 next6: runs [0, 1, 2, 3, 4]
+mid 412x730 word20: runs [0, 1, 2, 3, 4]
+mid 1440x900 esc50: runs [0, 1, 2, 3, 4]
+mid 1440x900 sign10: runs [0, 1, 2, 3, 4]
+mid 1440x900 next6: runs [0, 1, 2, 3, 4]
+mid 1440x900 word20: runs [0, 1, 2, 3, 4]
+mid 2560x1300 esc50: runs [0, 1, 2, 3, 4]
+mid 2560x1300 sign10: runs [0, 1, 2, 3, 4]
+mid 2560x1300 next6: runs [0, 1, 2, 3, 4]
+mid 2560x1300 word20: runs [0, 1, 2, 3, 4]
+mid 3440x1300 esc50: runs [0, 1, 2, 3, 4]
+mid 3440x1300 sign10: runs [0, 1, 2, 3, 4]
+mid 3440x1300 next6: runs [0, 1, 2, 3, 4]
+mid 3440x1300 word20: runs [0, 1, 2, 3, 4]
+early 412x730 early0: runs [0, 1, 2, 3, 4]
+early 1440x900 early0: runs [0, 1, 2, 3, 4]
+early 2560x1300 early0: runs [0, 1, 2, 3, 4]
+idle2500 412x730 idle2500: runs [0, 1, 2, 3, 4]
+idle2500 1440x900 idle2500: runs [0, 1, 2, 3, 4]
+idle2500 2560x1300 idle2500: runs [0, 1, 2, 3, 4]
+roads-1440x900: 20/20 original verdicts
+roads-1440x900 p8797: 10/10 dumps
+roads-1440x900 p8791: 10/10 dumps
+roads-1440x900: DIFFER 0 of 10 chains
+roads-412x730: 12/12 original verdicts
+roads-412x730 p8797: 6/6 dumps
+roads-412x730 p8791: 6/6 dumps
+roads-412x730: DIFFER 0 of 6 chains
+battery: 60/60 original verdicts
+battery p8797: 30/30 dumps
+battery p8791: 30/30 dumps
+battery: DIFFER 15 of 30 chains
+E 412x730: 40 pass, 0 fail, 2 applicability skips; 412x730 p8791 FAILS 0
+E 1440x900: 46 pass, 0 fail, 0 applicability skips; 1440x900 p8791 FAILS 0
+E 2560x1300: 42 pass, 0 fail, 4 applicability skips; 2560x1300 p8791 FAILS 0
+arrive 1: FAILS 0
+arrive 2: FAILS 0
+arrive 3: FAILS 0
+arrive 4: FAILS 0
+arrive 5: FAILS 0
+arrive 6: FAILS 0
+arrive 7: FAILS 1
+arrive 8: FAILS 0
+arrive 9: FAILS 0
+arrive 10: FAILS 1
+gate final JSON: True
+Incomplete cells / browser errors: 0
+```
+Report validation:
+```text
+PASS one Part 3e section
+PASS earlier report preserved except status
+PASS appended section matches saved report
+PASS Part 3e section ASCII
+PASS all required final cells completed
+PASS battery failure stated
+PASS arrival failures stated
+PASS real-time skip failure stated
+PASS partial status stated
+```
+Process statuses:
+```text
+pack-final.txt	0
+basics.txt	0
+data.txt	0
+syntax.txt	0
+media.txt	0
+media-packed.txt	0
+source-audit.txt	0
+mid-8791-412x730.jsonl	0
+mid-8791-1440x900.jsonl	0
+pack-restored-final.txt	0
+restored-source-check.txt	0
+mid-8791-2560x1300.jsonl	0
+mid-8791-3440x1300.jsonl	0
+early-8791-412x730.jsonl	0
+idle2500-8791-412x730.jsonl	0
+early-8791-1440x900.jsonl	0
+idle2500-8791-1440x900.jsonl	0
+early-8791-2560x1300.jsonl	0
+idle2500-8791-2560x1300.jsonl	0
+arrive-1.txt	0
+arrive-2.txt	0
+arrive-3.txt	0
+arrive-4.txt	0
+arrive-5.txt	0
+arrive-6.txt	0
+arrive-7.txt	0
+arrive-8.txt	0
+arrive-9.txt	0
+arrive-10.txt	0
+quiet-audit.txt	0
+completion-checkpoint.txt	0
+report-checkpoint.txt	0
+roads-1440x900-run.txt	0
+roads-1440x900-compare.txt	0
+e-1440x900.txt	0
+e-2560x1300.txt	0
+roads-412x730-run.txt	0
+roads-412x730-compare.txt	0
+gate.txt	0
+e-412x730.txt	0
+battery-run.txt	0
+battery-compare.txt	0
+final-audit.txt	0
+helper-syntax-final.txt	0
+completion-final.txt	0
+final-audit.txt	0
+aligned-followup.txt	0
+helper-syntax-final.txt	0
+source-final-audit.txt	0
+final-source-check.txt	0
+report-final.txt	0
+report-validation.txt	0
+```
+
+Required final command cells not completed: none. Every required final command completed; the failed verdicts above remain failures.
