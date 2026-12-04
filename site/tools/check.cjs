@@ -2,7 +2,7 @@
 // Real clicks, keys and taps in Chromium (WebGL by SwiftShader), on the local server, at 1440x900 and 390x844.
 // A followed join is caught as its request and answered 204, so the page stays put and the run goes on.
 // Writes site/dist/check/report.json and screenshots beside it. Exit code 1 if any check fails.
-const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawn } = require('child_process');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawn, execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -45,12 +45,23 @@ function checkFiles() {
     if (cfg.shareFont !== false) ok('files', `${p.name} packs no copy of Outfit of its own`, !out.toString('latin1').includes(FONT.toString('base64').slice(0, 400)));
   }
   ok('files', 'the shared font is the repo’s Outfit file', fs.readFileSync(path.join(PUB, 'site/staging-kit/fonts', FONT_NAME)).equals(FONT));
-  const sources = { 'site/media/': cfg.pages.find(p => p.key === 'journey').recipe.media, 'site/work/media/': cfg.pages.find(p => p.key === 'work').recipe.media, 'site/case-studies/media/': cfg.pages.find(p => p.key === 'case-studies').recipe.media };
+  // A page's pieces come from a folder staged in the container, or (mediaPath) straight from its pinned commit.
+  const recipe = k => cfg.pages.find(p => p.key === k).recipe;
+  const from = r => r.mediaPath ? { commit: r.commit, path: r.mediaPath } : r.media;
+  const sources = { 'site/media/': from(recipe('journey')), 'site/work/media/': from(recipe('work')), 'site/case-studies/media/': from(recipe('case-studies')) };
   for (const [dir, src] of Object.entries(sources)) if (!src) delete sources[dir];
+  const gitOut = (...a) => execFileSync('git', ['-C', cfg.repo, ...a], { maxBuffer: 1 << 30 });
   for (const [dir, src] of Object.entries(sources)) {
     const mine = build.files.filter(f => f.path.startsWith(dir));
-    const bad = mine.filter(f => sha(fs.readFileSync(path.join(src, f.path.slice(dir.length)))) !== f.sha256);
-    ok('files', `${dir} copies its sources byte for byte`, mine.length && !bad.length, `${mine.length} files${bad.length ? `, differ: ${bad.slice(0, 3).map(f => f.path).join(', ')}` : ''}`);
+    if (typeof src === 'string') {
+      const bad = mine.filter(f => sha(fs.readFileSync(path.join(src, f.path.slice(dir.length)))) !== f.sha256);
+      ok('files', `${dir} copies its sources byte for byte`, mine.length && !bad.length, `${mine.length} files${bad.length ? `, differ: ${bad.slice(0, 3).map(f => f.path).join(', ')}` : ''}`);
+    } else {
+      const theirs = gitOut('ls-tree', '-r', '--name-only', src.commit, '--', src.path).toString().trim().split('\n').filter(Boolean).map(n => n.slice(src.path.length + 1));
+      const bad = mine.filter(f => sha(gitOut('show', `${src.commit}:${src.path}/${f.path.slice(dir.length)}`)) !== f.sha256);
+      const same = theirs.length === mine.length && theirs.every(n => mine.some(f => f.path === dir + n));
+      ok('files', `${dir} is ${src.path} at ${src.commit.slice(0, 7)}, byte for byte, no file more or less`, mine.length && same && !bad.length, `${mine.length} of ${theirs.length} files${bad.length ? `, differ: ${bad.slice(0, 3).map(f => f.path).join(', ')}` : ''}`);
+    }
   }
   ok('files', 'within the preview limits', build.totals.files <= build.limits.versionFiles && build.totals.bytes <= build.limits.versionBytes, `${build.totals.files} files, ${(build.totals.bytes / 2 ** 20).toFixed(1)} MB`);
   ok('files', 'every publish batch within one publish', build.batches.every(b => b.files.length + 1 <= build.limits.publishFiles && b.bytes <= build.limits.publishBytes), build.batches.map(b => b.files.length + 1).join(' + ') + ' files');

@@ -1,7 +1,7 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "The journey is the map’s Preview 38 now: your content, with the pictures and the clip in its chests and finds, and its fixes for phones held sideways. The Laurier chest, which holds Toronto’s Notable Building Series, opens that case study.",
+    "The journey is the map’s final Preview 38, with its critique loop closed: larger pictures on its cards on a phone and in short or sideways windows, the WANTED poster’s Close kept clear of its title, and a solid comet head. Its pictures and clip now come from the map’s own files, the originals without the preview label. The Laurier chest, which holds Toronto’s Notable Building Series, still opens that case study.",
     "From build 6 (11:35 PM): you picked A’s Let’s talk card and B’s full-screen phone menu, and every page uses them; on a phone, Menu is a hamburger that turns into an X as the menu opens, and back as it closes. The other takes stay below to try."
   ],
   "pick": {
@@ -14,13 +14,13 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch bf8be99: Preview 38 with your content, plus its fixes for phones held sideways",
+      "label": "Map branch 7a178fb: the final Preview 38, with its own label-free pictures",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
-        "commit": "bf8be9911d75fe54d342c84d7a1fca583112a888",
+        "commit": "7a178fbb8e95deff0516de5ca7e660ba5f68dfef",
         "path": "design/journey-map/dist/journey-joined.html",
-        "media": "/home/user/stage/media-src/map-bf8be99"
+        "mediaPath": "design/journey-map/dist/media"
       }
     },
     {
@@ -82,7 +82,7 @@
     {
       "text": "The map has finished its critique loop, you have approved Preview 38, and the Diploma B question is answered.",
       "owner": "Map thread, you",
-      "state": "Preview 38 is in staging; round 4 of 5 is running",
+      "state": "Loop closed and your answers in; Preview 38 is in staging; one small phone fix (the ravens’ camera) to come",
       "kind": "going"
     },
     {

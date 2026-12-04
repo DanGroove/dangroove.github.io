@@ -57,8 +57,16 @@ function take(page) {
   const r = page.recipe;
   if (r.kind === 'git-file') {
     git(cfg.repo, 'cat-file', '-e', `${r.commit}^{commit}`);
-    // Its pieces, when the page loads them from media/ beside it (kept out of git; a copy staged in the container).
-    return { html: git(cfg.repo, 'show', `${r.commit}:${r.path}`), media: r.media || null, pin: { branch: r.branch, commit: r.commit, path: r.path } };
+    // Its pieces, when the page loads them from media/ beside it: read from the same commit (mediaPath), or, for a
+    // commit that keeps them out of git, a copy staged in the container (media).
+    let media = r.media || null;
+    if (r.mediaPath) {
+      const dir = path.join(TMP, page.key);
+      fs.mkdirSync(dir, { recursive: true });
+      execFileSync('tar', ['-x', '-C', dir], { input: git(cfg.repo, 'archive', '--format=tar', r.commit, r.mediaPath), maxBuffer: 1 << 30 });
+      media = path.join(dir, r.mediaPath);
+    }
+    return { html: git(cfg.repo, 'show', `${r.commit}:${r.path}`), media, pin: { branch: r.branch, commit: r.commit, path: r.path, ...(r.mediaPath ? { media: r.mediaPath } : {}) } };
   }
   if (r.kind === 'git-pack') {
     git(cfg.repo, 'cat-file', '-e', `${r.commit}^{commit}`);
