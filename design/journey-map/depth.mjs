@@ -1,7 +1,8 @@
 // The one layer model, plus its three render surfaces. Importing this module needs no DOM.
-import { C, MAP, DEPTH, NOVA, STOPS, STEPS, FRAME_PERF } from './data.mjs';
+import { C, MAP, DEPTH, NOVA, STOPS, STEPS, CAMERA, FRAME_PERF, FINDS, FIND_PLAY } from './data.mjs';
+import { BEATS } from './pace.mjs';
 import { rnd, COAST_A, COAST_B, depthCloudDrawing } from './art.mjs';
-import { VIEW, toScreen, smooth, lerp, clamp01, GLIDES } from './trip.mjs';
+import { VIEW, toScreen, smooth, lerp, clamp01, GLIDES, TRIP_EL, tripState, tripFocus, tripWorldBox } from './trip.mjs';
 
 export const depthLift = st => Math.max(0, DEPTH.base + DEPTH.gain * (st.cam.s - VIEW.s0) / (VIEW.sT - VIEW.s0));
 export const depthFactor = (st, a) => Math.max(DEPTH.minK, 1 + a * depthLift(st));
@@ -94,6 +95,8 @@ export function * depthBuildSteps(deep, air, sky, rm) {
   DP.fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const media = window.matchMedia('(hover: hover) and (pointer: fine)');
   media.addEventListener('change', e => { DP.fine = e.matches; DP.force = true; });
+  // D4: fade Explore.
+  window.addEventListener('jm-explore',()=>{if(DP.short)DP.clouds.forEach(c=>depthCloudKeep(c,document.documentElement.classList.contains('jm-explore')?0:c.chosen));});
   yield* depthConfigureSteps();
   DP.tuning = JSON.stringify(DEPTH);
 }
@@ -137,12 +140,9 @@ export function depthResize(w, h) {
   DP.deep.width = Math.round(w * DP.dpr); DP.deep.height = Math.round(h * DP.dpr);
   DP.air.width = w; DP.air.height = h;
   // A5: hide whole clouds beside short columns; keep the wolves' clock.
-  const keep=+(h>440||w<=640);
-  DP.clouds.forEach(c=>{
-    // Native fades follow live alpha.
-    if(c.keep!==undefined&&c.keep!==keep)c.el.animate(keep?[{opacity:0},{}]:{opacity:[+c.el.style.opacity,0],visibility:['visible','visible']},{duration:DP.rm?0:500});
-    c.keep=keep;c.scale=0;
-  });
+  // D4: after labels.
+  DP.short=h<=440&&w>640;
+  const selected=depthCloudChoices(w,h);DP.clouds.forEach((c,i)=>{c.chosen=selected[i];depthCloudKeep(c,DP.short&&document.documentElement.classList.contains('jm-explore')?0:c.chosen);c.scale=0;});
   DP.birds.forEach(b => { b.scale = b.lead.scale = 0; });
   DP.force = true;
 }
@@ -445,4 +445,23 @@ export function depthFrame(st, time, dt, pointer, aim, moved) {
   if (fade > 0 && (force || moved || aim.changed || aim.pointerChanged || mistDrifting || DP.airForce === 2 || idle && DP.airForce)) { depthAir(st, aim.look, pointer, aim.fine); DP.airForce = false; }
   if (force || moved || aim.changed || (idle && DP.cloudVisible)) depthSky(st, aim.look, time);
   if (idle) DP.lastDraw = time;
+}
+
+// Native fades follow live alpha.
+function depthCloudKeep(c,keep){
+  if(c.keep!==undefined&&c.keep!==keep)c.el.animate(keep?[{opacity:0},{}]:{opacity:[+c.el.style.opacity,0],visibility:['visible','visible']},{duration:DP.rm?0:500});
+  c.keep=keep;
+}
+// D4: fit sway/look.
+function depthCloudChoices(w,h){
+  if(!DP.short)return DP.clouds.map(()=>1);
+  const random=rnd(DEPTH.seed),views=BEATS.map(b=>tripState(b.P)),base=views[1],title=tripWorldBox(TRIP_EL.title.querySelector('text'))[2]*VIEW.s0+VIEW.ox;
+  for(const view of [...FINDS.map(f=>f.view),FIND_PLAY.focus.wide].filter(Boolean)){const st={...base};tripFocus(st,view,1);views.push(st);}
+  return DP.clouds.map((c,i)=>{const sway=depthRange(DEPTH.clouds.sway,random());random();random();return i>=10&&i<15&&+views.every(st=>{
+    const row=DEPTH.clouds.list[i];if(!st.handoffT||!depthCloudPass(st,row[5])||!depthBlastFade(st))return true;
+    const p=depthPoint(st,row,row[5]),b=c.box,k=p.s*row[2],pad=DEPTH.look*Math.abs(1-p.k)+.6,dx=sway*p.s+pad,xs=[b[0],b[0]+b[2]].map(x=>p.x+x*k*row[4]);
+    const q=[Math.min(...xs)-dx,p.y+b[1]*k-pad,Math.max(...xs)+dx,p.y+(b[1]+b[3])*k+pad];if(q[2]<0||q[0]>w||q[3]<0||q[1]>h)return true;
+    // Bound chart ink.
+    return [depthFrameBox(st),[0,0,w,48],[0,h-CAMERA.timeline-STEPS.nav.h-STEPS.nav.gap,w,h],...(st===base?[[0,0,title,h]]:[])].every(b=>Math.hypot(Math.max(q[0]-b[2],b[0]-q[2],0),Math.max(q[1]-b[3],b[1]-q[3],0))>=8);
+  });});
 }

@@ -750,3 +750,10 @@ html:not(.rm) .tl-ticks { transform: translateZ(0); }
 .rubbing-sheet .rubbing-front{display:grid;place-items:center}.rubbing-sheet .rubbing{width:300px;height:400px}.pz-pic .media-frame{aspect-ratio:1}.pz-back p{font-size:12.5px;line-height:1.35}
 /* E10: logos stay whole inside the fixed player, with a real-media clock and a reduced-motion play button. */
 .reel-k{right:60px}.reel-media{position:absolute;inset:46px 8px 40px;aspect-ratio:auto;border-radius:0}.reel-media img,.reel-media video{object-fit:contain}.media-playing img{opacity:0}.reel-play{position:absolute;left:50%;top:50%;translate:-50% -50%;min-width:calc(46px * var(--sheet-unit,1));min-height:calc(46px * var(--sheet-unit,1));border:1px solid var(--paper);border-radius:50%;color:var(--paper);background:var(--ink)}
+
+/* D9: fade exit; !important beats #b-rest text. */
+.x-line{opacity:0!important;visibility:hidden;transition:opacity .15s,visibility 0s .15s;pointer-events:none}
+@media(min-width:641px) and (max-height:440px){
+ [data-beat=x]:not(.jm-focus):not(.jm-moving) .x-line{opacity:1!important;visibility:visible;transition-delay:0s}
+ [data-beat=x]:not(.jm-focus):not(.jm-moving) .x-old{visibility:hidden;transition:none}
+}

@@ -10,6 +10,8 @@ export function findBeacon(svg) {
   const notes=[...svg.querySelectorAll('.bc-note')].map((g,i)=>({g,inner:g.querySelector('.bc-note-in'),en:g.querySelector('.bc-en'),copy:g.querySelector('.bc-note-copy'),d:{...FIND_COPY.beaconNotes[i],x:COMB.readings[i][0],y:COMB.readings[i][1]},time:0,read:false,v:0,ev:0,flash:-Infinity}));
   notes.forEach(n=>{attr(n.g,'transform','translate('+n.d.x+' '+n.d.y+')');n.g.classList.add('reading-halo');});
   const o={id:f.id,el,stage:'idle',head:FIND_PLAY.beacon.baseAngle,manualTs:-Infinity,fire:0,level:0,read:notes.map(()=>false),kept:false,drag:false,ember:0,litTs:-Infinity,hearTs:-Infinity,embers:[],beamTurns:0,finalDone:false,stepTs:-Infinity};
+  // 2c: resize renews the coast normal and guard.
+  window.addEventListener('resize',()=>o.wrapKey='');
   const origin=()=>[f.x+FIND_PLAY.beacon.origin[0]*FIND_PLAY.beacon.scale,f.y+FIND_PLAY.beacon.origin[1]*FIND_PLAY.beacon.scale],pool=svg.querySelector('#f-bits'),ring=findSvg('circle',{class:'l bc-finale-ring',r:0,opacity:0,'pointer-events':'none'});pool.appendChild(ring);
   // The endless turn has one bounded wedge backing, rotated by its HTML compositor layer.
   const spinClip=document.createElement('div'),spinPosition=document.createElement('div'),spinTurn=document.createElement('div');
@@ -37,14 +39,15 @@ export function findBeacon(svg) {
     const B=FIND_PLAY.beacon,key=[VIEW.phone,B.noteFont,B.noteScale,B.notePhone,B.noteWidths,B.noteGuard,B.noteGap].join('/');if(o.wrapKey===key)return;o.wrapKey=key;
     for(const[n,i]of notes.map((n,i)=>[n,i])){
       if(!n.copy)continue;const max=(B.noteWidths[i]-B.noteGuard)/((VIEW.phone?B.notePhone:1)*B.noteScale);
-      const linesFor=text=>{const words=text.split(/\s+/),scratch=n.copy.cloneNode(false);n.en.appendChild(scratch);const width=t=>{scratch.textContent=t;return scratch.getComputedTextLength();};let best=[text],score=Infinity;if(width(text)>max)for(let k=1;k<words.length;k++){const pair=[words.slice(0,k).join(' '),words.slice(k).join(' ')],w=pair.map(width),d=Math.abs(w[0]-w[1]);if(Math.max(...w)<=max&&d<score){best=pair;score=d;}}scratch.remove?.();return best;};
+      const linesFor=text=>{const words=text.split(/\s+/),scratch=n.copy.cloneNode(false);n.en.appendChild(scratch);const width=t=>{scratch.textContent=t;return scratch.getBBox().width;};let best=[text],score=Infinity;if(width(text)>max)for(let k=1;k<words.length;k++){const pair=[words.slice(0,k).join(' '),words.slice(k).join(' ')],w=pair.map(width),d=Math.abs(w[0]-w[1]);if(Math.max(...w)<=max&&d<score){best=pair;score=d;}}scratch.remove?.();return best;};
       const lines=linesFor(n.d.t),copyY=B.lineY;n.copy.replaceChildren();lines.forEach((line,i)=>{const t=findSvg('tspan',{x:0,y:copyY+i*B.noteFont*B.noteLine});t.textContent=line;n.copy.appendChild(t);});
       n.bottom=copyY+(lines.length-1)*B.noteFont*B.noteLine+B.noteFont*.25;
     }
     // Phones draw the notes 1.7 times larger than their spots are apart, so the second land note moves down until it clears the
     // first at their flash size, its reading spot with it (COMB-R review, 2026-11-27: notes one and two touched on phones).
-    const peak=i=>(VIEW.phone?B.notePhone:1)*(VIEW.phone&&i===2?B.seaPhoneFlash:B.noteScale),[a,b]=notes,[,ay]=COMB.readings[0],[,by]=COMB.readings[1];a.d.y=ay+(VIEW.phone?30:0);attr(a.g,'transform','translate('+a.d.x+' '+a.d.y+')');
-    b.d.y=by+Math.max(0,a.d.y+(a.bottom??B.lineY)*peak(0)+B.noteGap-(by+B.runeY*peak(1)));b.d.y=+b.d.y.toFixed(2);attr(b.g,'transform','translate('+b.d.x+' '+b.d.y+')');
+    const peak=i=>(VIEW.phone?B.notePhone:1)*(VIEW.phone&&i===2?B.seaPhoneFlash:B.noteScale),[a,b]=notes,[,ay]=COMB.readings[0],[,by]=COMB.readings[1];a.d.y=ay+(VIEW.phone?30:0);
+    const n=notes[2];n.d.x=COMB.readings[2][0]+(VIEW.phone?6.3+1362/VIEW.w:0);
+    b.d.y=by+Math.max(0,a.d.y+(a.bottom??B.lineY)*peak(0)+B.noteGap-(by+B.runeY*peak(1)));b.d.y=+b.d.y.toFixed(2);notes.forEach(n=>attr(n.g,'transform','translate('+n.d.x+' '+n.d.y+')'));
   };
   const arrived=(level,t)=>{o.level=Math.max(o.level,level);o.stepTs=t;if(level===notes.length){o.litTs=t+FIND_PLAY.beacon.swellTime;o.finaleFrom=Math.atan2(notes.at(-1).d.y-origin()[1],notes.at(-1).d.x-origin()[0])*180/Math.PI;notes.forEach(n=>n.finalFlash=false);}};
   const read=(n,i)=>{

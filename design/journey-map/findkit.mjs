@@ -304,6 +304,8 @@ export function closePop() {
   const exit = document.createElement('div'); exit.className = FD.pop.className + ' pop-exit'; exit.style.transform = FD.pop.style.transform;
   FD.pop.after?.(exit); if (inner) exit.appendChild(inner); exit.inert = true;
   FD.pop.className = 'pop';
+  // 2b: the hook leaves with its chest.
+  delete FD.pop.dataset?.chest;
   if (FD.rm) exit.remove?.();
   else { const a = inner?.animate?.([{ transform: inner.style.transform, opacity: 1 }, { transform: `scale(${FIND_PLAY.kit.popup.scale})`, opacity: 0 }], { duration: COMB.popClose * 1000, easing: 'ease-in', fill: 'forwards' }); if (a) a.onfinish = () => exit.remove?.(); }
   if (o.onPopClose) o.onPopClose();

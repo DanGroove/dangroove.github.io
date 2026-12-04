@@ -206,7 +206,8 @@ export function findHoards(svg) {
       const title = !d.image && d.title === COPY.pieceToCome ? '' : '<p class="pop-t">' + fEsc(d.title) + '</p>';
       const shown = showPop(h, [d.x, d.y - H.anchor], '<p class="pop-k">' + fEsc(d.from) + '<br>' + fEsc(findFormat(FIND_COPY.hoardTally, { n, t: o.items.length })) + '</p>' + (d.image ? (d.image.startsWith('media/')?findMediaImage(d.image,d.caption):'<img src="'+d.image+'" alt="'+fEsc(d.caption)+'">') : '<div class="piece-empty">'+fEsc(COPY.pieceToCome)+'</div>') + title + '<button class="pop-link" type="button">' + fEsc(COPY.caseStudy) + arrowSvg + '</button>', 'piece');
       // E7/E9: the piece owns its source; load its image on open.
-      if(shown)findMediaLoad(FD.pop);
+      // 2b: staging hook.
+      if(shown){FD.pop.dataset.chest=h.id;findMediaLoad(FD.pop);}
       if (shown) FD.pop.style.setProperty('--piece-mark', PALETTES[stop.palette].mark);
       return shown;
     };

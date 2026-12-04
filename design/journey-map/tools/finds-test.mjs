@@ -13,7 +13,7 @@ import { mapDefs } from '../art.mjs';
 import { tlBuild } from '../timeline.mjs';
 import { JOURNEY, stepsBuild, stepsFrame, stepsFocus, stepsFocusNow, stepsRelease } from '../steps.mjs';
 import { findsBuild, findsFrame } from '../finds.mjs';
-import { FD, closeSheet, closePop, findReady, findView, attr } from '../findkit.mjs';
+import { FD, closeSheet, closePop, findReady, findView, attr, fEsc } from '../findkit.mjs';
 import { findRavens } from '../findcreatures.mjs';
 import { findHoards } from '../findhoards.mjs';
 import { hammerBestRead, hammerBestWrite } from '../findhammer.mjs';
@@ -85,7 +85,12 @@ const sourceDigest = name => digest(readFileSync(new URL('../' + name, import.me
 // 2026-12-03 CRIT37-R1 A5: preserve the old stop and find scale outside the short overview.
 // 2026-12-03, CRIT37-R2: re-record the stopped B4 resize-label pin; all six L guards remain byte-identical.
 // 2026-12-03, CRIT37-R3: stopped C2/C3 resize-label pin; lag guards unchanged.
-assert.equal(sourceDigest('trip.mjs'), 3996444978, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack; CRIT37-DAN hand review (2026-12-04): tripXCamera's comment names D6's phone floor without the xBand cap (comment only).
+// 2026-12-04, CRIT37-SIDEWAYS: re-record the stopped trip.mjs pin; lag sections remain independently pinned.
+// 2026-12-04, CRIT37-SIDEWAYS: stopped trip.mjs source pin; lag guards retained.
+// 2026-12-04, CRIT37-SIDEWAYS: stopped trip.mjs source pin; lag guards retained.
+// 2026-12-04, CRIT37-SIDEWAYS: stopped trip.mjs source pin; lag guards retained.
+// 2026-12-04, CRIT37-SIDEWAYS: stopped trip.mjs source pin; lag guards retained.
+assert.equal(sourceDigest('trip.mjs'), 2985641045, 'trip.mjs changed'); // COMB-P, the part 13 review fixes (2026-11-26), the edge fades on the clock and the pinch recheck's explore hold band and word fade clock (2026-11-27), then its held opening (labels eased through it) and no raster ahead in explore zoom holds; then the label warm-up's own path walk (pathWalk, the same points as the native calls, 2026-11-27).; L5 (2026-11-27): the names, trail and finds ride svg#map's raster camera in their own svgs, faded together in div#map-stack; CRIT37-DAN hand review (2026-12-04): tripXCamera's comment names D6's phone floor without the xBand cap (comment only).
 // COMB-B re-records only drawing/view data and explore label placement. Protected depth stays pinned.
 // Dan's notes, 2026-11-28: the compass tally's copy (wayTally) is gone, the needle's drag lead (FIND_PLAY.way.dragLag) is new,
 // Mohawk's leaf is red with an orange stem and Interkom's leaf stem is its reddish pink (FIND_PLAY.ash.leaves).
@@ -93,11 +98,19 @@ assert.equal(sourceDigest('trip.mjs'), 3996444978, 'trip.mjs changed'); // COMB-
 // CRIT37-R1, 2026-12-03: A11 adds only the draft Between status line to COPY.steps.say.
 // 2026-12-03, CRIT37-R2: re-record the stopped B7 phone-focus pin; other drawing data is unchanged.
 // 2026-12-03, CRIT37-R3: stopped C5 comet-view constant pin; horn and wayfinder unchanged.
-assert.equal(sourceDigest('data.mjs'), 1576661487, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
+// 2026-12-04, CRIT37-SIDEWAYS: stopped data.mjs source pin; lag guards retained.
+// 2026-12-04, CRIT37-SIDEWAYS: stopped data.mjs source pin; lag guards retained.
+assert.equal(sourceDigest('data.mjs'), 1109869075, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
 // Part 17b (lag), 2026-11-28: the live DEPTH check every 16th frame and the sea rings' path built without per-point arrays.
 // Part 17s-b, 2026-11-30: ordered cloud-build slices and early boot properties; drawing/data pins unchanged.
 // 2026-12-03, CRIT37-R1 hand review 3: re-record the stopped depth pin for resize cloud alpha; other depth paths remain byte-identical.
-assert.equal(sourceDigest('depth.mjs'), 2434543066, 'depth.mjs changed'); // COMB-P authorized changes and the part 13 review fixes (2026-11-26); Preview 28: Skoll and Hati chase across the full width at every size again (2026-11-27).
+// 2026-12-04, CRIT37-SIDEWAYS: stopped depth.mjs source pin; lag guards retained.
+// 2026-12-04, CRIT37-SIDEWAYS: stopped depth.mjs source pin; lag guards retained.
+// 2026-12-04, CRIT37-SIDEWAYS: stopped depth.mjs source pin; lag guards retained.
+// 2026-12-04, CRIT37-SIDEWAYS: stopped depth.mjs source pin; lag guards retained.
+// 2026-12-04, CRIT37-SIDEWAYS: stopped depth.mjs source pin; lag guards retained.
+// 2026-12-04, CRIT37-SIDEWAYS: stopped depth.mjs source pin; lag guards retained.
+assert.equal(sourceDigest('depth.mjs'), 2287607478, 'depth.mjs changed'); // COMB-P authorized changes and the part 13 review fixes (2026-11-26); Preview 28: Skoll and Hati chase across the full width at every size again (2026-11-27).
 console.log('ok: COMB-D camera/labels/tripS digests recorded; depth source remains pinned');
 const levels = [0, 0.1, 0.25, 0.5, 0.75, 1];
 const mapP = BEATS.find(b => b.id === 'map').P, stopP = BEATS.find(b => b.id === STOPS[2].id).P, leg = SEQ.find(q => q.kind === 'leg' && q.i === 2), legP = leg.a + leg.len / 2;
@@ -212,6 +225,12 @@ class TestNode {
     for (const node of path) { if (event.stopped) break; for (const l of node.listeners[event.type] || []) { if (event.immediate) break; if (!l.capture) l.fn(event); } if (!event.bubbles) break; }
     return !event.defaultPrevented;
   }
+// 2026-12-04, CRIT37-SIDEWAYS: Dan's content replaced the placeholder this asserted.
+  // The recording video exposes the native event protocol; its clock is driven only by each test's media samples.
+  get src(){return this.getAttribute('src')||'';} set src(v){this.setAttribute('src',v);}
+  play(){this.playCalls=(this.playCalls||0)+1;this.paused=false;return Promise.resolve();}
+  pause(){this.paused=true;}
+  getComputedTextLength(){return this.getBBox().width;}
   focus() { document.activeElement = this; }
   setPointerCapture() {}
   // COMB-T fixtures for bounded screen text and the compositor beam surface.
@@ -233,6 +252,10 @@ const testWindow = new TestNode('window');
 Object.assign(testWindow, { location: { search: '' }, innerWidth: 1440, innerHeight: 900, scrollY: 0, scrollTo() {}, matchMedia: () => ({ matches: true, addEventListener() {} }) });
 let storageReads = 0, storageWrites = 0;
 Object.assign(globalThis, { window: testWindow, document: testDocument, history: { scrollRestoration: 'auto' }, sessionStorage: { getItem() { return null; }, setItem() {} }, localStorage: { getItem() { storageReads++; throw Error('storage blocked'); }, setItem() { storageWrites++; throw Error('storage blocked'); } }, Path2D: class { constructor(path) { assert.ok(typeof path === 'string'); this.path = path; } }, matchMedia: testWindow.matchMedia, innerWidth: 1440, innerHeight: 900, Event: TestEvent, KeyboardEvent: TestEvent });
+// 2026-12-04, CRIT37-SIDEWAYS: Dan's content replaced the placeholder this asserted.
+// Metadata, arbitrary media positions and ended independently verify duration, progress and closing.
+function mediaProgress(sheet,ratio=.37){const v=sheet.querySelector('video'),ring=sheet.querySelector('.ring-p'),tc=sheet.querySelector('.tc');assert.ok(v&&ring&&tc);assert.equal(v.muted,true);assert.equal(v.playsInline,true);v.duration=10.883333;v.currentTime=0;v.dispatchEvent(new TestEvent('loadedmetadata'));assert.equal(+ring.style.strokeDashoffset,FIND_PLAY.raven.reel.ring);v.currentTime=v.duration*ratio;v.dispatchEvent(new TestEvent('timeupdate'));close(+ring.style.strokeDashoffset,FIND_PLAY.raven.reel.ring*(1-ratio),'native media ring');const time=x=>{const n=Math.round(x);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');};assert.equal(tc.textContent,time(v.currentTime)+FIND_PLAY.raven.reel.timeJoin+time(v.duration));return v;}
+function mediaEnd(sheet){const v=mediaProgress(sheet,1);v.dispatchEvent(new TestEvent('ended'));}
 async function testPlays() {
 const testStage = new TestNode('div'), testSvg = new TestNode('svg'), testBase = new TestNode('g'), testPop = new TestNode('div'), testSheet = new TestNode('div'), testTl = new TestNode('div');
 bodyNode.appendChild(testStage); testStage.append(testSvg, testPop, testSheet, testTl);const testAnim=new TestNode('svg');testAnim.id='map-anim';testStage.appendChild(testAnim); testBase.id = 'b-all';
@@ -270,18 +293,19 @@ assert.equal(window.__jm.finds.state('wayfinder').stage, 'all-four');
 for (let i = 0; i < 4; i++) { key('hoard-laurier'); await tick(1.1); }
 assert.equal(window.__jm.finds.state('hoard-laurier').digs, 3); assert.equal(window.__jm.finds.state('hoard-laurier').open, true);
 key('ravens'); await tick(4.1); assert.equal(window.__jm.finds.state('ravens').tally, 1);
-key('ravens'); await tick(4.1); assert.equal(window.__jm.finds.state('ravens').stage, 'reel'); await tick(5.9); assert.equal(window.__jm.finds.state('ravens').stage, 'rest');
+key('ravens'); await tick(4.1); assert.equal(window.__jm.finds.state('ravens').stage, 'reel'); await tick(5.9); assert.equal(window.__jm.finds.state('ravens').stage, 'reel'); mediaProgress(testSheet); mediaEnd(testSheet); await tick(.6); assert.equal(window.__jm.finds.state('ravens').stage, 'rest');
 const serpentState = () => window.__jm.finds.state('serpent');
 // COMB-Q: the first press focuses, four revisions return a named file, the fifth ships (COMB-R, 2026-11-27).
 assert.equal(serpentState().stage,'ready'); key('serpent'); await tick(2); assert.equal(serpentState().pokes,0);
 for (const filename of ['final_v2.pdf','final_v2_FINAL.pdf','final_v3_FINAL.pdf','final_v3_FINAL_real.pdf']) { key('serpent'); await tick(4.5); assert.equal(serpentState().fileName,filename); assert.equal(serpentState().stage,'ready'); }
 key('serpent'); await tick(1); assert.equal(serpentState().stage,'asleep'); assert.equal(serpentState().openAmount,1); assert.equal(serpentState().stamped,true);
-assert.equal(testSvg.querySelector('.jg-eye').getAttribute('opacity'),'0'); assert.equal(testSvg.querySelector('.jg-shut').getAttribute('opacity'),'1'); assert.ok(testPop.recordedHTML.includes('Shipped')&&testPop.recordedHTML.includes('A shipped story goes here.')); assert.equal(FD.popOwner.id,'serpent');
+assert.equal(testSvg.querySelector('.jg-eye').getAttribute('opacity'),'0'); assert.equal(testSvg.querySelector('.jg-shut').getAttribute('opacity'),'1'); // 2026-12-04, CRIT37-SIDEWAYS: Dan's content replaced the placeholder this asserted.
+assert.equal(FD.popOwner,null); assert.equal(FD.say.textContent,FIND_COPY.serpentShippedHint); assert.equal(FD.say.getAttribute('role'),'status');
 assert.equal([...FD.found].filter(id=>id==='serpent').length,1);
 key('serpent'); await tick(1); assert.equal(serpentState().stage,'ready'); assert.equal(serpentState().round,1); assert.equal(serpentState().fileName,'final.mp4'); assert.equal(serpentState().openAmount,0);
 for(let i=0;i<5;i++){key('serpent');await tick(4.5);}assert.equal(serpentState().stage,'asleep');
 const eagle=testSvg.querySelector('.yg-eagle'), eagleRest=eagle.getAttribute('transform'); FD.list.ash.hear();await tick(1);assert.notEqual(eagle.getAttribute('transform'),eagleRest);assert.equal(FD.list.ash.playing,true);await tick(1.8);assert.equal(eagle.getAttribute('transform'),eagleRest);
-console.log('ok: revision names, shipped slot, open loop, next file and one found count; eagle returns to perch');
+console.log('ok: revision names, no shipped popup and live announcement, open loop, next file and one found count; eagle returns to perch');
 for (let i = 0; i < 3; i++) { key('beacon'); await tick(1.9); }
 assert.equal(window.__jm.finds.state('beacon').fire, 3);
 key('runestone'); await tick(5);
@@ -298,7 +322,8 @@ console.log('ok: recording DOM runs six Part A plays, kept state, all-four unloc
 JOURNEY.set(mapP); await tick(0.1);
 assert.equal(FD.found.has('hammer'), false); key('hammer'); await tick(1.2);
 assert.equal(FD.sheetOwner.id, 'hammer'); assert.equal(FD.found.has('hammer'), true);
-assert.ok(testSheet.querySelector('.find-slot')); assert.ok(document.activeElement === testSheet.querySelector('.hm-start'), 'focus remains on the expected control');
+// 2026-12-04, CRIT37-SIDEWAYS: Dan's content replaced the placeholder this asserted.
+assert.equal(testSheet.querySelector('.find-slot'),null);assert.ok(testSheet.querySelector('.hm-card').recordedHTML.includes('<p class="pop-t">'+fEsc(FIND_COPY.hammerFact)+'</p>')); assert.ok(document.activeElement === testSheet.querySelector('.hm-start'), 'focus remains on the expected control');
 for (const k of [' ', 'Enter']) { const e = new TestEvent('keydown', { key: k }); testSheet.querySelector('.hm-start').dispatchEvent(e); assert.ok(!e.defaultPrevented, 'button activation stays native'); assert.equal(e.stopped, true); }
 testSheet.querySelector('.hm-start').dispatchEvent(new TestEvent('click')); await tick(0.2);
 const hammerFind = FD.list.hammer, game = hammerFind.game, field = testSheet.querySelector('.hm-canvas'), hammerP = JOURNEY.P;
@@ -330,7 +355,8 @@ playCanvas.dispatchEvent(new TestEvent('pointerdown', { pointerType: 'touch', po
 playCanvas.dispatchEvent(new TestEvent('pointercancel', { pointerId: 8 })); assert.equal(hammerFind.held, false);
 // Force a finished run to exercise the end-slot and storage write in the recording DOM.
 Object.assign(game, { phase: 'end', reason: 'hearts', silver: 123, version: game.version + 1 }); game.events.end++; await tick(0.05);
-assert.ok(testSheet.querySelector('.hm-end-close')); assert.ok(testSheet.querySelector('.find-slot')); assert.equal(hammerFind.best, 123);
+assert.ok(testSheet.querySelector('.hm-end-close')); // 2026-12-04, CRIT37-SIDEWAYS: Dan's content replaced the placeholder this asserted.
+assert.equal(testSheet.querySelector('.find-slot'),null);assert.ok(testSheet.querySelector('.hm-card').recordedHTML.includes('<p class="pop-t">'+fEsc(FIND_COPY.hammerFact)+'</p>')); assert.equal(hammerFind.best, 123);
 assert.equal(hammerBestRead(123), 123); assert.equal(hammerBestWrite(111, 123), 123); assert.ok(storageReads > 0 && storageWrites > 0);
 testSheet.querySelector('.hm-new').dispatchEvent(new TestEvent('click')); assert.equal(hammerFind.game.wave, 1); assert.notEqual(hammerFind.game.seed, game.seed);
 testSheet.querySelector('.hm-canvas').dispatchEvent(new TestEvent('keydown', { key: 'Escape' })); await tick(.25); assert.ok(FD.sheetOwner === null); assert.equal(hammerFind.game.paused, true);
@@ -420,7 +446,7 @@ for(const [w,h] of [[1440,900],[390,844]]) {
   assert.equal(Number(rv.birds[1].item.getAttribute('opacity')),1,'Muninn keeps its frame while its reel is open');assert.equal(Number(rv.birds[0].item.getAttribute('opacity')),0,'Huginn\'s old strip stays faded while the reel is open');
   const aRest=transformText(rv.birds[0]), aHead=rv.birds[0].head.getAttribute('transform');await tick(1);
   assert.equal(transformText(rv.birds[0]),aRest);assert.notEqual(rv.birds[0].head.getAttribute('transform'),aHead,'resting head remains live during reel');
-  assert.ok(document.documentElement.classList.contains('jm-sheet-open'));await tick(5);
+  assert.ok(document.documentElement.classList.contains('jm-sheet-open'));await tick(5);assert.equal(rv.stage,'reel');mediaEnd(testSheet);await tick(.6);
   assert.ok(snapshots.filter(s=>s.stage==='reel').every(s=>s.birds[0].text===aRest),'other bird stays perched for the whole reel');
   assert.equal(rv.stage,'rest');assert.ok(!document.documentElement.classList.contains('jm-sheet-open'));await tick(.3);
   const thoughtBefore=rv.thoughts,tallyBefore=rv.tally;pressFind('ravens');await tick(.5);FD.overlayEpoch++;await tick(3);
@@ -523,7 +549,9 @@ await rmTick(); rmKey('wayfinder', 'ArrowRight'); await rmTick();
 for (let i = 0; i < 4; i++) { rmKey('hoard-hmc1'); await rmTick(); }
 assert.equal(window.__jm.finds.state('hoard-hmc1').open, true);
 rmKey('ravens'); await rmTick(); assert.equal(window.__jm.finds.state('ravens').tally, 1);
-rmKey('ravens'); await rmTick(); await rmTick(0.1); assert.equal(window.__jm.finds.state('ravens').stage, 'reel'); await rmTick(5.1); assert.equal(window.__jm.finds.state('ravens').stage, 'rest');
+rmKey('ravens'); await rmTick(); await rmTick(0.1); assert.equal(window.__jm.finds.state('ravens').stage, 'reel'); await rmTick(5.1); assert.equal(window.__jm.finds.state('ravens').stage, 'reel');
+// 2026-12-04, CRIT37-SIDEWAYS: Dan's content replaced the placeholder this asserted.
+const rmVideo=rmSheet.querySelector('video'),rmPlay=rmSheet.querySelector('.reel-play'),rmStill=rmSheet.querySelector('img');assert.ok(rmStill.src.endsWith('media/ob-logo-end.jpg'));assert.equal(rmPlay.hidden,false);assert.equal(rmVideo.playCalls,undefined);assert.equal(rmVideo.src,'');rmPlay.dispatchEvent(new TestEvent('click'));assert.equal(rmPlay.hidden,true);assert.equal(rmVideo.playCalls,1);mediaProgress(rmSheet,.72);mediaEnd(rmSheet);await rmTick(.6);assert.equal(window.__jm.finds.state('ravens').stage, 'rest');
 { const b = FD.list.ravens.birds[0], before = b.g.getAttribute('transform'); FD.pointer = [(ravenFind.x + rig.PERCHES[0][0] * FIND_PLAY.raven.scale + 2) * rmCamera.s + rmCamera.tx, (ravenFind.y + rig.PERCHES[0][1] * FIND_PLAY.raven.scale) * rmCamera.s + rmCamera.ty]; for (let i = 0; i < 8; i++) { FD.pointerT = testClock; await rmTick(0.05); } assert.ok(FD.list.ravens.awake, 'pointer reaches Huginn'); assert.equal(b.shy, 0, 'no shy hop under reduced motion'); assert.equal(b.g.getAttribute('transform'), before); FD.pointer = [-Infinity, -Infinity]; }
 for (let i = 0; i < 6; i++) { rmKey('serpent'); await rmTick(); }
 assert.equal(window.__jm.finds.state('serpent').stage, 'asleep');

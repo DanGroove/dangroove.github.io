@@ -558,6 +558,7 @@ export function tripMeasureLabels() {
   if(short){const host=E.title.querySelector('.label-scale'),b=host.getBBox(),m=E.title.transform.baseVal.consolidate()?.matrix,left=Math.min(E.title.querySelector('text').getBBox().x,(host.parentElement.transform.baseVal.consolidate()?.matrix.e||0)+b.x*labelScale('small',VIEW.s0))+(m?.e||0),right=Math.min(...E.rows.filter(r=>!r.row.stopSub&&STOPS.findIndex(s=>s.id===r.row.stop)>=3).map(r=>r.overview[0]+r.box.x*labelScale(r.row.kind,VIEW.s0)));
     for(const r of E.rows)if(r.row.stop&&!(r.row.stop==='x'&&r.row.stopSub))r.overview[0]=(STOPS.findIndex(s=>s.id===r.row.stop)>=3?right:left)-r.box.x*labelScale(r.row.kind,VIEW.s0);
   }
+  tripXLine(short);
   E.exploreReady = false;
   tripMeasureExploreLabels();
   // Resize rebuilt the normal text while Explore is already open. Publish its fresh seed immediately.
@@ -1229,3 +1230,24 @@ export function tripFocus(st, view, k) {
   st.cardK = st.cardK.map(v => v * (1 - k)); st.cardOpen *= 1 - k; st.dim = lerp(st.dim, 1, k);
   st.focusK = k;
 }
+
+// D9: place at resize.
+function tripXLine(short){
+  const E=TRIP_EL;
+  if(!E.xLine){
+    E.xLine=E.rows.find(r=>r.row.stop==='x').el.querySelector('text').cloneNode(false);E.xLine.setAttribute('class','x-line');
+    E.tier1.appendChild(E.xLine);E.rows.filter(r=>r.row.stop==='x').forEach(r=>r.el.classList.add('x-old'));
+  }
+  const el=E.xLine;el.style.display=short?'':'none';if(!short)return;
+  const cam=tripXCamera(),s=cam.s,tx=cam.ax-cam.cx*s,ty=cam.ay-cam.cy*s,pad=4.6/s;
+  el.textContent=COPY.xLabel+': '+COPY.xSub;el.setAttribute('x',0);el.setAttribute('y',0);el.setAttribute('font-size',9/s);
+  const b=el.getBBox(),x=tripWorldBox(E.x),blocks=[x,E.t2[5].b,MAP.toronto.box,...[...document.querySelectorAll('#finds .hit:not(.touch-hit)')].filter(e=>e.getBBox().width).map(tripWorldBox)];
+  // Bound ink.
+  const ink=tripWorldBox(E.coastG).map((v,i)=>v+(i<2?-6:6)/s);blocks.push(ink);
+  const left=(4-tx)/s,right=(VIEW.w-4-tx)/s,top=(4-ty)/s,bottom=(VIEW.h-CAMERA.timeline-STEPS.nav.h-STEPS.nav.gap-4-ty)/s,y=(x[1]+x[3]-b.height)/2;
+  const choices=[[x[2]+pad,y,'right'],[Math.max(left,Math.min(right-b.width,MAP.x[0]-b.width/2)),ink[3]+pad,'below'],[x[0]-pad-b.width,y,'left']];
+  const at=choices.find(([u,v])=>u>=left&&u+b.width<=right&&v>=top&&v+b.height<=bottom&&blocks.every(q=>Math.hypot(Math.max(q[0]-u-b.width,u-q[2],0),Math.max(q[1]-v-b.height,v-q[3],0))>=4/s));
+  el.dataset.place=at?.[2]||'';if(at){el.setAttribute('x',at[0]-b.x);el.setAttribute('y',at[1]-b.y);}else el.style.display='none';
+}
+// D4/D9: map units.
+export function tripWorldBox(el){const b=el.getBoundingClientRect(),m=TRIP_EL.cam.getScreenCTM();return[b.left,b.top,b.right,b.bottom].map((v,i)=>(v-(i%2?m.f:m.e))/m.a);}
