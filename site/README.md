@@ -92,3 +92,9 @@ came in, for comparisons).
   and 16 down with the 32 px mark in windows under 680 px tall held sideways. On a phone it shows the page's
   name and Menu; Contact moves into the menu. On Work it hides the preview's concept strip, as the preview itself
   does on a phone held sideways.
+- Menu on a phone is a hamburger (named Menu for screen readers): three 1.5 px lines 6 px apart in a 20 x 14 box,
+  in the words' grey, with a 44 px press area. The open menu draws it again over the page's own (which hides) and
+  turns it into an X, named Close; closing turns it back while the menu's ink fades under a header row that never
+  fades, and the page's own shows again in the same task as the menu goes. Reduced motion swaps them at once.
+- The site uses the takes Dan picked (12-04): Let's talk is the card (A) and the phone menu the full-screen index
+  (B); `site.json` `pick` sets them and the cover keeps the others to try.

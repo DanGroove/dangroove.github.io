@@ -166,6 +166,55 @@ async function checkPanel(s, opener, area, { underneath, keys = ['ArrowDown', 'P
   }
 }
 
+// ---------- The phone header's hamburger, turned into an X by the open menu ----------
+// The menu's copy (over the page's own, which hides): drawn or not, turned (x-on), its lines' angles, the middle
+// line's opacity, its name; and the page's own hamburger: its box and whether it shows.
+const xState = page => page.evaluate(() => {
+  const root = document.getElementById('stg-panel').shadowRoot, d = root.querySelector('dialog');
+  const bg = root.querySelector('.rep-x .burger'), lines = bg ? [...bg.children] : [];
+  const ang = el => { const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(el).transform); if (!m) return 0; const [a, b] = m[1].split(',').map(Number); return Math.round(Math.atan2(b, a) * 1800 / Math.PI) / 10; };
+  const box = el => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+  const pb = [...document.querySelectorAll('[data-stg-links] > .stg-burger-btn')].find(b => { const r = b.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
+  return { open: d.open, on: d.classList.contains('x-on'), drawn: !!bg, box: bg && box(bg), angles: lines.map(ang), mid: lines[1] ? +getComputedStyle(lines[1]).opacity : null,
+    name: bg ? bg.closest('button').getAttribute('aria-label') : null, page: pb ? { box: box(pb.querySelector('.stg-burger')), shows: getComputedStyle(pb).visibility === 'visible' } : null };
+});
+const xTurned = x => x.open && x.on && x.drawn && near(x.angles[0], 45, 1) && near(x.angles[2], -45, 1) && x.mid === 0 && x.name === 'Close' && x.page && !x.page.shows && near(x.box.l, x.page.box.l, .3) && near(x.box.t, x.page.box.t, .3);
+const xSaid = x => x.drawn ? `${x.on ? 'X' : 'not turned'} ${x.angles.join('/')}, middle ${x.mid}, at ${x.box.l.toFixed(1)},${x.box.t.toFixed(1)}; page's ${x.page ? `${x.page.box.l.toFixed(1)},${x.page.box.t.toFixed(1)} ${x.page.shows ? 'showing' : 'hidden'}` : 'none'}` : 'no hamburger in the menu';
+// Every frame from now for `ms`: the menu open or closing, the copy's top line angle, the header row's opacity
+// (the copy's, through the dialog), and whether the page's own hamburger shows.
+const xFrames = (page, ms) => page.evaluate(ms => {
+  window.__xf = [];
+  const t0 = performance.now();
+  const ang = el => { const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(el).transform); if (!m) return 0; const [a, b] = m[1].split(',').map(Number); return Math.round(Math.atan2(b, a) * 1800 / Math.PI) / 10; };
+  const op = el => { let o = 1; for (let e = el; e; e = e.parentElement || (e.getRootNode().host || null)) o *= +getComputedStyle(e).opacity; return o; };
+  const rec = () => {
+    const host = document.getElementById('stg-panel'), root = host && host.shadowRoot, d = root && root.querySelector('dialog');
+    const bg = root && root.querySelector('.rep-x .burger'), open = !!(d && d.open);
+    const pb = [...document.querySelectorAll('[data-stg-links] > .stg-burger-btn')].find(b => { const r = b.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
+    window.__xf.push({ t: Math.round(performance.now() - t0), open, out: !!(d && d.classList.contains('out')), a: open && bg ? ang(bg.children[0]) : null, head: open && bg ? Math.round(op(bg) * 1000) / 1000 : null, page: pb ? getComputedStyle(pb).visibility === 'visible' : null });
+    if (performance.now() - t0 < ms) requestAnimationFrame(rec);
+  };
+  requestAnimationFrame(rec);
+}, ms);
+const xRead = page => page.evaluate(() => window.__xf || []);
+// Never a frame without a hamburger or its X, never the page's own and the X at once, and the header row never fades.
+function xSteady(area, how, f) {
+  const neither = f.filter(x => !x.open && x.page === false).length, both = f.filter(x => x.a !== null && x.page === true).length, faded = f.filter(x => x.head !== null && x.head < .99).length;
+  ok(area, `${how}: no frame without the hamburger or its X, none with both, and the header row never fades`, f.length > 10 && !neither && !both && !faded, `${f.length} frames: ${neither} with neither, ${both} with both, ${faded} faded`);
+}
+function xOpening(area, f) {
+  const open = f.filter(x => x.open && !x.out && x.a !== null), at = open.length ? open[0].t : 0, done = open.find(x => near(x.a, 45, 1));
+  const rising = open.every((x, i) => !i || x.a >= open[i - 1].a - .5);
+  ok(area, 'opening: drawn as the hamburger first, it turns into an X within half a second and stays one', open.length > 3 && open[0].a <= 3 && rising && done && done.t - at <= 500 && open.slice(open.indexOf(done)).every(x => near(x.a, 45, 1)), open.map(x => x.a).slice(0, 24).join(' '));
+  xSteady(area, 'opening', f);
+}
+function xClosing(area, f) {
+  const out = f.filter(x => x.open && x.out && x.a !== null), last = out[out.length - 1], after = last && f.slice(f.indexOf(last) + 1).find(x => !x.open);
+  const falling = out.every((x, i) => !i || x.a <= out[i - 1].a + .5);
+  ok(area, 'closing: the X turns back into the hamburger as the menu goes, and the page’s own takes over', out.length >= 3 && falling && last.a <= 6 && after && after.page === true, `${out.map(x => x.a).join(' ')}${after ? '' : ', still open'}`);
+  xSteady(area, 'closing', f);
+}
+
 // ---------- Cover ----------
 async function checkCover() {
   for (const [w, h] of [[1440, 900], [390, 844], [320, 640]]) {
@@ -211,6 +260,8 @@ async function phoneMenu(s, area, here, root, { follow: go = ['Journey', '/site/
   await clickHandle(s.page, menu); await s.page.waitForTimeout(700);
   const p = await panel(s.page), take = p.take;
   ok(area, `Menu opens the menu (take ${(take || '?').toUpperCase()}) as a modal dialog`, p.open && p.view === 'menu' && p.modal, JSON.stringify(p));
+  const x = await xState(s.page);
+  ok(area, 'the hamburger has turned into an X in its place, the page’s own hidden under it', xTurned(x), xSaid(x));
   await shot(s.page, `${area}-menu`);
   const items = await s.page.evaluate(() => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('nav a')].map(a => `${a.textContent.replace(/^0\d/, '')}${a.getAttribute('aria-current') ? '*' : ''}:${a.getAttribute('href') || ''}`));
   const want = [['Journey', ''], ['Case studies', 'case-studies/'], ['Work', 'work/#winds']].map(([t, p]) => `${t}${t === here ? '*' : ''}:${root}${p}`).join('|');
@@ -227,11 +278,12 @@ async function phoneMenu(s, area, here, root, { follow: go = ['Journey', '/site/
     ok(area, `menu ${take === 'a' ? 'Let’s talk' : 'Contact'} turns it into Let’s talk`, (await panel(s.page)).view === 'talk');
   }
   await s.page.keyboard.press('Escape'); await s.page.waitForTimeout(600);
-  ok(area, 'Escape closes it and focus returns to Menu', !(await panel(s.page)).open && (await activeText(s.page)) === 'Menu');
+  const y = await xState(s.page);
+  ok(area, 'Escape closes it, the hamburger shows again and focus returns to it (Menu)', !(await panel(s.page)).open && y.page && y.page.shows && (await activeText(s.page)) === 'Menu', xSaid(y));
 }
 
 // ---------- Journey: the hero's header ----------
-const heroLinks = page => page.evaluate(() => [...document.querySelectorAll('.hero-links > a, .hero-links > button')].map(a => { const r = a.getBoundingClientRect(); return { t: a.textContent.trim(), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), shown: r.width > 0, color: getComputedStyle(a).color, ty: parseFloat((/translateY\((-?[\d.]+)px\)/.exec(a.style.transform) || [0, 0])[1]) }; }));
+const heroLinks = page => page.evaluate(() => [...document.querySelectorAll('.hero-links > a, .hero-links > button')].map(a => { const r = a.getBoundingClientRect(); return { t: a.textContent.trim(), x: Math.round(r.left), y: Math.round(r.top), cy: Math.round(r.top + r.height / 2), w: Math.round(r.width), shown: r.width > 0, color: getComputedStyle(a).color, ty: parseFloat((/translateY\((-?[\d.]+)px\)/.exec(a.style.transform) || [0, 0])[1]) }; }));
 async function heroReady(page) {
   await page.waitForFunction(() => { const h = document.querySelector('.hero'); const a = document.querySelector('.hero-links a'); return h && !h.classList.contains('is-loading') && a && !a.style.transform; }, null, { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(1200);
@@ -253,17 +305,19 @@ async function checkHero() {
       const rideTogether = trace.every(l => ['Work', 'Contact'].every(t => !byText(l, t).shown || !byText(l, 'Case studies').shown || byText(l, t).y === byText(l, 'Case studies').y || byText(l, t).y === byText(l, 'Journey').y));
       ok(area, 'during the entrance the added links rise with the hero’s own', trace.length > 20 && rideTogether, `${trace.length} samples`);
     } else {
+      // Each rises from under the row by its own distance (the hamburger sits 0.8 px lower in the row than the word),
+      // so Menu is behind when it has further left to go, as a share of its own distance.
       const both = trace.map(l => [byText(l, 'Journey').ty, byText(l, 'Menu').ty]);
       const rising = both.filter(([j, m]) => j > 0 || m > 0);
-      const behind = both.every(([j, m]) => m >= j - 0.5);
       const fromJ = Math.max(...both.map(b => b[0])), fromM = Math.max(...both.map(b => b[1]));
+      const behind = fromJ > 0 && fromM > 0 && both.every(([j, m]) => m / fromM >= j / fromJ - 0.03);
       ok(area, 'during the entrance Menu rises after Journey, from as far down', trace.length > 20 && rising.length >= 3 && behind && Math.abs(fromJ - fromM) <= 1.5, `${trace.length} samples, ${rising.length} rising, from ${fromJ.toFixed(1)} and ${fromM.toFixed(1)} px`);
     }
     await heroReady(s.page);
     const links = await heroLinks(s.page);
     const shown = links.filter(l => l.shown);
     ok(area, `header reads ${phone ? 'Journey, Menu' : 'Journey, Case studies, Work, Contact'}`, shown.map(l => l.t).join(',') === (phone ? 'Journey,Menu' : 'Journey,Case studies,Work,Contact'), shown.map(l => l.t).join(','));
-    ok(area, 'header words share one line', new Set(shown.map(l => l.y)).size === 1, shown.map(l => l.y).join(','));
+    ok(area, 'header words share one line', new Set(shown.map(l => l.cy)).size === 1, shown.map(l => l.cy).join(','));
     ok(area, 'Journey shows as the current page (red), the rest grey', shown.every(l => (l.t === 'Journey') === (l.color === 'rgb(240, 72, 79)')), shown.map(l => l.color).join(' '));
     const mk = await s.page.evaluate(() => { const r = document.querySelector('a.hero-mark').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.height)]; });
     ok(area, `mark sits ${markX} in, ${markY} down, ${markH} tall`, mk.join() === [markX, markY, markH].join(), mk.join(','));
@@ -305,7 +359,11 @@ const headerOf = page => page.evaluate(() => {
     const cs = getComputedStyle(el), b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
     // A press just inside the press area above, below and to each side of the word lands on it.
     const hits = [hit(el, cx, b.top - 13), hit(el, cx, b.bottom + 13), hit(el, b.left - 6, cy), hit(el, b.right + 6, cy)];
-    return { t: el.textContent.trim(), cur: el.hasAttribute('aria-current'), box: box(el), type: `${cs.fontFamily.split(',')[0].replace(/"/g, '')} ${cs.fontWeight} ${cs.fontSize} ${cs.letterSpacing} ${cs.textTransform} ${cs.textDecorationLine}`, color: cs.color, hits };
+    // The hamburger: its box, each line's place in it, and a press 44 px across (11 px past each side, 14 above and below).
+    const bg = el.querySelector('.stg-burger'), gb = bg && bg.getBoundingClientRect();
+    const burger = bg ? { box: box(bg), lines: [...bg.children].map(i => { const r = i.getBoundingClientRect(); return [r1(r.left - gb.left), r1(r.top - gb.top), r1(r.width), r1(r.height), getComputedStyle(i).backgroundColor].join(' '); }),
+      reach: [hit(el, b.left - 11, cy), hit(el, b.right + 11, cy), hit(el, cx, b.top - 14), hit(el, cx, b.bottom + 14)], haspopup: el.getAttribute('aria-haspopup') } : null;
+    return { t: el.textContent.trim(), cur: el.hasAttribute('aria-current'), box: box(el), burger, type: `${cs.fontFamily.split(',')[0].replace(/"/g, '')} ${cs.fontWeight} ${cs.fontSize} ${cs.letterSpacing} ${cs.textTransform} ${cs.textDecorationLine}`, color: cs.color, hits };
   });
   const mhits = [hit(mk, mb.left + mb.width / 2, mb.top - 5), hit(mk, mb.left + mb.width / 2, mb.bottom + 5), hit(mk, mb.left - 4, mb.top + mb.height / 2)];
   return { mark: box(mk), mhits, items, name: mk.getAttribute('aria-label'), nav: nav.getAttribute('aria-label'), vw: innerWidth };
@@ -324,7 +382,7 @@ const coverTabOf = page => page.evaluate(() => {
   for (const head of document.querySelectorAll('[data-stg-head]')) {
     const mk = head.querySelector('[data-stg-mark]');
     if (shown(mk)) things.push(['the mark', grow(mk.getBoundingClientRect(), 6, 6)]);
-    for (const w of head.querySelectorAll('[data-stg-links] > *')) if (shown(w)) things.push([w.textContent.trim(), grow(w.getBoundingClientRect(), 8, 15)]);
+    for (const w of head.querySelectorAll('[data-stg-links] > *')) if (shown(w)) things.push([w.textContent.trim(), grow(w.getBoundingClientRect(), w.querySelector('.stg-burger') ? 12 : 8, 15)]);
   }
   const sw = document.querySelector('.jm-review');
   if (shown(sw)) {
@@ -381,6 +439,12 @@ async function checkHeader() {
       ok(area, `${here} in red, the rest grey`, g.items.every(i => i.cur === (i.t === here) && i.color === (i.cur ? 'rgb(240, 72, 79)' : 'rgb(185, 180, 174)')), g.items.map(i => `${i.t} ${i.color}`).join(', '));
       ok(area, 'every word and the mark take a finger-size press', g.items.every(i => i.hits.every(Boolean)) && g.mhits.every(Boolean), g.items.filter(i => !i.hits.every(Boolean)).map(i => `${i.t} ${i.hits}`).concat(g.mhits.every(Boolean) ? [] : [`mark ${g.mhits}`]).join('; '));
       ok(area, 'the mark is named for home and the links for the main menu', g.name === 'Danial Endrawes, home' && g.nav === 'Main', `${g.name} / ${g.nav}`);
+      if (phone) {
+        const m = g.items.find(i => i.t === 'Menu'), b = m && m.burger, grey = 'rgb(185, 180, 174)';
+        const want = [`0 0.3 20 1.5 ${grey}`, `0 6.3 20 1.5 ${grey}`, `0 12.3 20 1.5 ${grey}`];
+        ok(area, 'Menu is a hamburger: three 1.5 px grey lines, 6 px apart, in a 20 x 14 box, named Menu', b && near(b.box.r - b.box.l, 20, .05) && near(b.box.h, 14, .05) && b.lines.join('|') === want.join('|') && near(m.box.r, b.box.r, .05) && near(m.box.t, b.box.t, .05), b ? `${(b.box.r - b.box.l).toFixed(1)} x ${b.box.h}: ${b.lines.join(' | ')}` : 'no hamburger');
+        ok(area, 'the hamburger takes a 44 px press and opens a dialog', b && b.reach.every(Boolean) && b.haspopup === 'dialog', b && `${b.reach} ${b.haspopup}`);
+      }
       if (here === 'Work') {
         const strip = await s.page.evaluate(() => [getComputedStyle(document.getElementById('pv')).display, document.getElementById('wk-winds').getBoundingClientRect().top]);
         ok(area, 'the preview’s concept strip is gone and the page starts at the top', strip[0] === 'none' && strip[1] === 0, strip.join(' '));
@@ -600,6 +664,15 @@ async function checkMap() {
 async function headerRects(page, sel) {
   return page.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width).map(e => { const r = e.getBoundingClientRect(); return `${e.textContent.trim() || 'mark'}@${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)}`; }), sel);
 }
+// On a phone Menu is a hamburger (Dan, 12-03): 20 x 14, its right edge and centre line where the word's were, and the
+// page's name moves right by the width the word gave up. Boxes are whole pixels, so each may be 1 off.
+const boxesOf = list => list.map(x => { const [n, r] = x.split('@'); const [l, t, wh] = r.split(','); const [w, h] = wh.split('x').map(Number); return { n, l: +l, t: +t, w, h }; });
+const asBurger = p => {
+  const m = p.find(x => x.n === 'Menu');
+  if (!m) return p;
+  return p.map(x => x === m ? { n: 'Menu', l: m.l + m.w - 20, t: Math.round(m.t + m.h / 2 - 7), w: 20, h: 14 } : x.n !== 'mark' && x.l < m.l ? { ...x, l: x.l + m.w - 20 } : x);
+};
+const sameBoxes = (a, b) => a.length === b.length && a.every((x, i) => x.n === b[i].n && ['l', 't', 'w', 'h'].every(k => Math.abs(x[k] - b[i][k]) <= 1));
 async function checkCases() {
   for (const [w, h] of [[1440, 900], [390, 844]]) {
     const area = `cases ${w}`;
@@ -610,7 +683,8 @@ async function checkCases() {
     const s = await open('site/case-studies/', { w, h, ctxOpts: { permissions: ['clipboard-read', 'clipboard-write'] } });
     await s.page.waitForTimeout(1500);
     const after = await headerRects(s.page, '.hdr .hdr-mark, .hdr-links > *');
-    ok(area, 'header looks exactly as before (same boxes)', JSON.stringify(before) === JSON.stringify(after), `${before.join(' ')} | ${after.join(' ')}`);
+    if (w >= 720) ok(area, 'header looks exactly as before (same boxes)', JSON.stringify(before) === JSON.stringify(after), `${before.join(' ')} | ${after.join(' ')}`);
+    else ok(area, 'header looks as before, Menu now the hamburger: its right edge and line, the page name moving up to it', sameBoxes(asBurger(boxesOf(before)), boxesOf(after)), `${before.join(' ')} | ${after.join(' ')}`);
     await shot(s.page, `cases-${w}`);
     const targets = w >= 720 ? [['Journey', '/site/'], ['Case studies', '/site/case-studies/'], ['Work', '/site/work/#winds']] : [];
     for (const [text, expect] of targets) {
@@ -646,7 +720,7 @@ async function checkWork() {
     await shot(s.page, `work-${w}`);
     const links = await headerRects(s.page, '.wk-header-links > *');
     ok(area, `header reads ${phone ? 'Work, Menu' : 'Journey, Case studies, Work, Contact'}`, links.map(l => l.split('@')[0]).join(',') === (phone ? 'Work,Menu' : 'Journey,Case studies,Work,Contact'), links.join(' '));
-    ok(area, 'header words share one line', new Set(links.map(l => l.split(',')[1])).size === 1);
+    ok(area, 'header words share one line', new Set(boxesOf(links).map(b => Math.round(b.t + b.h / 2))).size === 1, links.join(' '));
     for (const [text, expect] of (phone ? [['Work', '/site/work/#winds']] : [['Journey', '/site/'], ['Case studies', '/site/case-studies/'], ['Work', '/site/work/#winds']])) {
       const el = await visible(s.page, '.wk-header-links a', { text });
       ok(area, `header ${text} opens ${expect}`, el && (await follow(s, el)) === expect);
@@ -724,14 +798,16 @@ const sketchGeo = page => page.evaluate(() => {
   const ink = el => { if (!el) return null; const g = document.createRange(); g.selectNodeContents(el); const b = g.getBoundingClientRect(); return { l: b.left, r: b.right, cy: b.top + b.height / 2 }; };
   const big = root.querySelector('.big .addr');
   return { take: d.dataset.take, view: d.dataset.view, open: d.open, modal: d.matches(':modal'), focus: root.activeElement ? root.activeElement.id || root.activeElement.textContent.trim().slice(0, 16) : '',
-    dialog: box(d), mark: box(root.querySelector('.rep-mark')), close: ink(root.querySelector('.rep-close')), name: ink(root.querySelector('.rep-page')), big: big ? Math.max(...[...big.querySelectorAll('.l')].map(l => l.getBoundingClientRect().left + l.scrollWidth)) : null,
+    dialog: box(d), mark: box(root.querySelector('.rep-mark')), close: root.querySelector('.rep-x .burger') ? box(root.querySelector('.rep-x .burger')) : ink(root.querySelector('.rep-close')), name: ink(root.querySelector('.rep-page')), big: big ? Math.max(...[...big.querySelectorAll('.l')].map(l => l.getBoundingClientRect().left + l.scrollWidth)) : null,
     vw: innerWidth, vh: innerHeight };
 });
 const near = (a, b, d = 1.5) => a != null && b != null && Math.abs(a - b) <= d;
 const pageBox = (page, sel, text) => page.evaluate(([sel, text]) => {
   const el = [...document.querySelectorAll(sel)].find(e => !text || e.textContent.trim().toLowerCase() === text);
   if (!el) return null;
-  const g = document.createRange(); g.selectNodeContents(el); const t = g.getBoundingClientRect(), b = el.getBoundingClientRect();
+  // Its ink: the words, or the hamburger's box (its name is in a hidden span).
+  const bg = el.querySelector('.stg-burger'), g = document.createRange(); g.selectNodeContents(el);
+  const t = bg ? bg.getBoundingClientRect() : g.getBoundingClientRect(), b = el.getBoundingClientRect();
   return { l: b.left, t: b.top, r: b.right, b: b.bottom, h: b.height, tl: t.left, tr: t.right, cy: t.top + t.height / 2 };
 }, [sel, text]);
 
@@ -782,7 +858,8 @@ async function checkTakes() {
     if (take === 'a' && w < 720) ok(area, 'the card sits 12 px in from the phone’s sides and bottom', near(g.dialog.l, 12) && near(g.dialog.r, w - 12) && near(g.dialog.b, h - 12), `${g.dialog.l},${g.dialog.r},${g.dialog.b}`);
     if (take === 'b') {
       ok(area, 'the mark is drawn again exactly where the page has it', near(g.mark.l, mk.l, .6) && near(g.mark.t, mk.t, .6) && near(g.mark.b, mk.b, .6), `${g.mark.l},${g.mark.t},${g.mark.b} vs ${mk.l},${mk.t},${mk.b}`);
-      ok(area, `Close takes ${word}’s place: same right edge and line`, near(g.close.r, at.tr) && near(g.close.cy, at.cy), `Close ${g.close.r.toFixed(1)},${g.close.cy.toFixed(1)}; ${word} ${at.tr.toFixed(1)},${at.cy.toFixed(1)}`);
+      ok(area, phone ? 'the X takes the hamburger’s place: same right edge and line' : `Close takes ${word}’s place: same right edge and line`, near(g.close.r, at.tr, phone ? .3 : 1.5) && near(g.close.cy, at.cy, phone ? .3 : 1.5), `${phone ? 'X' : 'Close'} ${g.close.r.toFixed(1)},${g.close.cy.toFixed(1)}; ${word} ${at.tr.toFixed(1)},${at.cy.toFixed(1)}`);
+      if (phone) { const x = await xState(s.page); ok(area, 'it is the hamburger turned into an X, the page’s own hidden under it', xTurned(x), xSaid(x)); }
       ok(area, 'the big address fits the width', g.big <= g.vw - g.mark.l + 1, `ends at ${g.big && g.big.toFixed(1)} of ${g.vw}`);
     }
     await tabInside(s, area);
@@ -813,13 +890,17 @@ async function checkTakes() {
     const at = await pageBox(s.page, '.hdr-links > *', 'menu');
     const here = await pageBox(s.page, '.hdr-links [aria-current]');
     const mk = await pageBox(s.page, '.hdr-mark');
-    await clickHandle(s.page, menu); await s.page.waitForTimeout(900);
+    await xFrames(s.page, 1100);
+    await clickHandle(s.page, menu); await s.page.waitForTimeout(1300);
+    xOpening(area, await xRead(s.page));
     const g = await sketchGeo(s.page);
     ok(area, `Menu opens take ${take.toUpperCase()} as a modal dialog, focus on its title`, g.open && g.view === 'menu' && g.take === take && g.modal && g.focus === 'stg-t', `${g.view} ${g.take} ${g.modal} ${g.focus}`);
     await shot(s.page, `takes-menu-${take}`);
-    ok(area, 'the header is drawn again in place: mark, page name, and Close where Menu was',
-      near(g.mark.l, mk.l, .6) && near(g.mark.t, mk.t, .6) && near(g.name.l, here.tl) && near(g.name.cy, here.cy) && near(g.close.r, at.tr) && near(g.close.cy, at.cy),
-      `mark ${g.mark.l},${g.mark.t} vs ${mk.l},${mk.t}; name ${g.name.l.toFixed(1)},${g.name.cy.toFixed(1)} vs ${here.tl.toFixed(1)},${here.cy.toFixed(1)}; Close ${g.close.r.toFixed(1)},${g.close.cy.toFixed(1)} vs ${at.tr.toFixed(1)},${at.cy.toFixed(1)}`);
+    ok(area, 'the header is drawn again in place: mark, page name, and the X where the hamburger was',
+      near(g.mark.l, mk.l, .6) && near(g.mark.t, mk.t, .6) && near(g.name.l, here.tl) && near(g.name.cy, here.cy) && near(g.close.r, at.tr, .3) && near(g.close.cy, at.cy, .3),
+      `mark ${g.mark.l},${g.mark.t} vs ${mk.l},${mk.t}; name ${g.name.l.toFixed(1)},${g.name.cy.toFixed(1)} vs ${here.tl.toFixed(1)},${here.cy.toFixed(1)}; X ${g.close.r.toFixed(1)},${g.close.cy.toFixed(1)} vs ${at.tr.toFixed(1)},${at.cy.toFixed(1)}`);
+    const x = await xState(s.page);
+    ok(area, 'the hamburger has turned into an X, the page’s own hidden under it', xTurned(x), xSaid(x));
     const items = await s.page.evaluate(() => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('nav a')].map(a => `${a.textContent.replace(/^0\d/, '')}${a.getAttribute('aria-current') ? '*' : ''}:${a.getAttribute('href')}`));
     ok(area, 'it lists Journey, Case studies (here), Work, each keeping the take', items.join('|') === `Journey:../?menu=${take}|Case studies*:../case-studies/?menu=${take}|Work:../work/?menu=${take}#winds`, items.join(' | '));
     const j = await inPanel(s.page, 'nav a');
@@ -831,11 +912,16 @@ async function checkTakes() {
       ok(area, 'Let’s talk turns the sheet into the Let’s talk panel', p.open && p.view === 'talk', JSON.stringify(p));
       await escapeBack(s, area, menu, 'Menu');
       await clickHandle(s.page, menu); await s.page.waitForTimeout(700);
-      await s.page.mouse.click(195, 780); await s.page.waitForTimeout(600);
+      await xFrames(s.page, 900);
+      await s.page.mouse.click(195, 780); await s.page.waitForTimeout(1100);
       ok(area, 'a press below the sheet closes it', !(await panel(s.page)).open);
+      xClosing(area, await xRead(s.page));
     } else {
       await tryCopy(s, area, '[data-act="copy"]', '.pill');
+      await xFrames(s.page, 900);
       await escapeBack(s, area, menu, 'Menu');
+      await s.page.waitForTimeout(500);
+      xClosing(area, await xRead(s.page));
     }
     ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
     await s.ctx.close();
@@ -853,9 +939,11 @@ async function checkTakes() {
     const g = await sketchGeo(s.page);
     ok(area, `Menu opens take ${take.toUpperCase()}`, g.open && g.view === 'menu' && g.take === take && g.modal, `${g.view} ${g.take} ${g.modal}`);
     await shot(s.page, `takes-menu-${take}-${where}`);
-    ok(area, 'the header is drawn again in place: mark, page name, and Close where Menu was',
-      near(g.mark.l, mk.l, .6) && near(g.mark.t, mk.t, .6) && near(g.name.l, cur.tl) && near(g.name.cy, cur.cy) && near(g.close.r, at.tr) && near(g.close.cy, at.cy),
-      `mark ${g.mark.l},${g.mark.t} vs ${mk.l},${mk.t}; name ${g.name.l.toFixed(1)},${g.name.cy.toFixed(1)} vs ${cur.tl.toFixed(1)},${cur.cy.toFixed(1)}; Close ${g.close.r.toFixed(1)},${g.close.cy.toFixed(1)} vs ${at.tr.toFixed(1)},${at.cy.toFixed(1)}`);
+    ok(area, 'the header is drawn again in place: mark, page name, and the X where the hamburger was',
+      near(g.mark.l, mk.l, .6) && near(g.mark.t, mk.t, .6) && near(g.name.l, cur.tl) && near(g.name.cy, cur.cy) && near(g.close.r, at.tr, .3) && near(g.close.cy, at.cy, .3),
+      `mark ${g.mark.l},${g.mark.t} vs ${mk.l},${mk.t}; name ${g.name.l.toFixed(1)},${g.name.cy.toFixed(1)} vs ${cur.tl.toFixed(1)},${cur.cy.toFixed(1)}; X ${g.close.r.toFixed(1)},${g.close.cy.toFixed(1)} vs ${at.tr.toFixed(1)},${at.cy.toFixed(1)}`);
+    const x = await xState(s.page);
+    ok(area, 'the hamburger has turned into an X, the page’s own hidden under it', xTurned(x), xSaid(x));
     const items = await s.page.evaluate(() => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('nav a')].map(a => `${a.textContent.replace(/^0\d/, '')}${a.getAttribute('aria-current') ? '*' : ''}`));
     ok(area, 'the page you are on is the current one in the list', items.join('|') === ['Journey', 'Case studies', 'Work'].map(t => t + (t.toLowerCase() === here ? '*' : '')).join('|'), items.join(' | '));
     await escapeBack(s, area, menu, 'Menu');
@@ -871,6 +959,15 @@ async function checkTakes() {
   await r.page.keyboard.press('Escape'); await r.page.waitForTimeout(60);
   ok('takes', 'with reduced motion they open and close at once', open1 && !(await panel(r.page)).open);
   await r.ctx.close();
+  const q = await open('site/case-studies/', { w: 390, h: 844, motion: 'reduce', ctxOpts: { isMobile: true, hasTouch: true } });
+  await q.page.waitForTimeout(1200);
+  const qm = await visible(q.page, '[data-stg-links] > *', { text: 'Menu' });
+  await clickHandle(q.page, qm); await q.page.waitForTimeout(120);
+  const qx = await xState(q.page);
+  await q.page.keyboard.press('Escape'); await q.page.waitForTimeout(60);
+  const qy = await xState(q.page);
+  ok('takes', 'with reduced motion the hamburger is an X at once, and back at once', xTurned(qx) && !qy.open && qy.page && qy.page.shows && (await activeText(q.page)) === 'Menu', `${xSaid(qx)} -> ${xSaid(qy)}`);
+  await q.ctx.close();
   // The cover: pictures load, the try-it links and the pair picker lead where they say.
   const v = await open('', { w: 1440, h: 900 });
   await v.page.waitForTimeout(800);

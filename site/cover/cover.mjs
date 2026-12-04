@@ -138,8 +138,8 @@ const TAKES = {
     ['b', 'Full screen', 'Contact fills the screen with your address, set big across two lines. One press copies it. LinkedIn sits underneath, and Close takes the place of the word that opened it.'],
   ],
   menu: [
-    ['a', 'Drop-down', 'Menu drops a sheet under the header: the three pages, the one you’re on in red, and a Let’s talk button. The page stays dimmed below it.'],
-    ['b', 'Full-screen index', 'Menu fills the screen with the three pages set big and numbered, and your email and LinkedIn at the bottom, so contact is one press away.'],
+    ['a', 'Drop-down', 'The menu drops as a sheet under the header: the three pages, the one you’re on in red, and a Let’s talk button. The page stays dimmed below it.'],
+    ['b', 'Full-screen index', 'The menu fills the screen with the three pages set big and numbered, and your email and LinkedIn at the bottom, so contact is one press away.'],
   ],
 };
 const ALT = {
@@ -147,7 +147,7 @@ const ALT = {
   'talk-a-phone': 'Your card risen from the bottom of a phone',
   'talk-b-desk': 'The full-screen panel with the address set big, on a laptop',
   'talk-b-phone': 'The full-screen panel on a phone',
-  'menu-closed-phone': 'Case studies on a phone, before Menu is pressed',
+  'menu-closed-phone': 'Case studies on a phone, before the menu opens',
   'menu-a-phone': 'The drop-down menu open on a phone',
   'menu-b-phone': 'The full-screen index open on a phone',
 };
@@ -165,14 +165,14 @@ ${pic([[`talk-${k}-desk`, 'd', 1440, 900], [`talk-${k}-phone`, 'p', 540, 1169]])
 <h4><span class="ltr">${k.toUpperCase()}</span>${esc(name)}${now('talk', k)}</h4>
 <p class="what">${esc(what)}</p>
 <p class="ways"><a href="site/?talk=${k}&amp;menu=a">Try it on the journey: press Contact${ARROW}</a></p>
-<p class="note">On a phone, press Menu, then Let’s talk.</p>
+<p class="note">On a phone, open the menu, then press Let’s talk.</p>
 </li>`;
   const menu = ([k, name, what]) => `<li class="take">
 ${pic([['menu-closed-phone', 'p', 540, 1169], [`menu-${k}-phone`, 'p', 540, 1169]], 'menu')}
 <h4><span class="ltr">${k.toUpperCase()}</span>${esc(name)}${now('menu', k)}</h4>
 <p class="what">${esc(what)}</p>
-<p class="ways"><a href="site/case-studies/?menu=${k}">Try it on Case studies: press Menu${ARROW}</a></p>
-<p class="note">Menu shows on a phone, or in a window under 720 px wide.</p>
+<p class="ways"><a href="site/case-studies/?menu=${k}">Try it on Case studies: open the menu${ARROW}</a></p>
+<p class="note">The menu button (three lines) shows on a phone, or in a window under 720 px wide.</p>
 </li>`;
   const seg = (name, k, on) => `<label class="seg"><input type="radio" name="${name}" value="${k}"${on ? ' checked' : ''}><span>${k.toUpperCase()}</span></label>`;
   // The pair picker starts on the pair in use.
@@ -186,7 +186,7 @@ ${pic([['menu-closed-phone', 'p', 540, 1169], [`menu-${k}-phone`, 'p', 540, 1169
       : 'Two takes of each, working on the real pages. Try them, then send me a letter for each, like “A and B”. The pair you pick replaces the stand-ins on every page.'}</p>
 <h3 class="grp">Let’s talk<span>Opens from Contact on every page, and from the menu on a phone</span></h3>
 <ul class="takes">${TAKES.talk.map(talk).join('\n')}</ul>
-<h3 class="grp">Phone menu<span>Opens from Menu on a phone</span></h3>
+<h3 class="grp">Phone menu<span>Opens from the menu button on a phone</span></h3>
 <ul class="takes">${TAKES.menu.map(menu).join('\n')}</ul>
 <div class="mix" id="mix">
 <p class="mix-t">Try a pair</p>

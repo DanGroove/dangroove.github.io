@@ -1,13 +1,13 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "Every page now carries a small tab at the top that brings you back here, so you can try the other takes from anywhere: “Staging cover” at the top right on a laptop, “Cover” beside the mark on a phone.",
-    "Coming back to the journey from another page (a header link, Menu, the mark or Back) no longer plays its loading animation: the header is there at once and the rest of the hero fades in. A first visit or a reload still plays it."
+    "You picked A’s Let’s talk card and B’s full-screen phone menu: every page now uses them (Contact on a laptop, the menu on a phone, and every Let’s talk button). The other takes stay below to try.",
+    "On a phone, Menu is now a hamburger: it turns into an X as the menu opens, in the same spot, and back into a hamburger as it closes."
   ],
   "pick": {
-    "talk": "b",
+    "talk": "a",
     "menu": "b",
-    "state": "recommended"
+    "state": "picked"
   },
   "pages": [
     {
@@ -112,7 +112,7 @@
     {
       "text": "One header on all three pages, with a phone menu you have approved.",
       "owner": "Staging, then each page thread",
-      "state": "Built in staging; the phone menu waits on your pick",
+      "state": "Built in staging, with the full-screen menu you picked (B)",
       "kind": "going"
     },
     {
@@ -130,7 +130,7 @@
     {
       "text": "Let's talk is built and holds the right details: email, LinkedIn, and a current resume or no resume link.",
       "owner": "Staging, you",
-      "state": "Two takes built; B in use until you pick",
+      "state": "Your card (A) picked and built in staging; no resume link for now",
       "kind": "going"
     },
     {

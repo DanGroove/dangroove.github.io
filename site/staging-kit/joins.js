@@ -118,6 +118,20 @@ a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
 html body [data-stg-head] :is([data-stg-mark], [data-stg-links] > *):focus-visible { outline: 2px solid #F0484F !important; outline-offset: 2px !important; }
 @media (max-width: 719px) { [data-stg-links] > .stg-wide { display: none !important; } }
 @media (min-width: 720px) { [data-stg-links] > .stg-narrow { display: none !important; } }
+/* Menu on a phone is a hamburger (Dan, 12-03): three 1.5 px lines in a 20 x 14 box, in the words' grey, Paper under a
+   pointer, with a 44 x 44 press area. The lines sit 6 px apart at the same quarter pixel, so every screen draws them
+   alike. The open menu draws it again in place and turns it into an X, and back as it closes; meanwhile this one
+   hides (stg-under) so the two never show at once. Its name stays Menu. */
+[data-stg-links] > .stg-burger-btn { line-height: 0 !important; }
+[data-stg-links] > .stg-burger-btn::after { inset: -15px -12px !important; }
+[data-stg-links] .stg-burger { position: relative !important; display: block !important; width: 20px !important; height: 14px !important; margin: 0 !important; padding: 0 !important; }
+[data-stg-links] .stg-burger i { position: absolute !important; left: 0 !important; top: .25px !important; width: 20px !important; height: 1.5px !important; margin: 0 !important;
+  border-radius: 1px !important; background: currentColor !important; }
+[data-stg-links] .stg-burger i:nth-child(2) { top: 6.25px !important; }
+[data-stg-links] .stg-burger i:nth-child(3) { top: 12.25px !important; }
+html body [data-stg-links] > .stg-under { visibility: hidden !important; }
+.stg-sr { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important;
+  overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
 /* The hero hides its header's links until its entrance raises them; Menu is a button, so it is named here. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .hero.is-entering [data-stg-links] > button { visibility: hidden; } }
 
@@ -227,12 +241,19 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
       menu = document.createElement('button');
       menu.type = 'button';
       menu.className = 'stg-btn stg-narrow';
-      menu.textContent = 'Menu';
       menu.setAttribute('aria-haspopup', 'dialog');
       mark(menu, 'menu');
       nav.appendChild(menu);
     }
+    burger(menu);
     return menu;
+  };
+  // Menu as a hamburger: three lines, named Menu for screen readers (and for the checks, which find it by name).
+  const BURGER = '<span class="stg-burger" aria-hidden="true"><i></i><i></i><i></i></span>';
+  const burger = btn => {
+    if (btn.querySelector('.stg-burger')) return;
+    btn.classList.add('stg-burger-btn');
+    btn.innerHTML = `${BURGER}<span class="stg-sr">Menu</span>`;
   };
 
   const upgradeJourney = root => {
@@ -507,6 +528,19 @@ li + li { border-top: 1px solid #2E2B29; }
 .rep-page { top: calc(var(--py) - 22px); left: var(--px); font-size: var(--pf); letter-spacing: var(--pl); color: #F0484F; pointer-events: none; }
 @media (hover: hover) { .rep-close:hover { color: #F7F6F3; } }
 .rep-close:focus-visible { outline-offset: -6px; border-radius: 12px; }
+/* The phone header's hamburger drawn again over itself: an X while the menu is open (x-on), a hamburger as it comes
+   and goes, so it seems to turn in place. */
+.burger { position: relative; display: block; width: 20px; height: 14px; }
+.burger i { position: absolute; left: 0; top: .25px; width: 20px; height: 1.5px; border-radius: 1px; background: currentColor; }
+.burger i:nth-child(2) { top: 6.25px; }
+.burger i:nth-child(3) { top: 12.25px; }
+dialog.x-on .burger i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+dialog.x-on .burger i:nth-child(2) { opacity: 0; transform: scaleX(.3); }
+dialog.x-on .burger i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .burger i { transition: transform .2s cubic-bezier(.4, 0, .2, 1), opacity .1s linear .08s; }
+  dialog.x-on .burger i { transition: transform .32s ${EASE}, opacity .12s linear; }
+}
 
 /* ---- talk A: your card ---- */
 dialog[data-take="a"][data-view="talk"] { width: 400px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 14px;
@@ -617,6 +651,15 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   .ct { animation: stg-fade .5s ease-out both; animation-delay: 280ms; }
 }
 @keyframes stg-up { from { transform: translateY(105%); } }
+/* Full screen with the hamburger's X (menu B; talk B reached from the menu): the ink and the rest fade, never the
+   header row (drawn over the page's own), so the hamburger can turn into an X and back in plain sight. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[data-take="b"]:has(.rep-x)[open] { animation: stg-ink-in .22s ease-out; }
+  dialog[data-take="b"]:has(.rep-x).out { animation: stg-ink-out .2s ease-in forwards; }
+  dialog[data-take="b"]:has(.rep-x).out :is(nav, .ct, .full) { animation: stg-fade-out .14s ease-in forwards; }
+}
+@keyframes stg-ink-in { from { background-color: rgba(21, 19, 20, 0); } }
+@keyframes stg-ink-out { to { background-color: rgba(21, 19, 20, 0); } }
 `;
   const X = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1L13 13M13 1L1 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
   const UP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.25 12.75 12.5 3.5M5.5 3.25h7.25v7.25" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>';
@@ -632,8 +675,9 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     shadow.innerHTML = `<style>${sheetCss}</style><dialog aria-labelledby="stg-t"></dialog>`;
     sheet = shadow.querySelector('dialog');
     sheet.addEventListener('close', () => {
-      closing++; sheet.classList.remove('out');
+      closing++; sheet.classList.remove('out', 'x-on');
       const back = opener; opener = null;
+      if (back && back.classList) back.classList.remove('stg-under');
       if (back && back.isConnected) { try { back.focus({ preventScroll: true }); } catch (_) { back.focus(); } }
     });
     // Escape closes through the same exit as Close, so the sketches can leave the way they came in.
@@ -687,7 +731,10 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   };
 
   const PAGE_NAME = { journey: 'Journey', 'case-studies': 'Case studies', work: 'Work' };
-  const head = (withPage) => `<span class="rep-mark">${MARK}</span>${withPage ? `<span class="rep-page" aria-hidden="true">${esc(PAGE_NAME[PAGE] || '')}</span>` : ''}<button class="rep-close" type="button" data-act="close">Close</button>`;
+  const fromBurger = () => !!(opener && opener.classList && opener.classList.contains('stg-burger-btn'));
+  const head = (withPage) => `<span class="rep-mark">${MARK}</span>${withPage ? `<span class="rep-page" aria-hidden="true">${esc(PAGE_NAME[PAGE] || '')}</span>` : ''}${fromBurger()
+    ? '<button class="rep-close rep-x" type="button" data-act="close" aria-label="Close"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button>'
+    : '<button class="rep-close" type="button" data-act="close">Close</button>'}`;
   const out = (cls) => `<a class="${cls}" href="${esc(LINKEDIN)}" target="_blank" rel="noopener noreferrer">`;
   const views = {
     talk: {
@@ -740,6 +787,14 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     place(from);
     sheet.innerHTML = views[view][take]();
     if (take === 'b' && view === 'talk') fit();
+    const x = !!sheet.querySelector('.rep-x');
+    if (opener && opener.classList) opener.classList.toggle('stg-under', x);
+    if (!x) sheet.classList.remove('x-on');
+    else if (!sheet.classList.contains('x-on')) {
+      // Drawn first as a hamburger over the page's own, then turned (at once with reduced motion).
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) sheet.classList.add('x-on');
+      else requestAnimationFrame(() => requestAnimationFrame(() => { if (sheet.open && !sheet.classList.contains('out') && sheet.querySelector('.rep-x')) sheet.classList.add('x-on'); }));
+    }
     const t = sheet.querySelector('#stg-t');
     if (t) t.focus({ preventScroll: true });
   };
@@ -755,12 +810,15 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   };
 
   // The sketches leave the way they came in; the stand-in and reduced motion close at once.
+  // The page's hamburger comes back in the same task as the panel goes, so no frame shows neither.
+  const shut = () => { if (opener && opener.classList) opener.classList.remove('stg-under'); sheet.close(); };
   const closeSheet = () => {
     if (!sheet.open || sheet.classList.contains('out')) return;
-    if (sheet.dataset.take === 's' || matchMedia('(prefers-reduced-motion: reduce)').matches) { sheet.close(); return; }
+    if (sheet.dataset.take === 's' || matchMedia('(prefers-reduced-motion: reduce)').matches) { shut(); return; }
     const n = ++closing;
+    sheet.classList.remove('x-on');
     sheet.classList.add('out');
-    const end = () => { if (n === closing && sheet.open) sheet.close(); };
+    const end = () => { if (n === closing && sheet.open) shut(); };
     sheet.addEventListener('animationend', function f(e) { if (e.target === sheet && !e.pseudoElement) { sheet.removeEventListener('animationend', f); end(); } });
     setTimeout(end, 320);
   };

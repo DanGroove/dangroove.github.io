@@ -257,5 +257,58 @@
       "files": 270,
       "of": 315
     }
+  },
+  {
+    "build": 6,
+    "time": "2026-12-04T04:34:01.777Z",
+    "et": "Dec 3, 11:34 PM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch c0e91d6, after critique round 3 (Preview 38 is next)",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "c0e91d6c1bda68fc537215b882c2875a55e59ac4",
+          "path": "design/journey-map/dist/journey-joined.html"
+        },
+        "sha256": "16a5a40cd064a7ce6566fb99092fdeb32f1c923126b20390283c55f0cd97b74d"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch e22fe28, preview 16",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "e22fe28d3c1d03c7d0e45f060cb91549762040d7"
+        },
+        "sha256": "a37c5bea3adf13cd53b37db1830f21cccba3b7239e7994e54dc8dbdd231268e6"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "The reviewed Four winds preview (18d), standing in until Work part 1 lands",
+        "pin": {
+          "file": "/mnt/project-files/work-page/concepts/open-me-2.html",
+          "md5": "6ded3a8c269e45dac4d810474794df17"
+        },
+        "sha256": "a49274e935af09db33843370b783703000e65096c2112f22eb969f75e8137fcc"
+      }
+    ],
+    "kit": "17d4ff6c2e120b1734236ac16434e14ade428c226f745075a8e32a4225dc15b9",
+    "notes": [
+      "You picked A’s Let’s talk card and B’s full-screen phone menu: every page now uses them (Contact on a laptop, the menu on a phone, and every Let’s talk button). The other takes stay below to try.",
+      "On a phone, Menu is now a hamburger: it turns into an X as the menu opens, in the same spot, and back into a hamburger as it closes.",
+      "Colours: one list of 15 brand colours, and each page’s own copy matches it (Journey 11, Case studies 15, Work 15). One name means two colours: “red” is Mark red (Journey --red) but Red (Journey C.red, Case studies --red, Work --red). Nothing shows it today; the shared stylesheet at launch keeps one meaning.",
+      "The staging kit changed (the joins, the header, the Let’s talk panel or the menu)."
+    ],
+    "totals": {
+      "files": 337,
+      "bytes": 122392078
+    },
+    "labelled": {
+      "files": 270,
+      "of": 315
+    }
   }
 ]
