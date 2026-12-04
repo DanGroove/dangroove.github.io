@@ -100,7 +100,8 @@ assert.equal(sourceDigest('trip.mjs'), 2985641045, 'trip.mjs changed'); // COMB-
 // 2026-12-03, CRIT37-R3: stopped C5 comet-view constant pin; horn and wayfinder unchanged.
 // 2026-12-04, CRIT37-SIDEWAYS: stopped data.mjs source pin; lag guards retained.
 // 2026-12-04, CRIT37-SIDEWAYS: stopped data.mjs source pin; lag guards retained.
-assert.equal(sourceDigest('data.mjs'), 1109869075, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
+// 2026-12-04, CRIT37-R4: stopped data.mjs source pin; lag guards retained.
+assert.equal(sourceDigest('data.mjs'), 230422316, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
 // Part 17b (lag), 2026-11-28: the live DEPTH check every 16th frame and the sea rings' path built without per-point arrays.
 // Part 17s-b, 2026-11-30: ordered cloud-build slices and early boot properties; drawing/data pins unchanged.
 // 2026-12-03, CRIT37-R1 hand review 3: re-record the stopped depth pin for resize cloud alpha; other depth paths remain byte-identical.

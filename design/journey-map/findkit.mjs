@@ -401,7 +401,8 @@ export function findSheetFrame(owner, fit, y = VIEW.h / 2, iris = null, irisIn =
   FD.sheetK = lerp(m.from, m.to, easeIO(q));
   const k = FD.sheetK, from = FD.sheetClosing ? findScreen(FD.sheetAnchor) : FD.sheetFrom;
   // CRIT37-R1 A9: preserve focus at reveal.
-  if (FD.sheet.inert !== (k < .96)) { FD.sheet.inert = k < .96; if (!FD.sheet.inert && FD.dismiss.hidden && owner.id !== 'hammer') FD.sheet.querySelector('.reel-close,.pz-x,.hm-close')?.focus({preventScroll:true}); }
+  // F7: focus the action; keep Close first in DOM order.
+  if (FD.sheet.inert !== (k < .96)) { FD.sheet.inert = k < .96; if (!FD.sheet.inert && FD.dismiss.hidden && owner.id !== 'hammer') (FD.sheet.querySelector('.rub-do:not([hidden])')||FD.sheet.querySelector('.reel-close,.pz-x,.hm-close'))?.focus({preventScroll:true}); }
   // Keep the reel's Close clear at each growth scale; unit writes stay at rest.
   const scale=lerp(FIND_PLAY.kit.sheet.from,fit,k),unit=owner.id==='ravens'?scale:fit;
   if (!(owner.id==='ravens'&&(FD.st.gliding||FD.st.exploreMoving))&&FD.sheetFit !== unit) { FD.sheetFit = unit; FD.sheet.style.setProperty('--sheet-unit', 1 / unit); }
@@ -481,7 +482,8 @@ export function findKitFrame() {
   if (FD.allPending && !FD.popOwner && !FD.sheetOwner && !JOURNEY.focus && !JOURNEY.moving && (FD.rm || !Object.values(FD.list).some(o => o.playing))) { FD.allPending = false; FD.all?.start(); }
 }
 // The hint line keeps its words while it fades out, so it changes only when a find takes the camera.
-export function findHint(id) { if (FD.hint && id) FD.hint.textContent = id === 'horn' ? COMB.hornHints[FD.list.horn?.stage === 'raised' ? 1 : ['sounding','echo'].includes(FD.list.horn?.stage) ? 2 : 0] : (id==='ash'&&FD.list.ash?.fallen===6?FIND_PLAY.ash.doneHint:null) || FD.list.hoards?.items.find(h => h.id === id)?.hintLine || FIND_COPY.hints[id.startsWith('hoard') ? 'hoards' : id] || ''; }
+// F5: retain completion on refocus.
+export function findHint(id) { if (FD.hint && id) FD.hint.textContent = id === 'horn' ? COMB.hornHints[FD.list.horn?.stage === 'raised' ? 1 : ['sounding','echo'].includes(FD.list.horn?.stage) ? 2 : 0] : (id==='mist'&&FD.list.mist?.lifted?FIND_PLAY.mist.doneHint:id==='ash'&&FD.list.ash?.fallen===6?FIND_PLAY.ash.doneHint:null) || FD.list.hoards?.items.find(h => h.id === id)?.hintLine || FIND_COPY.hints[id.startsWith('hoard') ? 'hoards' : id] || ''; }
 let findPress = null;
 export function findCapture(e) {
   if (findPress && e.type === 'touchmove') { e.preventDefault(); e.stopImmediatePropagation(); return; }

@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 const S = '/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad';
 // A resumed run keeps new captures separate from the preserved pre-restart evidence.
-const O = resolve(process.env.CRIT37_OUT || join(S, 'codex/crit37x')), require = createRequire(join(S, 'crit37/r1/integrity/s/lib.cjs'));
+const O = resolve(process.env.CRIT37_OUT || join(S, 'codex/crit37y')), require = createRequire(join(S, 'crit37/r1/integrity/s/lib.cjs'));
 const { chromium } = require('playwright');
 const label = process.argv[2] || 'build', root = resolve(process.argv[3] || (label === 'before' ? join(O,'ref') : label === 'reference' ? join(S, 'crit37/v37e') : 'dist'));
 const wanted = (process.env.ITEMS || '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15').split(',').map(Number);
@@ -116,7 +116,7 @@ if(!process.env.LIB&&process.env.ROUND2){
  try{await R2.run({open,record,rows,errors,O,label,root,browsers});}finally{for(const b of browsers)await b.close();writeFileSync(join(O,label+'-B'+(process.env.BITEMS||'1_2_3_4_5_6_7').replaceAll(',','_')+(process.env.CRIT37_B3_COPY?'-'+process.env.CRIT37_B3_COPY:'')+'.json'),JSON.stringify({label,rows,errors,pictures},null,2)+'\n');}
  if(rows.some(r=>!r.ok)||errors.length)process.exitCode=1;
 }
-if(!process.env.LIB&&!process.env.ROUND2&&!process.env.ROUND3&&!process.env.DAN&&!process.env.CONTENT&&!process.env.SIDEWAYS){
+if(!process.env.LIB&&!process.env.ROUND2&&!process.env.ROUND3&&!process.env.DAN&&!process.env.CONTENT&&!process.env.SIDEWAYS&&!process.env.R4){
 try {
 for (const item of wanted) {
 try {
@@ -266,3 +266,6 @@ if(!process.env.LIB&&process.env.CONTENT&&!process.env.SIDEWAYS){const{runConten
 
 // SIDEWAYS: the new real-input cases share the fixed-clock fixture without weakening earlier groups.
 if(!process.env.LIB&&process.env.SIDEWAYS){const{runSideways}=await import(join(O,'sideways-checks.mjs'));try{await runSideways({open,record,O,label,rows,errors});}finally{for(const b of browsers)await b.close();writeFileSync(join(O,label+'-SIDEWAYS'+(process.env.XITEMS||'all')+(process.env.RUN?'-'+process.env.RUN:'')+'.json'),JSON.stringify({label,rows,errors,pictures},null,2)+'\n');}if(rows.some(r=>!r.ok)||errors.length)process.exitCode=1;}
+
+// R4 isolates the seven signed fixes while retaining every earlier builder group.
+if(!process.env.LIB&&process.env.R4){const{runR4}=await import(join(O,'r4-checks.mjs'));try{await runR4({open,record,O,label,rows,errors,pictures});}finally{for(const b of browsers)await b.close();writeFileSync(join(O,label+'-R4'+(process.env.FITEMS||'all')+(process.env.RUN?'-'+process.env.RUN:'')+'.json'),JSON.stringify({label,rows,errors,pictures},null,2)+'\n');}if(rows.some(r=>!r.ok)||errors.length)process.exitCode=1;}

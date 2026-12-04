@@ -551,7 +551,8 @@ export const FIND_PLAY = {
     screen: '<rect class="l" x="-22" y="-16" width="44" height="32" rx="2"/><path class="t" d="M-22 -9H22"/><circle class="pf" cx="-18" cy="-12.5" r="1"/><circle class="pf" cx="-14.5" cy="-12.5" r="1"/><path class="t" d="M-16 -3H2M-16 3H10M-16 9H-2"/><rect class="t" x="8" y="-4" width="10" height="10"/>',
     bundle: '<rect class="l" x="-16" y="-12" width="32" height="26"/><path class="t" d="M0 -12V14M-16 1H16"/><path class="l" d="M0 -12q-6 -8 -9 -3q-1 4 9 3q10 1 9 -3q-3 -5 -9 3"/>',
   },
-  mist: { near: 62, rad: 70, box: [102, 410, 104, 50], alpha: 0.62, grid: [8, 4], cellR: 10, done: 0.75, thirds: 3,
+  // F5: completion replaces the instruction.
+  mist: { doneHint: 'The mist of 2020 has lifted.', near: 62, rad: 70, box: [102, 410, 104, 50], alpha: 0.62, grid: [8, 4], cellR: 10, done: 0.75, thirds: 3,
     wipe: 9, press: 16, finger: 14, soft: [1.7, 0.4], step: 0.4, traveller: 7, travellerEdge: 10, lift: 1.2, hear: [6, 0.8],
     fill: 'M104 430Q112 418 129 422Q145 410 163 421Q182 414 199 427Q212 438 199 447Q181 460 162 454Q144 462 130 451Q108 453 104 440Z',
     strokes: ['M106 430Q115 421 130 427Q143 417 158 425Q172 419 183 426', 'M119 435Q133 428 147 435Q161 429 176 435Q191 427 204 435', 'M105 442Q119 435 132 442Q146 437 158 443', 'M144 449Q158 442 173 449Q188 443 201 447', 'M127 455Q139 451 150 455M180 453Q190 450 197 452'],

@@ -18,8 +18,9 @@ export function findAll(svg) {
     else {
       const wait = (o.ts - FD.now) * 1000;
       // D5: a soft paper sprite underlays the dash, keeping the particle pool last; native motion needs no frame writer.
-      const gradient=findSvg('radialGradient',{id:'comet-glow'});gradient.innerHTML='<stop stop-color="'+C.paper+'"/><stop offset="1" stop-color="'+C.paper+'" stop-opacity="0"/>';svg.querySelector('defs').append(gradient);
-      const head=findSvg('circle',{class:'comet-head',r:4.5/VIEW.s0,fill:'url(#comet-glow)',opacity:0,'pointer-events':'none'});comet.parentElement.prepend(head);o.head=head;const[x,y,w,h]=Q.frame;head.style.offsetPath='path("M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z")';head.style.offsetRotate='0deg';head.style.willChange='offset-distance,opacity';
+      // F4: brighten the core; short windows retain clearance.
+      const gradient=findSvg('radialGradient',{id:'comet-glow'});gradient.innerHTML='<stop stop-color="'+C.paper+'"/><stop offset=".35" stop-color="'+C.paper+'"/><stop offset="1" stop-color="'+C.paper+'" stop-opacity="0"/>';svg.querySelector('defs').append(gradient);
+      const head=findSvg('circle',{class:'comet-head',r:(VIEW.h>720?10:4.5)/VIEW.s0,fill:'url(#comet-glow)',opacity:0,'pointer-events':'none'});comet.parentElement.prepend(head);o.head=head;const[x,y,w,h]=Q.frame;head.style.offsetPath='path("M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z")';head.style.offsetRotate='0deg';head.style.willChange='offset-distance,opacity';
       head.animate([{offsetDistance:Q.dash[0]+'%'},{offsetDistance:(100+Q.dash[0])+'%'}],{delay:wait,duration:Q.time*1000,easing:'linear',fill:'forwards'});
       head.animate([{opacity:1,offset:0},{opacity:1,offset:Q.time/(Q.time+Q.fade)},{opacity:0,offset:1}],{delay:wait,duration:(Q.time+Q.fade)*1000,easing:'linear',fill:'forwards'});
       comet.animate([{ strokeDashoffset: Q.length }, { strokeDashoffset: 0 }], { delay: wait, duration: Q.time * 1000, fill: 'forwards' });

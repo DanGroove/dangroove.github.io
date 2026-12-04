@@ -12,10 +12,13 @@ export function findMist(svg) {
   const lift = () => {
     if (o.lifted) return;
     const Q = FIND_PLAY.mist; o.lifted = o.kept = true; o.liftTs = FD.now; o.stage = FD.rm ? 'lifted' : 'lifting';
+    // F5: keep hint and accessible name complete.
+    el.setAttribute('aria-label',Q.doneHint);if(FD.hint&&(FD.rm||FD.focusId===o.id))FD.hint.textContent=Q.doneHint;
     for (let i = 0; i < Q.puffs; i++) findBits('wisp', Q.box[0] + (i + 0.5) * Q.box[2] / Q.puffs, Q.box[1] + Q.box[3] / 2, 1, { ...Q.puff, dir: Q.east });
     // D12: move the mask and fog together; the lifted pose survives later view changes.
     if (FD.rm) { o.sweep?.cancel(); attr(drift,'opacity',0); }
-    else o.sweep=drift.animate([{transform:drift.getAttribute('transform')||'translate(0px,0px)',opacity:1},{transform:'translate('+Q.box[2]+'px,0px)',opacity:0}],{duration:Q.lift*1000,easing:'linear',fill:'forwards'});
+    // F6: inherit the first SVG pose as CSS.
+    else o.sweep=drift.animate([{opacity:1},{transform:'translate('+Q.box[2]+'px,0px)',opacity:0}],{duration:Q.lift*1000,easing:'linear',fill:'forwards'});
   };
   const wipe = (p, r, manual, previous = null) => {
     if (manual) found(o.id);
