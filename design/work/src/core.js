@@ -54,7 +54,8 @@ W._handoffPictures=(copy,destination)=>{for(const im of imagesIn(destination)){c
  if(full){im.src=file.src;continue;}im.src=source.currentSrc||source.src;const from=over?+getComputedStyle(over).opacity:0;upgradePicture(r,{from,start:document.timeline.currentTime-from*250});
  }};
 W.lead=(job,craft)=>{job=W.job(job);return job?.parts.find(p=>p.craft===craft)||job?.parts[0];};
-W.rm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;W.phone=()=>innerWidth<720;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+W.rm=()=>reducedMotion.matches;W.phone=()=>innerWidth<720;
 W.el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const el=W.el;W.button=(label,fn,cls='wk-pill')=>{const b=el('button',cls,label);b.type='button';if(fn)b.addEventListener('click',fn);return b;};
 W.svg=(markup,size,cls,view='0 0 24 24')=>{const t=document.createElement('template');t.innerHTML='<svg class="'+cls+'" viewBox="'+view+'" width="'+size+'" height="'+size+'" aria-hidden="true">'+markup+'</svg>';return t.content.firstChild;};

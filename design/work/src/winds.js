@@ -71,9 +71,9 @@ function mount(root) {
  const keyTop=()=>key.hidden?rect(step.el.querySelector('.wk-next')).y:rect(key).y;
  let frameBounds=null;
  const rect=el=>{const r=el.getBoundingClientRect(),f=frameBounds||frame.getBoundingClientRect(),scale=el.matches?.('.wk-next')?(parseFloat(getComputedStyle(el).scale)||1):1,w=r.width/scale,h=r.height/scale;return{x:r.x-(w-r.width)/2-f.x-1,y:r.y-(h-r.height)/2-f.y-1,w,h};};
- const setVisible=(el,v,control=false)=>{if(turnMove?.retarget&&turnMove.alphas?.has(el)){if(turnMove.chained)v=retargetOpacity(turnMove,el,turnMove.q,turnMove.ms);else{const pair=turnMove.alphas.get(el),a=pair[0],b=pair[1],q=turnMove.q,span=el===key||el===back||el===step.el.querySelector('.wk-back')?250/turnMove.ms:.4;if(b<.01)v=a*(1-clamp(q/span,0,1));else if(el===roadSubtitle||el.matches('.w-compass,.w-point,.w-road-line,.w-rhumb'))v=mix(a,b,clamp((q-.6)/.4,0,1));else if(a<.01)v=b*clamp((q-(1-span))/span,0,1);else v=mix(a,b,q);}}if(!turnMove&&roadFade?.alphas.has(el)){const[a,b]=roadFade.alphas.get(el),q=roadFade.q;if(el.matches('.w-compass,.w-point,.w-road-line,.w-rhumb')){v=mix(a,b,clamp(q*motion.ms/300,0,1));}else v=b<.01?a*(1-clamp(q/.4,0,1)):a<1?mix(a,b,clamp((q-.6)/.4,0,1)):b;}if(!planning&&!projecting&&!firstSeating&&!resizing&&!W.rm()&&!turnMove&&!roadFade&&el.matches('.w-compass,.w-point,.w-road-line,.w-rhumb'))v=restOpacity(el,v);v=paintCardOpacity(el,v);
+ const setVisible=(el,v,control=false)=>{if(turnMove?.retarget&&turnMove.alphas?.has(el)){if(turnMove.chained)v=retargetOpacity(turnMove,el,turnMove.q,turnMove.ms);else{const pair=turnMove.alphas.get(el),a=pair[0],b=pair[1],q=turnMove.q,span=el===key||el===back||el===step.el.querySelector('.wk-back')?250/turnMove.ms:.4;if(b<.01)v=a*(1-clamp(q/span,0,1));else if(el===roadSubtitle||el.matches('.w-compass,.w-point,.w-road-line,.w-rhumb'))v=mix(a,b,clamp((q-.6)/.4,0,1));else if(a<.01)v=b*clamp((q-(1-span))/span,0,1);else v=mix(a,b,q);}}if(!turnMove&&roadFade?.alphas.has(el)){const[a,b]=roadFade.alphas.get(el),q=roadFade.q;if(el.matches('.w-compass,.w-point,.w-road-line,.w-rhumb')){v=mix(a,b,clamp(q*motion.ms/300,0,1));}else v=b<.01?a*(1-clamp(q/.4,0,1)):a<1?mix(a,b,clamp((q-.6)/.4,0,1)):b;}if(!planning&&!projecting&&!firstSeating&&!resizing&&!turnMove&&!roadFade&&!W.rm()&&el.matches('.w-compass,.w-point,.w-road-line,.w-rhumb'))v=restOpacity(el,v);v=paintCardOpacity(el,v);
  if(carryFrame?.alphas.has(el))v=carryFrame.alphas.get(el);el.style.opacity=String(v);if(el.matches('.w-card')){if(v>=.5&&!el._wkLeaving)W._showPictures(el);}el.setAttribute('aria-hidden',String(v<.01));if(control){el.tabIndex=v>.5?0:-1;el.style.pointerEvents=v>.5?'auto':'none';if(!planning&&(el===compass||points.includes(el)))el.inert=v<.5;}};
- const at=(el,x,y)=>{el.style.transform=`translate(${x}px,${y}px)`;};
+ const at=(el,x,y)=>{const value=`translate(${x}px,${y}px)`;if(el.style.transform!==value)el.style.transform=value;};
  function ink(el){const range=document.createRange();range.selectNodeContents(el);const b=range.getBoundingClientRect(),f=frameBounds||frame.getBoundingClientRect();return{x:b.x-f.x-1,y:b.y-f.y-1,w:b.width,h:b.height};}
  let inkMeasures=new Map(),textMeasures=new Map(),markMeasures=new Map(),pointMeasures=new Map();
  function textHeight(n){const key=n.p.id+'|'+n.text.style.width+'|'+n.text.style.display+'|'+n.text.querySelector('.w-card-title').style.textWrap+'|'+root.className+'|'+root.style.getPropertyValue('--card-font'),cached=textMeasures.get(key);if(cached){n.rows=cached.rows;return cached.height;}const a=rect(n.text),b=ink(n.text),rows=[...n.text.querySelectorAll('.w-card-title,.w-part-label,.wk-chip,.w-year-value,.wk-chest')].map(e=>e.matches('svg,.wk-chip')?rect(e):ink(e));n.rows=rows.map(q=>({...q,x:q.x-a.x,y:q.y-a.y}));const height=Math.max(n.text.offsetHeight,b.y+b.h-a.y,...rows.map(q=>q.y+q.h-a.y));textMeasures.set(key,{height,rows:n.rows});return height;}
@@ -172,9 +172,9 @@ function mount(root) {
  function stopRestFades(){cancelAnimationFrame(restFadeRaf);restFadeRaf=0;restFades.clear();}
  function pathOffset(path,time){const i=Math.min(path.length-1,Math.max(0,Math.floor(time/8))),a=path[i],b=path[Math.min(path.length-1,i+1)],q=b[0]>a[0]?clamp((time-a[0])/(b[0]-a[0]),0,1):0;return{x:mix(a[1],b[1],q),y:mix(a[2],b[2],q)};}
  function safetyCap(s,time){if(s.path&&s.arriving)return 1;if(s.arriving)return Math.min(1,.095+Math.max(0,time-s.clear)/192);let value=1;for(const [a,b] of s.runs){const distance=time<a?a-time:time>b?(s.leaving?0:time-b):0;value=Math.min(value,.095+distance/192);}return value;}
- function capCard(m,id,value){const ghost=m.ghostPlan?.get(id);if(ghost&&!ghost.conflict&&!ghost.uncapped)value=Math.min(value,.05+Math.max(0,m.q*m.ms-ghost.clear)/188);const safety=m.cardSafety?.get(id);return safety?Math.min(value,safetyCap(safety,m.q*m.ms)):value;}
+ function capCard(m,id,value){const ghost=m.ghostPlan?.get(id);if(ghost)value=Math.min(value,.05+Math.max(0,m.q*m.ms-ghost.clear)/188);const safety=m.cardSafety?.get(id);return safety?Math.min(value,safetyCap(safety,m.q*m.ms)):value;}
  function baseCard(m,n){if(m.retarget&&m.alphas?.has(n.el)){if(m.chained)return retargetOpacity(m,n.el,m.q,m.ms);const [a,b]=m.alphas.get(n.el);return b<.01?a*(1-clamp(m.q/.4,0,1)):a<.01?b*clamp((m.q-.6)/.4,0,1):mix(a,b,m.q);}return turnAlpha(m.cross.cards[n.id],m.route.cards[n.id]);}
- function paintCardOpacity(el,value){const m=turnMove,id=el._windNode;if(!m||id===undefined)return value;if(el.matches('.w-card,.w-year'))return capCard(m,id,value);if(el.matches('.w-card-text')){const before=baseCard(m,nodes[id]),after=capCard(m,id,before);return after>0?clamp(Math.min(before*value,after)/after,0,1):value;}return value;}
+ function paintCardOpacity(el,value){const m=turnMove,id=el._windNode;if(!m||id===undefined)return value;const n=nodes[id];if(el===n.text){const before=baseCard(m,n),after=capCard(m,id,before);return after>0?clamp(Math.min(before*value,after, m.cardSafety?.get(id)?.textClear===undefined?1:.095+Math.max(0,m.q*m.ms-m.cardSafety.get(id).textClear)/192)/after,0,1):value;}if(el===n.el||el!==n.obj)return capCard(m,id,value);return value;}
  function paintCardPaths(m){if(!m.cardSafety)return;for(const [id,s] of m.cardSafety){if(!s.path)continue;const d=pathOffset(s.path,m.q*m.ms),n=nodes[id];n.el.style.transform+=` translate(${d.x}px,${d.y}px)`;for(const y of years)if(y.el._windNode===id)y.el.style.transform+=` translate(${d.x}px,${d.y}px)`;
    if(n.pathData){const {ob,px,py,a}=n.pathData,x=ob.x+d.x,y=ob.y+d.y,ex=clamp(px,x,x+ob.w),ey=clamp(py,y,y+ob.h),len=Math.hypot(ex-px,ey-py);let sx=ex+(px-ex)*6/Math.max(1,len),sy=ey+(py-ey)*6/Math.max(1,len);if(Math.hypot(sx-px,sy-py)<.25){sx=px+.25*Math.cos(a+Math.PI/2);sy=py+.25*Math.sin(a+Math.PI/2);}n.spur.setAttribute('d',`M${sx} ${sy}L${px} ${py}`);}
   }}
@@ -261,7 +261,8 @@ function mount(root) {
  function planPiece(deadline){idleJob=0;if(dead||drag||motion||turnMove||pendingTurn||retargetRequest||W.opened)return;
   if(planWork?.prepare){const work=planWork;planWork=null;prepareIdle(work);return;}
   if(planWork){let result,slices=0;const until=performance.now()+8;do{result=planWork.job.next();}while(!result.done&&++slices<16&&performance.now()<until);if(result.done){plans.set(planWork.key,{ms:result.value,prepared:planWork.prepared,ghostPlan:planWork.ghostPlan,cardSafety:planWork.cardSafety});planWork=null;}queuePlans();return;}
-  const options=view==='cross'?[...C.map((c,r)=>[false,r,-1]),...nodes.filter(n=>n.shown).map(n=>[false,n.r,n.i])]:[[true,road,-1]];
+  const priority=[needleRoad,...C.map((c,r)=>r).filter(r=>r!==needleRoad)];
+  const options=view==='cross'?[...priority.map(r=>[false,r,-1]),...nodes.filter(n=>n.shown).map(n=>[false,n.r,n.i])]:[[true,road,-1]];
   const option=options.find(([b,r,f])=>!planned.has(planKey(b,r,f)));if(!option){planWorld?.host.remove();return;}const[b,r,f]=option,key=planKey(b,r,f),scene=copyWorld();planWork={prepare:true,option,key,scene,serial:paintSerial};queuePlans();
  }
  function prepareIdle(work){const[b,r,f]=work.option,key=work.key;if(planKey(b,r,f)!==key||work.serial!==paintSerial){planWorld?.host.remove();queuePlans();return;}
@@ -279,11 +280,11 @@ function mount(root) {
   if(toCross){if(phone)recallCross();yield 'cross';}else yield* dimensionSteps();
   const to=toCross?crossState():target(r,f);while(to.th-from.th>180)to.th-=360;while(to.th-from.th < -180)to.th+=360;
   state={...to};projecting=true;layout();projecting=false;yield 'endpoint';
-  const end=captureTurn(),endpointAlphas=!phone&&!short?readAlphas(true):null,cross=toCross?end:start,route=toCross?start:end;if(toCross)end.back={...start.back};else start.back={...end.back};
+  const end=captureTurn(),endpointAlphas=!short?readAlphas(true):null,cross=toCross?end:start,route=toCross?start:end;if(toCross)end.back={...start.back};else start.back={...end.back};
   const name=signNames[r],restore=[heading,crossTitle,crossSubtitle,name,roadSubtitle,key,back,progress,step.el.querySelector('.wk-back')].map(e=>[e,e.getAttribute('style')||'']);
   const m=turnMove={q:0,toCross,r,cross,route,start,end,from,to,returnTo:turnOrigin,sign:toCross?rect(signNames[r]):sign,name,restore,oldView,lifts,endAlphas:endpointAlphas};state=from;yield 'capture';
   turnView(m,heldFocus);m.ms=900;modelFor(m);yield 'name';
-  const job=turnDuration(m);job.next();const prepared=!toCross&&!phone&&!short?preparedCard(m):undefined;return{job,prepared,crossEndpoint,ghostPlan:m.ghostPlan,cardSafety:m.cardSafety};
+  const job=turnDuration(m);job.next();const prepared=!toCross&&!short?preparedCard(m):undefined;return{job,prepared,crossEndpoint,ghostPlan:m.ghostPlan,cardSafety:m.cardSafety};
  }
 
  function afterHeldFrame(fn){pendingRaf=requestAnimationFrame(now=>{noteCardFrame(now);pendingTimer=setTimeout(fn,0);});}
@@ -363,8 +364,8 @@ function mount(root) {
  function recallRoad(d){roadSizes=d.roadSizes.map(z=>({...z}));crossSizes=d.crossSizes.map(z=>({...z}));gaps=d.gaps.slice();firsts=d.firsts.slice();roadDiam=d.roadDiam;roadBase=d.roadBase;rawRoadDiameter=d.rawRoadDiameter;freeTop=d.freeTop;freeBottom=d.freeBottom;fixedBoxes=d.fixedBoxes.map(z=>({...z}));progressBox=d.progressIndex>=0?fixedBoxes[d.progressIndex]:{...d.progress};clipBase=d.clipBase;root.style.setProperty('--card-font',d.cardFont);if(d.startGap!==undefined)root.dataset.startGap=d.startGap;nodes.forEach((n,i)=>{Object.assign(n,d.nodes[i]);n.text.style.width=roadSizes[i].tw+'px';n.text.style.height='auto';n.text.style.display=short?'none':'block';n.text.firstElementChild.style.textWrap='balance';});years.forEach((y,i)=>y.metric={...d.years[i]});}
  function playCard(plan,r,f){const held=document.activeElement;turnOrigin=held?.matches('.w-card,.w-sign,.w-point,.w-compass,.wk-next')&&root.contains(held)?held:step.el.querySelector('.wk-next');const d=plan.prepared,lifts=signs.map(e=>[e,e.style.translate,getComputedStyle(e).translate]);lifts.forEach(([e,old,current])=>e.style.translate=current);
   road=r;view='road';focus=f;needleRoad=r;root.dataset.view=view;root.dataset.road=C[r];words(false);
-  roadSizes=d.roadSizes.map(z=>({...z}));crossSizes=d.crossSizes.map(z=>({...z}));gaps=d.gaps.slice();firsts=d.firsts.slice();roadDiam=d.roadDiam;roadBase=d.roadBase;rawRoadDiameter=d.rawRoadDiameter;freeTop=d.freeTop;freeBottom=d.freeBottom;fixedBoxes=d.fixedBoxes.map(z=>({...z}));progressBox=d.progressIndex>=0?fixedBoxes[d.progressIndex]:{...d.progress};clipBase=d.clipBase;root.style.setProperty('--card-font','15px');
-  nodes.forEach((n,i)=>{Object.assign(n,d.nodes[i]);n.text.style.width=roadSizes[i].tw+'px';n.text.style.height='auto';n.text.style.display='block';n.text.firstElementChild.style.textWrap='balance';});years.forEach((y,i)=>y.metric={...d.years[i]});
+  roadSizes=d.roadSizes.map(z=>({...z}));crossSizes=d.crossSizes.map(z=>({...z}));gaps=d.gaps.slice();firsts=d.firsts.slice();roadDiam=d.roadDiam;roadBase=d.roadBase;rawRoadDiameter=d.rawRoadDiameter;freeTop=d.freeTop;freeBottom=d.freeBottom;fixedBoxes=d.fixedBoxes.map(z=>({...z}));progressBox=d.progressIndex>=0?fixedBoxes[d.progressIndex]:{...d.progress};clipBase=d.clipBase;root.style.setProperty('--card-font',d.cardFont);
+  nodes.forEach((n,i)=>{Object.assign(n,d.nodes[i]);n.text.style.width=roadSizes[i].tw+'px';n.text.style.height='auto';n.text.style.display=short?'none':'block';n.text.firstElementChild.style.textWrap='balance';});years.forEach((y,i)=>y.metric={...d.years[i]});
   const name=signNames[r],elements=[heading,crossTitle,crossSubtitle,name,roadSubtitle,key,back,progress,step.el.querySelector('.wk-back')],restore=elements.map((e,i)=>[e,d.styles[i]]);for(const[e,style]of restore)e.setAttribute('style',style);
   turnMove={...d.template,q:0,from:{...state},name,restore,lifts,returnTo:step.el.querySelector('.wk-next'),ms:plan.ms};turnView(turnMove,held);root.dataset.turnMs=String(plan.ms);step.el.querySelector('.wk-next').focus({preventScroll:true});move(turnMove.to,plan.ms);
  }
@@ -380,7 +381,7 @@ function mount(root) {
  function beginTurn(toCross,r,f=-1,originBack=true,dry=false,interrupted=null){
   if(!dry&&!planning&&!interrupted){if(toCross)W.address.cross();else W.address.road(r,f);}
   if(!dry&&!interrupted&&(motion||turnMove||pendingTurn||retargetRequest||restFades.size)){requestRetarget(toCross,r,f,originBack);return;}
-  if(!dry&&!toCross&&view==='cross'&&f>=0&&!phone&&!short&&!W.rm()){const plan=plans.get(planKey(false,r,f));if(plan?.prepared){playCard(plan,r,f);return;}}
+  if(!dry&&!toCross&&view==='cross'&&!short&&!W.rm()){const plan=plans.get(planKey(false,r,f));if(plan?.prepared){playCard(plan,r,f);return;}}
   const heldFocus=document.activeElement;if(!toCross)turnOrigin=heldFocus?.matches('.w-card,.w-sign,.w-point,.w-compass,.wk-next')&&root.contains(heldFocus)?heldFocus:step.el.querySelector('.wk-next');
   if(turnMove){finishTurn();}
   const lifts=signs.map(e=>[e,e.style.translate,getComputedStyle(e).translate]);lifts.forEach(([e,old,current])=>e.style.translate=current);
@@ -453,7 +454,7 @@ function mount(root) {
    for(const c of arrivalSlots){if(m.arrivalCaps.has(c.el))continue;for(const i of c.slots){const x=b[i],y=b[i+1],w=b[i+2],h=b[i+3];if(w<=0||h<=0)continue;let risk=x<7||y<7||x+w>fw-7||y+h>fh-7;if(!risk)for(const j of obstacleSlots)if(b[j+2]>0&&b[j+3]>0&&x<b[j]+b[j+2]+1&&x+w>b[j]-1&&y<b[j+1]+b[j+3]+1&&y+h>b[j+1]-1){risk=true;break;}if(risk){m.arrivalCaps.add(c.el);break;}}}
   };
   const sample=(q,ms=900,gate=0)=>{const e=poseShare(m,q,ms),angle=poseShare(m,q,ms,true),pose={};for(const k of Object.keys(m.from))pose[k]=mix(m.from[k],m.to[k],k==='th'?angle:k==='ox'||k==='oy'?e:m.step?q:glide(q));const {ox,oy,th,t}=pose,a=rad(th),cs=Math.cos(a),sn=Math.sin(a),dxs=[sn,cs,-sn,-cs],dys=[-cs,sn,cs,-sn],u=m.toCross?1-q:q,out=sampleBuffers?sampleBuffers[sampleBuffer++%5]:[];let outIndex=0;
-   const correction=m.retarget?1-retargetShare(m,q):0,add=(x,y,w,h,o,el)=>{if(tagSamples&&el)sampleRefs.set(el,outIndex);const c=m.retarget&&m.correctionOffsets?.get(el),safety=el&&m.cardSafety?.get(el._windNode),offset=safety?.path?pathOffset(safety.path,q*ms):{x:0,y:0};x+=offset.x;y+=offset.y;if(safety)o=Math.min(o,safetyCap(safety,q*ms));if(sampleBuffers){const px=x+(c?c.dx*correction:0),py=y+(c?c.dy*correction:0);out[outIndex++]=px;out[outIndex++]=py;out[outIndex++]=w;out[outIndex++]=h;out[outIndex++]=o;out[outIndex++]=+(o>.1&&w+h>0&&px<fw&&px+w>0&&py<fh&&py+h>0);}else{out.push(x+(c?c.dx*correction:0),y+(c?c.dy*correction:0),w,h,o);outIndex+=5;}},opacity=(el,parentAlpha)=>channelOpacity(channels.get(el),q,ms,gate,parentAlpha),diam=mix(crossDiam,roadDiam,t);
+   const correction=m.retarget?1-retargetShare(m,q):0,add=(x,y,w,h,o,el)=>{if(tagSamples&&el)sampleRefs.set(el,outIndex);const c=m.retarget&&m.correctionOffsets?.get(el),safety=el&&m.cardSafety?.get(el._windNode),offset=safety?.path?pathOffset(safety.path,q*ms):{x:0,y:0};x+=offset.x;y+=offset.y;if(safety){o=Math.min(o,safetyCap(safety,q*ms));if(safety.textClear!==undefined&&el===nodes[el._windNode].text)o=Math.min(o,.095+Math.max(0,q*ms-safety.textClear)/192);}if(sampleBuffers){const px=x+(c?c.dx*correction:0),py=y+(c?c.dy*correction:0);out[outIndex++]=px;out[outIndex++]=py;out[outIndex++]=w;out[outIndex++]=h;out[outIndex++]=o;out[outIndex++]=+(o>.1&&w+h>0&&px<fw&&px+w>0&&py<fh&&py+h>0);}else{out.push(x+(c?c.dx*correction:0),y+(c?c.dy*correction:0),w,h,o);outIndex+=5;}},opacity=(el,parentAlpha)=>channelOpacity(channels.get(el),q,ms,gate,parentAlpha),diam=mix(crossDiam,roadDiam,t);
    for(const n of active){const cardAlpha=m.chained?opacity(n.el):alpha(m.cross.cards[n.id],m.route.cards[n.id],u);if(!cardAlpha&&!collectArrivals&&!includeHiddenPaths){if(sampleBuffers)for(let j=0;j<18;j++)out[outIndex++]=0;else out.push(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);continue;}const fact=cardFacts?factById.get(n.id):null,c=crossPlan[n.id],rz=roadSizes[n.id],cz=crossSizes[n.id],w=mix(cz.w,rz.w,t),h=mix(cz.h,rz.h,t),tw=mix(cz.w,rz.tw,t),ht=rz.htext*t,dx=dxs[n.r],dy=dys[n.r],d=fact?fact.d:firsts[n.r]+gaps[n.r]*n.i,crossD=fact?fact.crossD:Math.hypot(c.px-crossCentre.x,c.py-crossCentre.y),dist=mix(crossD,d,t),px=ox+dist*dx,py=oy+dist*dy,side=n.i%2?-1:1;let rx,ry,tx,ty;
     if(phone){rx=side>0?px+18:px-18-Math.max(w,tw);ry=py-h/2;tx=rx;ty=ry+h+8;}else{rx=px-w/2;ry=side>0?py+26:py-26-h;tx=rx;ty=side>0?ry+h+8:ry-8-ht;}if(short){rx=px-w/2;ry=py-15-h;tx=rx;ty=ry;}
     const cx=ox+(c.x-crossCentre.x)*cs-(c.y-crossCentre.y)*sn,cy=oy+(c.x-crossCentre.x)*sn+(c.y-crossCentre.y)*cs,x=mix(cx,rx,t),y=mix(cy,Math.min(ry,ty),t),objY=mix(0,ry-Math.min(ry,ty),t),textY=short?0:phone||side>0?objY+h+8:objY-8-rz.htext,o=cardAlpha;
@@ -485,23 +486,22 @@ function mount(root) {
     if(!m.chained){const u=m.toCross?1-q:q,z=clamp(u/.3,0,1),fade=1-z*z*(3-2*z),reveal=clamp((u-.6)/.4,0,1);if(fade>.1){obstacles.push({...m.cross.title,y:m.cross.title.y-24*(1-fade)});if(!short&&m.cross.subtitle.h)obstacles.push({...m.cross.subtitle,y:m.cross.subtitle.y-24*(1-fade)});}if(!short&&reveal>.1)obstacles.push(m.route.subtitle);}
     for(const g of pastGhosts)if(g.alpha-time/192>.1)obstacles.push(g.box);
     const objects=new Map();for(const n of arrivals){const b=read(n.obj);objects.set(n.id,b);if(b&&(b.x<7||b.y<7||b.x+b.w>fw-7||b.y+b.h>fh-7||obstacles.some(o=>overlap(b,o))))clear.set(n.id,time+8);}
-    rows.push({time,objects,cards:new Map(active.map(n=>[n.id,read(n.el)?.o||0]))});tagSamples=false;if(time%64===0)yield;
+    rows.push({time,objects,obstacles,cards:new Map(active.map(n=>[n.id,read(n.el)?.o||0]))});tagSamples=false;if(time%64===0)yield;
    }
-   const ordered=[...arrivals].sort((a,b)=>clear.get(a.id)-clear.get(b.id)||a.id-b.id),planned=[];
-   for(const n of ordered){let after=clear.get(n.id);for(const prior of planned)for(const row of rows){if(row.time<prior.clear)continue;const a=row.objects.get(n.id),b=row.objects.get(prior.id);if(a&&b&&overlap(a,b))after=Math.max(after,row.time+8);}
-    const entry={id:n.id,base:clear.get(n.id),clear:after,conflict:after+.95*188>ms};m.ghostPlan.set(n.id,entry);planned.push(entry);
-    if(entry.conflict)m.ghostPlan.conflicts.push({part:n.p.id,clear:after,ms});
-    yield;
+   const ordered=[...arrivals].sort((a,b)=>clear.get(a.id)-clear.get(b.id)||a.id-b.id);
+   const schedule=priority=>{m.ghostPlan.clear();m.ghostPlan.conflicts=[];const planned=[];for(const n of priority){let after=n===hint?0:clear.get(n.id);for(const prior of planned)for(const row of rows){if(row.time<prior.clear)continue;const a=row.objects.get(n.id),b=row.objects.get(prior.id);if(a&&b&&overlap(a,b))after=Math.max(after,row.time+8);}const entry={id:n.id,base:clear.get(n.id),clear:after,hint:n===hint,conflict:after+.95*188>ms};m.ghostPlan.set(n.id,entry);planned.push(entry);if(entry.conflict)m.ghostPlan.conflicts.push({part:n.p.id,clear:after,ms});}};
+   const countEmpty=(planned,limit=null)=>{if(limit!==null)delete m.ghostPlan.firstExcess;let run=m.startEmpty||0,worst=run;for(const row of rows){if(!row.time||row.time%16)continue;let shown=false;for(const [id,alpha] of row.cards){const g=planned?m.ghostPlan.get(id):null,v=g?Math.min(alpha,.05+Math.max(0,row.time-g.clear)/188):alpha;if(v>.05){shown=true;break;}}run=shown?0:run+1;worst=Math.max(worst,run);if(limit!==null&&run>limit&&m.ghostPlan.firstExcess===undefined)m.ghostPlan.firstExcess=row.time;}return worst;};
+   const single=countEmpty(false);if(m.roadChange&&!m.chained)roadEmptyBound=roadEmptyBound===null?single:Math.max(roadEmptyBound,single);
+   const bound=m.step?0:roadEmptyBound??Math.max(single,Math.ceil(.62*900/16)-Math.floor(.38*900/16)-1);let hint=null;schedule(ordered);
+   const strict=countEmpty(true,bound);m.ghostPlan.bounds={single,bound,strict,start:m.startEmpty||0};m.ghostPlan.exceptions=[];
+   if(strict>bound){
+    const row=rows.find(row=>row.time>=(m.ghostPlan.firstExcess||0))||rows.at(-1);
+    const area=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+    const score=n=>{const b=row.objects.get(n.id);if(!b)return Infinity;const inner={x:7,y:7,w:fw-14,h:fh-14},outside=b.w*b.h-area(b,inner);return outside+row.obstacles.reduce((v,o)=>v+area(b,o),0);};
+    hint=[...ordered].sort((a,b)=>score(a)-score(b)||clear.get(a.id)-clear.get(b.id)||a.id-b.id)[0];
+    schedule([hint,...ordered.filter(n=>n!==hint)]);
+    m.ghostPlan.exceptions=[{part:hint.p.id,from:0,to:clear.get(hint.id),bound,strict}];
    }
-   const countEmpty=(planned,limit=null)=>{if(limit!==null)delete m.ghostPlan.firstExcess;let run=m.startEmpty||0,worst=run;for(const row of rows){if(!row.time||row.time%16)continue;let shown=false;for(const [id,alpha] of row.cards){const g=planned?m.ghostPlan.get(id):null,v=g&&!g.conflict&&!g.uncapped?Math.min(alpha,.05+Math.max(0,row.time-g.clear)/188):alpha;if(v>.05){shown=true;break;}}run=shown?0:run+1;worst=Math.max(worst,run);if(limit!==null&&run>limit&&m.ghostPlan.firstExcess===undefined)m.ghostPlan.firstExcess=row.time;}return worst;};
-   const single=countEmpty(false);if(m.roadChange&&!m.chained)roadEmptyBound=roadEmptyBound===null?single:Math.min(roadEmptyBound,single);
-   const bound=m.step?0:(m.roadChange||m.toCross&&m.chained)?roadEmptyBound:null;m.ghostPlan.exceptions=[];
-   const strict=countEmpty(true);m.ghostPlan.bounds={single,bound,strict,start:m.startEmpty||0};
-   const minimumRestEmpty=Math.ceil(.62*900/16)-Math.floor(.38*900/16)-1;
-   if(bound===null&&m.chained&&!m.step&&strict>minimumRestEmpty){m.ghostPlan.fallback='No measured single-road reference for this interrupted crossroads move; preserve the prior envelope instead of risking B.';for(const g of m.ghostPlan.values())g.uncapped=true;}
-
-   if(bound!==null&&strict>bound){countEmpty(true,bound);for(const n of ordered){const g=m.ghostPlan.get(n.id);if(g.conflict)continue;g.exception=true;const from=0;m.ghostPlan.exceptions.push({part:n.p.id,from,to:g.clear,bound,strict});g.clear=Math.min(g.clear,from);if(countEmpty(true,bound)<=bound)break;}}
-   if(m.chained&&countEmpty(true)>single){m.ghostPlan.fallback='Strict waiting would lengthen the prior empty run and can break a later interruption; preserve the prior envelope.';for(const g of m.ghostPlan.values())g.uncapped=true;}
    includeHiddenPaths=false;tagSamples=false;
   }
   function* safetyPaths(ms){
@@ -512,12 +512,14 @@ function mount(root) {
     frames.push({time,controls,parts});tagSamples=false;if(cursor%64===0)yield;
    }
    const union=parts=>{const shown=parts.filter(p=>p.o>.01),bs=shown.length?shown:parts.slice(0,1);if(!bs.length)return{x:0,y:0,w:0,h:0};const x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y));return{x,y,w:Math.max(...bs.map(b=>b.x+b.w))-x,h:Math.max(...bs.map(b=>b.y+b.h))-y};};
-   for(const n of active){const [a,b]=bounds(n),staying=a>.05&&b>.05,arriving=a<=.05&&b>.05,risks=[],reasons=new Set();
+   for(const n of active){const [a,b]=bounds(n),staying=a>.05||b>.05,arriving=a<=.05&&b>.05,risks=[],reasons=new Set();
     for(const f of frames){const parts=f.parts.get(n.id)||[];if(staying&&parts.some(p=>p.o>.1&&(p.x<7||p.y<7||p.x+p.w>fw-7||p.y+p.h>fh-7))){risks.push(f.time);reasons.add('inner line');}for(const control of f.controls)if(control.o>.1&&parts.some(p=>p.o>.1&&overlap(p,control))){risks.push(f.time);reasons.add(control.name);}}
     if(!risks.length)continue;risks.sort((x,y)=>x-y);const runs=[];for(const time of [...new Set(risks)]){const last=runs.at(-1);if(last&&time-last[1]<=16)last[1]=Math.min(ms,time+8);else runs.push([Math.max(0,time-8),Math.min(ms,time+8)]);}
     const first=runs[0][0],last=runs.at(-1)[1],early=a>.095+first/192+.001,late=b>.095+(ms-last)/192+.001,blink=a>.05&&a<.3&&b<.3&&last-first<48,s={arriving,leaving:b<=.05,runs,clear:last};
     if(early||late||blink){
-     const shifted=frames.map(f=>{const box=union(f.parts.get(n.id)||[]);let x=0,y=0;if(staying){x=clamp(box.x,7,fw-7-box.w)-box.x;y=clamp(box.y,7,fh-7-box.h)-box.y;}return{f,box,x,y};});
+     const firstParts=frames[0].parts.get(n.id)||[],brightAt=firstParts.map((_,j)=>Math.max(0,(frames.find(f=>(f.parts.get(n.id)?.[j]?.o||0)>.1)?.time??Infinity)-8));
+     const plannedBounds=f=>{const parts=f.parts.get(n.id)||[],base=parts[0];if(!base)return union(parts);const boxes=[base];for(let j=1;j<parts.length;j++){const p=parts[j],weight=clamp((f.time-brightAt[j]+192)/192,0,1);if(!weight)continue;boxes.push({x:mix(base.x,p.x,weight),y:mix(base.y,p.y,weight),w:mix(base.w,p.w,weight),h:mix(base.h,p.h,weight),o:1});}return union(boxes);};
+     const shifted=frames.map(f=>{const box=plannedBounds(f);let x=0,y=0;if(staying){x=clamp(box.x,7,fw-7-box.w)-box.x;y=clamp(box.y,7,fh-7-box.h)-box.y;}return{f,box,x,y};});
      const direction=(box,c,dir)=>dir===0?Math.min(0,c.x-4-box.x-box.w):dir===1?Math.max(0,c.x+c.w+4-box.x):dir===2?Math.min(0,c.y-4-box.y-box.h):Math.max(0,c.y+c.h+4-box.y);
      const directions=[];for(let ci=0;ci<4;ci++){let best=null;for(let dir=0;dir<4;dir++){let cost=0,valid=true;for(let j=0;j<shifted.length;j++){const z=shifted[j],c=z.f.controls[ci],box={...z.box,x:z.box.x+z.x,y:z.box.y+z.y},delta=direction(box,c,dir),x=box.x+(dir<2?delta:0),y=box.y+(dir>=2?delta:0);if((j===0&&a>.1||j===shifted.length-1&&b>.1)&&Math.abs(delta)>.1)valid=false;if(c.o<=.1)continue;if(staying&&(x<6.99||y<6.99||x+box.w>fw-6.99||y+box.h>fh-6.99))valid=false;cost=Math.max(cost,Math.abs(delta));}if(valid&&(!best||cost<best.cost))best={dir,cost};}directions.push(best?.dir??2);}
      for(const z of shifted){for(let pass=0;pass<2;pass++){for(let ci=0;ci<4;ci++){const c=z.f.controls[ci];if(c.o<=.1)continue;const box={...z.box,x:z.box.x+z.x,y:z.box.y+z.y};const dir=directions[ci],delta=direction(box,c,dir);if(dir<2)z.x+=delta;else z.y+=delta;}if(staying){z.x+=clamp(z.box.x+z.x,7,fw-7-z.box.w)-(z.box.x+z.x);z.y+=clamp(z.box.y+z.y,7,fh-7-z.box.h)-(z.box.y+z.y);}}}
@@ -527,6 +529,8 @@ function mount(root) {
      }
      m.cardSafety.notes.push({part:n.p.id,road:C[m.r],ms,from:first,to:last,reasons:[...reasons],early,late,blink});
     }
+    const ta=m.alphas?.get(n.text),pa=m.alphas?.get(n.el),textStart=ta?ta[0]*(pa?.[0]??1):m.toCross?1:0,textEnd=ta?ta[1]*(pa?.[1]??1):m.toCross?0:+m.route.cards[n.id];
+    if(!s.arriving&&textStart<=.05&&textEnd>.05&&s.runs.length)s.textClear=Math.max(...s.runs.map(run=>run[1]));
     m.cardSafety.set(n.id,s);yield;
    }
    includeHiddenPaths=false;tagSamples=false;
@@ -538,7 +542,7 @@ function mount(root) {
   m.ghostPlan.clear();m.ghostPlan.conflicts=[];yield* ghostPaths(chosen);
   // An interrupted turn may lengthen to leave a full fade after the last obstruction.
   // From-rest T stays unchanged; those impossible late fades remain explicit conflicts.
-  for(let pass=0;m.chained&&!m.ghostPlan.fallback&&m.ghostPlan.conflicts.length&&pass<8;pass++){
+  for(let pass=0;m.chained&&m.ghostPlan.conflicts.length&&pass<8;pass++){
    const latest=Math.max(...m.ghostPlan.conflicts.map(c=>c.clear));if(latest>=chosen-8)break;
    chosen=Math.max(chosen+16,Math.ceil(chosen*192/(chosen-latest)/16)*16);
    m.ghostPlan.clear();m.ghostPlan.conflicts=[];m.cardSafety.clear();m.cardSafety.notes=[];
@@ -714,8 +718,8 @@ function mount(root) {
   const yearHoles=[];
   years.forEach(y=>{const d=firsts[y.r]+gaps[y.r]*y.i,a=rad(angles[y.r]+th),px=ox+Math.cos(a)*d,py=oy+Math.sin(a)*d,m=y.metric,vertical=Math.abs(Math.sin(a))>.5,x=vertical?px-m.w/2:px-21.5-m.w,ypos=vertical?py-21.5-m.h:py-m.h/2,b={x,y:ypos,w:m.w,h:m.h};at(y.el,x-m.dx,ypos-m.dy);const v=view==='road'&&y.r===road&&showRings.get(y.r+':'+y.i)&&inside(b,fw,fh,8.5)&&!fixedBoxes.some(o=>hit(b,o,8.5))&&!hit(b,pr,8.5);setVisible(y.el,turnMove?turnAlpha(false,turnMove.route.years[years.indexOf(y)]):v?1:0);setVisible(y.tick,0);if(v)yearHoles.push(`M${x-4} ${ypos-4}h${m.w+8}v${m.h+8}h${-m.w-8}Z`);});
   const wordHoles=cv?compassInk(ox,oy,diam,th).map(b=>`M${b.x-4} ${b.y-4}h${b.w+8}v${b.h+8}h${-b.w-8}Z`):[];const labels=[...labelBoxes,...(t<.5&&!short?crossSigns.map(b=>b.ink):[])].map(b=>`M${b.x-4} ${b.y-4}h${b.w+8}v${b.h+8}h${-b.w-8}Z`);clipPath.setAttribute('d',clipBase+yearHoles.join('')+wordHoles.join('')+labels.join(''));
-  mores.forEach((m,r)=>{const b=morePlan[r];at(m,b.x-(b.dx||0),b.y-(b.dy||0));m.style.width=b.w+'px';m.lastElementChild.textContent=W.word('more',{n:(lists[r].length-counts[r])});if(turnMove){const p=turnMove.cross.mores[r],dx=p.x-crossCentre.x,dy=p.y-crossCentre.y,a=rad(th);at(m,ox+dx*Math.cos(a)-dy*Math.sin(a),oy+dx*Math.sin(a)+dy*Math.cos(a));m.lastElementChild.textContent=p.text;setVisible(m,turnAlpha(p.visible,false));}else setVisible(m,t<.01&&lists[r].length>counts[r]?1:0);});
-  const a=rad(th),sx=ox+state.vx*Math.cos(a)-state.vy*Math.sin(a),sy=oy+state.vx*Math.sin(a)+state.vy*Math.cos(a);at(star,sx-13,sy-13);progressRing.style.transform=`translateX(${(focus<0?0:(focus+1)/lists[road].length)*progress.clientWidth-4.5}px)`;
+  mores.forEach((m,r)=>{const b=morePlan[r];at(m,b.x-(b.dx||0),b.y-(b.dy||0));m.style.width=b.w+'px';const moreText=W.word('more',{n:(lists[r].length-counts[r])});if(!turnMove&&m.lastElementChild.textContent!==moreText)m.lastElementChild.textContent=moreText;if(turnMove){const p=turnMove.cross.mores[r],dx=p.x-crossCentre.x,dy=p.y-crossCentre.y,a=rad(th);at(m,ox+dx*Math.cos(a)-dy*Math.sin(a),oy+dx*Math.sin(a)+dy*Math.cos(a));if(m.lastElementChild.textContent!==p.text)m.lastElementChild.textContent=p.text;setVisible(m,turnAlpha(p.visible,false));}else setVisible(m,t<.01&&lists[r].length>counts[r]?1:0);});
+  const a=rad(th),sx=ox+state.vx*Math.cos(a)-state.vy*Math.sin(a),sy=oy+state.vx*Math.sin(a)+state.vy*Math.cos(a);at(star,sx-13,sy-13);progressRing.style.transform=`translateX(${(focus<0?0:(focus+1)/lists[road].length)*pg.w-4.5}px)`;
 
   turnHeading();if(turnMove?.retarget)retargetHeading(turnMove);if(turnMove)paintCardPaths(turnMove);if(!planning&&!projecting)paintClip(th,ox,oy);root.dataset.focus=String(focus);root.dataset.moving=String(!!motion||!!pendingTurn||!!retargetRequest||pieceReturning||restFades.size>0);W._composeOpacity?.();
  }

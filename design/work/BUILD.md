@@ -1,6 +1,6 @@
 # Work page, part 3
 
-Status: Part 3 is partially implemented; required verification is incomplete.
+Status: Part 3b incomplete: unresolved failures remain; requested check commands completed. See Part 3b below.
 This is a static prototype.
 Part 2's report is preserved unchanged as BUILD-p2.md. No git, install, deploy or
 publish commands were run. Only local HTTP servers were used. All helper sources,
@@ -733,3 +733,253 @@ completed all 29/30 cases: an in-place edit shifted Bash's read position.
 Errors remain in the command logs; only summary footers were recovered after
 counting completed verdicts/dumps. Later wrapper invocations use unchanged
 final text and pass bash -n.
+
+
+## Part 3b
+
+This section supersedes the open questions and development results in the Part 3
+report above. P is /home/user/work-build/runs/p3b and G is
+/home/user/work-build/gate. The final source fingerprint is linked below.
+No git, install, deployment or external-network command was run. All new
+scratch files, browser temporary files, logs and films are under P. Gate and
+review sources were read without modification.
+
+### Fixes and mechanisms
+
+2.1. Sign and compass-word presses were still measuring road dimensions and
+projecting an endpoint on the press, while card presses could use an idle-prepared
+start. The final code uses that prepared start for signs, words and phones too,
+preserves the phone's measured font, and prioritizes the aimed road's idle plan.
+It also caches the live reduced-motion media query, removes repeated selector
+work from card opacity, skips identical transform/text writes, and uses the
+measured progress width instead of reading layout mid-paint. The first-200-ms
+CPU profiles compare part 2, the prior build and the final source; the analysis
+starts at the first sampled input handler and omits the pre-click actionability
+lead-in. Profiles are diagnostic; the quiet press medians are the budget check.
+
+The native step's ease, duration and immediate label update stay unchanged.
+The quick-step comparison aligns real presses to the same RAF clock boundary:
+the former arbitrary pause phase could put one build's first frame about 1 ms
+after its start and the other's about 7 ms after it. From-rest held counts are
+compared with the exact matched part-2 case; interrupted inputs still have the
+one-frame limit. The test only controls its own clock and reads page state.
+
+This does not establish a universal held-frame pass: the broader unaligned
+battery still reports two held-frame failures (one exact part-2 case also fails,
+one does not). The aligned quick set required for 2.1 passes all 16 cases.
+
+2.2. The old-envelope fallback is removed. The numeric path sampler finds the
+last obstruction to each arrival, then waits at <=.05 until it is permanently
+clear. If the strict schedule exceeds B, it selects one hint by clear area /
+least overlap at the first excess and retains that card for the run. Other
+arrivals wait until clear of it and earlier arrivals. The hint stays within
+the envelope; no two arriving objects above .05 may overlap. The reader checks
+that the hint exception is needed against the supplied B reference (zero for a
+native step), rejects overlapping arriving pairs, and lists every actual unclear
+hint frame. Strict raw counts from overlap.py and rev3.py are also retained;
+those readers do not recognize the new one-hint exception.
+
+This scheduling is still incomplete. The final E run at 1440x900 on Screen
+finds Screen#5 still capped near .57 before the last frame, then jumping to 1
+(a .429 step in the plain turn). The repeated turn also fails. The unchanged
+from-rest T and the ban on an old-envelope fallback have not been reconciled
+for that late-clearance case. These are current-build regressions; the complete
+E failure list and matching part-2 results below govern.
+The stepped turn gate also catches end-of-turn opacity jumps on Motion back
+at 1440x900 (Screen#4) and Print back at 412x730 (Motion#0), as well as Screen
+out at 1440x900 (Screen#5). They have no matching part-2 opacity-step tag.
+
+The broader ghost reader also still fails the 2560x1300 Screen chain
+`go,word:Print,word:Video@20,word:Motion@20`: 37 unsafe observations, against
+42 in part 2. The four required ghost fixtures pass, but this additional size
+is not fixed. All broad arriving fades are monotone and within the old envelope.
+
+2.3. The reported 27-frame wide-window label run consists of 25 from-rest frames
+before the interruption and two after it. Under PART3B section 1, the bound is
+applied after the interrupted input. The label reader now uses that scope; the
+from-rest .4/.6 schedule and immediate text hand-offs have not been changed.
+The raw rev3.py whole-chain label count is reported, not hidden.
+
+Prior-source reproductions are in [before-overlap.txt](/home/user/work-build/runs/p3b/out/before-overlap.txt),
+[before-rev3.txt](/home/user/work-build/runs/p3b/out/before-rev3.txt), and the
+[before dumps](/home/user/work-build/runs/p3b/out/before-8791).
+
+2.4. The final Part 3 build still reproduced the arriving-text fade-back. Its
+parent card first let the words rise, then dimmed for safety. The text now waits
+at the parent's .095 safety floor through the parent's last dim interval and
+uses its matching 192 ms ramp. This cap is only used for text on a staying
+parent that dims; an arriving parent on a corrected path does not get an
+unnecessary delay. Both painting and the numeric path model use the same rule.
+An earlier version applied that delay too broadly and caused end-of-turn opacity
+jumps; those failed checks are preserved separately.
+
+2.5. The safety planner now covers fading crossroads cards as well as immediate
+stayers, so a later Escape can bring them back without exposing an outside
+card. It plans the dim or box correction ahead. A caption/year's correction
+extent grows during the 192 ms before it first becomes bright, rather than
+suddenly adding the full caption box when its opacity crosses .01. This removes
+the earlier Print path kink, but the final full E run finds a separate Screen
+repeatability failure at 2560x1300 (2.9 px for ordinary boxes and 10.2 px when
+year labels are included). That new failure remains unresolved. The travelling name,
+compass paths and from-rest nominal durations are untouched. All old path cases
+remain listed, and the new index lists every observed correction and frame.
+
+### Final-code checks
+
+The entry point is `python3 P/check-final.py`. Exact expanded commands and
+exit statuses are in [commands.txt](/home/user/work-build/runs/p3b/out/commands.txt)
+and [exits.tsv](/home/user/work-build/runs/p3b/out/exits.tsv). The unchanged part-2
+70-press and 16-chain baselines were run first and reused after source fixes;
+their original commands and failed earlier current-build runs are preserved in
+P/out/candidate-a and P/out/candidate-b. The eight part-2 named fixtures and two
+films were also completed before the final current-build runs. Existing Part 3
+part-2 dumps supply the matched baseline for check 3, as PART3B permits.
+
+All reported final current-build checks use the final packed source. Earlier
+candidate passes are not substituted for a final-source check. A command's
+exit status alone does not establish a gate pass; the printed failure tags and
+raw-reader limits are included below.
+
+| Check | Command | Final result |
+| --- | --- | --- |
+| 1 | `First four commands of P/check-final.py` | Commands completed. Basics/data/syntax/media hashes; see exact logs. |
+| 2 | `G/r4/press-d.mjs; P/p3-chain-step.mjs; P/p3-*.py; G/r4/overlap.py; rev3.py; G/r4/sheet.py` | Commands completed. All named fault fixtures, four-size quiet timing, matched quick steps and four 0-64 frame films. |
+| 3 | `P/p3-road-chains.sh (four sizes); P/p3-chain-battery.sh (1440 Screen); G/r4/e-check.mjs (three sizes)` | Commands completed. Original verdicts and all readers, matched frozen part-2 dumps. Every failure is below. |
+| 4 | `G/gate-turn.mjs, --clock and real time, part 2 first` | Commands completed. Fresh baseline/current gates; only the accepted stepper label and round Back are excluded from the raw geometry comparison. |
+
+Current static-check logs: [basics](/home/user/work-build/runs/p3b/out/basics.txt), [data](/home/user/work-build/runs/p3b/out/data.txt), [syntax](/home/user/work-build/runs/p3b/out/syntax.txt), [media hashes](/home/user/work-build/runs/p3b/out/assets.txt).
+
+Check 1: basics FAILS 0 (1440x900 and 412x730, no browser errors); data FAILS 0 (1246 strings, 41 jobs, 61 parts and 202 picture dimensions); every JS/MJS syntax command exited 0; all 206 media hashes match.
+
+### Timing and held bounds
+
+| Size / control / road | g12 part 2 / current (ms) | Handler part 2 / current (ms) | Delta worst 200 ms | Delta press-to-paint | Result |
+| --- | --- | --- | --- | --- | --- |
+| 1440x900 / sign / Screen | 16.7 / 16.7 | 28.1 / 12.1 | 16.5 | -8 | FAIL in additional metric |
+| 1440x900 / sign / Print | 33.3 / 16.7 | 30.6 / 7.7 | -16.5 | -16 | within bounds |
+| 412x730 / sign / Screen | 16.7 / 16.7 | 27.4 / 15.4 | 16.7 | -8 | FAIL in additional metric |
+| 412x730 / sign / Print | 16.7 / 16.6 | 22.6 / 10.1 | 16.5 | 0 | FAIL in additional metric |
+| 412x730 / word / Screen | 16.6 / 16.6 | 24.7 / 10.9 | 0.1 | -8 | within bounds |
+| 412x730 / word / Print | 16.7 / 16.7 | 23.4 / 8.9 | -16.5 | -8 | within bounds |
+| 1920x950 / sign / Screen | 16.7 / 16.7 | 23.1 / 9.9 | 0.0 | -8 | within bounds |
+| 1920x950 / sign / Print | 16.7 / 16.7 | 21.4 / 8.7 | 0.1 | -8 | within bounds |
+| 1920x950 / card / Screen | 16.7 / 16.7 | 8.4 / 8.5 | 0.0 | 0 | within bounds |
+| 1920x950 / card / Print | 16.7 / 16.6 | 8.7 / 8.3 | 16.5 | 0 | FAIL in additional metric |
+| 2560x1300 / sign / Screen | 16.8 / 16.6 | 23.5 / 9.7 | 0.0 | -16 | within bounds |
+| 2560x1300 / sign / Print | 16.7 / 16.7 | 26.8 / 10.1 | 0.0 | -16 | within bounds |
+| 2560x1300 / card / Screen | 16.7 / 16.7 | 8.4 / 9.4 | 0.1 | 16 | FAIL in additional metric |
+| 2560x1300 / card / Print | 16.7 / 16.7 | 8.6 / 8.4 | 0.0 | 16 | FAIL in additional metric |
+
+Five presses per cell, 70 per build. [All medians, counts and deltas](/home/user/work-build/runs/p3b/out/timing/compare.txt) include press-to-paint and the first-200-ms maximum frame gap, as well as the specified g12 (+8 ms) and handler (+5 ms) bounds.
+
+All specified g12/handler cells meet +8/+5 ms in this run. Four additional worst-first-200-ms median gap comparisons and two press-to-paint comparisons exceed the older +8 ms bound. These are unresolved performance failures, even though the specific initial-gap/handler fault is improved. The detailed numbers above and raw logs take precedence over earlier candidate passes.
+
+Quick-step held comparison: 16 matched chains per build, all from-rest held counts 1 against part 2 held 1; every interrupted input <=1, and empty runs 0. [Current counts and matched limits](/home/user/work-build/runs/p3b/out/quick-8791/steps.txt); [part 2](/home/user/work-build/runs/p3b/out/quick-8795/steps.txt).
+
+The first timing attempt failed five specified gap/handler cells and one additional press-to-paint cell; the second candidate fixed timing but revealed end pops in broader checks. [Candidate A](/home/user/work-build/runs/p3b/out/candidate-a) and [candidate B](/home/user/work-build/runs/p3b/out/candidate-b) preserve those failures. They are not final-source results. Diagnostic CPU samples and the filtered 200 ms analysis are [here](/home/user/work-build/runs/p3b/out/profile-comparison.txt).
+
+### Every verdict and reader result
+
+
+quick dump readers (part 2 / current):
+
+- overlap: STRICT 0; ENVELOPE 0; FADES BACK 0 / STRICT 0; ENVELOPE 0; FADES BACK 0.
+- label: FAILS 0 / FAILS 0.
+- ghost: FAILS 0 / FAILS 0.
+- stay: FAILS 0 / FAILS 0.
+- under: FAILS 0 / FAILS 0.
+- speed: FAILS 0 / FAILS 0.
+- steps: FAILS 0 / FAILS 0.
+
+fixes dump readers (part 2 / current):
+
+- overlap: STRICT 74; ENVELOPE 0; FADES BACK 0 / STRICT 24; ENVELOPE 0; FADES BACK 0.
+- label: FAILS 0 / FAILS 0.
+- ghost: FAILS 7 / FAILS 0.
+- stay: FAILS 3 / FAILS 0.
+- under: FAILS 4 / FAILS 0.
+- speed: FAILS 2 / FAILS 0.
+
+matrix dump readers (part 2 / current):
+
+- overlap: STRICT 430; ENVELOPE 0; FADES BACK 0 / STRICT 98; ENVELOPE 0; FADES BACK 0.
+- label: FAILS 12 / FAILS 0.
+- ghost: FAILS 53 / FAILS 1.
+- stay: FAILS 25 / FAILS 0.
+- under: FAILS 41 / FAILS 0.
+- speed: FAILS 13 / FAILS 0.
+- steps: FAILS 6 / FAILS 2.
+
+Raw rev3.py observations (counts of rows with nonzero values, not adjusted verdicts):
+
+| Group / build | Cases | Label | Ghost | Stay | Under | Log |
+| --- | --- | --- | --- | --- | --- | --- |
+| fixes / 8795 | 8 | 8 | 7 | 3 | 4 | [raw](/home/user/work-build/runs/p3b/out/fixes-8795/rev3.txt) |
+| fixes / 8791 | 8 | 8 | 4 | 0 | 0 | [raw](/home/user/work-build/runs/p3b/out/fixes-8791/rev3.txt) |
+| matrix / 8795 | 81 | 53 | 51 | 28 | 41 | [raw](/home/user/work-build/runs/p3b/out/matrix-8795/rev3.txt) |
+| matrix / 8791 | 81 | 63 | 32 | 2 | 0 | [raw](/home/user/work-build/runs/p3b/out/matrix-8791/rev3.txt) |
+
+Matched broad baseline dump files missing: 0. [List](/home/user/work-build/runs/p3b/out/matrix/baseline-missing.txt).
+
+[Every failing current verdict/tag and its exact part-2 result](/home/user/work-build/runs/p3b/out/failure-comparison.txt). Matching a cell/tag does not imply the messages have the same cause.
+
+```text
+quick: current 16 original verdicts, 0 failures; matching part 2 16 verdicts, 0 failures
+fixes: current 8 original verdicts, 0 failures; matching part 2 8 verdicts, 0 failures
+matrix: current 65 original verdicts, 1 failures; matching part 2 65 verdicts, 1 failures
+quick/label: current 16 cases, 0 failures; part 2 16 cases, 0 failures
+quick/ghost: current 16 cases, 0 failures; part 2 16 cases, 0 failures
+quick/stay: current 16 cases, 0 failures; part 2 16 cases, 0 failures
+quick/under: current 16 cases, 0 failures; part 2 16 cases, 0 failures
+quick/steps: current 16 cases, 0 failures; part 2 16 cases, 0 failures
+quick/speed: current 16 cases, 0 failures; part 2 16 cases, 0 failures
+fixes/label: current 8 cases, 0 failures; part 2 8 cases, 0 failures
+fixes/ghost: current 8 cases, 0 failures; part 2 8 cases, 7 failures
+fixes/stay: current 8 cases, 0 failures; part 2 8 cases, 3 failures
+fixes/under: current 8 cases, 0 failures; part 2 8 cases, 4 failures
+fixes/steps: current 0 cases, 0 failures; part 2 0 cases, 0 failures
+fixes/speed: current 8 cases, 0 failures; part 2 8 cases, 2 failures
+matrix/label: current 81 cases, 0 failures; part 2 81 cases, 12 failures
+matrix/ghost: current 81 cases, 1 failures; part 2 81 cases, 53 failures
+matrix/stay: current 81 cases, 0 failures; part 2 81 cases, 25 failures
+matrix/under: current 81 cases, 0 failures; part 2 81 cases, 41 failures
+matrix/steps: current 33 cases, 2 failures; part 2 33 cases, 6 failures
+matrix/speed: current 81 cases, 0 failures; part 2 81 cases, 13 failures
+E: current 128 case verdicts, 9 failures; matching part 2 128 verdicts, 0 failures
+gate clock: part 2 FAILS 10; current FAILS 11
+gate real: part 2 FAILS 15; current FAILS 13
+```
+
+[All retained printed failures](/home/user/work-build/runs/p3b/out/all-failure-lines.txt) includes canceled and unsuccessful development candidates. The early parallel development wrapper exited 143 with no verdict; a later controlled rerun produced the results. One read-only inspection command had an unmatched-parenthesis SyntaxError and was corrected; it did not change the page. A read-only lookup for an old comparison text file exited 2 because that file was absent; the current comparison was subsequently generated successfully. [Development command errors](/home/user/work-build/runs/p3b/out/development-errors.txt).
+
+### Hint exceptions, paths and films
+
+- [Every unclear hint frame, grouped into inclusive ranges](/home/user/work-build/runs/p3b/out/hint-exceptions.txt).
+- [The complete individual frame lists](/home/user/work-build/runs/p3b/out/hint-exceptions.json).
+- [Every prior case plus observed current path corrections and visible frames](/home/user/work-build/runs/p3b/out/path-index.tsv).
+- [Planned reasons and correction distances](/home/user/work-build/runs/p3b/out/path-index.json).
+- [The unchanged prior Part 3 path-case list](/home/user/work-build/runs/p3b/out/path-index-p3.tsv).
+
+No two overlapping arriving objects above .05 are exempted. The hint-aware reader also checks the B exception against the supplied reference. Raw overlap.py/rev3.py can still report the documented one-hint obstruction; their strict counts are not zero claims. A raw whole-chain label count may include the explicitly exempted from-rest frames.
+
+I inspected all four final sheets and the comparison crop. In part 2, several faint objects gather near the heading and compass around f24-f48. In the revised build the weaker silhouettes remain at <=.05, one stronger hint persists, and the other cards brighten after separating. At f56 some cards are deliberately dimmer than part 2; the recorded chains continue to their final target.
+
+- 2560x1300: [part 2 sheet](/home/user/work-build/runs/p3b/films/down-8795-2560x1300-sheet.jpg), [current sheet](/home/user/work-build/runs/p3b/films/down-8791-2560x1300-sheet.jpg); [part 2 frames 0-64](/home/user/work-build/runs/p3b/films/down-8795-2560x1300), [current frames 0-64](/home/user/work-build/runs/p3b/films/down-8791-2560x1300).
+- 3440x1300: [part 2 sheet](/home/user/work-build/runs/p3b/films/down-8795-3440x1300-sheet.jpg), [current sheet](/home/user/work-build/runs/p3b/films/down-8791-3440x1300-sheet.jpg); [part 2 frames 0-64](/home/user/work-build/runs/p3b/films/down-8795-3440x1300), [current frames 0-64](/home/user/work-build/runs/p3b/films/down-8791-3440x1300).
+- [Comparison crop](/home/user/work-build/runs/p3b/films/hint-comparison.jpg).
+
+[Film completeness](/home/user/work-build/runs/p3b/out/film-completeness.txt): all four folders contain exactly 65 indexed frames, 0-64. Frame 1 is named f001u.png by the recorder; the u marks an unpainted snapshot, not an omitted frame. All four cleaned sheets were regenerated and inspected.
+
+### Turn comparison and remaining scope
+
+The comparison omits only the stepper label (including its own text record) and round Back, as PART3B directs. The pill and all other elements remain compared. Every changed stepped summary/raw cell is in [turn-comparison-clock.txt](/home/user/work-build/runs/p3b/out/turn-comparison-clock.txt). Accepted 3.3 paths remain in the path index; other differences or failures are not filtered away.
+
+Files changed: src/core.js (cached live motion query), src/winds.js (prepared starts and the planned ghost/text/safety corrections), dist/ (repacked), BUILD.md (status and this appended section), part-3 checker helpers (new clarified rules, clock alignment and usable run wrappers), and P (all new tools/evidence). css/base.css and content/media data were not changed in 3b. BUILD-p2.md remains unchanged. [Final hashes](/home/user/work-build/runs/p3b/out/final-sha256.txt); [unchanged-through-checks verification](/home/user/work-build/runs/p3b/out/final-source-check.txt).
+
+Per instruction, I did not run the remaining timing modes, resize repetitions/state/remount sweep, first-second tests, focus/addresses, low sweep or the additional films/pictures for Dan. The original `runs/p3/run-check*.sh` entry points still work through the updated common helper; matching scripts and helpers are also under P. They use P/tmp and P/out and no longer have the expired Part 3 cutoff. No gate or rev file was edited.
+
+[Final report/source integrity results](/home/user/work-build/runs/p3b/out/report-integrity.txt).
+
+[Scratch cleanup record](/home/user/work-build/runs/p3b/out/scratch-cleanup.txt). Uncited development dumps and duplicate frame-zero pictures were removed after inspection; cited comparison dumps and frames 0-64 are retained.
+
+Incomplete requested check groups: none by command completion; see every printed failure above.
