@@ -1,4 +1,4 @@
-// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,cases,work,review,takes,map]
+// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,review,takes,map]
 // Real clicks, keys and taps in Chromium (WebGL by SwiftShader), on the local server, at 1440x900 and 390x844.
 // A followed join is caught as its request and answered 204, so the page stays put and the run goes on.
 // Writes site/dist/check/report.json and screenshots beside it. Exit code 1 if any check fails.
@@ -64,8 +64,9 @@ function checkFiles() {
 
 // ---------- Browser helpers ----------
 let browser;
-async function open(url, { w = 1440, h = 900, motion = 'no-preference', ctxOpts = {} } = {}) {
+async function open(url, { w = 1440, h = 900, motion = 'no-preference', ctxOpts = {}, init } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: motion, ...ctxOpts });
+  if (init) await ctx.addInitScript(init);
   const errors = [], nav = { on: false, urls: [], full: [] }, popups = [], outward = [];
   // Leaving for LinkedIn: caught as its request (a tab opened without an opener is not always reported as a page).
   await ctx.route(/linkedin\.com/, r => { outward.push(r.request().url()); r.fulfill({ status: 204 }); });
@@ -309,6 +310,54 @@ const headerOf = page => page.evaluate(() => {
   const mhits = [hit(mk, mb.left + mb.width / 2, mb.top - 5), hit(mk, mb.left + mb.width / 2, mb.bottom + 5), hit(mk, mb.left - 4, mb.top + mb.height / 2)];
   return { mark: box(mk), mhits, items, name: mk.getAttribute('aria-label'), nav: nav.getAttribute('aria-label'), vw: innerWidth };
 });
+// The Staging cover tab (review only): where it hangs, what it reads, and what lies under it: the header's mark and
+// words with their press areas (6 px round the mark; 15 above and below a word, 8 to each side), the map's Preview
+// only switch with its buttons' 44 px press areas, and the map's found count.
+const coverTabOf = page => page.evaluate(() => {
+  const host = document.getElementById('stg-cover'), a = host && host.shadowRoot && host.shadowRoot.querySelector('a');
+  if (!a) return null;
+  const b = a.getBoundingClientRect(), r1 = n => Math.round(n * 10) / 10;
+  if (!b.width) return { hidden: true };
+  const shown = e => { if (!e) return false; const r = e.getBoundingClientRect(); let op = 1; for (let x = e; x; x = x.parentElement) op *= +getComputedStyle(x).opacity; return r.width && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility === 'visible' && op > 0.05; };
+  const grow = (r, x, y) => ({ l: r.left - x, r: r.right + x, t: r.top - y, b: r.bottom + y });
+  const things = [];
+  for (const head of document.querySelectorAll('[data-stg-head]')) {
+    const mk = head.querySelector('[data-stg-mark]');
+    if (shown(mk)) things.push(['the mark', grow(mk.getBoundingClientRect(), 6, 6)]);
+    for (const w of head.querySelectorAll('[data-stg-links] > *')) if (shown(w)) things.push([w.textContent.trim(), grow(w.getBoundingClientRect(), 8, 15)]);
+  }
+  const sw = document.querySelector('.jm-review');
+  if (shown(sw)) {
+    things.push(['the Preview only switch', grow(sw.getBoundingClientRect(), 0, 0)]);
+    for (const btn of sw.querySelectorAll('button')) { const r = btn.getBoundingClientRect(), cy = r.top + r.height / 2, w = Math.max(r.width, 44); things.push([`the switch’s ${btn.textContent.trim()}`, { l: r.left + r.width / 2 - w / 2, r: r.left + r.width / 2 + w / 2, t: cy - 22, b: cy + 22 }]); }
+  }
+  const count = document.querySelector('.tl-count-screen');
+  if (shown(count)) things.push(['the found count', grow(count.getBoundingClientRect(), 0, 0)]);
+  return {
+    box: { l: r1(b.left), t: r1(b.top), r: r1(b.right), b: r1(b.bottom), h: r1(b.height), hostH: r1(host.getBoundingClientRect().height) },
+    text: a.innerText.trim(), label: a.getAttribute('aria-label'), vw: innerWidth,
+    onTop: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === host,
+    under: things.filter(([, r]) => r.l < b.right && r.r > b.left && r.t < b.bottom && r.b > b.top).map(([n]) => n),
+  };
+});
+// Into the map from the hero, then to its first stop: the tab stays clear of the switch and the count throughout.
+async function tabInMap(s, area, phone, where) {
+  // On a first visit the hero's bottom row rises in last (below the window for a few seconds on a phone).
+  await s.page.waitForFunction(() => { const b = document.querySelector('button.jm-start'), r = b && b.getBoundingClientRect(); return !!r && r.top >= 0 && r.bottom <= innerHeight; }, null, { timeout: 20000 }).catch(() => {});
+  await s.page.waitForTimeout(1200);
+  const start = await s.page.$('button.jm-start'), sb = start && await start.boundingBox();
+  if (!sb) { ok(area, 'the map starts for the tab check', false, 'no Start button'); return; }
+  if (phone) await s.page.touchscreen.tap(sb.x + sb.width / 2, sb.y + sb.height / 2); else await s.page.mouse.click(sb.x + sb.width / 2, sb.y + sb.height / 2);
+  const beat = want => s.page.waitForFunction(b => document.documentElement.dataset.beat === b, want, { timeout: 25000 }).then(() => true, () => false);
+  const seen = [];
+  if (await beat('map')) { await s.page.waitForTimeout(800); seen.push(['the overview', await coverTabOf(s.page)]); }
+  await s.page.keyboard.press('ArrowDown');
+  if (await beat('laurier')) { await s.page.waitForTimeout(1200); seen.push(['the first stop', await coverTabOf(s.page)]); }
+  await shot(s.page, `${area.replace(/ /g, '-').toLowerCase()}-tab-map`);
+  const fine = seen.length === 2 && seen.every(([, t]) => t && !t.hidden && t.under.length === 0 && t.onTop && where(t));
+  ok(area, 'in the map the tab keeps clear of the Preview only switch and the found count', fine, seen.map(([n, t]) => `${n}: ${t ? (t.hidden ? 'hidden' : `${t.box.l}-${t.box.r}${t.under.length ? ' over ' + t.under.join(', ') : ''}`) : 'none'}`).join('; ') || 'the map did not start');
+}
+const coverTabLink = page => page.evaluateHandle(() => document.getElementById('stg-cover').shadowRoot.querySelector('a')).then(h => h.asElement());
 async function checkHeader() {
   for (const [size, vp, G, T, M, GAP] of HEADER_SIZES) {
     const { width: w, height: h, ...rest } = vp;
@@ -348,6 +397,17 @@ async function checkHeader() {
         const ring = await s.page.evaluate(() => { const el = [...document.querySelectorAll('[data-stg-head] [data-stg-links] > *')].find(e => e.getBoundingClientRect().width && e.getBoundingClientRect().bottom > 0); el.focus(); const cs = getComputedStyle(el); const r = [el.matches(':focus-visible'), cs.outlineStyle, cs.outlineWidth, cs.outlineColor].join(' '); el.blur(); return r; });
         ok(area, 'keyboard focus draws a 2 px red ring', ring === 'true solid 2px rgb(240, 72, 79)', ring);
       }
+      // Back to the staging cover: a tab hanging from the top edge, over nothing. Where the header sits 32 down it takes
+      // the top right; where it sits 16 down, just after the mark (after the map's switch, on the journey's hero in a
+      // short window held sideways under 1200 wide). Last here, as its press is a mouse click, after which a focus set
+      // by script draws no ring.
+      const tab = await coverTabOf(s.page), small = phone || h < 680, tabH = small ? 18 : 20, word = small ? 'Cover' : 'Staging cover';
+      const left = here === 'Journey' && !phone && small && w < 1200 ? G + 243 : G + 58;
+      const placed = t => small ? near(t.box.l, left, .2) : near(t.vw - t.box.r, G, .2);
+      ok(area, `the cover tab reads ${word}, hangs from the top ${tabH} px tall, ${small ? `${left} px in` : `its right edge ${G} from the window's`}`, tab && !tab.hidden && tab.text.toLowerCase() === word.toLowerCase() && tab.label === 'Back to the staging cover' && tab.box.t === 0 && tab.box.h === tabH && tab.box.hostH === tabH && placed(tab), tab && (tab.hidden ? 'hidden' : `"${tab.text}" ${tab.box.l}-${tab.box.r}, ${tab.box.t} down, ${tab.box.h} (host ${tab.box.hostH}) tall`));
+      ok(area, 'the tab covers nothing: no word, mark, press area or switch under it, and it takes its own press', tab && !tab.hidden && tab.onTop && tab.under.length === 0, tab && !tab.hidden && `on top ${tab.onTop}${tab.under.length ? ', over ' + tab.under.join(', ') : ''}`);
+      ok(area, 'the tab opens the staging cover', tab && !tab.hidden && (await follow(s, await coverTabLink(s.page))) === '/');
+      if (here === 'Journey' && ['1440', '390', '844x390'].includes(size)) await tabInMap(s, area, phone, t => size === '390' ? near(t.vw - t.box.r, G, .2) : size === '844x390' ? near(t.box.l, G + 58, .2) : near(t.vw - t.box.r, G, .2));
       ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
       await s.ctx.close();
     }
@@ -356,6 +416,81 @@ async function checkHeader() {
       const key = g => JSON.stringify([g.mark, g.items.filter(i => phone ? i.t === 'Menu' : true).map(i => [i.t, i.box])]);
       ok(`header ${size}`, 'the mark and the shared words sit in exactly the same boxes on all three pages', new Set(pages.map(key)).size === 1, pages.map(g => `${g.mark.l},${g.mark.t}`).join(' | '));
     }
+  }
+}
+
+// ---------- Back on the journey from another page: no loader, no entrance (Dan, 12-03) ----------
+// Every frame of the journey is written down from its first (an init script), so a loader or a hidden header that
+// lasts one frame is caught. Pages are left by real presses; a first visit and a reload still play the loader.
+const FRAMES = () => {
+  if (!/\/site\/$/.test(location.pathname)) return;
+  const start = () => {
+    window.__frames = [];
+    const rec = () => {
+      const L = document.querySelector('.hero-loader'), m = document.querySelector('a.hero-mark'), say = document.querySelector('.hero-say');
+      const words = [...document.querySelectorAll('.hero-links > a, .hero-links > button')].filter(a => a.getBoundingClientRect().width);
+      const lc = L && getComputedStyle(L);
+      window.__frames.push({
+        t: Math.round(performance.now()),
+        loader: !!lc && lc.display !== 'none' && lc.visibility !== 'hidden' && +lc.opacity > 0.05,
+        mark: m ? getComputedStyle(m).visibility === 'visible' : null,
+        words: words.length ? words.every(a => getComputedStyle(a).visibility === 'visible' && !/translate/.test(a.style.transform)) : null,
+        say: say ? +getComputedStyle(say).opacity : null,
+        loading: window.__hero ? window.__hero.loading : null, entering: window.__hero ? !!window.__hero.entering : null,
+      });
+      if (window.__frames.length < 900) requestAnimationFrame(rec);
+    };
+    requestAnimationFrame(rec);
+  };
+  start();
+  // Brought back from the back/forward cache: the same document, shown again as it was left.
+  addEventListener('pageshow', e => { if (e.persisted) { window.__bf = true; start(); } });
+};
+async function journeyBack(s, area, how, press) {
+  s.nav.on = false;
+  await press();
+  await s.page.waitForURL(u => new URL(u).pathname === '/site/', { timeout: 20000 }).catch(() => {});
+  await s.page.waitForFunction(() => window.__ready === true && window.__hero && !window.__hero.loading, null, { timeout: 30000 }).catch(() => {});
+  await s.page.waitForTimeout(1500);
+  const f = await s.page.evaluate(() => window.__frames || []), st = await s.page.evaluate(() => [window.__staging && window.__staging.back, !!window.__bf, window.__hero && window.__hero.loading, window.__hero && window.__hero.entering]);
+  const withMark = f.filter(x => x.mark !== null), withWords = f.filter(x => x.words !== null), end = f[f.length - 1] || {};
+  ok(area, `${how}: the journey never shows its loader`, f.length > 20 && !f.some(x => x.loader), `${f.filter(x => x.loader).length} of ${f.length} frames${st[1] ? ', from the back/forward cache' : ''}`);
+  ok(area, `${how}: the mark and the header words are there from the first frame, still`, withMark.length > 20 && withMark.every(x => x.mark) && withWords.every(x => x.words), `${withMark.filter(x => !x.mark).length} frames without the mark, ${withWords.filter(x => !x.words).length} without the words`);
+  ok(area, `${how}: no entrance, the hero ready and its words faded in`, st[2] === false && !st[3] && end.say === 1 && (st[0] === true || st[1]), `back ${st[0]}, loading ${st[2]}, entering ${st[3]}, words ${end.say}`);
+  await shot(s.page, `${area.replace(/ /g, '-')}-${how.split(' ')[0].toLowerCase()}`);
+}
+async function checkBack() {
+  for (const [size, vp] of [['1440', { width: 1440, height: 900 }], ['390', { width: 390, height: 844, isMobile: true, hasTouch: true }]]) {
+    const { width: w, height: h, ...rest } = vp, phone = w < 720, area = `back ${size}`;
+    const s = await open('site/', { w, h, ctxOpts: rest, init: FRAMES });
+    await s.page.waitForFunction(() => window.__ready === true, null, { timeout: 30000 }).catch(() => {});
+    const first = await s.page.evaluate(() => window.__frames || []);
+    ok(area, 'a first visit plays the loading animation', first.some(x => x.loader && x.loading === true) && !(await s.page.evaluate(() => window.__staging.back)), `${first.filter(x => x.loader).length} of ${first.length} frames`);
+    await heroReady(s.page);
+    // Leave by a press: the header on a laptop, the menu on a phone.
+    const go = async word => {
+      if (!phone) { const el = await visible(s.page, '[data-stg-head] [data-stg-links] > a', { text: word }); return el && clickHandle(s.page, el); }
+      const menu = await visible(s.page, '[data-stg-head] [data-stg-links] > button', { text: 'Menu' });
+      if (!menu) return false;
+      await clickHandle(s.page, menu); await s.page.waitForTimeout(700);
+      const a = await s.page.evaluateHandle(w => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('nav a')].find(a => a.textContent.replace(/^0\d/, '') === w), word);
+      return a.asElement() && clickHandle(s.page, a.asElement());
+    };
+    const leave = async (word, path) => { await go(word); await s.page.waitForURL(u => new URL(u).pathname === path, { timeout: 20000 }).catch(() => {}); await s.page.waitForTimeout(2500); };
+    await leave('Case studies', '/site/case-studies/');
+    await journeyBack(s, area, phone ? 'Menu Journey' : 'Header Journey', () => go('Journey'));
+    if (!phone) {
+      await leave('Work', '/site/work/');
+      await journeyBack(s, area, 'The mark', async () => clickHandle(s.page, await visible(s.page, '[data-stg-head] [data-stg-mark]')));
+      await leave('Case studies', '/site/case-studies/');
+      await journeyBack(s, area, 'Back', () => s.page.goBack({ waitUntil: 'commit' }));
+    }
+    await s.page.reload({ waitUntil: 'commit' });
+    await s.page.waitForFunction(() => window.__ready === true, null, { timeout: 30000 }).catch(() => {});
+    const again = await s.page.evaluate(() => window.__frames || []);
+    ok(area, 'a reload plays the loading animation again', again.some(x => x.loader && x.loading === true) && !(await s.page.evaluate(() => window.__staging.back)), `${again.filter(x => x.loader).length} of ${again.length} frames`);
+    ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
+    await s.ctx.close();
   }
 }
 
@@ -761,6 +896,7 @@ async function checkTakes() {
     if (want('cover')) await checkCover();
     if (want('hero')) await checkHero();
     if (want('header')) await checkHeader();
+    if (want('back')) await checkBack();
     if (want('cases')) await checkCases();
     if (want('work')) await checkWork();
     if (want('review')) await checkReview();

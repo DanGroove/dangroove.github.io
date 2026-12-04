@@ -9,6 +9,8 @@
   const PAGE = (me && me.dataset.page) || '';
   const KIT = me ? new URL('.', me.src).href : '';
   const ROOT = PAGE === 'journey' ? './' : '../';
+  // The staging cover (the preview's front page) sits one folder above the site.
+  const COVER = ROOT + '../';
   const QS = new URLSearchParams(location.search);
   const REVIEW = QS.has('review');
   // The Let's talk panel and the phone menu the site uses, named on this script's line by the assembler (site.json
@@ -32,6 +34,40 @@
   // Work opened with no address shows the preview's first concept, and staging hides the strip that switches
   // concepts, so a bare address opens Four winds too (before the page reads it, once the font is ready).
   if (PAGE === 'work' && !location.hash) history.replaceState(history.state, '', location.pathname + location.search + WORK_HOME);
+  // Arrived from another page of the staging site (a header link, the mark, the menu, a hand-off or Back), rather than
+  // a first visit, a reload or a press on the cover. The Navigation API says where from; elsewhere the referrer does.
+  const ACT = (() => { try { return (window.navigation && navigation.activation) || null; } catch (_) { return null; } })();
+  const FROM_SITE = (() => {
+    try {
+      if (ACT) return !!(ACT.from && ACT.from.url && /\/site\//.test(new URL(ACT.from.url).pathname)) && ACT.navigationType !== 'reload';
+      const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (nav && nav.type === 'reload') return false;
+      const r = document.referrer ? new URL(document.referrer) : null;
+      return !!r && r.origin === location.origin && /\/site\//.test(r.pathname);
+    } catch (_) { return false; }
+  })();
+
+  // Back on the journey from another page: no loader and no entrance (Dan, 12-03). From the first paint the hero's own
+  // skip-loader class hides the loader and the header shows at once, so the mark holds still through the fade. The
+  // rest of the hero waits unseen until the hero is ready; that moment (it sets window.__ready) the kit ends the
+  // loader and entrance through the hero's own handle, __hero.entrance(null), and the rest fades in.
+  if (PAGE === 'journey' && FROM_SITE) {
+    const root = document.documentElement;
+    root.classList.add('skip-loader', 'stg-back', 'stg-back-wait');
+    const show = () => root.classList.remove('stg-back-wait');
+    let readyValue;
+    try {
+      Object.defineProperty(window, '__ready', { configurable: true, enumerable: true, get: () => readyValue, set: v => {
+        readyValue = v;
+        if (!v) return;
+        try { if (window.__hero && window.__hero.loading) window.__hero.entrance(null); } catch (_) { /* the hero carries on as on a first visit, its loader hidden */ }
+        show();
+      } });
+    } catch (_) { show(); }
+    // Whatever happens, the hero is never left hidden.
+    setTimeout(show, 4000);
+  }
+
   const to = (page, hash = '') => {
     const h = hash || (page === 'work' ? WORK_HOME : '');
     return ROOT + PATHS[page] + (KEEP ? '?' + KEEP : '') + h;
@@ -100,7 +136,34 @@ html.stg-vt-wait::view-transition-old(stg-mark):only-child { animation: stg-vt-h
 @keyframes stg-vt-in { from { opacity: 0; } }
 @keyframes stg-vt-hold { from, to { opacity: 1; } }
 [data-stg-mark].stg-vt { view-transition-name: stg-mark; }
+/* Back to the staging cover (review only): a small tab hanging from the top edge. Where the header sits 32 down, the
+   tab takes the top right, its right edge on the header's. On a phone and in a short window held sideways the header
+   sits 16 down and its words' press areas reach to 10 px from the top, so there the tab hangs just after the mark
+   (43 px wide, its press area 6 more) and reads Cover. */
+#stg-cover { position: fixed !important; z-index: 2147483000 !important; inset: 0 max(var(--stg-g), env(safe-area-inset-right, 0px)) auto auto !important;
+  display: block !important; margin: 0 !important; padding: 0 !important; transform: none !important; }
+@media (max-width: 719px), (orientation: landscape) and (max-height: 679px) {
+  #stg-cover { inset: 0 auto auto calc(max(var(--stg-g), env(safe-area-inset-left, 0px)) + 58px) !important; }
+}
 ${PAGE === 'journey' ? `
+/* Back on the journey from another page (stg-back): the loader stays hidden and the header shows at once; the rest
+   of the hero waits unseen until it is drawn, then fades in. */
+html.stg-back .hero.is-entering :is(.hero-mark, .hero-links a, [data-stg-links] > button) { visibility: visible !important; }
+html.stg-back .hero > :not(.hero-nav, .hero-loader) { transition: opacity 280ms cubic-bezier(0, 0, .2, 1); }
+html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important; transition: none !important; }
+/* The cover tab and the map's Preview only switch (with its buttons' 44 px press areas). On a phone, away from the
+   hero, the switch sits at the top centre, so the tab takes the top right (the found count sits lower); under 360
+   wide there is no room beside it. In a short window held sideways under 1200 wide, while the hero shows, the
+   switch sits just after the mark, so the tab hangs 12 px after the switch (163 px wide); under 816 wide that
+   would reach the header's words, so there the tab shows once the map starts. */
+@media (max-width: 640px) { .jm-joined:has([data-hero].jm-away) #stg-cover { inset: 0 max(var(--stg-g), env(safe-area-inset-right, 0px)) auto auto !important; } }
+@media (max-width: 359px) { .jm-joined:has([data-hero].jm-away) #stg-cover { display: none !important; } }
+@media (orientation: landscape) and (max-height: 679px) and (min-width: 720px) and (max-width: 1199px) {
+  .jm-joined:has([data-hero]:not(.jm-away)) #stg-cover { inset: 0 auto auto calc(max(var(--stg-g), env(safe-area-inset-left, 0px)) + 243px) !important; }
+}
+@media (orientation: landscape) and (max-height: 679px) and (min-width: 720px) and (max-width: 815px) {
+  .jm-joined:has([data-hero]:not(.jm-away)) #stg-cover { display: none !important; }
+}
 /* The map's Preview only switch (a stand-in until launch) sits at the top centre, above the header's row. In a
    window under 680 px tall held sideways the row moves up to it, so while the hero shows the switch is centred on
    the row; under 1200 wide the links reach under it, so there it sits just after the mark. */
@@ -815,13 +878,33 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   // the old one (Work builds its header from script; the trench's comes late in its file). The block lifts when
   // parsing ends, as no element carries the id it waits for. A first visit paints as early as it always did.
   try {
-    const act = window.navigation && navigation.activation;
-    if (act && act.from && /\/site\//.test(act.from.url || '') && act.navigationType !== 'reload' && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    if (ACT && FROM_SITE && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       const l = document.createElement('link');
       l.rel = 'expect'; l.href = '#stg-parsed'; l.setAttribute('blocking', 'render');
       document.head.appendChild(l);
     }
   } catch (_) { /* no Navigation API: the page shows as soon as it can */ }
+
+  // ---------- Back to the staging cover (review only) ----------
+  const COVER_CSS = `:host { all: initial; }
+a { display: flex; align-items: center; gap: 7px; height: 20px; padding: 0 10px; box-sizing: border-box; background: #151314; color: #9A948D;
+  border: 1px solid #2E2B29; border-top: 0; border-radius: 0 0 6px 6px; font: 400 10px/1 Outfit, "Staging Outfit", system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a svg { width: 10px; height: 10px; flex: none; }
+@media (hover: hover) { a:hover { color: #F7F6F3; } }
+a:focus-visible { outline: 2px solid #F0484F; outline-offset: 2px; }
+.s { display: none; }
+@media (max-width: 719px), (max-height: 679px) and (orientation: landscape) { a { height: 18px; } .l { display: none; } .s { display: inline; } }`;
+  const BACK_ARROW = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M9 5H1.5M4.5 1.5 1 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+  const coverTab = () => {
+    if (!document.body || document.getElementById('stg-cover')) return;
+    const h = document.createElement('div');
+    h.id = 'stg-cover';
+    const sh = h.attachShadow({ mode: 'open' });
+    sh.innerHTML = `<style>${COVER_CSS}</style><a href="${COVER}" aria-label="Back to the staging cover">${BACK_ARROW}<span class="l">Staging cover</span><span class="s">Cover</span></a>`;
+    document.body.appendChild(h);
+  };
+  if (document.body) coverTab(); else document.addEventListener('DOMContentLoaded', coverTab, { once: true });
 
   // Watch from the start, while the page is still being parsed. The parser hands mutations over before it runs
   // each script, so a header written in the HTML is upgraded before the page's own code first reads it (the hero's
@@ -831,5 +914,5 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   if (document.body) upgrade();
 
   // For the staging checks only: what this script did to the page.
-  window.__staging = { page: PAGE, review: REVIEW, take: TAKE, pick: PICK, to, open: () => sheet.open, view: () => sheet.dataset && sheet.dataset.view };
+  window.__staging = { page: PAGE, review: REVIEW, take: TAKE, pick: PICK, to, cover: COVER, back: PAGE === 'journey' && FROM_SITE, open: () => sheet.open, view: () => sheet.dataset && sheet.dataset.view };
 })();

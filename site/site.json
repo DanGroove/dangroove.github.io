@@ -1,9 +1,8 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "Moving between pages now fades through Ink while the mark holds still (Chrome, Edge and Safari; Firefox and reduced motion simply load the page). Try any header link, or Menu on a phone.",
-    "The three pages now share one font file, fetched once for the whole site instead of packed into each page; every line of text sits exactly where it did.",
-    "The cover lays the three pages’ step controls side by side, measured and pictured, with what differs: see “The step control, side by side”."
+    "Every page now carries a small tab at the top that brings you back here, so you can try the other takes from anywhere: “Staging cover” at the top right on a laptop, “Cover” beside the mark on a phone.",
+    "Coming back to the journey from another page (a header link, Menu, the mark or Back) no longer plays its loading animation: the header is there at once and the rest of the hero fades in. A first visit or a reload still plays it."
   ],
   "pick": {
     "talk": "b",
@@ -91,6 +90,12 @@
       "owner": "Map thread, briefed from staging",
       "state": "Not started",
       "kind": "todo"
+    },
+    {
+      "text": "Coming back to the journey from another page skips its loading animation, built into the journey itself.",
+      "owner": "Map thread, briefed from staging",
+      "state": "Staging does it for now; map thread asked",
+      "kind": "going"
     },
     {
       "text": "Every draft line on the case studies page is approved, so no dotted underlines remain.",

@@ -31,8 +31,11 @@ pointer, held pressed, with keyboard focus (after a key press, as a keyboard use
 motion, and saves `controls.json` and the `ctl-*.webp` pictures to the same folder. Run it on an assembled build,
 then assemble again.
 
-`check.cjs` options: `--only=files,cover,hero,header,cases,work,review,takes,map`, `--port=8802`, `--out=check`.
-`header` measures the single header on all three pages at 1440x900, 1024x768, 1366x650, 390x844 and 844x390.
+`check.cjs` options: `--only=files,cover,hero,header,back,cases,work,review,takes,map`, `--port=8802`, `--out=check`.
+`header` measures the single header and the Staging cover tab on all three pages at 1440x900, 1024x768,
+1366x650, 390x844 and 844x390. `back` leaves the journey by real presses and comes back to it (header, Menu, the
+mark, Back), writing down every frame from the first, and checks that a first visit and a reload still play the
+loader.
 `serve.cjs [port]` serves the build locally as the preview does (`<page dir>/__orig.html` serves a page as it
 came in, for comparisons).
 
@@ -61,6 +64,19 @@ came in, for comparisons).
   from another staging page waits to show until it is parsed (`<link rel=expect>`), and where its mark is drawn
   a frame later (the trench and Work start once the font is ready) the old mark stays solid until it is there.
 - Work opened with no address goes to Four winds (`#winds`), as the concept strip is hidden.
+- Back on the journey from another staging page (a header link, the menu, the mark, a hand-off or Back), the
+  loader and the entrance are skipped: the hero's own `skip-loader` class hides the loader from the first paint,
+  the header shows at once, and the rest of the hero waits unseen until the hero sets `window.__ready`, when the
+  kit ends the loader through the hero's own handle (`__hero.entrance(null)`) and the rest fades in. A first
+  visit, a reload or a press on the cover still plays it. Where from comes from the Navigation API
+  (`navigation.activation`), else the referrer. The journey's own code takes this over at launch.
+- Every page carries a small tab back to the staging cover (review only), hanging from the top edge over nothing:
+  no header word or mark, none of their press areas, and not the map's Preview only switch (with its buttons' 44 px
+  press areas) or found count. Where the header sits 32 down it reads Staging cover at the top right, its right edge
+  on the header's. On a phone and in short windows held sideways (header 16 down, its words' press areas reaching
+  10 px from the top) it reads Cover and hangs just after the mark; on the journey it takes the top right on a
+  phone once the map starts (the switch moves to the top centre), and in short sideways windows under 1200 wide it
+  hangs after the switch while the hero shows (under 816 wide it waits for the map). It goes with the kit.
 - Joins are relative, so the same tree works inside the preview and on the domain.
 - `?review` is carried through every join, so draft marks stay on from page to page.
 - Work is the reviewed Four winds preview (18d) until Work's own build lands: every Work target opens its
