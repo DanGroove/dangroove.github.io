@@ -132,3 +132,4 @@ html body .wk-stepper .wk-back{width:var(--go-h);height:var(--go-h);top:0}
 /* Press never replaces the page's transform. */
 @media(prefers-reduced-motion:no-preference){html body .wk-stepper .wk-next:active{scale:.97}}
 .wk-embed{position:absolute;left:0;top:0;width:100%;height:100%;border:0;margin:0;padding:0;display:block;z-index:3}.wk-live-frame{max-width:none;max-height:none;transform-origin:0 0}
+.wk-object-video .wk-youtube{left:-1px;top:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}

@@ -513,13 +513,78 @@
             "Id",
             "Ps"
           ],
-          "id": "401logan-3"
+          "id": "401logan-3",
+          "short": "The announcement"
         }
       ],
       "rank": 15,
       "crafts": [
         "Print",
         "Screen"
+      ]
+    },
+    {
+      "id": "2186bevan",
+      "title": "2186 Bevan Avenue",
+      "client": "lennard",
+      "date": "2026-05",
+      "year": "2026",
+      "era": "2026",
+      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page. Names, addresses and figures in this flyer have been changed to keep client details confidential.",
+      "parts": [
+        {
+          "id": "2186bevan-1",
+          "craft": "Print",
+          "kind": "pages",
+          "object": "flyer",
+          "label": "The flyer",
+          "pics": [
+            "f-2186bevan-p01",
+            "f-2186bevan-p02",
+            "f-2186bevan-p03",
+            "f-2186bevan-p04"
+          ],
+          "pages": 7,
+          "orientation": "portrait",
+          "apps": [
+            "Id",
+            "Ps",
+            "Ai"
+          ],
+          "book": {
+            "mode": "booklet",
+            "page": 0.7734,
+            "views": [
+              {
+                "pics": [
+                  "f-2186bevan-p01"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-2186bevan-p02"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-2186bevan-p03"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-2186bevan-p04"
+                ],
+                "span": 2
+              }
+            ]
+          }
+        }
+      ],
+      "crafts": [
+        "Print"
       ]
     },
     {
@@ -670,7 +735,8 @@
       "crafts": [
         "Print",
         "Screen"
-      ]
+      ],
+      "short": "2198 3rd Avenue E"
     },
     {
       "id": "1york",
@@ -873,7 +939,7 @@
           "id": "crossargus-2"
         }
       ],
-      "short": "Cross Avenue and Argus Road",
+      "short": "177-187 Cross Avenue",
       "crafts": [
         "Print",
         "Screen"
@@ -1261,7 +1327,9 @@
           "kind": "video",
           "object": "video",
           "label": "The listing video",
-          "pics": [],
+          "pics": [
+            "v-tonolli"
+          ],
           "youtube": "kXU7LIztqmQ",
           "length": "1:34",
           "apps": [
@@ -1403,13 +1471,19 @@
           "kind": "video",
           "object": "video",
           "label": "The sold video",
-          "pics": [],
+          "pics": [
+            "v-poyntz"
+          ],
           "youtube": "M8UT-LS7ILI",
           "length": "1:12",
           "apps": [
             "Pr"
           ],
-          "id": "poyntz-1"
+          "id": "poyntz-1",
+          "play": [
+            0.13,
+            0.278
+          ]
         }
       ],
       "crafts": [
@@ -1430,13 +1504,19 @@
           "kind": "video",
           "object": "video",
           "label": "The listing video",
-          "pics": [],
+          "pics": [
+            "v-stanfield"
+          ],
           "youtube": "HV70gReir_U",
           "length": "0:57",
           "apps": [
             "Pr"
           ],
-          "id": "stanfield-1"
+          "id": "stanfield-1",
+          "play": [
+            0.13,
+            0.2311
+          ]
         }
       ],
       "crafts": [
@@ -1457,7 +1537,9 @@
           "kind": "video",
           "object": "video",
           "label": "The sold video",
-          "pics": [],
+          "pics": [
+            "v-lawrence"
+          ],
           "youtube": "f1KEeYf5Gjw",
           "length": "1:03",
           "apps": [
@@ -1484,13 +1566,19 @@
           "kind": "video",
           "object": "video",
           "label": "The listing video",
-          "pics": [],
+          "pics": [
+            "v-addison"
+          ],
           "youtube": "qRuiSGesjy4",
           "length": "1:00",
           "apps": [
             "Pr"
           ],
-          "id": "addison-1"
+          "id": "addison-1",
+          "play": [
+            0.13,
+            0.7689
+          ]
         }
       ],
       "crafts": [
@@ -1524,7 +1612,8 @@
       "rank": 7,
       "crafts": [
         "Print"
-      ]
+      ],
+      "short": "The Q"
     },
     {
       "id": "micromobility",
@@ -1659,7 +1748,8 @@
       "rank": 9,
       "crafts": [
         "Print"
-      ]
+      ],
+      "short": "Melanoma booklet"
     },
     {
       "id": "bosch",
@@ -1697,7 +1787,7 @@
       "date": "2023-09",
       "year": "2023",
       "era": "2023",
-      "words": "A practice brief for a made-up law firm. I drew the mark, then built a web page, a LinkedIn kit and an email around it.",
+      "words": "A practice brief for a made-up law firm. I drew the mark, then built a web page, a LinkedIn kit and an email around it. The email was reworked in 2026.",
       "parts": [
         {
           "craft": "Print",
@@ -1813,7 +1903,7 @@
       "date": "2021-02",
       "year": "2021",
       "era": "2021",
-      "words": "A client assigned to us in a school class. I made the mockups, the presentation and the logo animation; the logo itself isn't mine.",
+      "words": "A client assigned to us in a school class. I made the mockups, the presentation and the logo animation; the logo itself isn't mine. The animation was reworked in 2026.",
       "parts": [
         {
           "craft": "Print",
@@ -1839,9 +1929,7 @@
           "pics": [
             "magdalena-anim"
           ],
-          "apps": [
-            "Ae"
-          ],
+          "apps": [],
           "id": "magdalena-2",
           "clip": "magdalena-anim.mp4"
         }
@@ -1849,7 +1937,8 @@
       "crafts": [
         "Print",
         "Motion"
-      ]
+      ],
+      "short": "Magdalena"
     },
     {
       "id": "imaginable",
@@ -1858,7 +1947,7 @@
       "date": "2021-01",
       "year": "2021",
       "era": "2021",
-      "words": "A client assigned to my group in a school class. They chose our group's logo and branding, and still use them today. I made the mockups and the logo animation; the logo itself isn't mine.",
+      "words": "A client assigned to my group in a school class. They chose our group's logo and branding, and still use them today. I made the mockups and the logo animation; the logo itself isn't mine. The animation was reworked in 2026.",
       "parts": [
         {
           "craft": "Print",
@@ -1884,16 +1973,15 @@
             "imaginable-anim"
           ],
           "clip": "imaginable-anim.mp4",
-          "apps": [
-            "Ae"
-          ]
+          "apps": []
         }
       ],
       "note": "Logo not made by me",
       "crafts": [
         "Print",
         "Motion"
-      ]
+      ],
+      "short": "ImaginAble"
     },
     {
       "id": "spill-the-beans",
@@ -1921,7 +2009,8 @@
       "note": "Logo not made by me",
       "crafts": [
         "Screen"
-      ]
+      ],
+      "short": "Spill the Beans"
     },
     {
       "id": "cs-spadina",
@@ -2042,7 +2131,60 @@
         "Video",
         "Motion",
         "Screen"
-      ]
+      ],
+      "short": "Notable Building Series"
+    },
+    {
+      "id": "cs-move",
+      "title": "Make the Move animations",
+      "client": "lennard",
+      "date": "2026-08",
+      "year": "2026",
+      "era": "2026",
+      "words": "Five animated cards for the careers page, designed, animated and handed to the developer.",
+      "parts": [
+        {
+          "craft": "Motion",
+          "kind": "set",
+          "object": "video",
+          "label": "The animations",
+          "pics": [
+            "cs-mtm-thumb",
+            "cs-mtm-1",
+            "cs-mtm-2",
+            "cs-mtm-3",
+            "cs-mtm-4",
+            "cs-mtm-5"
+          ],
+          "apps": [
+            "Ae",
+            "Ai"
+          ],
+          "id": "cs-move-1",
+          "clips": [
+            null,
+            "cs-mtm-1.mp4",
+            "cs-mtm-2.mp4",
+            "cs-mtm-3.mp4",
+            "cs-mtm-4.mp4",
+            "cs-mtm-5.mp4"
+          ],
+          "picNames": [
+            "All five",
+            "Commission splits",
+            "Culture",
+            "Support team",
+            "Agent growth",
+            "Collaborate"
+          ],
+          "play": false
+        }
+      ],
+      "caseStudy": "move",
+      "crafts": [
+        "Motion"
+      ],
+      "rank": 6
     },
     {
       "id": "cs-lennietv",
@@ -2189,7 +2331,8 @@
       "crafts": [
         "Print",
         "Motion"
-      ]
+      ],
+      "short": "OneBurlington"
     },
     {
       "id": "holding",
@@ -2418,7 +2561,8 @@
     "tooLowHelp": "Make this window taller, or turn your phone upright.",
     "tryLive": "Try it",
     "tryLiveName": "Try it live",
-    "liveFrame": "The under construction page, live"
+    "liveFrame": "The under construction page, live",
+    "videoLength": "{length}"
   },
   "drafts": {
     "allSentences": true,
@@ -2468,7 +2612,8 @@
       "tooLowHelp": true,
       "tryLive": true,
       "tryLiveName": true,
-      "liveFrame": true
+      "liveFrame": true,
+      "videoLength": true
     },
     "jobs": {
       "324dundas": {
@@ -2484,12 +2629,14 @@
       "401logan": {
         "words": true,
         "role": true,
-        "note": true
+        "note": true,
+        "short": true
       },
       "2198third": {
         "words": true,
         "role": true,
-        "note": true
+        "note": true,
+        "short": true
       },
       "1york": {
         "words": true,
@@ -2499,7 +2646,8 @@
       "crossargus": {
         "words": true,
         "role": true,
-        "note": true
+        "note": true,
+        "short": true
       },
       "300geary": {
         "words": true,
@@ -2544,7 +2692,8 @@
       "q-market": {
         "words": true,
         "role": true,
-        "note": true
+        "note": true,
+        "short": true
       },
       "micromobility": {
         "words": true,
@@ -2559,7 +2708,8 @@
       "melanoma": {
         "words": true,
         "role": true,
-        "note": true
+        "note": true,
+        "short": true
       },
       "bosch": {
         "words": true,
@@ -2579,17 +2729,20 @@
       "magdalena": {
         "words": true,
         "role": true,
-        "note": true
+        "note": true,
+        "short": true
       },
       "imaginable": {
         "words": true,
         "role": true,
-        "note": true
+        "note": true,
+        "short": true
       },
       "spill-the-beans": {
         "words": true,
         "role": true,
-        "note": true
+        "note": true,
+        "short": true
       },
       "cs-spadina": {
         "words": true,
@@ -2597,6 +2750,12 @@
         "note": true
       },
       "cs-buildings": {
+        "words": true,
+        "role": true,
+        "note": true,
+        "short": true
+      },
+      "cs-move": {
         "words": true,
         "role": true,
         "note": true
@@ -2617,6 +2776,12 @@
         "note": true
       },
       "cs-oneburlington": {
+        "words": true,
+        "role": true,
+        "note": true,
+        "short": true
+      },
+      "2186bevan": {
         "words": true,
         "role": true,
         "note": true
@@ -3240,9 +3405,9 @@
       "kb": 142
     },
     "nm-email": {
-      "w": 1000,
-      "h": 3039,
-      "kb": 226
+      "w": 1200,
+      "h": 3790,
+      "kb": 242
     },
     "nm-final": {
       "w": 1498,
@@ -3529,6 +3694,26 @@
       "h": 1280,
       "kb": 11
     },
+    "f-2186bevan-p01": {
+      "w": 990,
+      "h": 1280,
+      "kb": 123
+    },
+    "f-2186bevan-p02": {
+      "w": 1280,
+      "h": 829,
+      "kb": 148
+    },
+    "f-2186bevan-p03": {
+      "w": 1280,
+      "h": 829,
+      "kb": 91
+    },
+    "f-2186bevan-p04": {
+      "w": 1280,
+      "h": 829,
+      "kb": 62
+    },
     "galaxy-bites-anim": {
       "w": 1920,
       "h": 1080,
@@ -3537,12 +3722,67 @@
     "magdalena-anim": {
       "w": 1920,
       "h": 1080,
-      "kb": 29
+      "kb": 22
     },
     "imaginable-anim": {
       "w": 1920,
       "h": 1080,
       "kb": 24
+    },
+    "v-tonolli": {
+      "w": 1920,
+      "h": 1080,
+      "kb": 147
+    },
+    "v-poyntz": {
+      "w": 1920,
+      "h": 1080,
+      "kb": 430
+    },
+    "v-stanfield": {
+      "w": 1920,
+      "h": 1080,
+      "kb": 360
+    },
+    "v-lawrence": {
+      "w": 1920,
+      "h": 1080,
+      "kb": 419
+    },
+    "v-addison": {
+      "w": 1920,
+      "h": 1080,
+      "kb": 331
+    },
+    "cs-mtm-thumb": {
+      "w": 1600,
+      "h": 1000,
+      "kb": 50
+    },
+    "cs-mtm-1": {
+      "w": 1400,
+      "h": 1400,
+      "kb": 28
+    },
+    "cs-mtm-2": {
+      "w": 1400,
+      "h": 1400,
+      "kb": 30
+    },
+    "cs-mtm-3": {
+      "w": 1400,
+      "h": 1400,
+      "kb": 45
+    },
+    "cs-mtm-4": {
+      "w": 1400,
+      "h": 1400,
+      "kb": 31
+    },
+    "cs-mtm-5": {
+      "w": 1400,
+      "h": 1400,
+      "kb": 30
     },
     "holding-desktop": {
       "w": 1440,

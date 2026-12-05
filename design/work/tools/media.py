@@ -12,7 +12,7 @@ import pypdfium2 as pdfium
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-RUN = Path('/home/user/work-build/runs/p4')
+RUN = Path('/home/user/work-build/runs/p5b')
 os.environ['TMPDIR'] = str(RUN / 'tmp')
 Image.MAX_IMAGE_PIXELS = None
 MARKERS = (b'com.anthropic.claude.provided', b'jumdc2pa')
@@ -124,7 +124,7 @@ def main():
         if 'page' in entry:
             im = render(entry, settings, entry['page'])
         elif 'time' in entry:
-            raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-ss', str(entry['time']), '-i', str(source(entry)), '-frames:v', '1', '-vf', 'scale=in_color_matrix=bt709:in_range=tv:out_range=pc', '-f', 'image2pipe', '-vcodec', 'png', '-threads', '1', '-'])
+            raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-ss', str(entry['time']), '-i', str(source(entry)), '-frames:v', '1', '-vf', 'scale=in_color_matrix=' + settings.get('matrix', 'bt709') + ':in_range=tv:out_range=pc', '-f', 'image2pipe', '-vcodec', 'png', '-threads', '1', '-'])
             im = Image.open(io.BytesIO(raw))
         else:
             im = Image.open(source(entry))
@@ -141,7 +141,8 @@ def main():
     for name, entry in manifest['clips'].items():
         settings = manifest['recipes'][entry['recipe']]
         length = [] if entry['length'] == 'all' else ['-t', str(entry['length'])]
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(entry['start']), '-i', str(source(entry)), *length, '-map', '0:v:0', '-map_metadata', '-1', '-an', '-c:v', settings['codec'], '-preset', settings['preset'], '-crf', str(settings['crf']), '-profile:v', settings['profile'], '-pix_fmt', settings['pix_fmt'], '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', str(out / name)], check=True)
+        matrix = ['-vf', 'scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=tv:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp+bitexact'] if entry.get('matrix') == 'bt601' else []
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(entry['start']), '-i', str(source(entry)), *length, '-map', '0:v:0', '-map_metadata', '-1', '-an', *matrix, '-c:v', settings['codec'], '-preset', settings['preset'], '-crf', str(settings['crf']), '-profile:v', settings['profile'], '-pix_fmt', settings['pix_fmt'], '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', str(out / name)], check=True)
         print(name, flush=True)
     subprocess.run(['node', str(ROOT / 'tools' / 'shots.mjs'), str(scratch)], check=True)
     for name, entry in manifest['shots'].items():

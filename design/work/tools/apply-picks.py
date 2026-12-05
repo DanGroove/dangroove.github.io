@@ -38,6 +38,7 @@ def main():
                 target.pop(k, None)
             else:
                 target[k] = deepcopy(v)
+    data['jobs'] = [deepcopy(picks.get('replace_jobs', {}).get(j['id'], j)) for j in data['jobs']]
     for job in data['jobs']:
         job['parts'] = [p for p in job['parts'] if p['id'] not in removed]
         update(job, picks['jobs'].get(job['id'], {}))
@@ -74,6 +75,8 @@ def main():
             del drafts[key]
     for job in data['jobs']:
         drafts.setdefault(job['id'], {k: True for k in ('words', 'role', 'note')})
+        if 'short' in job or any('short' in p for p in job['parts']):
+            drafts[job['id']]['short'] = True
     index = json.loads((args.media / 'index.json').read_text())
     if args.books:
         for job in data['jobs']:
