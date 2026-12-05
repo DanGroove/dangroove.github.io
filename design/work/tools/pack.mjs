@@ -14,17 +14,19 @@ export function pack(args=process.argv.slice(2)){
  const missing=[...files].filter(n=>!fs.existsSync(path.join(media,n))||n.endsWith('.webp')&&!sizes[n.slice(0,-5)]);if(missing.length)throw Error('Missing media: '+missing.join(', '));
  const pictures=[...files].filter(n=>n.endsWith('.webp')),cardNames=[];
  // Credential inspection is a preflight: no output, including directories, is written first.
- if(makeCards){const labelled=[...files].filter(n=>fs.readFileSync(path.join(media,n)).includes(Buffer.from('c2pa')));if(labelled.length)throw Error('Content Credential; cannot make cards: '+labelled.join(', '));}
+ if(makeCards){const labelled=[...files].filter(n=>{const b=fs.readFileSync(path.join(media,n));return ['com.anthropic.claude.provided','jumdc2pa'].some(m=>b.includes(Buffer.from(m)));});if(labelled.length)throw Error('Content Credential; cannot make cards: '+labelled.join(', '));}
  const dimensions=file=>{const [format,width,height]=execFileSync('identify',['-format','%m %w %h',file],{encoding:'utf8'}).trim().split(/\s+/);return{format,w:+width,h:+height};};
  if(cards){const wrong=[];for(const file of pictures){const source=path.join(cards,file),full=dimensions(path.join(media,file));if(!fs.existsSync(source)){wrong.push(file+' (missing)');continue;}const small=dimensions(source),long=Math.min(292,Math.max(full.w,full.h)),scale=long/Math.max(full.w,full.h);if(small.format!=='WEBP'||Math.abs(Math.max(small.w,small.h)-long)>0||Math.abs(small.w-full.w*scale)>1||Math.abs(small.h-full.h*scale)>1)wrong.push(file+' (dimensions/proportions)');else cardNames.push(file.slice(0,-5));}if(wrong.length)throw Error('Invalid card files: '+wrong.join(', '));}
  if(makeCards)cardNames.push(...pictures.map(n=>n.slice(0,-5)));
- const font=fs.readFileSync('/home/user/dangroove.github.io/public/holding/fonts/outfit-latin-wght-normal.woff2').toString('base64');
+ const font=fs.readFileSync(path.join(ROOT,'pieces/holding/fonts/outfit-latin-wght-normal.woff2')).toString('base64');
  const chips=Object.entries(data.clients).flatMap(([k,v])=>[['chip-'+k,v.chip],['chip-'+k+'-text',v.tx]]);
  let css='@font-face{font-family:Outfit;src:url(data:font/woff2;base64,'+font+') format("woff2");font-weight:100 900;font-style:normal;font-display:block;}\n:root{'+[...Object.entries(data.tokens),...chips].map(([k,v])=>'--'+k+':'+v+';').join('')+'}\n';
  for(const f of ['base.css','winds.css'])css+=read(path.join(ROOT,'css',f))+'\n';
  const blocks=['window.WK_DATA='+safe(data)+';window.WK_SIZES=window.WK_DATA.pictureSizes;window.WK_REVIEW='+review+';window.WK_CARDS='+safe(cardNames)+';',...['mark.js','core.js','address.js','paper.js','open.js','winds.js','start.js'].map(f=>read(path.join(ROOT,'src',f)))];
  const body='<title>'+data.words.document.cross+'</title>\n<style>\n'+css+'</style>\n'+read(path.join(ROOT,'shell.html'))+'\n'+blocks.map(s=>'<script>\n'+s.replace(/<\/script/gi,'<\\/script')+'\n</script>').join('\n');
+ fs.rmSync(path.join(out,'media'),{recursive:true,force:true});fs.rmSync(path.join(out,'pieces'),{recursive:true,force:true});
  fs.mkdirSync(path.join(out,'media'),{recursive:true});for(const f of files)fs.copyFileSync(path.join(media,f),path.join(out,'media',f));
+ fs.cpSync(path.join(ROOT,'pieces'),path.join(out,'pieces'),{recursive:true});
  if(cardNames.length){fs.mkdirSync(path.join(out,'media','card'),{recursive:true});for(const name of cardNames){const file=name+'.webp',dest=path.join(out,'media','card',file);if(cards)fs.copyFileSync(path.join(cards,file),dest);else {const full=dimensions(path.join(media,file));if(Math.max(full.w,full.h)<=292)fs.copyFileSync(path.join(media,file),dest);else execFileSync('convert',[path.join(media,file),'-resize','292x292>','-quality','82',dest]);}}}else fs.rmSync(path.join(out,'media','card'),{recursive:true,force:true});
  fs.writeFileSync(path.join(out,'work.html'),body);fs.writeFileSync(path.join(out,'open-me.html'),'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>\n'+body+'\n</body></html>\n');
  console.log('Packed '+data.jobs.length+' jobs, '+data.jobs.reduce((n,j)=>n+j.parts.length,0)+' parts, '+files.size+' media files into '+out);return {out};

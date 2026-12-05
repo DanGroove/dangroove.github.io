@@ -33,8 +33,14 @@
       "tx": "var(--note)",
       "outline": true
     },
-    "earlier": {
-      "name": "Earlier work",
+    "school": {
+      "name": "School project",
+      "chip": "transparent",
+      "tx": "var(--note)",
+      "outline": true
+    },
+    "own": {
+      "name": "My own site",
       "chip": "transparent",
       "tx": "var(--note)",
       "outline": true
@@ -75,11 +81,6 @@
       "id": "2020",
       "label": "2020",
       "where": "Mohawk, and a summer at HMC"
-    },
-    {
-      "id": "earlier",
-      "label": "Earlier",
-      "where": "From my last portfolio. I still need to pin down the years."
     }
   ],
   "bedrock": {
@@ -92,7 +93,8 @@
     "Ai": "Illustrator",
     "Ae": "After Effects",
     "Pr": "Premiere Pro",
-    "Xd": "Adobe XD"
+    "Xd": "Adobe XD",
+    "Fg": "Figma"
   },
   "jobs": [
     {
@@ -117,9 +119,13 @@
             "f-324dundas-p05",
             "f-324dundas-p06",
             "f-324dundas-p07",
-            "f-324dundas-p08"
+            "f-324dundas-p08",
+            "f-324dundas-p09",
+            "f-324dundas-p10",
+            "f-324dundas-p11",
+            "f-324dundas-p12"
           ],
-          "pages": 12,
+          "pages": 22,
           "orientation": "portrait",
           "apps": [
             "Id",
@@ -178,31 +184,38 @@
                   "f-324dundas-p08"
                 ],
                 "span": 2
+              },
+              {
+                "pics": [
+                  "f-324dundas-p09"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-324dundas-p10"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-324dundas-p11"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-324dundas-p12"
+                ],
+                "span": 1
               }
             ]
           }
-        },
-        {
-          "craft": "Screen",
-          "kind": "set",
-          "object": "post",
-          "label": "The LinkedIn carousel",
-          "pics": [
-            "l-324dundas-p1",
-            "l-324dundas-p2",
-            "l-324dundas-p3"
-          ],
-          "apps": [
-            "Id",
-            "Ps"
-          ],
-          "id": "324dundas-2"
         }
       ],
       "rank": 1,
       "crafts": [
-        "Print",
-        "Screen"
+        "Print"
       ]
     },
     {
@@ -227,9 +240,10 @@
             "f-1270central-p05",
             "f-1270central-p06",
             "f-1270central-p07",
-            "f-1270central-p08"
+            "f-1270central-p08",
+            "f-1270central-p09"
           ],
-          "pages": 9,
+          "pages": 16,
           "orientation": "portrait",
           "apps": [
             "Id",
@@ -288,6 +302,12 @@
                   "f-1270central-p08"
                 ],
                 "span": 2
+              },
+              {
+                "pics": [
+                  "f-1270central-p09"
+                ],
+                "span": 1
               }
             ]
           }
@@ -339,7 +359,16 @@
             "f-401logan-p05",
             "f-401logan-p06",
             "f-401logan-p07",
-            "f-401logan-p08"
+            "f-401logan-p08",
+            "f-401logan-p09",
+            "f-401logan-p10",
+            "f-401logan-p11",
+            "f-401logan-p12",
+            "f-401logan-p13",
+            "f-401logan-p14",
+            "f-401logan-p15",
+            "f-401logan-p16",
+            "f-401logan-p17"
           ],
           "pages": 17,
           "orientation": "landscape",
@@ -400,6 +429,60 @@
                   "f-401logan-p08"
                 ],
                 "span": 1
+              },
+              {
+                "pics": [
+                  "f-401logan-p09"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-401logan-p10"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-401logan-p11"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-401logan-p12"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-401logan-p13"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-401logan-p14"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-401logan-p15"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-401logan-p16"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-401logan-p17"
+                ],
+                "span": 1
               }
             ]
           }
@@ -440,226 +523,6 @@
       ]
     },
     {
-      "id": "116spadina",
-      "title": "116 Spadina Avenue",
-      "client": "lennard",
-      "date": "2026-06",
-      "year": "2026",
-      "era": "2026",
-      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
-      "parts": [
-        {
-          "craft": "Print",
-          "kind": "pages",
-          "object": "flyer",
-          "label": "The flyer",
-          "pics": [
-            "f-116spadina-p01",
-            "f-116spadina-p02",
-            "f-116spadina-p03",
-            "f-116spadina-p04",
-            "f-116spadina-p05"
-          ],
-          "pages": 5,
-          "orientation": "portrait",
-          "apps": [
-            "Id",
-            "Ps",
-            "Ai"
-          ],
-          "id": "116spadina-1",
-          "book": {
-            "mode": "booklet",
-            "page": 0.7734,
-            "views": [
-              {
-                "pics": [
-                  "f-116spadina-p01"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-116spadina-p02"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-116spadina-p03"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-116spadina-p04"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-116spadina-p05"
-                ],
-                "span": 1
-              }
-            ]
-          }
-        }
-      ],
-      "crafts": [
-        "Print"
-      ]
-    },
-    {
-      "id": "317adelaide",
-      "title": "317 Adelaide Street W",
-      "client": "lennard",
-      "date": "2026-06",
-      "year": "2026",
-      "era": "2026",
-      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
-      "parts": [
-        {
-          "craft": "Print",
-          "kind": "pages",
-          "object": "flyer",
-          "label": "The flyer",
-          "pics": [
-            "f-317adelaide-p01",
-            "f-317adelaide-p02",
-            "f-317adelaide-p03",
-            "f-317adelaide-p04",
-            "f-317adelaide-p05",
-            "f-317adelaide-p06"
-          ],
-          "pages": 6,
-          "orientation": "portrait",
-          "apps": [
-            "Id",
-            "Ps",
-            "Ai"
-          ],
-          "id": "317adelaide-1",
-          "book": {
-            "mode": "booklet",
-            "page": 0.7734,
-            "views": [
-              {
-                "pics": [
-                  "f-317adelaide-p01"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-317adelaide-p02"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-317adelaide-p03"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-317adelaide-p04"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-317adelaide-p05"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-317adelaide-p06"
-                ],
-                "span": 1
-              }
-            ]
-          }
-        }
-      ],
-      "crafts": [
-        "Print"
-      ]
-    },
-    {
-      "id": "1403bayview",
-      "title": "1403 Bayview Avenue",
-      "client": "lennard",
-      "date": "2026-05",
-      "year": "2026",
-      "era": "2026",
-      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
-      "parts": [
-        {
-          "craft": "Print",
-          "kind": "pages",
-          "object": "flyer",
-          "label": "The flyer",
-          "pics": [
-            "f-1403bayview-p01",
-            "f-1403bayview-p02",
-            "f-1403bayview-p03",
-            "f-1403bayview-p04",
-            "f-1403bayview-p05"
-          ],
-          "pages": 5,
-          "orientation": "portrait",
-          "apps": [
-            "Id",
-            "Ps",
-            "Ai"
-          ],
-          "id": "1403bayview-1",
-          "book": {
-            "mode": "booklet",
-            "page": 0.7734,
-            "views": [
-              {
-                "pics": [
-                  "f-1403bayview-p01"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-1403bayview-p02"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-1403bayview-p03"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-1403bayview-p04"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-1403bayview-p05"
-                ],
-                "span": 1
-              }
-            ]
-          }
-        }
-      ],
-      "crafts": [
-        "Print"
-      ]
-    },
-    {
       "id": "2198third",
       "title": "2198 3rd Avenue E, Owen Sound",
       "client": "lennard",
@@ -681,9 +544,15 @@
             "f-2198third-p05",
             "f-2198third-p06",
             "f-2198third-p07",
-            "f-2198third-p08"
+            "f-2198third-p08",
+            "f-2198third-p09",
+            "f-2198third-p10",
+            "f-2198third-p11",
+            "f-2198third-p12",
+            "f-2198third-p13",
+            "f-2198third-p14"
           ],
-          "pages": 14,
+          "pages": 26,
           "orientation": "portrait",
           "apps": [
             "Id",
@@ -742,6 +611,42 @@
                   "f-2198third-p08"
                 ],
                 "span": 2
+              },
+              {
+                "pics": [
+                  "f-2198third-p09"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-2198third-p10"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-2198third-p11"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-2198third-p12"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-2198third-p13"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-2198third-p14"
+                ],
+                "span": 1
               }
             ]
           }
@@ -768,206 +673,13 @@
       ]
     },
     {
-      "id": "365bloor",
-      "title": "365 Bloor Street E",
-      "client": "lennard",
-      "date": "2026-03",
-      "year": "2026",
-      "era": "2026",
-      "words": "I designed the flyer in InDesign, then made the LinkedIn post that went out with it.",
-      "parts": [
-        {
-          "craft": "Print",
-          "kind": "pages",
-          "object": "flyer",
-          "label": "The flyer",
-          "pics": [
-            "f-365bloor-p01",
-            "f-365bloor-p02",
-            "f-365bloor-p03",
-            "f-365bloor-p04",
-            "f-365bloor-p05",
-            "f-365bloor-p06"
-          ],
-          "pages": 6,
-          "orientation": "landscape",
-          "apps": [
-            "Id",
-            "Ps",
-            "Ai"
-          ],
-          "id": "365bloor-1",
-          "book": {
-            "mode": "sheets",
-            "page": 1.2929,
-            "views": [
-              {
-                "pics": [
-                  "f-365bloor-p01"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-365bloor-p02"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-365bloor-p03"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-365bloor-p04"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-365bloor-p05"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-365bloor-p06"
-                ],
-                "span": 1
-              }
-            ]
-          }
-        },
-        {
-          "craft": "Screen",
-          "kind": "picture",
-          "object": "post",
-          "label": "The LinkedIn post",
-          "pics": [
-            "l-365bloor"
-          ],
-          "apps": [
-            "Id",
-            "Ps"
-          ],
-          "id": "365bloor-2"
-        }
-      ],
-      "crafts": [
-        "Print",
-        "Screen"
-      ]
-    },
-    {
-      "id": "111gordon",
-      "title": "111 Gordon Baker Road",
-      "client": "lennard",
-      "date": "2026-03",
-      "year": "2026",
-      "era": "2026",
-      "words": "I designed the flyer in InDesign, then made the LinkedIn post that went out with it.",
-      "parts": [
-        {
-          "craft": "Print",
-          "kind": "pages",
-          "object": "flyer",
-          "label": "The flyer",
-          "pics": [
-            "f-111gordon-p01",
-            "f-111gordon-p02",
-            "f-111gordon-p03",
-            "f-111gordon-p04",
-            "f-111gordon-p05",
-            "f-111gordon-p06",
-            "f-111gordon-p07"
-          ],
-          "pages": 7,
-          "orientation": "landscape",
-          "apps": [
-            "Id",
-            "Ps",
-            "Ai"
-          ],
-          "id": "111gordon-1",
-          "book": {
-            "mode": "sheets",
-            "page": 1.2929,
-            "views": [
-              {
-                "pics": [
-                  "f-111gordon-p01"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-111gordon-p02"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-111gordon-p03"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-111gordon-p04"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-111gordon-p05"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-111gordon-p06"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-111gordon-p07"
-                ],
-                "span": 1
-              }
-            ]
-          }
-        },
-        {
-          "craft": "Screen",
-          "kind": "picture",
-          "object": "post",
-          "label": "The LinkedIn post",
-          "pics": [
-            "l-111gordon"
-          ],
-          "apps": [
-            "Id",
-            "Ps"
-          ],
-          "id": "111gordon-2"
-        }
-      ],
-      "crafts": [
-        "Print",
-        "Screen"
-      ]
-    },
-    {
       "id": "1york",
       "title": "1 York Street",
       "client": "lennard",
       "date": "2026-03",
       "year": "2026",
       "era": "2026",
-      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
+      "words": "I built this flyer from our template, then pushed the design well past it so the listing would stand out.",
       "parts": [
         {
           "craft": "Print",
@@ -1060,7 +772,10 @@
             "f-crossargus-p05",
             "f-crossargus-p06",
             "f-crossargus-p07",
-            "f-crossargus-p08"
+            "f-crossargus-p08",
+            "f-crossargus-p09",
+            "f-crossargus-p10",
+            "f-crossargus-p11"
           ],
           "pages": 11,
           "orientation": "landscape",
@@ -1121,6 +836,24 @@
                   "f-crossargus-p08"
                 ],
                 "span": 1
+              },
+              {
+                "pics": [
+                  "f-crossargus-p09"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-crossargus-p10"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-crossargus-p11"
+                ],
+                "span": 1
               }
             ]
           }
@@ -1147,254 +880,6 @@
       ]
     },
     {
-      "id": "18king",
-      "title": "18 King Street E",
-      "client": "lennard",
-      "date": "2026-01",
-      "year": "2026",
-      "era": "2026",
-      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
-      "parts": [
-        {
-          "craft": "Print",
-          "kind": "pages",
-          "object": "flyer",
-          "label": "The flyer",
-          "pics": [
-            "f-18king-p01",
-            "f-18king-p02",
-            "f-18king-p03",
-            "f-18king-p04",
-            "f-18king-p05",
-            "f-18king-p06"
-          ],
-          "pages": 6,
-          "orientation": "landscape",
-          "apps": [
-            "Id",
-            "Ps",
-            "Ai"
-          ],
-          "id": "18king-1",
-          "book": {
-            "mode": "sheets",
-            "page": 1.2929,
-            "views": [
-              {
-                "pics": [
-                  "f-18king-p01"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-18king-p02"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-18king-p03"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-18king-p04"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-18king-p05"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-18king-p06"
-                ],
-                "span": 1
-              }
-            ]
-          }
-        }
-      ],
-      "crafts": [
-        "Print"
-      ]
-    },
-    {
-      "id": "354davenport",
-      "title": "354 Davenport Road",
-      "client": "lennard",
-      "date": "2025-11",
-      "year": "2025",
-      "era": "2025",
-      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
-      "parts": [
-        {
-          "craft": "Print",
-          "kind": "pages",
-          "object": "flyer",
-          "label": "The flyer",
-          "pics": [
-            "f-354davenport-p01",
-            "f-354davenport-p02",
-            "f-354davenport-p03",
-            "f-354davenport-p04",
-            "f-354davenport-p05",
-            "f-354davenport-p06"
-          ],
-          "pages": 6,
-          "orientation": "landscape",
-          "apps": [
-            "Id",
-            "Ps",
-            "Ai"
-          ],
-          "id": "354davenport-1",
-          "book": {
-            "mode": "sheets",
-            "page": 1.2929,
-            "views": [
-              {
-                "pics": [
-                  "f-354davenport-p01"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-354davenport-p02"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-354davenport-p03"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-354davenport-p04"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-354davenport-p05"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-354davenport-p06"
-                ],
-                "span": 1
-              }
-            ]
-          }
-        }
-      ],
-      "crafts": [
-        "Print"
-      ]
-    },
-    {
-      "id": "516kingsway",
-      "title": "516 The Kingsway",
-      "client": "lennard",
-      "date": "2025-04",
-      "year": "2025",
-      "era": "2025",
-      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
-      "parts": [
-        {
-          "craft": "Print",
-          "kind": "pages",
-          "object": "flyer",
-          "label": "The flyer",
-          "pics": [
-            "f-516kingsway-p01",
-            "f-516kingsway-p02",
-            "f-516kingsway-p03",
-            "f-516kingsway-p04",
-            "f-516kingsway-p05",
-            "f-516kingsway-p06",
-            "f-516kingsway-p07",
-            "f-516kingsway-p08"
-          ],
-          "pages": 10,
-          "orientation": "portrait",
-          "apps": [
-            "Id",
-            "Ps",
-            "Ai"
-          ],
-          "id": "516kingsway-1",
-          "book": {
-            "mode": "booklet",
-            "page": 0.7734,
-            "views": [
-              {
-                "pics": [
-                  "f-516kingsway-p01"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-516kingsway-p02"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-516kingsway-p03"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-516kingsway-p04"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-516kingsway-p05"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-516kingsway-p06"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-516kingsway-p07"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-516kingsway-p08"
-                ],
-                "span": 2
-              }
-            ]
-          }
-        }
-      ],
-      "crafts": [
-        "Print"
-      ]
-    },
-    {
       "id": "300geary",
       "title": "300 Geary Avenue",
       "client": "lennard",
@@ -1416,7 +901,18 @@
             "f-300geary-p05",
             "f-300geary-p06",
             "f-300geary-p07",
-            "f-300geary-p08"
+            "f-300geary-p08",
+            "f-300geary-p09",
+            "f-300geary-p10",
+            "f-300geary-p11",
+            "f-300geary-p12",
+            "f-300geary-p13",
+            "f-300geary-p14",
+            "f-300geary-p15",
+            "f-300geary-p16",
+            "f-300geary-p17",
+            "f-300geary-p18",
+            "f-300geary-p19"
           ],
           "pages": 19,
           "orientation": "landscape",
@@ -1477,6 +973,72 @@
                   "f-300geary-p08"
                 ],
                 "span": 1
+              },
+              {
+                "pics": [
+                  "f-300geary-p09"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-300geary-p10"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-300geary-p11"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-300geary-p12"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-300geary-p13"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-300geary-p14"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-300geary-p15"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-300geary-p16"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-300geary-p17"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-300geary-p18"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-300geary-p19"
+                ],
+                "span": 1
               }
             ]
           }
@@ -1508,9 +1070,12 @@
             "f-1king-p05",
             "f-1king-p06",
             "f-1king-p07",
-            "f-1king-p08"
+            "f-1king-p08",
+            "f-1king-p09",
+            "f-1king-p10",
+            "f-1king-p11"
           ],
-          "pages": 11,
+          "pages": 20,
           "orientation": "landscape",
           "apps": [
             "Id",
@@ -1569,90 +1134,30 @@
                   "f-1king-p08"
                 ],
                 "span": 2
+              },
+              {
+                "pics": [
+                  "f-1king-p09"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-1king-p10"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-1king-p11"
+                ],
+                "span": 1
               }
             ]
           }
         }
       ],
       "rank": 4,
-      "crafts": [
-        "Print"
-      ]
-    },
-    {
-      "id": "wellesley",
-      "title": "22-26 Wellesley Street W",
-      "client": "lennard",
-      "date": "2024-10",
-      "year": "2024",
-      "era": "2024",
-      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
-      "parts": [
-        {
-          "craft": "Print",
-          "kind": "pages",
-          "object": "flyer",
-          "label": "The flyer",
-          "pics": [
-            "f-wellesley-p01",
-            "f-wellesley-p02",
-            "f-wellesley-p03",
-            "f-wellesley-p04",
-            "f-wellesley-p05",
-            "f-wellesley-p06"
-          ],
-          "pages": 6,
-          "orientation": "portrait",
-          "apps": [
-            "Id",
-            "Ps",
-            "Ai"
-          ],
-          "id": "wellesley-1",
-          "book": {
-            "mode": "booklet",
-            "page": 0.7734,
-            "views": [
-              {
-                "pics": [
-                  "f-wellesley-p01"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-wellesley-p02"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-wellesley-p03"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-wellesley-p04"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-wellesley-p05"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-wellesley-p06"
-                ],
-                "span": 1
-              }
-            ]
-          }
-        }
-      ],
       "crafts": [
         "Print"
       ]
@@ -1679,9 +1184,10 @@
             "f-1352tonolli-p05",
             "f-1352tonolli-p06",
             "f-1352tonolli-p07",
-            "f-1352tonolli-p08"
+            "f-1352tonolli-p08",
+            "f-1352tonolli-p09"
           ],
-          "pages": 9,
+          "pages": 16,
           "orientation": "portrait",
           "apps": [
             "Id",
@@ -1740,6 +1246,12 @@
                   "f-1352tonolli-p08"
                 ],
                 "span": 2
+              },
+              {
+                "pics": [
+                  "f-1352tonolli-p09"
+                ],
+                "span": 1
               }
             ]
           }
@@ -1761,77 +1273,6 @@
       "crafts": [
         "Print",
         "Video"
-      ]
-    },
-    {
-      "id": "34sousa",
-      "title": "34 Sousa Mendes Street",
-      "client": "lennard",
-      "date": "2024-09",
-      "year": "2024",
-      "era": "2024",
-      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
-      "parts": [
-        {
-          "craft": "Print",
-          "kind": "pages",
-          "object": "flyer",
-          "label": "The flyer",
-          "pics": [
-            "f-34sousa-p01",
-            "f-34sousa-p02",
-            "f-34sousa-p03",
-            "f-34sousa-p04",
-            "f-34sousa-p05"
-          ],
-          "pages": 5,
-          "orientation": "portrait",
-          "apps": [
-            "Id",
-            "Ps",
-            "Ai"
-          ],
-          "id": "34sousa-1",
-          "book": {
-            "mode": "booklet",
-            "page": 0.7734,
-            "views": [
-              {
-                "pics": [
-                  "f-34sousa-p01"
-                ],
-                "span": 1
-              },
-              {
-                "pics": [
-                  "f-34sousa-p02"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-34sousa-p03"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-34sousa-p04"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-34sousa-p05"
-                ],
-                "span": 1
-              }
-            ]
-          }
-        }
-      ],
-      "crafts": [
-        "Print"
       ]
     },
     {
@@ -1857,7 +1298,14 @@
             "f-530richmond-p06",
             "f-530richmond-p07",
             "f-530richmond-p08",
-            "f-530richmond-p09"
+            "f-530richmond-p09",
+            "f-530richmond-p10",
+            "f-530richmond-p11",
+            "f-530richmond-p12",
+            "f-530richmond-p13",
+            "f-530richmond-p14",
+            "f-530richmond-p15",
+            "f-530richmond-p16"
           ],
           "pages": 16,
           "orientation": "portrait",
@@ -1904,6 +1352,33 @@
                   "f-530richmond-p09"
                 ],
                 "span": 2
+              },
+              {
+                "pics": [
+                  "f-530richmond-p10",
+                  "f-530richmond-p11"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-530richmond-p12",
+                  "f-530richmond-p13"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-530richmond-p14",
+                  "f-530richmond-p15"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-530richmond-p16"
+                ],
+                "span": 1
               }
             ]
           }
@@ -2231,8 +1706,7 @@
           "label": "The mark",
           "pics": [
             "nm-final",
-            "nm-mark",
-            "nm-drafts"
+            "nm-mark"
           ],
           "apps": [
             "Ai"
@@ -2292,11 +1766,11 @@
     {
       "id": "galaxy-bites",
       "title": "Galaxy Bites logo and animation",
-      "client": "earlier",
-      "date": "2021-01",
-      "year": "Before 2023",
-      "era": "earlier",
-      "words": "A logo and its animation, from my last portfolio.",
+      "client": "school",
+      "date": "2021-03",
+      "year": "2021",
+      "era": "2021",
+      "words": "A school project: I designed the logo in one class, then animated it in another.",
       "parts": [
         {
           "craft": "Print",
@@ -2313,17 +1787,17 @@
         },
         {
           "craft": "Motion",
-          "kind": "picture",
+          "kind": "video",
           "object": "video",
           "label": "The animation",
           "pics": [
-            "galaxy-bites"
+            "galaxy-bites-anim"
           ],
           "apps": [
             "Ae"
           ],
-          "tocome": "The animation file",
-          "id": "galaxy-bites-2"
+          "id": "galaxy-bites-2",
+          "clip": "galaxy-bites-anim.mp4"
         }
       ],
       "rank": 12,
@@ -2334,12 +1808,12 @@
     },
     {
       "id": "magdalena",
-      "title": "Magdalena logo and animation",
-      "client": "earlier",
-      "date": "2021-01",
-      "year": "Before 2023",
-      "era": "earlier",
-      "words": "A logo, its presentation and its animation, from my last portfolio.",
+      "title": "Magdalena presentation and logo animation",
+      "client": "school",
+      "date": "2021-02",
+      "year": "2021",
+      "era": "2021",
+      "words": "A client assigned to us in a school class. I made the mockups, the presentation and the logo animation; the logo itself isn't mine.",
       "parts": [
         {
           "craft": "Print",
@@ -2359,17 +1833,17 @@
         },
         {
           "craft": "Motion",
-          "kind": "picture",
+          "kind": "video",
           "object": "video",
           "label": "The animation",
           "pics": [
-            "magdalena-logos"
+            "magdalena-anim"
           ],
           "apps": [
             "Ae"
           ],
-          "tocome": "The animation file",
-          "id": "magdalena-2"
+          "id": "magdalena-2",
+          "clip": "magdalena-anim.mp4"
         }
       ],
       "crafts": [
@@ -2379,12 +1853,12 @@
     },
     {
       "id": "imaginable",
-      "title": "ImaginAble Solutions mockups",
-      "client": "earlier",
+      "title": "ImaginAble Solutions mockups and logo animation",
+      "client": "school",
       "date": "2021-01",
-      "year": "Before 2023",
-      "era": "earlier",
-      "words": "Branding mockups and a logo animation. The logo itself isn't mine.",
+      "year": "2021",
+      "era": "2021",
+      "words": "A client assigned to my group in a school class. They chose our group's logo and branding, and still use them today. I made the mockups and the logo animation; the logo itself isn't mine.",
       "parts": [
         {
           "craft": "Print",
@@ -2399,21 +1873,36 @@
             "Ps"
           ],
           "id": "imaginable-1"
+        },
+        {
+          "id": "imaginable-2",
+          "craft": "Motion",
+          "kind": "video",
+          "object": "video",
+          "label": "The logo animation",
+          "pics": [
+            "imaginable-anim"
+          ],
+          "clip": "imaginable-anim.mp4",
+          "apps": [
+            "Ae"
+          ]
         }
       ],
       "note": "Logo not made by me",
       "crafts": [
-        "Print"
+        "Print",
+        "Motion"
       ]
     },
     {
       "id": "spill-the-beans",
       "title": "Spill the Beans app prototype",
-      "client": "earlier",
-      "date": "2021-01",
-      "year": "Before 2023",
-      "era": "earlier",
-      "words": "An app prototype I built in XD. The logo isn't mine.",
+      "client": "school",
+      "date": "2020",
+      "year": "2020",
+      "era": "2020",
+      "words": "An app prototype I built in Figma for a UX/UI class. The logo isn't mine.",
       "parts": [
         {
           "craft": "Screen",
@@ -2424,7 +1913,7 @@
             "spill-the-beans"
           ],
           "apps": [
-            "Xd"
+            "Fg"
           ],
           "id": "spill-the-beans-1"
         }
@@ -2554,38 +2043,6 @@
         "Motion",
         "Screen"
       ]
-    },
-    {
-      "id": "cs-move",
-      "title": "Make the Move animations",
-      "client": "lennard",
-      "date": "2026-08",
-      "year": "2026",
-      "era": "2026",
-      "words": "Five animated cards for the careers page, designed, animated and handed to the developer.",
-      "parts": [
-        {
-          "craft": "Motion",
-          "kind": "video",
-          "object": "video",
-          "label": "The animation",
-          "pics": [
-            "cs-mtm-final"
-          ],
-          "clip": "cs-mtm-anim.mp4",
-          "apps": [
-            "Ae",
-            "Ai"
-          ],
-          "id": "cs-move-1"
-        }
-      ],
-      "caseStudy": "move",
-      "crafts": [
-        "Motion",
-        "Screen"
-      ],
-      "rank": 6
     },
     {
       "id": "cs-lennietv",
@@ -2733,6 +2190,49 @@
         "Print",
         "Motion"
       ]
+    },
+    {
+      "id": "holding",
+      "title": "Under construction page",
+      "client": "own",
+      "date": "2026-11",
+      "year": "2026",
+      "era": "2026",
+      "words": "I designed the page that held this address while I rebuilt the site. A chain hangs across it, its links shaped after the G in my DG mark: tug it hard enough and it comes off its hooks. Behind it the dots lean away from your pointer, and near the headline a circle around the pointer turns the letters red.",
+      "parts": [
+        {
+          "id": "holding-1",
+          "craft": "Screen",
+          "kind": "picture",
+          "object": "screen",
+          "label": "The page, live",
+          "pics": [
+            "holding-desktop",
+            "holding-phone"
+          ],
+          "objects": [
+            "screen",
+            "phone"
+          ],
+          "live": {
+            "src": "pieces/holding/index.html",
+            "views": {
+              "holding-desktop": [
+                1440,
+                900
+              ],
+              "holding-phone": [
+                390,
+                844
+              ]
+            }
+          },
+          "apps": []
+        }
+      ],
+      "crafts": [
+        "Screen"
+      ]
     }
   ],
   "tokens": {
@@ -2840,9 +2340,7 @@
     "play": "Play",
     "pause": "Pause",
     "still": "STILL TO COME",
-    "youtubeLine": "On the live page this plays from YouTube.",
-    "youtubeWatch": "Watch it on YouTube",
-    "youtubeBase": "https://www.youtube.com/watch?v=",
+    "youtubeBase": "https://www.youtube-nocookie.com/embed/{id}?autoplay=1&rel=0&playsinline=1",
     "pagesSuffix": ", {n} pages",
     "pagesFirst": "The first {shown} of {total} pages",
     "pageLabel": "{start}{end} of {total}",
@@ -2917,7 +2415,10 @@
       }
     },
     "tooLowTitle": "The chart needs a taller window.",
-    "tooLowHelp": "Make this window taller, or turn your phone upright."
+    "tooLowHelp": "Make this window taller, or turn your phone upright.",
+    "tryLive": "Try it",
+    "tryLiveName": "Try it live",
+    "liveFrame": "The under construction page, live"
   },
   "drafts": {
     "allSentences": true,
@@ -2950,8 +2451,6 @@
       "play": true,
       "pause": true,
       "still": true,
-      "youtubeLine": true,
-      "youtubeWatch": true,
       "youtubeBase": true,
       "pagesSuffix": true,
       "pagesFirst": true,
@@ -2966,7 +2465,10 @@
       "document": true,
       "kinds": true,
       "tooLowTitle": true,
-      "tooLowHelp": true
+      "tooLowHelp": true,
+      "tryLive": true,
+      "tryLiveName": true,
+      "liveFrame": true
     },
     "jobs": {
       "324dundas": {
@@ -2984,32 +2486,7 @@
         "role": true,
         "note": true
       },
-      "116spadina": {
-        "words": true,
-        "role": true,
-        "note": true
-      },
-      "317adelaide": {
-        "words": true,
-        "role": true,
-        "note": true
-      },
-      "1403bayview": {
-        "words": true,
-        "role": true,
-        "note": true
-      },
       "2198third": {
-        "words": true,
-        "role": true,
-        "note": true
-      },
-      "365bloor": {
-        "words": true,
-        "role": true,
-        "note": true
-      },
-      "111gordon": {
         "words": true,
         "role": true,
         "note": true
@@ -3024,21 +2501,6 @@
         "role": true,
         "note": true
       },
-      "18king": {
-        "words": true,
-        "role": true,
-        "note": true
-      },
-      "354davenport": {
-        "words": true,
-        "role": true,
-        "note": true
-      },
-      "516kingsway": {
-        "words": true,
-        "role": true,
-        "note": true
-      },
       "300geary": {
         "words": true,
         "role": true,
@@ -3049,17 +2511,7 @@
         "role": true,
         "note": true
       },
-      "wellesley": {
-        "words": true,
-        "role": true,
-        "note": true
-      },
       "1352tonolli": {
-        "words": true,
-        "role": true,
-        "note": true
-      },
-      "34sousa": {
         "words": true,
         "role": true,
         "note": true
@@ -3149,11 +2601,6 @@
         "role": true,
         "note": true
       },
-      "cs-move": {
-        "words": true,
-        "role": true,
-        "note": true
-      },
       "cs-lennietv": {
         "words": true,
         "role": true,
@@ -3173,817 +2620,939 @@
         "words": true,
         "role": true,
         "note": true
+      },
+      "holding": {
+        "words": true,
+        "role": true,
+        "note": true
       }
     }
   },
   "pictureSizes": {
     "bosch-calendar-p01": {
       "w": 1036,
-      "h": 1600
+      "h": 1600,
+      "kb": 129
     },
     "cs-hmc-cover": {
-      "w": 1545,
-      "h": 2000
+      "w": 1546,
+      "h": 2000,
+      "kb": 150
     },
     "cs-hmc-home": {
       "w": 1440,
-      "h": 5199
+      "h": 5199,
+      "kb": 424
     },
     "cs-hmc-r1": {
       "w": 2000,
-      "h": 1294
+      "h": 1295,
+      "kb": 233
     },
     "cs-ltv-open": {
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "kb": 55
     },
     "cs-ltv-title": {
       "w": 1920,
-      "h": 1080
-    },
-    "cs-mtm-final": {
-      "w": 2000,
-      "h": 1794
+      "h": 1080,
+      "kb": 150
     },
     "cs-nbs-g-location": {
       "w": 1080,
-      "h": 1920
+      "h": 1920,
+      "kb": 235
     },
     "cs-nbs-g-stat": {
       "w": 1080,
-      "h": 1920
+      "h": 1920,
+      "kb": 199
     },
     "cs-nbs-t1": {
       "w": 1080,
-      "h": 1920
+      "h": 1920,
+      "kb": 235
     },
     "cs-nbs-t4": {
       "w": 1080,
-      "h": 1920
+      "h": 1920,
+      "kb": 250
     },
     "cs-nbs-t7": {
       "w": 1080,
-      "h": 1920
+      "h": 1920,
+      "kb": 208
     },
     "cs-nbs-w1": {
       "w": 720,
-      "h": 1280
+      "h": 1280,
+      "kb": 102
     },
     "cs-obu-anim-still": {
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "kb": 31
     },
     "cs-obu-mark": {
       "w": 1600,
-      "h": 1600
+      "h": 1600,
+      "kb": 36
     },
     "cs-spa-anim": {
       "w": 1080,
-      "h": 1080
+      "h": 1080,
+      "kb": 204
     },
     "cs-spa-s1": {
       "w": 2000,
-      "h": 1295
+      "h": 1295,
+      "kb": 422
     },
     "cs-spa-web": {
       "w": 1920,
-      "h": 960
-    },
-    "f-111gordon-p01": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-111gordon-p02": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-111gordon-p03": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-111gordon-p04": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-111gordon-p05": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-111gordon-p06": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-111gordon-p07": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-116spadina-p01": {
-      "w": 990,
-      "h": 1280
-    },
-    "f-116spadina-p02": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-116spadina-p03": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-116spadina-p04": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-116spadina-p05": {
-      "w": 990,
-      "h": 1280
+      "h": 960,
+      "kb": 462
     },
     "f-1270central-p01": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 141
     },
     "f-1270central-p02": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 91
     },
     "f-1270central-p03": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 90
     },
     "f-1270central-p04": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 216
     },
     "f-1270central-p05": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 160
     },
     "f-1270central-p06": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 135
     },
     "f-1270central-p07": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 82
     },
     "f-1270central-p08": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 89
     },
     "f-1352tonolli-p01": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 105
     },
     "f-1352tonolli-p02": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 78
     },
     "f-1352tonolli-p03": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 112
     },
     "f-1352tonolli-p04": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 102
     },
     "f-1352tonolli-p05": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 36
     },
     "f-1352tonolli-p06": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 56
     },
     "f-1352tonolli-p07": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 71
     },
     "f-1352tonolli-p08": {
       "w": 1280,
-      "h": 829
-    },
-    "f-1403bayview-p01": {
-      "w": 990,
-      "h": 1280
-    },
-    "f-1403bayview-p02": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-1403bayview-p03": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-1403bayview-p04": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-1403bayview-p05": {
-      "w": 990,
-      "h": 1280
-    },
-    "f-18king-p01": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-18king-p02": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-18king-p03": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-18king-p04": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-18king-p05": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-18king-p06": {
-      "w": 1280,
-      "h": 990
+      "h": 829,
+      "kb": 116
     },
     "f-1king-p01": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 147
     },
     "f-1king-p02": {
       "w": 1280,
-      "h": 495
+      "h": 495,
+      "kb": 27
     },
     "f-1king-p03": {
       "w": 1280,
-      "h": 495
+      "h": 495,
+      "kb": 63
     },
     "f-1king-p04": {
       "w": 1280,
-      "h": 495
+      "h": 495,
+      "kb": 41
     },
     "f-1king-p05": {
       "w": 1280,
-      "h": 495
+      "h": 495,
+      "kb": 55
     },
     "f-1king-p06": {
       "w": 1280,
-      "h": 495
+      "h": 495,
+      "kb": 103
     },
     "f-1king-p07": {
       "w": 1280,
-      "h": 495
+      "h": 495,
+      "kb": 89
     },
     "f-1king-p08": {
       "w": 1280,
-      "h": 495
+      "h": 495,
+      "kb": 81
     },
     "f-1york-p01": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 96
     },
     "f-1york-p02": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 88
     },
     "f-1york-p03": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 111
     },
     "f-1york-p04": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 155
     },
     "f-1york-p05": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 63
     },
     "f-1york-p06": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 113
     },
     "f-2198third-p01": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 224
     },
     "f-2198third-p02": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 103
     },
     "f-2198third-p03": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 159
     },
     "f-2198third-p04": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 94
     },
     "f-2198third-p05": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 96
     },
     "f-2198third-p06": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 127
     },
     "f-2198third-p07": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 164
     },
     "f-2198third-p08": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 185
     },
     "f-300geary-p01": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 151
     },
     "f-300geary-p02": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 52
     },
     "f-300geary-p03": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 134
     },
     "f-300geary-p04": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 112
     },
     "f-300geary-p05": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 66
     },
     "f-300geary-p06": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 60
     },
     "f-300geary-p07": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 68
     },
     "f-300geary-p08": {
       "w": 1280,
-      "h": 990
-    },
-    "f-317adelaide-p01": {
-      "w": 990,
-      "h": 1280
-    },
-    "f-317adelaide-p02": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-317adelaide-p03": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-317adelaide-p04": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-317adelaide-p05": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-317adelaide-p06": {
-      "w": 990,
-      "h": 1280
+      "h": 990,
+      "kb": 62
     },
     "f-324dundas-p01": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 149
     },
     "f-324dundas-p02": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 134
     },
     "f-324dundas-p03": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 80
     },
     "f-324dundas-p04": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 169
     },
     "f-324dundas-p05": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 263
     },
     "f-324dundas-p06": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 231
     },
     "f-324dundas-p07": {
       "w": 1280,
-      "h": 829
+      "h": 829,
+      "kb": 73
     },
     "f-324dundas-p08": {
       "w": 1280,
-      "h": 829
-    },
-    "f-34sousa-p01": {
-      "w": 990,
-      "h": 1280
-    },
-    "f-34sousa-p02": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-34sousa-p03": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-34sousa-p04": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-34sousa-p05": {
-      "w": 990,
-      "h": 1280
-    },
-    "f-354davenport-p01": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-354davenport-p02": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-354davenport-p03": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-354davenport-p04": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-354davenport-p05": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-354davenport-p06": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-365bloor-p01": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-365bloor-p02": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-365bloor-p03": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-365bloor-p04": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-365bloor-p05": {
-      "w": 1280,
-      "h": 990
-    },
-    "f-365bloor-p06": {
-      "w": 1280,
-      "h": 990
+      "h": 829,
+      "kb": 51
     },
     "f-39spadina-p01": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 163
     },
     "f-401logan-p01": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 159
     },
     "f-401logan-p02": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 66
     },
     "f-401logan-p03": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 87
     },
     "f-401logan-p04": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 19
     },
     "f-401logan-p05": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 114
     },
     "f-401logan-p06": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 18
     },
     "f-401logan-p07": {
       "w": 1280,
-      "h": 990
+      "h": 990,
+      "kb": 79
     },
     "f-401logan-p08": {
       "w": 1280,
-      "h": 990
-    },
-    "f-516kingsway-p01": {
-      "w": 990,
-      "h": 1280
-    },
-    "f-516kingsway-p02": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-516kingsway-p03": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-516kingsway-p04": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-516kingsway-p05": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-516kingsway-p06": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-516kingsway-p07": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-516kingsway-p08": {
-      "w": 1280,
-      "h": 829
+      "h": 990,
+      "kb": 20
     },
     "f-530richmond-p01": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 200
     },
     "f-530richmond-p02": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 80
     },
     "f-530richmond-p03": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 42
     },
     "f-530richmond-p04": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 44
     },
     "f-530richmond-p05": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 44
     },
     "f-530richmond-p06": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 155
     },
     "f-530richmond-p07": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 33
     },
     "f-530richmond-p08": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 120
     },
     "f-530richmond-p09": {
       "w": 990,
-      "h": 1280
+      "h": 1280,
+      "kb": 132
     },
     "f-crossargus-p01": {
       "w": 1280,
-      "h": 720
+      "h": 720,
+      "kb": 148
     },
     "f-crossargus-p02": {
       "w": 1280,
-      "h": 720
+      "h": 720,
+      "kb": 60
     },
     "f-crossargus-p03": {
       "w": 1280,
-      "h": 720
+      "h": 720,
+      "kb": 148
     },
     "f-crossargus-p04": {
       "w": 1280,
-      "h": 720
+      "h": 720,
+      "kb": 85
     },
     "f-crossargus-p05": {
       "w": 1280,
-      "h": 720
+      "h": 720,
+      "kb": 128
     },
     "f-crossargus-p06": {
       "w": 1280,
-      "h": 720
+      "h": 720,
+      "kb": 51
     },
     "f-crossargus-p07": {
       "w": 1280,
-      "h": 720
+      "h": 720,
+      "kb": 103
     },
     "f-crossargus-p08": {
       "w": 1280,
-      "h": 720
-    },
-    "f-wellesley-p01": {
-      "w": 990,
-      "h": 1280
-    },
-    "f-wellesley-p02": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-wellesley-p03": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-wellesley-p04": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-wellesley-p05": {
-      "w": 1280,
-      "h": 829
-    },
-    "f-wellesley-p06": {
-      "w": 990,
-      "h": 1280
+      "h": 720,
+      "kb": 88
     },
     "galaxy-bites": {
       "w": 1600,
-      "h": 900
+      "h": 900,
+      "kb": 113
     },
     "hmc-poster": {
       "w": 1600,
-      "h": 1036
+      "h": 1036,
+      "kb": 102
     },
     "imaginable": {
       "w": 1600,
-      "h": 1600
+      "h": 1600,
+      "kb": 117
     },
     "imaginable-mockup": {
       "w": 1600,
-      "h": 1000
-    },
-    "l-111gordon": {
-      "w": 1600,
-      "h": 1200
+      "h": 1000,
+      "kb": 86
     },
     "l-1270central-p1": {
       "w": 1080,
-      "h": 1080
+      "h": 1080,
+      "kb": 115
     },
     "l-1270central-p2": {
       "w": 1080,
-      "h": 1080
+      "h": 1080,
+      "kb": 48
     },
     "l-1270central-p3": {
       "w": 1080,
-      "h": 1080
+      "h": 1080,
+      "kb": 83
     },
     "l-1270central-p4": {
       "w": 1080,
-      "h": 1080
+      "h": 1080,
+      "kb": 138
     },
     "l-1270central-p5": {
       "w": 1080,
-      "h": 1080
+      "h": 1080,
+      "kb": 44
     },
     "l-2198third": {
       "w": 1207,
-      "h": 1320
-    },
-    "l-324dundas-p1": {
-      "w": 1080,
-      "h": 1080
-    },
-    "l-324dundas-p2": {
-      "w": 1080,
-      "h": 1080
-    },
-    "l-324dundas-p3": {
-      "w": 1080,
-      "h": 1080
-    },
-    "l-365bloor": {
-      "w": 1600,
-      "h": 1125
+      "h": 1320,
+      "kb": 212
     },
     "l-401logan": {
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "kb": 253
     },
     "l-401partner": {
       "w": 1200,
-      "h": 1200
+      "h": 1200,
+      "kb": 116
     },
     "l-crossargus": {
       "w": 1600,
-      "h": 900
+      "h": 900,
+      "kb": 196
     },
     "magdalena-intro": {
       "w": 1600,
-      "h": 900
+      "h": 900,
+      "kb": 22
     },
     "magdalena-logos": {
       "w": 1600,
-      "h": 900
+      "h": 900,
+      "kb": 39
     },
     "magdalena-mockups": {
       "w": 1600,
-      "h": 900
+      "h": 900,
+      "kb": 46
     },
     "mel-p01": {
       "w": 960,
-      "h": 1280
+      "h": 1280,
+      "kb": 43
     },
     "mel-p02": {
       "w": 960,
-      "h": 1280
+      "h": 1280,
+      "kb": 80
     },
     "mel-p03": {
       "w": 960,
-      "h": 1280
+      "h": 1280,
+      "kb": 81
     },
     "mel-p04": {
       "w": 960,
-      "h": 1280
+      "h": 1280,
+      "kb": 113
     },
     "mel-p05": {
       "w": 960,
-      "h": 1280
+      "h": 1280,
+      "kb": 88
     },
     "mel-p06": {
       "w": 960,
-      "h": 1280
+      "h": 1280,
+      "kb": 123
     },
     "mel-p07": {
       "w": 960,
-      "h": 1280
+      "h": 1280,
+      "kb": 121
     },
     "mel-p08": {
       "w": 960,
-      "h": 1280
+      "h": 1280,
+      "kb": 132
     },
     "mel-p09": {
       "w": 960,
-      "h": 1280
-    },
-    "nm-drafts": {
-      "w": 1245,
-      "h": 690
+      "h": 1280,
+      "kb": 142
     },
     "nm-email": {
       "w": 1000,
-      "h": 3039
+      "h": 3039,
+      "kb": 226
     },
     "nm-final": {
       "w": 1498,
-      "h": 1162
+      "h": 1162,
+      "kb": 33
     },
     "nm-kit": {
       "w": 1284,
-      "h": 646
+      "h": 646,
+      "kb": 40
     },
     "nm-mark": {
       "w": 1343,
-      "h": 601
+      "h": 601,
+      "kb": 17
     },
     "nm-testimonial": {
       "w": 650,
-      "h": 772
+      "h": 772,
+      "kb": 42
     },
     "nm-web-desktop": {
       "w": 1440,
-      "h": 2368
+      "h": 2368,
+      "kb": 119
     },
     "nm-web-phone": {
       "w": 600,
-      "h": 2336
+      "h": 2336,
+      "kb": 70
     },
     "nm-web-tablet": {
       "w": 900,
-      "h": 1989
+      "h": 1989,
+      "kb": 84
     },
     "q-cover": {
-      "w": 1400,
-      "h": 934
+      "w": 1600,
+      "h": 1068,
+      "kb": 126
     },
     "sdu-1": {
       "w": 1600,
-      "h": 835
+      "h": 835,
+      "kb": 50
     },
     "sdu-2": {
       "w": 1600,
-      "h": 846
+      "h": 846,
+      "kb": 38
     },
     "sdu-3": {
       "w": 1600,
-      "h": 851
+      "h": 851,
+      "kb": 41
     },
     "spill-the-beans": {
       "w": 1600,
-      "h": 1067
+      "h": 1067,
+      "kb": 105
+    },
+    "f-324dundas-p09": {
+      "w": 1280,
+      "h": 829,
+      "kb": 53
+    },
+    "f-324dundas-p10": {
+      "w": 1280,
+      "h": 829,
+      "kb": 46
+    },
+    "f-324dundas-p11": {
+      "w": 1280,
+      "h": 829,
+      "kb": 50
+    },
+    "f-324dundas-p12": {
+      "w": 990,
+      "h": 1280,
+      "kb": 41
+    },
+    "f-1270central-p09": {
+      "w": 990,
+      "h": 1280,
+      "kb": 33
+    },
+    "f-401logan-p09": {
+      "w": 1280,
+      "h": 990,
+      "kb": 109
+    },
+    "f-401logan-p10": {
+      "w": 1280,
+      "h": 990,
+      "kb": 33
+    },
+    "f-401logan-p11": {
+      "w": 1280,
+      "h": 990,
+      "kb": 73
+    },
+    "f-401logan-p12": {
+      "w": 1280,
+      "h": 990,
+      "kb": 16
+    },
+    "f-401logan-p13": {
+      "w": 1280,
+      "h": 990,
+      "kb": 60
+    },
+    "f-401logan-p14": {
+      "w": 1280,
+      "h": 990,
+      "kb": 20
+    },
+    "f-401logan-p15": {
+      "w": 1280,
+      "h": 990,
+      "kb": 64
+    },
+    "f-401logan-p16": {
+      "w": 1280,
+      "h": 990,
+      "kb": 111
+    },
+    "f-401logan-p17": {
+      "w": 1280,
+      "h": 990,
+      "kb": 116
+    },
+    "f-2198third-p09": {
+      "w": 1280,
+      "h": 829,
+      "kb": 151
+    },
+    "f-2198third-p10": {
+      "w": 1280,
+      "h": 829,
+      "kb": 203
+    },
+    "f-2198third-p11": {
+      "w": 1280,
+      "h": 829,
+      "kb": 126
+    },
+    "f-2198third-p12": {
+      "w": 1280,
+      "h": 829,
+      "kb": 63
+    },
+    "f-2198third-p13": {
+      "w": 1280,
+      "h": 829,
+      "kb": 186
+    },
+    "f-2198third-p14": {
+      "w": 990,
+      "h": 1280,
+      "kb": 102
+    },
+    "f-crossargus-p09": {
+      "w": 1280,
+      "h": 720,
+      "kb": 86
+    },
+    "f-crossargus-p10": {
+      "w": 1280,
+      "h": 720,
+      "kb": 108
+    },
+    "f-crossargus-p11": {
+      "w": 1280,
+      "h": 720,
+      "kb": 119
+    },
+    "f-300geary-p09": {
+      "w": 1280,
+      "h": 990,
+      "kb": 88
+    },
+    "f-300geary-p10": {
+      "w": 1280,
+      "h": 990,
+      "kb": 73
+    },
+    "f-300geary-p11": {
+      "w": 1280,
+      "h": 990,
+      "kb": 122
+    },
+    "f-300geary-p12": {
+      "w": 1280,
+      "h": 990,
+      "kb": 111
+    },
+    "f-300geary-p13": {
+      "w": 1280,
+      "h": 990,
+      "kb": 161
+    },
+    "f-300geary-p14": {
+      "w": 1280,
+      "h": 990,
+      "kb": 90
+    },
+    "f-300geary-p15": {
+      "w": 1280,
+      "h": 990,
+      "kb": 108
+    },
+    "f-300geary-p16": {
+      "w": 1280,
+      "h": 990,
+      "kb": 116
+    },
+    "f-300geary-p17": {
+      "w": 1280,
+      "h": 990,
+      "kb": 49
+    },
+    "f-300geary-p18": {
+      "w": 1280,
+      "h": 990,
+      "kb": 51
+    },
+    "f-300geary-p19": {
+      "w": 1280,
+      "h": 990,
+      "kb": 45
+    },
+    "f-1king-p09": {
+      "w": 1280,
+      "h": 495,
+      "kb": 81
+    },
+    "f-1king-p10": {
+      "w": 1280,
+      "h": 495,
+      "kb": 43
+    },
+    "f-1king-p11": {
+      "w": 1280,
+      "h": 990,
+      "kb": 134
+    },
+    "f-1352tonolli-p09": {
+      "w": 990,
+      "h": 1280,
+      "kb": 65
+    },
+    "f-530richmond-p10": {
+      "w": 990,
+      "h": 1280,
+      "kb": 94
+    },
+    "f-530richmond-p11": {
+      "w": 990,
+      "h": 1280,
+      "kb": 145
+    },
+    "f-530richmond-p12": {
+      "w": 990,
+      "h": 1280,
+      "kb": 170
+    },
+    "f-530richmond-p13": {
+      "w": 990,
+      "h": 1280,
+      "kb": 206
+    },
+    "f-530richmond-p14": {
+      "w": 990,
+      "h": 1280,
+      "kb": 321
+    },
+    "f-530richmond-p15": {
+      "w": 990,
+      "h": 1280,
+      "kb": 234
+    },
+    "f-530richmond-p16": {
+      "w": 990,
+      "h": 1280,
+      "kb": 11
+    },
+    "galaxy-bites-anim": {
+      "w": 1920,
+      "h": 1080,
+      "kb": 158
+    },
+    "magdalena-anim": {
+      "w": 1920,
+      "h": 1080,
+      "kb": 29
+    },
+    "imaginable-anim": {
+      "w": 1920,
+      "h": 1080,
+      "kb": 24
+    },
+    "holding-desktop": {
+      "w": 1440,
+      "h": 900,
+      "kb": 58
+    },
+    "holding-phone": {
+      "w": 780,
+      "h": 1688,
+      "kb": 49
     }
   }
 }

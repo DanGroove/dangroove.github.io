@@ -13,7 +13,7 @@ export async function serve(dist=path.join(ROOT,'dist'),port=0){
   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
   fs.stat(file,(err,st)=>{
    if(err||!st.isFile()){res.writeHead(404);res.end();return;}
-   const headers={'Content-Type':({'.html':'text/html; charset=utf-8','.webp':'image/webp','.mp4':'video/mp4','.png':'image/png'})[path.extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-cache'};
+   const headers={'Content-Type':({'.html':'text/html; charset=utf-8','.webp':'image/webp','.mp4':'video/mp4','.png':'image/png','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'})[path.extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-cache'};
    let start=0,end=st.size-1,status=200;
    if(req.headers.range){const m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);if(!m){res.writeHead(416,{'Content-Range':'bytes */'+st.size});res.end();return;}if(!m[1]){start=Math.max(0,st.size-Number(m[2]));}else{start=Number(m[1]);if(m[2])end=Math.min(Number(m[2]),end);}if(start>end||start>=st.size){res.writeHead(416,{'Content-Range':'bytes */'+st.size});res.end();return;}status=206;headers['Content-Range']=`bytes ${start}-${end}/${st.size}`;}
    headers['Content-Length']=end-start+1;res.writeHead(status,headers);if(req.method==='HEAD'){res.end();return;}

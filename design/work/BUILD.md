@@ -1,3 +1,232 @@
+# Part 4
+
+Status: Part 4 implemented, with failed checks. New data clips four Next labels at 360x640 and exposes one additional stacked side-mark cell. Two of five desktop loads exceed 100 ms; an earlier resize/Back error remains unresolved. Person review is pending.
+
+Built from 2026-12-05 00:45:52 UTC. Report written Sat Dec  5 02:18:17 UTC 2026. The current pack is served at http://127.0.0.1:8791/open-me.html. The comparison build, tagged p8798, remains on port 8798. Nothing was published.
+
+Commands below use R = /home/user/dangroove.github.io/design/work, P = /home/user/work-build/runs/p4, G = /home/user/work-build/gate, and M = /home/user/work-build/media-real. Scratch files, browser profiles and TMPDIR are under P. Browser runs use `NODE_OPTIONS=--require=P/guard.cjs`; every request outside 127.0.0.1 is aborted and logged. Exact argument arrays, working directories, dates and exits are in [commands.jsonl](/home/user/work-build/runs/p4/commands.jsonl) and [exits.jsonl](/home/user/work-build/runs/p4/exits.jsonl). A zero process exit is not treated as a gate pass.
+
+The exact label scans use `com.anthropic.claude.provided` and `jumdc2pa`. The documented bare c2pa/jumd occurrences in the mel and cs-spa-web inputs are advisory notes, not Credential detections. No labelled source was stripped or re-encoded.
+
+## What changed
+
+`tools/media.py` and `tools/shots.mjs` build all media from the read-only manifest and the page copy. Inputs are checked whole before output is cleared. The build contains 185 WebP pictures and 6 H.264 clips. `tools/apply-picks.py` applies the approved data edits, removes dropped/held parts and unused records, adds the new parts/job/words, rebuilds books, and copies dimensions from the new index. Existing key order and two-space formatting are preserved; 135 surviving dimension keys stay in place and 50 new ones follow. Reapplying to the saved original data or the final data gives identical bytes.
+
+All ten kept flyers now contain every PDF page; counters sum printed spans. The booklet remains nine pictures, five views and 56 printed pages. A boundary focus defect was reproduced on p8798: ArrowLeft after the last view stepped to another piece because Next lost focus when disabled. The page controls now keep focus on the enabled direction.
+
+The five listing players are created only after Play, with the specified no-cookie URL, title, permissions and default referrer policy. School clips use the existing muted looping player. The new `holding-1` has desktop and phone objects, lazy live frames at their specified CSS view sizes, a ready/two-frame handoff, a six-second fallback, frame focus and inner Escape handling. Leaving removes frames before waiting for pictures; flight copies exclude them. Pointer capture keeps an outside-frame swipe together, and closing pieces reject another Play/Try it press.
+
+The holding copy has only the required HTML and script edits. Six unchanged support files were byte-verified. Packing clears media and pieces, copies the page beside the HTML, reads its copied font and generates cards. The server has the required CSS/JS/SVG/font/text types. `winds.js`, `winds.css`, `paper.js`, `address.js` and `start.js` match p8798; [out/motion-equality.json](/home/user/work-build/runs/p4/out/motion-equality.json) records the comparison. Layout and motion rules were not edited.
+
+Rebuild commands, from R:
+
+```sh
+TMPDIR=/home/user/work-build/runs/p4/tmp python3 tools/media.py --out /home/user/work-build/media-real
+python3 tools/apply-picks.py --input /home/user/work-build/runs/p4/data-before.json --books
+node tools/pack.mjs --media /home/user/work-build/media-real --make-cards
+node tools/serve.mjs --dist dist --port 8791
+```
+
+## Data and books
+
+Jobs: 41 to 31. Parts: 61 to 49. Six case studies remain. Both held jobs and the unticked parts are absent. Xd remains because a kept part uses it. New words are marked as drafts. No quoted rationale from the private picks was put into the data.
+
+| Road | Before | After | Full kinds before | Full kinds after |
+| --- | ---: | ---: | --- | --- |
+| Print | 31 | 21 | 21 flyers, 4 boards, 2 posters, 2 marks, 1 booklet, 1 report | 11 flyers, 4 boards, 2 posters, 2 marks, 1 booklet, 1 report |
+| Video | 7 | 7 | 5 videos, 1 phone screen, 1 TV | 5 videos, 1 phone screen, 1 TV |
+| Motion | 7 | 7 | 5 videos, 1 phone screen, 1 TV | 5 videos, 1 phone screen, 1 TV |
+| Screen | 16 | 14 | 9 posts, 4 web pages, 1 email, 1 board, 1 phone screen | 6 posts, 5 web pages, 1 email, 1 board, 1 phone screen |
+
+The signposts derive these counts and kinds, and shorten the displayed kinds by available room. Actual signpost text per measured size is included in [out/first-view.json](/home/user/work-build/runs/p4/out/first-view.json). Road stops and other-road buttons continue to come from the parts.
+
+| Part | PDF pictures | Views | Printed pages | Model |
+| --- | ---: | ---: | ---: | --- |
+| 324dundas-1 | 12 | 12 | 22 | booklet, spreads |
+| 1270central-1 | 9 | 9 | 16 | booklet, spreads |
+| 401logan-1 | 17 | 17 | 17 | sheets |
+| 2198third-1 | 14 | 14 | 26 | booklet, spreads |
+| 1york-1 | 6 | 6 | 6 | sheets |
+| crossargus-1 | 11 | 11 | 11 | sheets |
+| 300geary-1 | 19 | 19 | 19 | sheets |
+| 1king-1 | 11 | 11 | 20 | booklet, spreads |
+| 1352tonolli-1 | 9 | 9 | 16 | booklet, spreads |
+| 530richmond-1 | 16 | 9 | 16 | booklet, facing pages |
+| melanoma-1 | 9 | 5 | 56 | booklet, facing pages |
+
+## Checks, commands and results
+
+| Check | Command entry points | Result |
+| --- | --- | --- |
+| 1. Reproducibility | `python3 tools/media.py --out M` twice; `python3 P/hashes.py P/sha256-runN.json` | PASS: all 192 names, byte lengths and SHA-256 values match. 185 pictures + 6 clips + index. Successful logs: media-run1c.log and media-run2.log; initial failed attempts are recorded below. |
+| 2. Labels and containers | `python3 P/check-data.py`; `python3 P/check-packed-chunks.py`; `python3 P/negative.py` | PASS: neither marker in M or any packed file, including pieces. All 370 packed WebPs have only allowed chunks; generated MP4s have no uuid box. Both synthetic markers and the unsafe output-root negative test are refused before output. |
+| 3. Data | `python3 tools/apply-picks.py --input P/data-before.json --books`; `python3 P/check-data.py` | PASS: every made picture is used, every used picture is indexed, pictureSizes values equal the new index, and packed media/cards contain exactly the used files. Counts, key order, reapplication and book table pass. |
+| 4. Gate | `python3 P/run-check4.py`; `python3 P/complete-layout.py`; quiet `timeout 300 node G/gate-input.mjs <base> <out>` retries on both builds below | FAILED: raw old-data expectations, actual new title clipping, one new side-mark cell, known turn tags and the E case are separated below. Supplemental copies change only expected counts/years, retaining assertions. |
+| 5. First second | `python3 P/run-check5.py` | FAILED task budget: two of five current desktop loads exceed 100 ms. Arrival, request and waiting assertions pass. Arrival: both sizes, holds 0/1200. Requests: 1440x900, 412x730, 1920x950, holds 0/1200. Waiting: both sizes, hold 5000, with a supplemental real-gallery fixture. Five quiet long-task loads per size/build are retained below. |
+| 6. Flyers | `node P/flyers.mjs`; `node P/flyers-resume.mjs` | PASS: 22 cells, both flyers at all eleven required sizes, every view there/back by stepper and keys; real touch swipes at all phone/sideways sizes. First nine cells used a driven clock; the remaining 13 used real time after the reader stalled. Last pictures and all counter texts are recorded. |
+| 7. Listing players | `node P/youtube.mjs`; `node P/extra-players.mjs`; `node P/closing-touch.mjs` | Final full matrix FAILS 0. 96 cases: exact address/title/permissions/default policy, focus, box within 1 px, zero request before press, synchronous removal and next-frame absence, no iframe in a flight. Resize, round Back, native address to another piece and physical touch are supplemental. Actual YouTube playback was not attempted; all five addresses were aborted. |
+| 8. Live page | `node P/live.mjs`; `node P/live-fallback.mjs`; `node P/extra-players.mjs`; `node P/closing-touch.mjs`; `python3 P/casts.py` | Final matrix FAILS 0; fallback FAILS 0; supplemental contracts FAILS 0; closing/touch FAILS 0. Both views, three sizes, normal/reduced motion; exact inner viewport, box, same frame on resize, Tab, Escape, drag/unhook, toggle, no storage key and no early pieces request. Presented frames around swaps retain nonblank content. |
+| 9. School clips | `node P/schools.mjs`; `python3 P/clip-diff.py`; `python3 P/clip-metadata.py` | PASS: each starts on a press, muted and looped. Source dimensions/frame rates preserved, high/yuv420p, limited BT.709 tags, no audio. RGB differences below. |
+| 10. Pictures | `node P/pictures.mjs`; `python3 P/compare-pictures.py` | PASS for page/crop/completeness, with named differences below. 112 screenshots: 47 shared cards, 2 new cards and the requested opened comparisons. Technical comparison is not person approval. |
+| 11. Sizes | `python3 P/check-data.py`; `node P/first-view.mjs` | Counts and bytes below, including first-view names, weights and browser priorities. |
+| 12. Errors | `P/guard.cjs` in every browser command; final event audit | FAILED in the earlier overlap attempt: 3066 repeated null.ms page errors. No console errors or later unexpected errors in the final-pack matrices/quiet overlap repetitions; all earlier errors remain in the audit. |
+| 13. A person looks | External review, as requested | PENDING. No agent sign-off substitutes for it. First-look priorities are at the end. |
+
+Details are in [out/data-release.log](/home/user/work-build/runs/p4/out/data-release.log), [out/negative.json](/home/user/work-build/runs/p4/out/negative.json), [out/packed-chunks.json](/home/user/work-build/runs/p4/out/packed-chunks.json), [out/flyers-final.json](/home/user/work-build/runs/p4/out/flyers-final.json), [out/youtube.json](/home/user/work-build/runs/p4/out/youtube.json), [out/live.json](/home/user/work-build/runs/p4/out/live.json), [out/extra-players.json](/home/user/work-build/runs/p4/out/extra-players.json) and [out/closing-touch.json](/home/user/work-build/runs/p4/out/closing-touch.json).
+
+### Gate failures and p8798 comparison
+
+The mandated gate files were left untouched. Their fixed LEN values are 31/7/7/16 and their old Motion year line omits 2021. The raw current run therefore reports correct new counts as failures. Copies under P/data-gate replace only those expected counts/year lines and runner paths, using 21/7/7/14. They preserve every layout/open assertion. Both raw and supplemental results remain available.
+
+| Group | Current failures | p8798 failures | Interpretation |
+| --- | ---: | ---: | --- |
+| Raw layout, eleven sizes | 65 | 0 | A1 more 22, walk 22, C4 years 11, Q Print 3, Q Screen 3, C2 pill 4 |
+| Data-aware layout, eleven sizes | 4 | 0 | C2 pill 4 |
+| Data-aware open, 49 parts at four sizes | 4 | 0 | C2 pill 4 |
+| Raw crossroads sweep, 433 cells | 988 | 1 | A1 more 866, Q Print 60, Q Screen 60, A1 form 2 |
+| Data-aware crossroads sweep | 2 | 1 | A1 form 2 |
+| Raw phone sweep, eight groups | 784 | 2 | A1 more 452, Q Print 165, Q Screen 165, C2 pill 2 |
+| Data-aware phone sweep | 2 | 2 | C2 pill 2 |
+| Stepped turn, both sizes/all roads | 8 | 8 | name over 4, name over fading 4 |
+
+- New, visible: four C2 pill cells at 360x640, Print 17/18 and Motion 3/4. The approved next titles for magdalena and imaginable take three lines (152x42 in a 152x41 clip). The same parts pass on p8798 with their older shorter titles. Open-360 reports the same four cells; other open sizes pass. No title was shortened and no font/pill layout changed to conceal this failure.
+- Crossroads A1 form at 1260x1000 is inherited. At 1520x1000 it is new: the side marks stay stacked although a 64 px row fits (77 px on Video, 65.4 px on Screen). The new Screen stop geometry/counts expose this unchanged layout decision. It remains unresolved because Part 4 freezes layout.
+- The narrow 320x568 Video/Motion C2 pill cells remain inherited.
+
+- Stepped turn: 8 name-over/name-over-fading reports; 8 match p8798 by size/road/direction/tag. No new speed/opacity tag is claimed as passing if the gate reported it.
+
+- E p8791: 1 failing cases. 1440x900 Screen/other20: B1 e: no hand-over (signpost to heading) seen; B1 e letters: no hand-over (signpost to heading) seen
+
+- E p8798: 1 failing cases. 1440x900 Screen/other20: B1 e: no hand-over (signpost to heading) seen; B1 e letters: no hand-over (signpost to heading) seen
+
+Both builds report the same desktop Screen/other20 case at frame 13 of 64: the Print control has opacity 0.48 and pointer-events none, so the input is inert and no hand-over occurs. The fixture presses an inert control and expects a hand-over. This same-cell report is inherited; it is not a new data or motion regression. Exact same-cell comparisons, all raw messages and classifications are in [out/failure-audit.json](/home/user/work-build/runs/p4/out/failure-audit.json).
+
+The original gate-all attempt was interrupted; the final bounded attempt reached exit 124 with input stuck in the CDP wheel-glide group. Raw open exits early after the new Print end because it expects 31 parts; the supplemental open run covers all 49. The original full layout was separately completed without that timeout. Quiet input repeats and the resize/Back investigation:
+
+- input-quiet-p8798.log: exit 0; FAILS 0; [out/input-quiet-p8798.log](/home/user/work-build/runs/p4/out/input-quiet-p8798.log).
+- input-quiet-p8791.log: exit 0; FAILS 1; [out/input-quiet-p8791.log](/home/user/work-build/runs/p4/out/input-quiet-p8791.log).
+- resize-back.log: exit 0; ]; [out/resize-back.log](/home/user/work-build/runs/p4/out/resize-back.log).
+
+Resize/Back quiet repetitions: p8798 5 trials, 0 idle errors, p8791 5 trials, 0 idle errors. The earlier overlapping resize/Back timeout remains recorded even if it did not recur.
+
+
+The quiet input comparison reports p8798 FAILS0 and current FAILS1: the six-drag fixture starts at Print11, and 2+2+2+2+1 reaches the new end20, so the final0 is correct. This is an old-fixture/data-length mismatch. The raw gates still report failures; this is not an all-gates pass. Where the new data cannot satisfy the frozen layout, the fix is left out and the failure is reported.
+
+### First second and size measurements
+
+No load may request pieces or YouTube. Every first-view file below is the exact path requested by the browser; KiB means bytes/1024. p8798 has WK_CARDS=[] and requests full files, whereas the prescribed current --make-cards pack activates the existing 292-long card path. This explains both the weight reduction and softer long-page thumbnails.
+
+| Size | Build | Picture count | KiB | Files and initial priorities |
+| --- | --- | ---: | ---: | --- |
+| 1440x900 | p8798 | 10 | 1532.1 | `f-324dundas-p01.webp` 155.5 High, `f-1270central-p01.webp` 147.5 High, `cs-nbs-w1.webp` 105.8 High, `cs-ltv-open.webp` 56.4 High, `cs-nbs-g-stat.webp` 198.0 High, `l-324dundas-p1.webp` 125.0 High, `l-1270central-p1.webp` 121.3 High, `l-401logan.webp` 259.5 High, `l-401partner.webp` 121.8 High, `cs-nbs-t1.webp` 241.2 High |
+| 412x730 | p8798 | 4 | 584.4 | `f-324dundas-p01.webp` 155.5 High, `cs-nbs-w1.webp` 105.8 High, `cs-nbs-g-stat.webp` 198.0 High, `l-324dundas-p1.webp` 125.0 High |
+| 1920x950 | p8798 | 15 | 2716.1 | `f-324dundas-p01.webp` 155.5 High, `f-1270central-p01.webp` 147.5 High, `f-401logan-p01.webp` 165.4 High, `cs-nbs-w1.webp` 105.8 High, `cs-ltv-open.webp` 56.4 High, `cs-nbs-g-stat.webp` 198.0 High, `cs-mtm-final.webp` 117.7 High, `l-324dundas-p1.webp` 125.0 High, `l-1270central-p1.webp` 121.3 High, `l-401logan.webp` 259.5 High, `l-401partner.webp` 121.8 High, `cs-nbs-t1.webp` 241.2 High, `cs-spa-web.webp` 475.2 High, `l-2198third.webp` 218.1 High, `l-365bloor.webp` 207.7 High |
+| 1440x900 | p8791 | 11 | 116.2 | `card/f-324dundas-p01.webp` 13.5 High, `card/f-1270central-p01.webp` 13.4 High, `card/cs-nbs-w1.webp` 9.8 High, `card/cs-ltv-open.webp` 5.3 High, `card/cs-nbs-g-stat.webp` 9.8 High, `card/cs-ltv-title.webp` 7.8 High, `card/holding-desktop.webp` 6.8 High, `card/l-1270central-p1.webp` 15.2 High, `card/l-401logan.webp` 14.9 High, `card/l-401partner.webp` 13.3 High, `card/cs-nbs-t1.webp` 6.3 High |
+| 412x730 | p8791 | 4 | 39.9 | `card/f-324dundas-p01.webp` 13.5 High, `card/cs-nbs-w1.webp` 9.8 High, `card/cs-nbs-g-stat.webp` 9.8 High, `card/holding-desktop.webp` 6.8 High |
+| 1920x950 | p8791 | 15 | 174.9 | `card/f-324dundas-p01.webp` 13.5 High, `card/f-1270central-p01.webp` 13.4 High, `card/f-401logan-p01.webp` 17.3 High, `card/cs-nbs-w1.webp` 9.8 High, `card/cs-ltv-open.webp` 5.3 High, `card/cs-nbs-g-stat.webp` 9.8 High, `card/cs-ltv-title.webp` 7.8 High, `card/holding-desktop.webp` 6.8 High, `card/l-1270central-p1.webp` 15.2 High, `card/l-401logan.webp` 14.9 High, `card/l-401partner.webp` 13.3 High, `card/cs-nbs-t1.webp` 6.3 High, `card/cs-spa-web.webp` 15.5 High, `card/l-2198third.webp` 14.8 High, `card/l-crossargus.webp` 11.1 High |
+
+| Size | Build | Longest tasks in five quiet loads (ms) | Median | Worst |
+| --- | --- | --- | ---: | ---: |
+| 1440x900 | p8798 | 81, 88, 82, 86, 81 | 82 | 88 |
+| 1440x900 | p8791 | 119, 84, 107, 80, 81 | 84 | 119 |
+| 412x730 | p8798 | 91, 66, 70, 65, 74 | 70 | 91 |
+| 412x730 | p8791 | 74, 68, 63, 66, 62 | 66 | 74 |
+
+The 100 ms load-task budget is missed in two of five current desktop loads (119 and 107 ms). Current desktop median84 ms is 2 ms above p8798 median82; phone median66 is 4 ms below p8798 median70, with all current phone loads at or below74 ms. These are the original quiet samples, not replaced with a better repeat.
+
+
+Probe results (printed FAILS, not merely exit status):
+
+- `arrive-8791-1440x900-0.log`: 1440x900 hold 0 | chart shown 147 ms, ready 471, idle 535 (58 ms), 88 frames, view cross | first view 11 objects (11 in time, 0 late): pictures 174 to 174 ms, fades start 238 to 238, end 506 to 506 | step 0.067 a frame (raw 0.067) | together 0.000 | seated 0.0 px | spur off 0.00 | failed pictures 0, never 0, pending 0 | FAILS 0
+- `arrive-8791-1440x900-1200.log`: 1440x900 hold 1200 | chart shown 159 ms, ready 975, idle 2308 (1315 ms), 167 frames, view cross | first view 11 objects (0 in time, 11 late): pictures 1372 to 1388 ms, fades start 1405 to 1440, end 1638 to 1683 | step 0.067 a frame (raw 0.067) | together 0.000 | seated 0.0 px | spur off 0.00 | failed pictures 0, never 0, pending 0 | FAILS 0
+- `arrive-8791-412x730-0.log`: 412x730 hold 0 | chart shown 164 ms, ready 461, idle 531 (68 ms), 87 frames, view cross | first view 4 objects (4 in time, 0 late): pictures 193 to 193 ms, fades start 227 to 227, end 478 to 478 | step 0.067 a frame (raw 0.067) | together 0.000 | seated 0.0 px | spur off 0.00 | failed pictures 0, never 0, pending 0 | FAILS 0
+- `arrive-8791-412x730-1200.log`: 412x730 hold 1200 | chart shown 138 ms, ready 950, idle 2277 (1316 ms), 165 frames, view cross | first view 4 objects (0 in time, 4 late): pictures 1357 to 1357 ms, fades start 1390 to 1407, end 1623 to 1640 | step 0.067 a frame (raw 0.067) | together 0.000 | seated 0.0 px | spur off 0.00 | failed pictures 0, never 0, pending 0 | FAILS 0
+- `arrive-8798-1440x900-0.log`: 1440x900 hold 0 | chart shown 238 ms, ready 740, idle 1560 (815 ms), 115 frames, view cross | first view 10 objects (10 in time, 0 late): pictures 268 to 285 ms, fades start 502 to 502, end 760 to 760 | step 0.067 a frame (raw 0.067) | together 0.000 | seated 0.0 px | spur off 0.00 | failed pictures 0, never 0, pending 0 | FAILS 0
+- `arrive-8798-1440x900-1200.log`: 1440x900 hold 1200 | chart shown 173 ms, ready 989, idle 3104 (2106 ms), 214 frames, view cross | first view 10 objects (0 in time, 10 late): pictures 1396 to 1428 ms, fades start 1467 to 1695, end 1695 to 1931 | step 0.067 a frame (raw 0.067) | together 0.000 | seated 0.0 px | spur off 0.00 | failed pictures 0, never 0, pending 0 | FAILS 0
+- `arrive-8798-412x730-0.log`: 412x730 hold 0 | chart shown 150 ms, ready 530, idle 1405 (872 ms), 112 frames, view cross | first view 4 objects (4 in time, 0 late): pictures 166 to 166 ms, fades start 285 to 285, end 516 to 516 | step 0.067 a frame (raw 0.067) | together 0.000 | seated 0.0 px | spur off 0.00 | failed pictures 0, never 0, pending 0 | FAILS 0
+- `arrive-8798-412x730-1200.log`: 412x730 hold 1200 | chart shown 149 ms, ready 963, idle 3053 (2079 ms), 210 frames, view cross | first view 4 objects (0 in time, 4 late): pictures 1374 to 1374 ms, fades start 1449 to 1499, end 1683 to 1732 | step 0.085 a frame (raw 0.085) | together 0.000 | seated 0.0 px | spur off 0.00 | failed pictures 0, never 0, pending 0 | FAILS 0
+- `requests-8791-0.log`: 1440x900 hold 0 | pictures asked for: 44 | first view 11: {"High":11}, asked -8 to -7 ms after the chart, last arrived 28 | others 33: {"Low":33}, asked 42 to 45 ms after the chart | FAILS 0; 412x730 hold 0 | pictures asked for: 44 | first view 4: {"High":4}, asked -6 to -6 ms after the chart, last arrived 8 | others 40: {"Low":40}, asked 20 to 23 ms after the chart | FAILS 0; 1920x950 hold 0 | pictures asked for: 44 | first view 15: {"High":15}, asked -9 to -7 ms after the chart, last arrived 28 | others 29: {"Low":29}, asked 50 to 52 ms after the chart | FAILS 0
+- `requests-8791-1200.log`: 1440x900 hold 1200 | pictures asked for: 44 | first view 11: {"High":11}, asked -10 to -9 ms after the chart, last arrived 1220 | others 33: {"Low":33}, asked 790 to 792 ms after the chart | FAILS 0; 412x730 hold 1200 | pictures asked for: 44 | first view 4: {"High":4}, asked -6 to -6 ms after the chart, last arrived 1207 | others 40: {"Low":40}, asked 794 to 797 ms after the chart | FAILS 0; 1920x950 hold 1200 | pictures asked for: 44 | first view 15: {"High":15}, asked -7 to -6 ms after the chart, last arrived 1229 | others 29: {"Low":29}, asked 793 to 795 ms after the chart | FAILS 0
+- `requests-8798-0.log`: 1440x900 hold 0 | pictures asked for: 55 | first view 10: {"High":10}, asked -10 to -9 ms after the chart, last arrived 29 | others 45: {"Low":45}, asked 236 to 239 ms after the chart | FAILS 0; 412x730 hold 0 | pictures asked for: 55 | first view 4: {"High":4}, asked -7 to -7 ms after the chart, last arrived 12 | others 51: {"Low":51}, asked 90 to 94 ms after the chart | FAILS 0; 1920x950 hold 0 | pictures asked for: 55 | first view 15: {"High":15}, asked -8 to -7 ms after the chart, last arrived 36 | others 40: {"Low":40}, asked 373 to 375 ms after the chart | FAILS 0
+- `requests-8798-1200.log`: 1440x900 hold 1200 | pictures asked for: 55 | first view 10: {"High":10}, asked -11 to -10 ms after the chart, last arrived 1218 | others 45: {"Low":45}, asked 789 to 794 ms after the chart | FAILS 0; 412x730 hold 1200 | pictures asked for: 55 | first view 4: {"High":4}, asked -8 to -7 ms after the chart, last arrived 1210 | others 51: {"Low":51}, asked 793 to 796 ms after the chart | FAILS 0; 1920x950 hold 1200 | pictures asked for: 55 | first view 15: {"High":15}, asked -12 to -11 ms after the chart, last arrived 1228 | others 40: {"Low":40}, asked 788 to 790 ms after the chart | FAILS 0
+- `waiting-8791-1440x900.log`: 1440x900 Print hold 5000 | FAILS 0
+- `waiting-8791-412x730.log`: 412x730 Print hold 5000 | FAILS 0
+- `waiting-8798-1440x900.log`: 1440x900 Print hold 5000 | FAILS 0
+- `waiting-8798-412x730.log`: 412x730 Print hold 5000 | FAILS 0
+- `waiting-gallery-8791-1440x900.log`: 1440x900 Print hold 5000 | FAILS 0
+- `waiting-gallery-8791-412x730.log`: 412x730 Print hold 5000 | FAILS 0
+- `waiting-gallery-8798-1440x900.log`: 1440x900 Print hold 5000 | FAILS 0
+- `waiting-gallery-8798-412x730.log`: 412x730 Print hold 5000 | FAILS 0
+
+With the new data, the unchanged waiting fixture walks six steps to a non-gallery; on p8798 that stop is a gallery. Its note is retained; the supplemental copy selects the first actual Print gallery from the data, so thumbnail frames and fades are genuinely exercised on both builds. No assertion was removed.
+
+| Folder | Files | Bytes | Decimal MB |
+| --- | ---: | ---: | ---: |
+| media-real including index | 192 | 36183640 | 36.184 |
+| packed media including cards | 376 | 37854703 | 37.855 |
+
+### Flyer counter text
+
+`300geary-1`: ["1 of 19", "2 of 19", "3 of 19", "4 of 19", "5 of 19", "6 of 19", "7 of 19", "8 of 19", "9 of 19", "10 of 19", "11 of 19", "12 of 19", "13 of 19", "14 of 19", "15 of 19", "16 of 19", "17 of 19", "18 of 19", "19 of 19"].
+
+`2198third-1`: ["1 of 26", "2 \u00b7 3 of 26", "4 \u00b7 5 of 26", "6 \u00b7 7 of 26", "8 \u00b7 9 of 26", "10 \u00b7 11 of 26", "12 \u00b7 13 of 26", "14 \u00b7 15 of 26", "16 \u00b7 17 of 26", "18 \u00b7 19 of 26", "20 \u00b7 21 of 26", "22 \u00b7 23 of 26", "24 \u00b7 25 of 26", "26 of 26"].
+
+`\u00b7` denotes the actual middle dot in a spread counter. Text and named pictures at every forward/back view, for every method/size, are in [out/flyers-final.json](/home/user/work-build/runs/p4/out/flyers-final.json). Last booklet view: The first 9 of 56 pages. No page/view cap was found in src; the scan is [out/page-cap-search.txt](/home/user/work-build/runs/p4/out/page-cap-search.txt).
+
+### Live copy and school frame comparison
+
+| Copy file | Bytes | Gzip bytes | Type |
+| --- | ---: | ---: | --- |
+| chain.svg | 12265 | 1283 | image/svg+xml |
+| field.js | 5668 | 2163 | text/javascript; charset=utf-8 |
+| fonts/OFL.txt | 4387 | 1957 | text/plain; charset=utf-8 |
+| fonts/outfit-latin-wght-normal.woff2 | 32292 | 32139 | font/woff2 |
+| holding.css | 14213 | 4366 | text/css; charset=utf-8 |
+| holding.js | 32443 | 10254 | text/javascript; charset=utf-8 |
+| index.html | 5744 | 2146 | text/html; charset=utf-8 |
+| title.js | 5381 | 2152 | text/javascript; charset=utf-8 |
+
+Copy total: 8 files, 112393 bytes, 56460 gzip bytes (sum of individual level-9 gzip streams, mtime 0). A cold press makes six local requests: index.html, holding.css, holding.js, field.js, title.js and the font. Those six total 95741 bytes, 53220 gzip bytes. chain.svg and OFL.txt are not requested by a successful press. There is no fetch before Try it.
+
+| Still id | Time (s) | Mean absolute R/G/B difference from encoded clip frame |
+| --- | ---: | --- |
+| galaxy-bites-anim | 12.0 | 2.5566, 2.0553, 2.5095 |
+| magdalena-anim | 9.0 | 0.1766, 0.1321, 0.3933 |
+| imaginable-anim | 9.0 | 0.2106, 0.1202, 0.2189 |
+
+The clip frame is decoded with limited BT.709 to RGB, then compared to the WebP. Playback state and all tags are in [out/schools.json](/home/user/work-build/runs/p4/out/schools.json) and [out/clip-metadata.json](/home/user/work-build/runs/p4/out/clip-metadata.json).
+
+### Picture comparison and differences
+
+All shared objects retain width/height within 0.1 px. Required opened views retain their crop and page. Named differences:
+
+- `300geary-1` ends at f-300geary-p19 rather than p08; the counter becomes 19 of 19. Other flyers gain all their additional views and printed-page totals. `melanoma-1` still ends on mel-p08/p09 with the first 9 of 56 label.
+- `galaxy-bites-2` and `magdalena-2` replace static logo pictures with animation frames; `imaginable-2` and `holding-1` are new. The four oldest jobs get approved titles/years/client and notes; these change card text and some ordering.
+- Ten cards switch above/below the road because indices change: 2198third-1, 1york-1, crossargus-1, 1352tonolli-1, cs-lennietv-2, cs-spadina-2, galaxy-bites-2, magdalena-2, sdu-1, spill-the-beans-1. The placement rule itself is unchanged.
+- `q-cover` is 1600x1068 instead of 1400x934 by the supplied recipe. `cs-hmc-cover` is 1546x2000 instead of 1545x2000, and `cs-hmc-r1` is 2000x1295 instead of 2000x1294 from Poppler rounding.
+- New renders/encodes are not pixel-identical. BT.709 stills have small colour/frame differences; full opened comparisons keep the same composition. Long-page card thumbnails, particularly cs-hmc-home and nm-web-desktop, are softer than p8798 full-file cards until full media is requested. No sharpening or crop change was added.
+- The new live stills and frames align; live interaction, including chain entrance/drag/unhook and theme changes, naturally changes the picture. No blank swap frame was found.
+
+Per-id dimensions, picture names and screenshot pixel comparisons are in [out/picture-comparison.json](/home/user/work-build/runs/p4/out/picture-comparison.json). The six paired card sheets are [cards 1](/home/user/work-build/runs/p4/shots/comparisons/cards-1.png), [cards 2](/home/user/work-build/runs/p4/shots/comparisons/cards-2.png), [cards 3](/home/user/work-build/runs/p4/shots/comparisons/cards-3.png), [cards 4](/home/user/work-build/runs/p4/shots/comparisons/cards-4.png), [cards 5](/home/user/work-build/runs/p4/shots/comparisons/cards-5.png), [cards 6](/home/user/work-build/runs/p4/shots/comparisons/cards-6.png). Opened comparisons are under P/shots/comparisons, including [shots/comparisons/300geary-1-last.png](/home/user/work-build/runs/p4/shots/comparisons/300geary-1-last.png), [shots/comparisons/melanoma-1-last.png](/home/user/work-build/runs/p4/shots/comparisons/melanoma-1-last.png), [shots/comparisons/holding-1-still-desktop.png](/home/user/work-build/runs/p4/shots/comparisons/holding-1-still-desktop.png) and [shots/comparisons/holding-1-live-phone.png](/home/user/work-build/runs/p4/shots/comparisons/holding-1-live-phone.png). Raw screenshots are under P/shots/cards and P/shots/open; swap casts under P/shots/live-cast-*.
+
+### Errors, failed attempts and run limits
+
+{"outsideRequests": 392, "outsideAddresses": {"https://www.youtube-nocookie.com/embed/HV70gReir_U?autoplay=1&rel=0&playsinline=1": 76, "https://www.youtube-nocookie.com/embed/M8UT-LS7ILI?autoplay=1&rel=0&playsinline=1": 78, "https://www.youtube-nocookie.com/embed/f1KEeYf5Gjw?autoplay=1&rel=0&playsinline=1": 73, "https://www.youtube-nocookie.com/embed/kXU7LIztqmQ?autoplay=1&rel=0&playsinline=1": 91, "https://www.youtube-nocookie.com/embed/qRuiSGesjy4?autoplay=1&rel=0&playsinline=1": 74}, "pageErrors": 3066, "consoleErrors": 0, "expectedAbortedResourceErrors": 0, "unexpectedCount": 3066, "unexpectedGroups": [{"command": ["/home/user/work-build/runs/p4/extra-players.mjs"], "message": "Cannot read properties of null (reading 'ms')", "url": "http://127.0.0.1:8791/open-me.html?probe=3#video/cs-lennietv-1", "count": 628, "first": "2026-12-05T01:08:09.195Z", "last": "2026-12-05T01:08:35.785Z"}, {"command": ["/home/user/work-build/runs/p4/extra-players.mjs"], "message": "Cannot read properties of null (reading 'ms')", "url": "http://127.0.0.1:8791/open-me.html?probe=10#video/poyntz-1", "count": 793, "first": "2026-12-05T01:08:49.933Z", "last": "2026-12-05T01:09:04.261Z"}, {"command": ["/home/user/work-build/runs/p4/extra-players.mjs"], "message": "Cannot read properties of null (reading 'ms')", "url": "http://127.0.0.1:8791/open-me.html?probe=13#video/stanfield-1", "count": 817, "first": "2026-12-05T01:09:10.459Z", "last": "2026-12-05T01:09:25.043Z"}, {"command": ["/home/user/work-build/runs/p4/extra-players.mjs"], "message": "Cannot read properties of null (reading 'ms')", "url": "http://127.0.0.1:8791/open-me.html?probe=14#video/lawrence-1", "count": 828, "first": "2026-12-05T01:09:27.284Z", "last": "2026-12-05T01:09:42.193Z"}], "afterFinalPackUnexpected": 0}
+
+The five aborted outside targets are the exact no-cookie embeds for stanfield-1, poyntz-1, lawrence-1, 1352tonolli-2 and addison-1. Actual playback from that host was not tested or reached. Unexpected page/console errors, if any, are included in the audit rather than hidden.
+
+Earlier attempts are retained, not substituted with passes: initial media cleanup failed on managed mounts; initial flyer timing produced three premature-turn readings and one inherited focus-boundary failure; the first corrected clock reader later stalled after nine completed cells; the initial YouTube matrix had ten swipe failures fixed by pointer capture; the first full live attempt was interrupted after a failing first cell before its final JSON was written; the initial supplemental player probe had invalid relative URLs, a next-frame reader cancelled with its child realm, and one resize/Back idle timeout. Corrected matrices and the quiet resize/Back repeat are listed above. Logs with before/initial names preserve these results. A diagnostic attempted to print the first line of a one-line frame dump and was truncated; no result is inferred from that truncated text.
+
+No git, installs, publication, delegation or outside network was used. The managed media root contains read-only .git/.agents/.codex/.aws mounts, which cannot be removed; the generator preserves these control mounts and clears all generated contents. Initial baseline gate source grep used its legacy default preview-source directory before subsequent calls explicitly selected current src/css. No picture or clip from /mnt/project-files was read, and no reference media was copied, converted or packed into this output. Scratch stayed under P, including browser profiles. Helper preparation overlapped media rendering; the copy/generation/data/book dependency order was retained.
+
+New title clipping and the new side-mark cell are left unresolved under the instruction to keep layout fixed. The quiet original input retry reports one data-dependent C8 e failure: it starts its six drags at Print stop 11; 2+2+2+2+1 reaches the new last stop 20, so the sixth drag correctly moves zero. The old 31-stop data still has room and passes. The earlier concurrent input stalls remain recorded, but both quiet retries finish. Designed listing thumbnails and the two explicitly held pieces remain for Part 5.
+
+### What a person should look at first
+
+Start with both holding views live at 412x730 and 844x390: the still/live swap, drag, unhook, focus and theme reset. Then look at the four clipped Next labels at 360x640 and stacked side marks at 1520x1000, the last flyer pages/spreads and counters, the three school animation stills/playback, and the softer long-page card thumbnails. Also inspect Back during an in-progress resize under load: the earlier null.ms loop did not reproduce in five quiet trials per build and was not fixed by changing frozen motion code. The technical comparisons above are evidence for that review; they are not its approval.
+
+---
+
 # Work page, part 3
 
 Status: Part 3e partial; clock anchor built, but the required battery comparison and real-time limits fail. Full final results are recorded below.
