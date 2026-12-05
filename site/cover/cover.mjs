@@ -134,12 +134,12 @@ td.who,td.st{grid-column:2;width:auto;font-size:14px}}
 
 const TAKES = {
   talk: [
-    ['a', 'Your card', 'Contact hands over your card, with your email, a Copy button and LinkedIn. It drops from the link and the page stays in view behind it. On a phone it rises from the bottom.'],
-    ['b', 'Full screen', 'Contact fills the screen with your address, set big across two lines. One press copies it. LinkedIn sits underneath, and Close takes the place of the word that opened it.'],
+    ['a', 'Your card', 'Contact hands over your card, with your email, a Copy button, LinkedIn and your resume. It drops from the link and the page stays in view behind it. On a phone it rises from the bottom.'],
+    ['b', 'Full screen', 'Contact fills the screen with your address, set big across two lines. One press copies it. LinkedIn and your resume sit underneath, and Close takes the place of the word that opened it.'],
   ],
   menu: [
     ['a', 'Drop-down', 'The menu drops as a sheet under the header: the three pages, the one you’re on in red, and a Let’s talk button. The page stays dimmed below it.'],
-    ['b', 'Full-screen index', 'The menu fills the screen with the three pages set big and numbered, and your email and LinkedIn at the bottom, so contact is one press away.'],
+    ['b', 'Full-screen index', 'The menu fills the screen with the three pages set big and numbered, and your email, LinkedIn and resume at the bottom, so contact is one press away.'],
   ],
 };
 const ALT = {

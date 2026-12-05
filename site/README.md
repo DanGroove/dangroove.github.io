@@ -83,6 +83,10 @@ came in, for comparisons).
   `media/` beside it. From 7a178fb the map commits them (label-free originals, Dan's OK of 12-04), so the recipe's
   `mediaPath` reads them from the pinned commit and the files check compares every byte with it; a recipe's `media`
   (a folder staged in the container) is only for a commit that keeps its pieces out of git.
+- Resume links (Let's talk, the phone menu, RESUME at the journey's end) open `Danial-Endrawes-Resume.pdf` at the
+  site's root in a new tab: the public one-page PDF Dan approved for the site (12-04, 8:58 PM ET), copied from the
+  resume thread's `resume/final/` into the container and pinned by md5 in `site.json` `files`. The copy with his
+  referees' details never goes into the build or the repo (assemble refuses any file named for references).
 - `?review` is carried through every join, so draft marks stay on from page to page.
 - Work is the reviewed Four winds preview (18d) until Work's own build lands: every Work target opens its
   crossroads (`work/#winds`), since that preview has no address per road or piece.

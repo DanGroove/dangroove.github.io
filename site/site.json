@@ -1,8 +1,8 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "The journey takes the map’s last fix from its critique, the one you picked: on a phone 390 wide, the ravens’ reel now opens under their tree, clear of “final.pdf” and the serpent’s head, with the map raised about 14 px while it is open. Nothing else changes.",
-    "From build 9 (2:45 PM): Let’s talk now shows your own details: danialendrawes@gmail.com, and your LinkedIn as in/danialend, which opens linkedin.com/in/danialend in a new tab. The phone menu and the LinkedIn link at the end of the journey use the same address."
+    "Your resume is in: the public one-page PDF you approved tonight. Let’s talk has a Resume row under LinkedIn, the full-screen phone menu has it beside LinkedIn, and RESUME is back at the end of the journey. Each opens the PDF in a new tab.",
+    "From build 10 (3:47 PM): the journey takes the map’s last fix from its critique, the one you picked: on a phone 390 wide, the ravens’ reel now opens under their tree, clear of “final.pdf” and the serpent’s head, with the map raised about 14 px while it is open. Nothing else changes."
   ],
   "pick": {
     "talk": "a",
@@ -67,7 +67,7 @@
   ],
   "standIns": [
     "One header on all three pages, drawn by staging over each page's own: the mark 64 px in and 32 down, 40 in under 1200 wide, and on a phone 16 in and down with the page's name and the menu button (a hamburger). In a window under 680 px tall held sideways it sits 16 down with the smaller mark, as the hero already did.",
-    "Staging relabels the map's card and chest buttons by where they lead, hides the button on the Laurier card, and hides RESUME at the end of the journey.",
+    "Staging relabels the map's card and chest buttons by where they lead, hides the button on the Laurier card, and points LinkedIn and RESUME at the end of the journey to your profile and your resume.",
     "Work is the reviewed Four winds preview. Staging hides its strip for switching concepts, so the page starts at the top like the other two. Its links to Work open the crossroads, since this preview has no address per road or piece.",
     "Work's chart keeps its own margin (48 px, 32 under 1200 wide, 20 on a phone), so its frame sits a little wider than the header's mark. Work's thread lines them up when it takes the shared header.",
     "The map still shows its Preview only switch at the top."
@@ -130,7 +130,7 @@
     {
       "text": "Let's talk is built and holds the right details: email, LinkedIn, and a current resume or no resume link.",
       "owner": "Staging, you",
-      "state": "Your card (A) picked and built, with the email and LinkedIn you sent; no resume link for now",
+      "state": "Built with your card (A), your email, LinkedIn and your final resume; yours to look over",
       "kind": "going"
     },
     {
@@ -148,8 +148,8 @@
     {
       "text": "Titles, descriptions, the link preview picture, a page for wrong addresses and a sitemap are in place, and the hero is no longer hidden from search engines.",
       "owner": "Staging",
-      "state": "Not started",
-      "kind": "todo"
+      "state": "Link preview picture finished: the map card, 1200 x 627, with its tags; titles, descriptions, the wrong-address page and the sitemap not started",
+      "kind": "going"
     },
     {
       "text": "The 2023 site and its build system are retired, and the live site is built by the staging assembler.",
@@ -259,5 +259,14 @@
     "going": "Under way",
     "you": "Waiting on you",
     "todo": "Not started"
-  }
+  },
+  "files": [
+    {
+      "to": "site/Danial-Endrawes-Resume.pdf",
+      "from": "/home/user/stage/media-src/resume/Danial-Endrawes-Resume.pdf",
+      "source": "/mnt/project-files/resume/final/Danial-Endrawes-Resume.pdf",
+      "md5": "1f27bad37eee4ddf7eb089186f2dd0b9",
+      "label": "Your resume: the public one-page PDF you approved for the site on 12-04 (references on request)"
+    }
+  ]
 }

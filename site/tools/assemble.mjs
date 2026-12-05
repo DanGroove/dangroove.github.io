@@ -204,6 +204,16 @@ fs.mkdirSync(path.join(KIT, 'fonts'), { recursive: true });
 for (const f of KIT_FILES) fs.copyFileSync(path.join(SITE, 'staging-kit', f), path.join(KIT, f));
 fs.copyFileSync(FONT_FILE, path.join(KIT, 'fonts', path.basename(FONT_FILE)));
 
+// Files the site links to that no page carries, each pinned by md5 (site.json files): Dan's resume, the public PDF.
+// The copy with his referees' details never goes in, whatever the pin says.
+for (const f of cfg.files || []) {
+  if (/referen/i.test(f.to + ' ' + f.from)) fail(`${f.to}: a file with references stays off the site`);
+  const b = fs.readFileSync(f.from);
+  if (md5(b) !== f.md5) fail(`${f.to}: ${f.from} is not the approved file (md5 ${md5(b)}, expected ${f.md5})`);
+  fs.mkdirSync(path.dirname(path.join(PUB, f.to)), { recursive: true });
+  fs.writeFileSync(path.join(PUB, f.to), b);
+}
+
 // ---------- The cover's pictures of the sketches (taken by tools/shots.cjs, kept outside the repo) ----------
 const shots = [];
 const SHOTS = cfg.cover && cfg.cover.shots;

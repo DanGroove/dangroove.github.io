@@ -26,6 +26,8 @@
   // Dan's own, sent 12-04: the email and the LinkedIn address to show on the site.
   const LINKEDIN = 'https://www.linkedin.com/in/danialend/';
   const LINKEDIN_SHORT = 'in/danialend';
+  // Dan's resume, the public one-page PDF he approved for the site (12-04, 8:58 PM ET), at the site's root.
+  const RESUME = ROOT + 'Danial-Endrawes-Resume.pdf';
 
   // Where each page sits in the tree, from the site's root.
   const PATHS = { journey: '', 'case-studies': 'case-studies/', work: 'work/' };
@@ -317,11 +319,7 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
         const w = b.textContent.trim().toUpperCase();
         if (w === 'LINKEDIN') mark(b, 'out', { stgHref: LINKEDIN });
         else if (w === 'EMAIL') mark(b, 'talk');
-        else if (w === 'RESUME') {
-          const sep = b.previousElementSibling;
-          if (sep && sep.tagName === 'I') sep.style.display = 'none';
-          b.style.display = 'none'; b.hidden = true; mark(b, 'hidden');
-        }
+        else if (w === 'RESUME') mark(b, 'out', { stgHref: RESUME });
       }
       mark(ft, 'nav');
     }
@@ -605,7 +603,7 @@ dialog[data-take="b"]::backdrop { background: transparent; }
 .big:focus-visible .u, .big[data-state="done"] .u { background-size: 100% .07em; }
 .hint { margin: clamp(24px, 3vw, 44px) 0 0; font-size: 13px; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: #9A948D; }
 .big[data-state="done"] ~ .hint { color: #F7F6F3; }
-.outs { margin: clamp(40px, 6vw, 72px) 0 0; }
+.outs { display: flex; flex-wrap: wrap; column-gap: clamp(28px, 3vw, 40px); margin: clamp(40px, 6vw, 72px) 0 0; }
 .outs .link { font-size: clamp(18px, 1.5vw, 22px); font-weight: 300; color: #B9B4AE; }
 @media (hover: hover) { .outs .link:hover { color: #F7F6F3; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -652,6 +650,7 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
 .ct .addr { flex: 1 1 auto; font-size: 17px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-user-select: all; user-select: all; }
 .ct .pill { flex: none; min-width: 84px; height: 40px; padding: 0 16px; font-size: 14px; }
 .ct .link { font-size: 17px; color: #B9B4AE; }
+.ct .outs-v { gap: 28px; }
 @media (prefers-reduced-motion: no-preference) {
   .ix a { animation: stg-up .62s ${EASE} both; animation-delay: calc(60ms + var(--i, 0) * 60ms); }
   .ct { animation: stg-fade .5s ease-out both; animation-delay: 280ms; }
@@ -741,25 +740,28 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   const head = (withPage) => `<span class="rep-mark">${MARK}</span>${withPage ? `<span class="rep-page" aria-hidden="true">${esc(PAGE_NAME[PAGE] || '')}</span>` : ''}${fromBurger()
     ? '<button class="rep-close rep-x" type="button" data-act="close" aria-label="Close"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button>'
     : '<button class="rep-close" type="button" data-act="close">Close</button>'}`;
-  const out = (cls) => `<a class="${cls}" href="${esc(LINKEDIN)}" target="_blank" rel="noopener noreferrer">`;
+  const out = (cls, href = LINKEDIN) => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">`;
+  const cv = (cls, words) => `${out(cls, RESUME)}${words}<span class="sr">${words === 'Resume' ? ', PDF' : ''}, opens in a new tab</span>${UP}</a>`;
   const views = {
     talk: {
       s: () => `<button class="x" type="button" data-act="close" aria-label="Close">${X}</button>
 <h2 id="stg-t" tabindex="-1">Let’s talk</h2>
 <div class="row"><p class="k" id="stg-ek">Email</p><div class="v"><input class="addr" readonly value="${esc(EMAIL)}" aria-labelledby="stg-ek" size="${EMAIL.length}"><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div></div>
-<div class="row"><p class="k">LinkedIn</p><div class="v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a></div></div>`,
+<div class="row"><p class="k">LinkedIn</p><div class="v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a></div></div>
+<div class="row"><p class="k">Resume</p><div class="v">${cv('link', 'One-page PDF')}</div></div>`,
       a: () => `<div class="card">
 <div class="card-top"><span class="lock">${MARK}<span>Danial Endrawes</span></span><button class="x" type="button" data-act="close" aria-label="Close">${X}</button></div>
 <h2 id="stg-t" tabindex="-1">Let’s talk</h2>
 <p class="line">Send me a note, or say hi on LinkedIn.</p>
 <div class="crow"><p class="k" id="stg-ek">Email</p><div class="v"><span class="addr">${esc(EMAIL)}</span><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div></div>
 <div class="crow"><p class="k">LinkedIn</p><div class="v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a></div></div>
+<div class="crow"><p class="k">Resume</p><div class="v">${cv('link', 'One-page PDF')}</div></div>
 </div>`,
       b: () => `${head(false)}<div class="full">
 <h2 id="stg-t" class="rise" style="--i:0" tabindex="-1">Let’s talk</h2>
 <button class="big rise" style="--i:1" type="button" data-act="copy" aria-describedby="stg-hint"><span class="addr"><span class="l"><span class="u">${esc(EMAIL_USER)}</span></span><span class="l"><span class="u">${esc(EMAIL_HOST)}</span></span></span></button>
 <p class="hint rise" style="--i:2" id="stg-hint">Press to copy</p><span class="sr" role="status" aria-live="polite"></span>
-<p class="outs rise" style="--i:3">${out('link')}LinkedIn<span class="sr">, opens in a new tab</span>${UP}</a></p>
+<p class="outs rise" style="--i:3">${out('link')}LinkedIn<span class="sr">, opens in a new tab</span>${UP}</a>${cv('link', 'Resume')}</p>
 </div>`,
     },
     menu: {
@@ -781,7 +783,7 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
 <nav aria-label="Site menu"><ol class="ix">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}</ol></nav>
 <div class="ct"><p class="k" id="stg-ek">Let’s talk</p>
 <div class="v"><span class="addr">${esc(EMAIL)}</span><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div>
-<div class="v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a></div></div></div>`;
+<div class="v outs-v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a>${cv('link', 'Resume')}</div></div></div>`;
       },
     },
   };

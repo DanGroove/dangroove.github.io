@@ -17,10 +17,16 @@ const EMAIL = 'danialendrawes@gmail.com', LINKEDIN = 'https://www.linkedin.com/i
 // Every LinkedIn link in the open panel: [href, the words shown].
 const panelLinkedIn = page => page.evaluate(() => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('a[href*="linkedin"]')]
   .map(a => [a.getAttribute('href'), [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), a.target, a.rel]));
+// Dan's resume (site.json files): every Resume link opens this one file, the public PDF, in a new tab.
+const RESUME_FILE = (cfg.files || []).find(f => /Resume\.pdf$/.test(f.to)), RESUME_URL = RESUME_FILE ? BASE + RESUME_FILE.to : '';
+const panelResume = page => page.evaluate(() => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('a[href$=".pdf"]')]
+  .map(a => [a.href, [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), a.target, a.rel, (a.querySelector('.sr') || {}).textContent]));
+const isResume = (links, words) => links.length === 1 && links.every(([h, t, target, rel]) => h === RESUME_URL && t === words && target === '_blank' && /noopener/.test(rel));
 const isLinkedIn = (links, words) => links.length > 0 && links.every(([h, t, target, rel]) => h === LINKEDIN && t === words && target === '_blank' && /noopener/.test(rel));
 const results = [];
 const ok = (area, name, pass, detail = '') => { results.push({ area, name, pass: !!pass, detail }); console.log(`${pass ? 'ok  ' : 'FAIL'} ${area}: ${name}${detail ? ` (${detail})` : ''}`); };
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
+const md5 = b => crypto.createHash('md5').update(b).digest('hex');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 
@@ -68,6 +74,11 @@ function checkFiles() {
       ok('files', `${dir} is ${src.path} at ${src.commit.slice(0, 7)}, byte for byte, no file more or less`, mine.length && same && !bad.length, `${mine.length} of ${theirs.length} files${bad.length ? `, differ: ${bad.slice(0, 3).map(f => f.path).join(', ')}` : ''}`);
     }
   }
+  if (RESUME_FILE) {
+    const b = fs.readFileSync(path.join(PUB, RESUME_FILE.to));
+    ok('files', 'your resume is the public PDF you approved, byte for byte, one page, with no label', md5(b) === RESUME_FILE.md5 && md5(fs.readFileSync(RESUME_FILE.source)) === RESUME_FILE.md5 && (b.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length === 1 && !b.includes('com.anthropic.claude.provided'), `${b.length} bytes, md5 ${md5(b).slice(0, 8)}`);
+    ok('files', 'no copy with references anywhere in the build', !build.files.some(f => /referen/i.test(f.path)));
+  }
   ok('files', 'within the preview limits', build.totals.files <= build.limits.versionFiles && build.totals.bytes <= build.limits.versionBytes, `${build.totals.files} files, ${(build.totals.bytes / 2 ** 20).toFixed(1)} MB`);
   ok('files', 'every publish batch within one publish', build.batches.every(b => b.files.length + 1 <= build.limits.publishFiles && b.bytes <= build.limits.publishBytes), build.batches.map(b => b.files.length + 1).join(' + ') + ' files');
   const kit = fs.readFileSync(path.join(PUB, 'site/staging-kit/joins.js'), 'utf8');
@@ -87,6 +98,7 @@ async function open(url, { w = 1440, h = 900, motion = 'no-preference', ctxOpts 
   const errors = [], nav = { on: false, urls: [], full: [] }, popups = [], outward = [];
   // Leaving for LinkedIn: caught as its request (a tab opened without an opener is not always reported as a page).
   await ctx.route(/linkedin\.com/, r => { outward.push(r.request().url()); r.fulfill({ status: 204 }); });
+  await ctx.route(/Resume\.pdf$/, r => { outward.push(r.request().url()); r.fulfill({ status: 204 }); });
   const page = await ctx.newPage();
   // A request carries no #fragment; the protocol's own event has it, so a join's whole address can be checked.
   const cdp = await ctx.newCDPSession(page);
@@ -291,6 +303,10 @@ async function phoneMenu(s, area, here, root, { follow: go = ['Journey', '/site/
     ok(area, 'the menu holds the address with Copy, and LinkedIn', ct[0] && ct[1] === EMAIL && ct[2], ct.join(' '));
     const li = await panelLinkedIn(s.page);
     ok(area, `the menu's LinkedIn reads ${LINKEDIN_SHORT} and leads to ${LINKEDIN} in a new tab`, isLinkedIn(li, LINKEDIN_SHORT), li.map(x => x.slice(0, 2).join(' ')).join(' | '));
+    const cv = await panelResume(s.page);
+    ok(area, 'the menu’s Resume sits beside LinkedIn and opens your resume (the PDF) in a new tab', isResume(cv, 'Resume') && cv[0][4] === ', PDF, opens in a new tab', cv.map(x => x.slice(0, 2).join(' ')).join(' | ') || 'none');
+    const line = await s.page.evaluate(() => { const r = document.getElementById('stg-panel').shadowRoot, a = r.querySelector('.ct a[href*="linkedin"]'), b = r.querySelector('.ct a[href$=".pdf"]'); if (!a || !b) return null; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return [x.top, y.top, x.right, y.left, y.right, innerWidth]; });
+    ok(area, 'LinkedIn and Resume share one line, inside the screen', !!line && Math.abs(line[0] - line[1]) < 0.5 && line[3] - line[2] >= 20 && line[4] <= line[5] - 16, line ? line.map(n => n.toFixed(1)).join(',') : 'none');
   } else {
     const c = await s.page.evaluateHandle(() => document.getElementById('stg-panel').shadowRoot.querySelector('[data-act="talk"]'));
     await clickHandle(s.page, c.asElement()); await s.page.waitForTimeout(500);
@@ -675,8 +691,11 @@ async function checkMap() {
     if (li) await clickHandle(page, li);
     await page.waitForTimeout(800);
     ok(area, 'end LinkedIn opens the profile in a new tab, the map staying put', s.outward.some(u => u === LINKEDIN) && !!(await visible(page, 'button.ft-talk')), s.outward.join(' ') || 'nothing opened');
-    const resume = await page.evaluate(() => [...document.querySelectorAll('.ft-small .ft-link')].some(b => b.textContent.trim() === 'RESUME' && b.offsetParent !== null));
-    ok(area, 'no Resume link at the end', !resume);
+    const cvEnd = await visible(page, '.ft-small .ft-link', { text: 'Resume' });
+    s.outward.length = 0;
+    if (cvEnd) await clickHandle(page, cvEnd);
+    await page.waitForTimeout(800);
+    ok(area, 'end Resume opens your resume (the PDF) in a new tab, the map staying put', !!cvEnd && s.outward.some(u => u === RESUME_URL) && !!(await visible(page, 'button.ft-talk')), s.outward.join(' ') || (cvEnd ? 'nothing opened' : 'no Resume link'));
     const email = await visible(page, '.ft-small .ft-link', { text: 'Email' });
     if (email) { await clickHandle(page, email); await page.waitForTimeout(400); const p = await panel(page); ok(area, 'end Email opens the Let’s talk panel', p.open && p.view === 'talk'); await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
     talk = await visible(page, 'button.ft-talk');
@@ -892,6 +911,12 @@ async function checkTakes() {
     }
     await tabInside(s, area);
     await tryCopy(s, area, '[data-act="copy"]', take === 'a' ? '.pill' : '.hint');
+    const cvWords = take === 'b' ? 'Resume' : 'One-page PDF', cv = await panelResume(s.page);
+    ok(area, `Resume reads ${cvWords} and leads to your resume (the PDF) in a new tab`, isResume(cv, cvWords), cv.map(x => x.slice(0, 2).join(' ')).join(' | ') || 'none');
+    if (cv.length) {
+      s.outward.length = 0; await clickHandle(s.page, await inPanel(s.page, 'a[href$=".pdf"]')); await s.page.waitForTimeout(500);
+      ok(area, 'Resume opens the PDF in a new tab, the panel staying open', s.outward.some(u => u === RESUME_URL) && (await panel(s.page)).open, s.outward[0] || 'no tab');
+    }
     const said = await panelLinkedIn(s.page), words = take === 'b' ? 'LinkedIn' : LINKEDIN_SHORT;
     ok(area, `LinkedIn reads ${words} and leads to ${LINKEDIN} in a new tab`, isLinkedIn(said, words), said.map(x => x.slice(0, 2).join(' ')).join(' | '));
     const li = await inPanel(s.page, 'a[href*="linkedin"]');
