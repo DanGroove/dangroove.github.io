@@ -1,6 +1,6 @@
-# Lennard Office Map: case-study material
+# Lennard Office Map: material for a portfolio work piece
 
-Material for a portfolio case study of the office map Dan designed for Lennard Commercial Realty's 2026 website. Lennard has approved showing the work. Nothing in `design/` is published.
+Material for a portfolio work piece about the office map Dan designed for Lennard Commercial Realty's 2026 website. Lennard has approved showing the work. Nothing in `design/` is published.
 
 ## What's here
 
@@ -12,8 +12,8 @@ Material for a portfolio case study of the office map Dan designed for Lennard C
 
 ## Putting the demo on the site
 
-1. Move `demo/` whole into `public/`, wherever the case study lives, for example `public/work/lennard-office-map/demo/`. Its files load each other by relative path, so keep the folder together.
-2. On the case-study page, paste the iframe and the script from `embed-snippet.html`, and point the iframe's `src` at the demo's new `index.html`.
+1. Move `demo/` whole into `public/`, wherever the work piece lives, for example `public/work/lennard-office-map/demo/`. Its files load each other by relative path, so keep the folder together.
+2. On the work piece's page, paste the iframe and the script from `embed-snippet.html`, and point the iframe's `src` at the demo's new `index.html`.
 3. Run `node design/lennard-office-map/check.mjs public/work/lennard-office-map/demo` with the real path. It must print `all clean`.
 
 The frame fits itself to the map: 400 px tall on desktop, 396 px on a tablet and 356 px on a phone, zoom buttons included. The first view downloads 127 KB compressed. Zooming into Ontario or Vancouver adds about 220 KB each, and the finest coastline detail about 350 KB more.
@@ -30,4 +30,4 @@ The frame fits itself to the map: 400 px tall on desktop, 396 px on a tablet and
 
 ## Questions and testing
 
-This folder came from a Claude session on Dan's PC that built and tested the map. Project threads can't message it, so send questions about the map to Dan. When the case-study page is ready, tell Dan its branch: that session will run its browser tests on it (every office card, the embed at phone, tablet and desktop widths, and console errors).
+This folder came from a Claude session on Dan's PC that built and tested the map. Project threads can't message it, so send questions about the map to Dan. When the work piece's page is ready, tell Dan its branch: that session will run its browser tests on it (every office card, the embed at phone, tablet and desktop widths, and console errors).

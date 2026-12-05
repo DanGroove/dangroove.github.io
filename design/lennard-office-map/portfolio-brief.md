@@ -1,6 +1,6 @@
 # Portfolio brief: Lennard Office Map
 
-Facts for the case study. They come from the project's own spec, brand check, performance notes and test records (September to November 2026). Screenshots are in `screenshots/` beside this file; `README.md` explains how to put the working demo on the site.
+Facts for the work piece. They come from the project's own spec, brand check, performance notes and test records (September to November 2026). Screenshots are in `screenshots/` beside this file; `README.md` explains how to put the working demo on the site.
 
 ## In one line
 
