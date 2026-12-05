@@ -13,10 +13,16 @@ export function pack(args=process.argv.slice(2)){
  for(const j of data.jobs)for(const p of j.parts){for(const n of p.pics)files.add(n+'.webp');for(const v of p.book?.views||[])for(const n of v.pics)files.add(n+'.webp');if(p.clip)files.add(p.clip);}
  const missing=[...files].filter(n=>!fs.existsSync(path.join(media,n))||n.endsWith('.webp')&&!sizes[n.slice(0,-5)]);if(missing.length)throw Error('Missing media: '+missing.join(', '));
  const pictures=[...files].filter(n=>n.endsWith('.webp')),cardNames=[];
+ // Long pages in device/email faces are cropped at the top. Keep enough pixels
+ // along the side filling that face: 352 covers a 146 CSS px road face at 2.4.
+ // Natural/contain pictures keep their existing 292-long recipe.
+ const cropped=new Set();
+ for(const j of data.jobs)for(const p of j.parts)if(p.kind==='long'&&p.pics[0]&&['screen','phone','tv','email'].includes(p.objects?.[0]||p.object))cropped.add(p.pics[0]+'.webp');
+ const cardSize=(file,full)=>{const scale=Math.min(1,(cropped.has(file)?352:292)/(cropped.has(file)?Math.min(full.w,full.h):Math.max(full.w,full.h)));return {w:Math.round(full.w*scale),h:Math.round(full.h*scale)};};
  // Credential inspection is a preflight: no output, including directories, is written first.
  if(makeCards){const labelled=[...files].filter(n=>{const b=fs.readFileSync(path.join(media,n));return ['com.anthropic.claude.provided','jumdc2pa'].some(m=>b.includes(Buffer.from(m)));});if(labelled.length)throw Error('Content Credential; cannot make cards: '+labelled.join(', '));}
  const dimensions=file=>{const [format,width,height]=execFileSync('identify',['-format','%m %w %h',file],{encoding:'utf8'}).trim().split(/\s+/);return{format,w:+width,h:+height};};
- if(cards){const wrong=[];for(const file of pictures){const source=path.join(cards,file),full=dimensions(path.join(media,file));if(!fs.existsSync(source)){wrong.push(file+' (missing)');continue;}const small=dimensions(source),long=Math.min(292,Math.max(full.w,full.h)),scale=long/Math.max(full.w,full.h);if(small.format!=='WEBP'||Math.abs(Math.max(small.w,small.h)-long)>0||Math.abs(small.w-full.w*scale)>1||Math.abs(small.h-full.h*scale)>1)wrong.push(file+' (dimensions/proportions)');else cardNames.push(file.slice(0,-5));}if(wrong.length)throw Error('Invalid card files: '+wrong.join(', '));}
+ if(cards){const wrong=[];for(const file of pictures){const source=path.join(cards,file),full=dimensions(path.join(media,file));if(!fs.existsSync(source)){wrong.push(file+' (missing)');continue;}const small=dimensions(source),target=cardSize(file,full),side=cropped.has(file)?'min':'max';if(Math[side](small.w,small.h)!==Math[side](target.w,target.h)||small.format!=='WEBP'||Math.abs(small.w-target.w)>1||Math.abs(small.h-target.h)>1)wrong.push(file+' (dimensions/proportions)');else cardNames.push(file.slice(0,-5));}if(wrong.length)throw Error('Invalid card files: '+wrong.join(', '));}
  if(makeCards)cardNames.push(...pictures.map(n=>n.slice(0,-5)));
  const font=fs.readFileSync(path.join(ROOT,'pieces/holding/fonts/outfit-latin-wght-normal.woff2')).toString('base64');
  const chips=Object.entries(data.clients).flatMap(([k,v])=>[['chip-'+k,v.chip],['chip-'+k+'-text',v.tx]]);
@@ -27,7 +33,7 @@ export function pack(args=process.argv.slice(2)){
  fs.rmSync(path.join(out,'media'),{recursive:true,force:true});fs.rmSync(path.join(out,'pieces'),{recursive:true,force:true});
  fs.mkdirSync(path.join(out,'media'),{recursive:true});for(const f of files)fs.copyFileSync(path.join(media,f),path.join(out,'media',f));
  fs.cpSync(path.join(ROOT,'pieces'),path.join(out,'pieces'),{recursive:true});
- if(cardNames.length){fs.mkdirSync(path.join(out,'media','card'),{recursive:true});for(const name of cardNames){const file=name+'.webp',dest=path.join(out,'media','card',file);if(cards)fs.copyFileSync(path.join(cards,file),dest);else {const full=dimensions(path.join(media,file));if(Math.max(full.w,full.h)<=292)fs.copyFileSync(path.join(media,file),dest);else execFileSync('convert',[path.join(media,file),'-resize','292x292>','-quality','82',dest]);}}}else fs.rmSync(path.join(out,'media','card'),{recursive:true,force:true});
+ if(cardNames.length){fs.mkdirSync(path.join(out,'media','card'),{recursive:true});for(const name of cardNames){const file=name+'.webp',dest=path.join(out,'media','card',file);if(cards)fs.copyFileSync(path.join(cards,file),dest);else {const full=dimensions(path.join(media,file)),target=cardSize(file,full);if(target.w===full.w&&target.h===full.h)fs.copyFileSync(path.join(media,file),dest);else execFileSync('convert',[path.join(media,file),'-resize',cropped.has(file)?target.w+'x'+target.h+'!':'292x292>','-quality','82',dest]);}}}else fs.rmSync(path.join(out,'media','card'),{recursive:true,force:true});
  fs.writeFileSync(path.join(out,'work.html'),body);fs.writeFileSync(path.join(out,'open-me.html'),'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>\n'+body+'\n</body></html>\n');
  console.log('Packed '+data.jobs.length+' jobs, '+data.jobs.reduce((n,j)=>n+j.parts.length,0)+' parts, '+files.size+' media files into '+out);return {out};
 }

@@ -606,7 +606,7 @@ html:not(.is-classic) .cl-back {
   }
 }
 
-/* Phones: the four links sit two by two so the chain stays on the first screen. */
+/* Phones: two links above one, with a rule across both columns. */
 @media (max-width: 30rem) {
   .hp-links {
     display: grid;
@@ -619,8 +619,8 @@ html:not(.is-classic) .cl-back {
     border-top: 0;
   }
 
-  .hp-links li:nth-child(n + 3) {
-    border-top: 1px solid var(--line);
+  .hp-links li:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
   }
 
   .hp-links a,

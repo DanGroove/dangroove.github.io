@@ -1,3 +1,321 @@
+# Part 4b
+
+Status: five fixes implemented and checked, with documented failures. All 40 overlap trials, 12 live cells, 8 touch cells and 40 remount trials pass. Title-driven strict comparisons, inherited fixture tags and the broader contain-card density limit remain; a zero process exit is not treated as a pass.
+
+Started Sat Dec 5 02:29:43 UTC 2026. Report written Sat Dec  5 04:07:20 UTC 2026. New build: http://127.0.0.1:8791/open-me.html. Read-only comparisons: Part 4 (91b791b), p8799; Part 3e, p8798. Earlier BUILD.md content is preserved byte-exact below this section.
+
+R = /home/user/dangroove.github.io/design/work, P = /home/user/work-build/runs/p4b, G = /home/user/work-build/gate, M = /home/user/work-build/media-real. Exact command arguments, times and exits: [commands.jsonl](/home/user/work-build/runs/p4b/commands.jsonl) and [exits.jsonl](/home/user/work-build/runs/p4b/exits.jsonl). One-off setup/capture/conversion tool calls are also retained in P/run.jsonl. Every browser command uses P/guard.cjs; profiles and TMPDIR are under P.
+
+## Changes
+
+1. Reapplied the approved picks from the saved original data with books rebuilt. Exactly two data fields differ from p8799: the magdalena and imaginable job titles. Jobs/parts, books, all other fields and key order are unchanged.
+
+2. pack.mjs derives the cropped lead-card set from long parts using a screen, phone, TV or email face. These three use a 352 px short side, with the whole picture kept; other cards retain the existing 292-long recipe. 352 covers the larger road faces as well as the crossroads faces. --cards validates the same dimensions and proportions. No object-fit, object-position, face geometry or loading rule changed.
+
+3. A road fade now owns its duration, so setVisible never depends on a nullable motion for that duration. resizePiece isolates the worker's motion/fade state from the live state between slices. Navigation to a different route/focus invalidates the pending geometry and restarts it for the latest route. A failed worker clears its work and isolated DOM, releases idle, reports once and does not reschedule itself. Plain turns/fades keep the existing formulas and schedules.
+
+4. Only the holding copy's phone CSS and its comment changed: the first two cells have the row divider, with the third link alone below. Both stills and their cards were remade.
+
+5. The reader and non-long stage use pan-y pinch-zoom. A secondary pointer clears the swipe candidate, and pointercancel clears the reader candidate as well as the stage candidate. This prevents the remaining primary finger of a pinch from turning a page or stepping a picture.
+
+## Checks
+
+| Check | Commands | Result |
+| --- | --- | --- |
+| Titles/data | `python3 tools/apply-picks.py --input /home/user/work-build/runs/p4/data-before.json --books`; `python3 P/static.py`; `node P/data-gate/gate-open.mjs BASE OUT --size 360x640`; `bash P/data-gate/sweep-phones.sh BASE OUT` | Two title fields only. Open current: 360x640 pieces 49 FAILS 0. Baseline: 360x640 pieces 49 FAILS 4. Full phone totals below. |
+| Cards | `node P/cards.mjs`; `node P/cards-cross.mjs`; `python3 P/card-sheets.py`; pack with `--cards` and `--make-cards` | Crossroads FAILS 0; broader road sweep FAILS 114. Three cropped cards clear 2.4 even on roads; unchanged contain-card limit below. Old --cards inputs refused for the three cropped files; new inputs accepted. |
+| Resize/Back | `node P/repro-final.cjs`; `node P/resize-exception.cjs` | FAILS 0. 40 new overlap runs, ten each at CPU rates 1/2/4/6, compared with one no-resize control per rate. Exception cleanup simulation passes. |
+| Phone links | `node tools/shots.mjs P/tmp`; recipe WebP conversion; `python3 P/static.py`; pixel scan in out/phone-lines.json | Desktop byte-identical; phone divider y/thickness/colour/column spans match the original PNG before lossy encoding. Live FAILS 0. |
+| Touch | `node P/touch.mjs` | FAILS 0; two sizes, reader and stage, current and p8799, real CDP one/two-point touch. Details below. |
+| Final pack | `node tools/pack.mjs --media M --make-cards`; `python3 P/static.py`; `node P/first-view.mjs`; G first-second probes; `node P/live.mjs`; `python3 P/casts.py`; event audit | Static data/labels/containers pass. First view FAILS 0; live FAILS 0. Every remaining result is below. |
+
+The data-aware gate copies retain the Part 4 expected counts/years (21/7/7/14) and every assertion. Original gate files are untouched. The sweep wrapper also runs the p8799 comparison; its process exit is not used to infer that all eight child groups passed.
+
+### Titles, phone sweep and data
+
+current: 8/8 groups complete, FAILS 2. [{"size": "320x568", "where": "Video -1", "id": "C2 pill", "msg": "\"Next: Toronto's Notable Building Series\" 112x42 in 112x41 clip"}, {"size": "320x568", "where": "Motion -1", "id": "C2 pill", "msg": "\"Next: Toronto's Notable Building Series\" 112x42 in 112x41 clip"}]
+
+p8799: 8/8 groups complete, FAILS 2. [{"size": "320x568", "where": "Video -1", "id": "C2 pill", "msg": "\"Next: Toronto's Notable Building Series\" 112x42 in 112x41 clip"}, {"size": "320x568", "where": "Motion -1", "id": "C2 pill", "msg": "\"Next: Toronto's Notable Building Series\" 112x42 in 112x41 clip"}]
+
+The before/after data paths and values are in [out/static.json](/home/user/work-build/runs/p4b/out/static.json). Counts remain 31 jobs, 49 parts, 185 pictures and 6 clips. All generated pictures are used, all used pictures are indexed, pictureSizes equals the index, and media/card sets are exact. Every packed full file equals its media-real source.
+
+### Card files and ratios
+
+| File | Old dimensions/bytes | New dimensions/bytes |
+| --- | --- | --- |
+| cs-hmc-home | 81x292, 4386 | 352x1271, 42296 |
+| holding-phone | 135x292, 5532 | 135x292, 5538 |
+| nm-email | 96x292, 7400 | 352x1070, 56202 |
+| nm-web-desktop | 178x292, 8524 | 352x579, 21144 |
+
+181 other cards are byte-identical to p8799. The fourth changed file is holding-phone, required by the phone divider.
+
+| Size | Visible crossroads cards | Lowest five: picture, pixels per CSS pixel |
+| --- | ---: | --- |
+| 360x640 | 4 | f-324dundas-p01 3.842, holding-desktop 4.186, cs-nbs-w1 5.001, cs-nbs-g-stat 5.001 |
+| 412x730 | 4 | f-324dundas-p01 3.842, holding-desktop 4.186, cs-nbs-w1 5.001, cs-nbs-g-stat 5.001 |
+| 844x390 | 5 | l-1270central-p1 4.056, l-401logan 4.056, cs-ltv-open 4.347, holding-desktop 4.419, cs-nbs-w1 5.279 |
+| 1440x900 | 11 | f-1270central-p01 2.601, l-1270central-p1 2.601, l-401partner 2.601, l-401logan 2.601, f-324dundas-p01 2.601 |
+| 1920x950 | 15 | l-crossargus 2.496, f-401logan-p01 2.500, f-324dundas-p01 2.500, l-401partner 2.500, l-401logan 2.500 |
+| 2560x1300 | 26 | l-crossargus 2.496, f-401logan-p01 2.500, q-cover 2.500, l-2198third 2.500, f-324dundas-p01 2.500 |
+
+All rows, face/file dimensions and fits: [out/cards-cross.json](/home/user/work-build/runs/p4b/out/cards-cross.json). Supplemental road sweep: [out/cards.json](/home/user/work-build/runs/p4b/out/cards.json).
+ The three changed cards' lowest ratios over all road states are {"cs-hmc-home": 2.6269, "nm-email": 3.3365, "nm-web-desktop": 2.6269}.
+
+The literal goal for every card in every road state remains unmet: 114 supplemental rows are below 2.4, down to about 1.997 on desktop contain-fit cards. The supplied >=2.48 observation describes crossroads cards, not the larger road cards. Increasing those other files would break the explicit byte-identity rule, so they were left unchanged. This is a reported scope conflict, not an all-card pass.
+
+Screenshots at 1440x900, DSF 1 and 2, beside p8798: [shots/card-pairs-ds1.png](/home/user/work-build/runs/p4b/shots/card-pairs-ds1.png), [shots/card-pairs-ds2.png](/home/user/work-build/runs/p4b/shots/card-pairs-ds2.png). The three faces' dimensions/fit/position match exactly; [out/card-crops.json](/home/user/work-build/runs/p4b/out/card-crops.json). The opened waiting/full and flight comparison is FAILS 0; [out/crop-wait.json](/home/user/work-build/runs/p4b/out/crop-wait.json) and P/shots/waiting-crops. These keep the same top crop and composition; the smaller files are lossy cards, not pixel-identical full files.
+
+### Resize and unchanged motion
+
+New overlap trials: 40, errors 0, control matches 40. Controls compare piece, address, open state, chart state/opacities and focused control at the final viewport. The six reference trials were taken before the server interruption and retained: [{"port": 8798, "k": 0, "errors": 0}, {"port": 8798, "k": 1, "errors": 667}, {"port": 8798, "k": 2, "errors": 663}, {"port": 8799, "k": 0, "errors": 0}, {"port": 8799, "k": 1, "errors": 661}, {"port": 8799, "k": 2, "errors": 649}].
+
+The observed cause confirms the review: a live road fade could appear during a yielded resize; prepareResize then cleared motion and setVisible dereferenced it. Because resizeWork survived the throw, finally retried indefinitely. The new worker separates those lifetimes and clears work on exceptions. The exception simulation calls the actual resizePiece function with a throwing generator: one throw, zero reschedules, work cleared, idle released, subsequent call a no-op.
+
+Opened/message-state resize p8799: FAILS 0; [out/low-resize-8799.log](/home/user/work-build/runs/p4b/out/low-resize-8799.log).
+- turn-8799.log: FAILS 8; [out/turn-8799.log](/home/user/work-build/runs/p4b/out/turn-8799.log).
+- input-8799.log: FAIL 1440x900 C8 e: six drags moved road:2 object:2 words:2 object:2 words:1 road:0 | FAILS 1; [out/input-8799.log](/home/user/work-build/runs/p4b/out/input-8799.log).
+Opened/message-state resize p8791: FAILS 0; [out/low-resize-8791.log](/home/user/work-build/runs/p4b/out/low-resize-8791.log).
+- turn-8791.log: FAILS 8; [out/turn-8791.log](/home/user/work-build/runs/p4b/out/turn-8791.log).
+- input-8791.log: FAIL 1440x900 C8 e: six drags moved road:2 object:2 words:2 object:2 words:1 road:0 | FAILS 1; [out/input-8791.log](/home/user/work-build/runs/p4b/out/input-8791.log).
+- e-8791-1440x900.log: 1440x900 p8791 FAILS 0; [out/e-8791-1440x900.log](/home/user/work-build/runs/p4b/out/e-8791-1440x900.log).
+- e-8791-412x730.log: 412x730 p8791 FAILS 0; [out/e-8791-412x730.log](/home/user/work-build/runs/p4b/out/e-8791-412x730.log).
+The fresh p8799 E repeat was stopped before completion to keep the full final-source matrix within the deadline. E comparisons use the complete reviewed Part4 recordings in /home/user/work-build/runs/p4/out/e-p8791/, not the partial fresh log.
+
+The final E matrices both report FAILS0. The recorded Part4 desktop Screen/other20 failure had Print control opacity0.48 and pointer-events none at frame13/64; this run records0.53 and auto, accepts the press and passes. It is a threshold-sensitive fixture difference; no new E failure is present.
+
+Gate comparison by failure tag/cell: {"turn": {"p8799": 8, "p8791": 8, "sameFailureTagsAndCells": true, "noNewFailureTagsAndCells": true}, "input": {"p8799": 1, "p8791": 1, "sameFailureTagsAndCells": true, "noNewFailureTagsAndCells": true}, "E-1440x900": {"p8799": 1, "p8791": 0, "sameFailureTagsAndCells": false, "noNewFailureTagsAndCells": true, "reference": "complete Part4 recorded run, runs/p4/out/e-p8791"}, "E-412x730": {"p8799": 0, "p8791": 0, "sameFailureTagsAndCells": true, "noNewFailureTagsAndCells": true, "reference": "complete Part4 recorded run, runs/p4/out/e-p8791"}}. [out/gate-comparison.json](/home/user/work-build/runs/p4b/out/gate-comparison.json).
+
+
+Paired painted frame reads: FAILS 5. Three plain turns and three road fades (Print, Video, Screen), 150 stepped/painted reads each, p8799 twice and current once per call. Opacities and drawn geometry are compared against the same-call p8799 self-difference. [out/painted.json](/home/user/work-build/runs/p4b/out/painted.json); full reads in P/out/painted-*.json.gz and 144 paired screenshots in P/shots/painted.
+
+{"kind": "turn", "craft": "Print", "self": {"geom": 0, "opacity": 0, "changed": 0, "frames": 150, "otherFrames": 150}, "paired": {"geom": 2.143000000000029, "opacity": 0, "changed": 102, "frames": 150, "otherFrames": 150}, "pass": false}
+
+{"kind": "turn", "craft": "Video", "self": {"geom": 2.7940000000000396, "opacity": 0, "changed": 3, "frames": 150, "otherFrames": 150}, "paired": {"geom": 4.469, "opacity": 0, "changed": 106, "frames": 150, "otherFrames": 150}, "pass": false}
+
+{"kind": "turn", "craft": "Screen", "self": {"geom": 0, "opacity": 0, "changed": 0, "frames": 150, "otherFrames": 150}, "paired": {"geom": 2.3840000000000146, "opacity": 0, "changed": 109, "frames": 150, "otherFrames": 150}, "pass": false}
+
+{"kind": "fade", "craft": "Print", "self": {"geom": 4.576000000000022, "opacity": 0, "changed": 28, "frames": 150, "otherFrames": 150}, "paired": {"geom": 0, "opacity": 0, "changed": 0, "frames": 150, "otherFrames": 150}, "pass": true}
+
+{"kind": "fade", "craft": "Video", "self": {"geom": 0, "opacity": 0, "changed": 0, "frames": 150, "otherFrames": 150}, "paired": {"geom": 2.780000000000001, "opacity": 0, "changed": 28, "frames": 150, "otherFrames": 150}, "pass": false}
+
+{"kind": "fade", "craft": "Screen", "self": {"geom": 0, "opacity": 0, "changed": 0, "frames": 150, "otherFrames": 150}, "paired": {"geom": 5.063000000000017, "opacity": 0, "changed": 28, "frames": 150, "otherFrames": 150}, "pass": false}
+
+The first recorder was not aligned to the RAF boundary before each press; its star-only fade differences were a probe-phase effect. The RAF-aligned strict comparison against unmodified p8799 is FAILS 2: [out/painted-aligned.json](/home/user/work-build/runs/p4b/out/painted-aligned.json). All three road fades have zero geometry/opacity difference. Strict turn differences remain on the Motion cs-lennietv-2 card, its ring and spur: the approved shorter titles change that road layout target. Opacity differences are zero. This strict failure is retained, not relabelled as a pass.
+
+Supplemental control: only the two title strings are replaced in the local p8799 HTTP response, preserving its code/media and the read-only server. With equal data, FAILS 1; its single Video-turn difference is one hovered object in one frame (2.567 px), within the earlier same-Video-call p8799 self variation (2.794 px). A further control parks the real pointer at (1,1) after the press on both builds: FAILS 0; [out/painted-canonical.json](/home/user/work-build/runs/p4b/out/painted-canonical.json). The same three turns and three fades run in each control. These explain the data/hover effects while the strict p8799 failures stay visible. No production motion was changed during these comparisons.
+
+Part 3 resize checks use the original tools, final source: loaf-rs.mjs and idle-lt.mjs five quiet final-build runs and one fresh p8799 comparison run at 1440x900,1920x950,2560x1300,3440x1300; p3-prof-rs.mjs once per final-build size; cross-return.mjs --resize at all 50 sizes; p1-probe-remount.mjs at 1440x900/412x730, holds0/1500, ten each. Timing runs are sequential and quiet. The reference timing repetitions were limited to one per size to fit the Part 4b deadline; all five final-build repetitions remain required. The clock gates run in a batch; input and timing are sequential and quiet. The state/remount groups use the original four-shard workflow.
+
+Timing summaries below report observed tasks above the 50 ms observer threshold. A reported maximum0 means none were reported above that threshold, not zero CPU work.
+
+All measured windows: {"rest": {"maxTask": 0, "over50": 0, "over100": 0}, "turn": {"maxTask": 0, "over50": 0, "over100": 0}, "hover": {"maxTask": 0, "over50": 0, "over100": 0}, "resize": {"maxTask": 0, "over50": 0, "over100": 0}, "again": {"maxTask": 63, "over50": 1, "over100": 0}}.
+loaf-rs p8799: 4/4 size records, reported task maximum 63 ms; over100 []. Logs P/out/loaf-rs-8799-1.log.
+
+All measured windows: {"rest": {"maxTask": 55, "over50": 1, "over100": 0}, "turn": {"maxTask": 57, "over50": 1, "over100": 0}, "hover": {"maxTask": 55, "over50": 1, "over100": 0}, "resize": {"maxTask": 0, "over50": 0, "over100": 0}, "again": {"maxTask": 53, "over50": 1, "over100": 0}}.
+loaf-rs p8791: 20/20 size records, reported task maximum 53 ms; over100 []. Logs P/out/loaf-rs-8791-[1-5].log.
+
+All measured windows: {"rest": {"maxTask": 0, "over50": 0, "over100": 0}, "turn": {"maxTask": 51, "over50": 1, "over100": 0}, "hover": {"maxTask": 0, "over50": 0, "over100": 0}, "resize": {"maxTask": 60, "over50": 1, "over100": 0}, "again": {"maxTask": 56, "over50": 1, "over100": 0}}.
+idle-lt p8799: 4/4 size records, reported task maximum 60 ms; over100 []. Logs P/out/idle-lt-8799-1.log.
+
+All measured windows: {"rest": {"maxTask": 0, "over50": 0, "over100": 0}, "turn": {"maxTask": 50, "over50": 0, "over100": 0}, "hover": {"maxTask": 0, "over50": 0, "over100": 0}, "resize": {"maxTask": 53, "over50": 1, "over100": 0}, "again": {"maxTask": 71, "over50": 1, "over100": 0}}.
+idle-lt p8791: 20/20 size records, reported task maximum 71 ms; over100 []. Logs P/out/idle-lt-8791-[1-5].log.
+
+The 100 ms resize/again budget passes. Loaf diagnostics also recorded rest 55 ms, turn 57 ms and hover 55 ms tasks on the final build; its one Part4 reference sample had none above 50 in those three windows. These outside-resize task flags remain reported; an all-idle/performance pass is not claimed. The reference idle-lt probe separately recorded a 51 ms turn task.
+
+Final-source profile p8791: == p8791 1440x900: under 'resize' 205.2 ms; under 'planIdle' 1534.4 ms (profiled, slowed)
+   resize's direct callees: bindCopy 33.2, dimensionSteps 30.9, arrange 28.8, (anonymous) 20.2, layout 19.6, prepareMarks 19.0, setAttribute 14.9, (self) 13.3, copyWorld 8.8, getBoundingClientRect 3.6
+   also run by the idle planning: getBoundingClientRect 83.7, bindCopy 33.2, dimensionSteps 30.9, rect 23.5, layout 19.6, setAttribute 15.9, ink 10.5, fits 10.5, copyWorld 8.8, textHeight 8.1, cloneNode 7.6, remove 7.2
+   PLANNING FN under resize: copyWorld 8.8 ms
+   PLANNING FN under resize: bindCopy 33.2 ms
+== p8791 1920x950: under 'resize' 219.9 ms; under 'planIdle' 1867.5 ms (profiled, slowed)
+   resize's direct callees: arrange 52.3, bindCopy 30.5, dimensionSteps 25.3, (anonymous) 19.5, layout 19.2, prepareMarks 19.0, (self) 13.3, setAttribute 11.9, copyWorld 9.0, kindsLine 4.3
+   also run by the idle planning: getBoundingClientRect 76.3, bindCopy 30.5, dimensionSteps 25.3, rect 21.6, layout 19.2, setAttribute 12.6, fits 11.5, copyWorld 9.0, remove 8.3, ink 7.6, cloneNode 7.3, textHeight 7.2
+   PLANNING FN under resize: copyWorld 9.0 ms
+   PLANNING FN under resize: bindCopy 30.5 ms
+== p8791 2560x1300: under 'resize' 322.6 ms; under 'planIdle' 2085.7 ms (profiled, slowed)
+   resize's direct callees: arrange 126.2, dimensionSteps 29.9, prepareMarks 26.6, bindCopy 26.4, layout 23.1, setAttribute 20.1, (anonymous) 19.1, (self) 18.3, copyWorld 8.6, getBoundingClientRect 5.6
+   also run by the idle planning: getBoundingClientRect 85.0, dimensionSteps 29.9, rect 28.5, bindCopy 26.4, layout 23.1, setAttribute 22.2, hit 21.8, fits 12.6, ink 10.3, textHeight 10.1, copyWorld 8.6, remove 7.8
+   PLANNING FN under resize: copyWorld 8.6 ms
+   PLANNING FN under resize: bindCopy 26.4 ms
+== p8791 3440x1300: under 'resize' 325.6 ms; under 'planIdle' 2138.0 ms (profiled, slowed)
+   resize's direct callees: arrange 142.4, dimensionSteps 28.7, bindCopy 28.7, (anonymous) 28.4, layout 20.5, prepareMarks 20.1, (self) 17.9, setAttribute 14.1, copyWorld 8.3, getBoundingClientRect 3.6
+   also run by the idle planning: getBoundingClientRect 88.9, hit 31.6, dimensionSteps 28.7, bindCopy 28.7, rect 23.3, layout 20.5, setAttribute 16.1, fits 13.7, ink 10.0, remove 8.4, copyWorld 8.3, textHeight 8.1
+   PLANNING FN under resize: copyWorld 8.3 ms
+   PLANNING FN under resize: bindCopy 28.7 ms
+
+
+Cross-return shard0: 320x480 touch: DIFF back-Print: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- || back-Video: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- || back-Motion: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- || back-Screen: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- || back-Print-again: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- || resized: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c-
+375x667 touch: DIFF load: boxes 9.29 px (wk-next-label [131.67,603.09,111.66,13.8] | [127.02,602.53,120.95,14.94]), opacity 0.000 () || back-Print: boxes 9.29 px (wk-next-label [131.67,603.09,111.66,13.8] | [127.02,602.53,120.95,14.94]), opacity 0.000 () || back-Video: boxes 9.17 px (wk-next-label [132.5,603.09,110,13.8] | [127.91,602.53,119.17,14.94]), opacity 0.000 () || back-Motion: boxes 10.25 px (wk-next-label [126,603.09,123,13.8] | [120.88,602.53,133.25,14.94]), opacity 0.000 () || back-Screen: boxes 9.80 px (wk-next-label [128.63,603.09,117.73,13.8] | [123.73,602.53,127.53,14.94]), opacity 0.000 () || back-Print-again: boxes 9.29 px (wk-next-label [131.67,603.09,111.66,13.8] | [127.02,602.53,120.95,14.94]), opacity 0.000 ()
+568x320 touch: same in every state (8)
+740x360 touch: same in every state (8)
+844x340 touch: same in every state (8)
+1024x600: same in every state (8)
+1280x400 touch: same in every state (8)
+1280x703: same in every state (8)
+1366x618: same in every state (8)
+1366x703: same in every state (8)
+1440x900: same in every state (8)
+1920x720: same in every state (8)
+2560x1300: same in every state (8)
+p4 vs p4b, motion reduce, with a resize on a road: 103 states at 13 sizes, 12 differ; largest box difference 10.25 px
+
+
+Cross-return shard1: 320x568 touch: same in every state (8)
+390x844 touch: DIFF load: boxes 9.32 px (wk-next-label [134.52,779.53,120.95,14.94] | [129.86,778.95,130.27,16.09]), opacity 0.000 () || back-Print: boxes 9.32 px (wk-next-label [134.52,779.53,120.95,14.94] | [129.86,778.95,130.27,16.09]), opacity 0.000 () || back-Video: boxes 9.16 px (wk-next-label [135.41,779.53,119.17,14.94] | [130.83,778.95,128.33,16.09]), opacity 0.000 () || back-Motion: boxes 10.25 px (wk-next-label [128.38,779.53,133.25,14.94] | [123.25,778.95,143.5,16.09]), opacity 0.000 () || back-Screen: boxes 9.81 px (wk-next-label [131.23,779.53,127.53,14.94] | [126.33,778.95,137.34,16.09]), opacity 0.000 () || back-Print-again: boxes 9.32 px (wk-next-label [134.52,779.53,120.95,14.94] | [129.86,778.95,130.27,16.09]), opacity 0.000 ()
+640x360 touch: same in every state (8)
+768x1024: same in every state (8)
+844x390 touch: same in every state (8)
+1024x768: same in every state (8)
+1280x552: same in every state (8)
+1280x704: same in every state (8)
+1366x625: same in every state (8)
+1366x704: same in every state (8)
+1536x730: same in every state (8)
+1920x950: same in every state (8)
+3440x1300: same in every state (8)
+p4 vs p4b, motion reduce, with a resize on a road: 104 states at 13 sizes, 6 differ; largest box difference 10.25 px
+
+
+Cross-return shard2: 360x640 touch: DIFF resized-on-Video-back: boxes 9.16 px (wk-next-label [140.91,602.53,119.17,14.94] | [136.33,601.95,128.33,16.09]), opacity 0.000 () || resized-then-Screen-back: boxes 9.81 px (wk-next-label [136.73,602.53,127.53,14.94] | [131.83,601.95,137.34,16.09]), opacity 0.000 ()
+393x659 touch: DIFF load: boxes 9.32 px (wk-next-label [136.02,594.53,120.95,14.94] | [131.36,593.95,130.27,16.09]), opacity 0.000 () || back-Print: boxes 9.32 px (wk-next-label [136.02,594.53,120.95,14.94] | [131.36,593.95,130.27,16.09]), opacity 0.000 () || back-Video: boxes 9.16 px (wk-next-label [136.91,594.53,119.17,14.94] | [132.33,593.95,128.33,16.09]), opacity 0.000 () || back-Motion: boxes 10.25 px (wk-next-label [129.88,594.53,133.25,14.94] | [124.75,593.95,143.5,16.09]), opacity 0.000 () || back-Screen: boxes 9.81 px (wk-next-label [132.73,594.53,127.53,14.94] | [127.83,593.95,137.34,16.09]), opacity 0.000 () || back-Print-again: boxes 9.32 px (wk-next-label [136.02,594.53,120.95,14.94] | [131.36,593.95,130.27,16.09]), opacity 0.000 ()
+667x375 touch: same in every state (8)
+780x800: same in every state (8)
+915x316 touch: same in every state (8)
+1180x820: same in every state (8)
+1280x585: same in every state (8)
+1280x709: same in every state (8)
+1366x657: same in every state (8)
+1366x768: same in every state (8)
+1600x300 touch: same in every state (8)
+1920x1080: same in every state (8)
+p4 vs p4b, motion reduce, with a resize on a road: 96 states at 12 sizes, 8 differ; largest box difference 10.25 px
+
+
+Cross-return shard3: 375x553 touch: DIFF load: boxes 9.29 px (wk-next-label [131.67,489.09,111.66,13.8] | [127.02,488.53,120.95,14.94]), opacity 0.000 () || back-Print: boxes 9.29 px (wk-next-label [131.67,489.09,111.66,13.8] | [127.02,488.53,120.95,14.94]), opacity 0.000 () || back-Video: boxes 9.17 px (wk-next-label [132.5,489.09,110,13.8] | [127.91,488.53,119.17,14.94]), opacity 0.000 () || back-Motion: boxes 10.25 px (wk-next-label [126,489.09,123,13.8] | [120.88,488.53,133.25,14.94]), opacity 0.000 () || back-Screen: boxes 9.80 px (wk-next-label [128.63,489.09,117.73,13.8] | [123.73,488.53,127.53,14.94]), opacity 0.000 () || back-Print-again: boxes 9.29 px (wk-next-label [131.67,489.09,111.66,13.8] | [127.02,488.53,120.95,14.94]), opacity 0.000 ()
+412x730 touch: same in every state (8)
+730x412 touch: same in every state (8)
+800x260 touch: DIFF back-Print: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- || back-Video: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- || back-Motion: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- || back-Screen: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- || back-Print-again: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- || resized: error locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c- locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.c-
+932x430 touch: same in every state (8)
+1260x1000: same in every state (8)
+1280x617: same in every state (8)
+1280x720: same in every state (8)
+1366x700: same in every state (8)
+1440x790: same in every state (8)
+1680x1050: same in every state (8)
+2048x1100: same in every state (8)
+p4 vs p4b, motion reduce, with a resize on a road: 95 states at 12 sizes, 12 differ; largest box difference 10.25 px
+
+
+Cross-return summary: 50/50 size records; label-box differences at 375x667, 390x844, 360x640, 393x659, 375x553; selector/error cases at 320x480, 800x260. The shorter titles allow the unchanged largest-fitting-font policy to select a larger pill font at some phone widths (for example 13 to 14 px, or 12 to 13 px). The raw comparisons therefore differ in wk-next-label glyph boxes with zero opacity difference. At the reported low-height error sizes, both builds show the message; this fixture cannot tap the hidden chart controls. Those attempted cells are not passes.
+
+Remount: 40/40 records, assertion failures 0, errors 0. [].
+
+### Holding, touch and first view
+
+Stills: [{"name": "holding-desktop", "before": "6bf5104bdd8322c1c37f9f8c2a4817af87fddd88f3ec8755d028b28188fed634", "after": "6bf5104bdd8322c1c37f9f8c2a4817af87fddd88f3ec8755d028b28188fed634", "identical": true, "size": [1440, 900], "bytes": 60212}, {"name": "holding-phone", "before": "55a9d2dfc9fd24e9af658ee60f8d78e6392195b439b750497d59a019710fc6f8", "after": "2c2237aa3f437c3006e19e90a5370795c499c81000f3acfa81db0c198d948c3e", "identical": false, "size": [780, 1688], "bytes": 51050}]. Phone rule measurements: {"yCSS": 394, "thicknessCSS": 1, "colour": [201, 206, 211], "sameX": true, "secondPhysicalRowSame": true, "noExtraThickness": true, "encodedLineMeanAbsRGB": [3.9696969696969697, 1.006060606060606, 3.018181818181818]}. [shots/phone-link-pair.png](/home/user/work-build/runs/p4b/shots/phone-link-pair.png). The raw rendered rule is y394, 1 CSS px, RGB201/206/211, with identical column spans/gap. Encoded WebP colour differences are reported because this is lossy WebP.
+
+Live: 12/12 cells; FAILS 0. Both holding views at all three sizes, normal/reduced motion, ready swap, focus, Tab/Escape, drag/unhook/theme, resize, toggles and every leave. Screencast statistics: [out/casts.json](/home/user/work-build/runs/p4b/out/casts.json).
+{"port": 8799, "size": "412x730", "kind": "reader", "touchAction": "pan-y", "before": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "1 of 19", "picture": "f-300geary-p01", "scroll": 0}, "horizontal": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "pinchBefore": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "pinch": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "3 of 19", "picture": "f-300geary-p03", "scroll": 0}, "scale": 1, "verticalBefore": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "3 of 19", "picture": "f-300geary-p03", "scroll": 0}, "vertical": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "3 of 19", "picture": "f-300geary-p03", "scroll": 45}, "errors": []}
+
+{"port": 8799, "size": "412x730", "kind": "stage", "touchAction": "pan-y", "before": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-desktop", "scroll": 0}, "horizontal": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "pinchBefore": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "pinch": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "scale": 1, "verticalBefore": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "vertical": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 122}, "errors": []}
+
+{"port": 8799, "size": "844x390", "kind": "reader", "touchAction": "pan-y", "before": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "1 of 19", "picture": "f-300geary-p01", "scroll": 0}, "horizontal": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "pinchBefore": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "pinch": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "3 of 19", "picture": "f-300geary-p03", "scroll": 0}, "scale": 1, "verticalBefore": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "3 of 19", "picture": "f-300geary-p03", "scroll": 0}, "vertical": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "3 of 19", "picture": "f-300geary-p03", "scroll": 0}, "errors": []}
+
+{"port": 8799, "size": "844x390", "kind": "stage", "touchAction": "pan-y", "before": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-desktop", "scroll": 0}, "horizontal": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "pinchBefore": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "pinch": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "scale": 1, "verticalBefore": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "vertical": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 123}, "errors": []}
+
+{"port": 8791, "size": "412x730", "kind": "reader", "touchAction": "pan-y pinch-zoom", "before": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "1 of 19", "picture": "f-300geary-p01", "scroll": 0}, "horizontal": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "pinchBefore": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "pinch": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "scale": 5, "verticalBefore": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "vertical": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 45}, "errors": [], "verticalSame": true}
+
+{"port": 8791, "size": "412x730", "kind": "stage", "touchAction": "pan-y pinch-zoom", "before": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-desktop", "scroll": 0}, "horizontal": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "pinchBefore": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "pinch": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "scale": 5, "verticalBefore": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "vertical": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 121}, "errors": [], "verticalSame": true}
+
+{"port": 8791, "size": "844x390", "kind": "reader", "touchAction": "pan-y pinch-zoom", "before": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "1 of 19", "picture": "f-300geary-p01", "scroll": 0}, "horizontal": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "pinchBefore": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "pinch": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "scale": 5, "verticalBefore": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "vertical": {"hash": "#print/300geary-1", "part": "300geary-1", "page": "2 of 19", "picture": "f-300geary-p02", "scroll": 0}, "errors": [], "verticalSame": true}
+
+{"port": 8791, "size": "844x390", "kind": "stage", "touchAction": "pan-y pinch-zoom", "before": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-desktop", "scroll": 0}, "horizontal": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "pinchBefore": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "pinch": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "scale": 5, "verticalBefore": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 0}, "vertical": {"hash": "#screen/holding-1", "part": "holding-1", "picture": "holding-phone", "scroll": 122}, "errors": [], "verticalSame": true}
+
+The touch records include actual visualViewport scale, before/after page/picture/part, and scroll positions. One-finger horizontal navigation, no two-finger navigation/errors, and the same vertical-pan outcome as p8799 are asserted.
+
+| Size | Build | Files | KiB | File names, KiB and initial priority |
+| --- | --- | ---: | ---: | --- |
+| 1440x900 | p8799 | 11 | 116.22 | card/f-324dundas-p01.webp 13.49 High, card/f-1270central-p01.webp 13.42 High, card/cs-nbs-w1.webp 9.85 High, card/cs-ltv-open.webp 5.29 High, card/cs-nbs-g-stat.webp 9.75 High, card/cs-ltv-title.webp 7.79 High, card/holding-desktop.webp 6.84 High, card/l-1270central-p1.webp 15.24 High, card/l-401logan.webp 14.95 High, card/l-401partner.webp 13.32 High, card/cs-nbs-t1.webp 6.27 High |
+| 412x730 | p8799 | 4 | 39.94 | card/f-324dundas-p01.webp 13.49 High, card/cs-nbs-w1.webp 9.85 High, card/cs-nbs-g-stat.webp 9.75 High, card/holding-desktop.webp 6.84 High |
+| 1920x950 | p8799 | 15 | 174.86 | card/f-324dundas-p01.webp 13.49 High, card/f-1270central-p01.webp 13.42 High, card/f-401logan-p01.webp 17.34 High, card/cs-nbs-w1.webp 9.85 High, card/cs-ltv-open.webp 5.29 High, card/cs-nbs-g-stat.webp 9.75 High, card/cs-ltv-title.webp 7.79 High, card/holding-desktop.webp 6.84 High, card/l-1270central-p1.webp 15.24 High, card/l-401logan.webp 14.95 High, card/l-401partner.webp 13.32 High, card/cs-nbs-t1.webp 6.27 High, card/cs-spa-web.webp 15.50 High, card/l-2198third.webp 14.75 High, card/l-crossargus.webp 11.05 High |
+| 1440x900 | p8791 | 11 | 116.22 | card/f-324dundas-p01.webp 13.49 High, card/f-1270central-p01.webp 13.42 High, card/cs-nbs-w1.webp 9.85 High, card/cs-ltv-open.webp 5.29 High, card/cs-nbs-g-stat.webp 9.75 High, card/cs-ltv-title.webp 7.79 High, card/holding-desktop.webp 6.84 High, card/l-1270central-p1.webp 15.24 High, card/l-401logan.webp 14.95 High, card/l-401partner.webp 13.32 High, card/cs-nbs-t1.webp 6.27 High |
+| 412x730 | p8791 | 4 | 39.94 | card/f-324dundas-p01.webp 13.49 High, card/cs-nbs-w1.webp 9.85 High, card/cs-nbs-g-stat.webp 9.75 High, card/holding-desktop.webp 6.84 High |
+| 1920x950 | p8791 | 15 | 174.86 | card/f-324dundas-p01.webp 13.49 High, card/f-1270central-p01.webp 13.42 High, card/f-401logan-p01.webp 17.34 High, card/cs-nbs-w1.webp 9.85 High, card/cs-ltv-open.webp 5.29 High, card/cs-nbs-g-stat.webp 9.75 High, card/cs-ltv-title.webp 7.79 High, card/holding-desktop.webp 6.84 High, card/l-1270central-p1.webp 15.24 High, card/l-401logan.webp 14.95 High, card/l-401partner.webp 13.32 High, card/cs-nbs-t1.webp 6.27 High, card/cs-spa-web.webp 15.50 High, card/l-2198third.webp 14.75 High, card/l-crossargus.webp 11.05 High |
+
+No load may request pieces or YouTube. Exact load requests/signpost text: [out/first-view.json](/home/user/work-build/runs/p4b/out/first-view.json). Requests/arrivals/waiting summaries:
+- requests-8791-0.log: 1440x900 hold 0 | pictures asked for: 44 | first view 11: {"High":11}, asked -9 to -8 ms after the chart, last arrived 27 | others 33: {"Low":33}, asked 41 to 44 ms after the chart | FAILS 0 | 412x730 hold 0 | pictures asked for: 44 | first view 4: {"High":4}, asked -7 to -6 ms after the chart, last arrived 8 | others 40: {"Low":40}, asked 18 to 20 ms after the chart | FAILS 0 | 1920x950 hold 0 | pictures asked for: 44 | first view 15: {"High":15}, asked -8 to -7 ms after the chart, last arrived 29 | others 29: {"Low":29}, asked 56 to 58 ms after the chart | FAILS 0.
+- requests-8791-1200.log: 1440x900 hold 1200 | pictures asked for: 44 | first view 11: {"High":11}, asked -9 to -8 ms after the chart, last arrived 1222 | others 33: {"Low":33}, asked 792 to 793 ms after the chart | FAILS 0 | 412x730 hold 1200 | pictures asked for: 44 | first view 4: {"High":4}, asked -7 to -6 ms after the chart, last arrived 1208 | others 40: {"Low":40}, asked 794 to 797 ms after the chart | FAILS 0 | 1920x950 hold 1200 | pictures asked for: 44 | first view 15: {"High":15}, asked -8 to -7 ms after the chart, last arrived 1218 | others 29: {"Low":29}, asked 793 to 796 ms after the chart | FAILS 0.
+- requests-8799-0.log: 1440x900 hold 0 | pictures asked for: 44 | first view 11: {"High":11}, asked -8 to -7 ms after the chart, last arrived 27 | others 33: {"Low":33}, asked 43 to 45 ms after the chart | FAILS 0 | 412x730 hold 0 | pictures asked for: 44 | first view 4: {"High":4}, asked -7 to -7 ms after the chart, last arrived 6 | others 40: {"Low":40}, asked 17 to 21 ms after the chart | FAILS 0 | 1920x950 hold 0 | pictures asked for: 44 | first view 15: {"High":15}, asked -7 to -6 ms after the chart, last arrived 30 | others 29: {"Low":29}, asked 51 to 53 ms after the chart | FAILS 0.
+- requests-8799-1200.log: 1440x900 hold 1200 | pictures asked for: 44 | first view 11: {"High":11}, asked -8 to -7 ms after the chart, last arrived 1217 | others 33: {"Low":33}, asked 793 to 795 ms after the chart | FAILS 0 | 412x730 hold 1200 | pictures asked for: 44 | first view 4: {"High":4}, asked -6 to -6 ms after the chart, last arrived 1207 | others 40: {"Low":40}, asked 794 to 797 ms after the chart | FAILS 0 | 1920x950 hold 1200 | pictures asked for: 44 | first view 15: {"High":15}, asked -8 to -7 ms after the chart, last arrived 1220 | others 29: {"Low":29}, asked 792 to 794 ms after the chart | FAILS 0.
+Part4b requested the first-view weight/priority subset of check5. Arrival, waiting and load-task probes were not repeated; their Part4 results remain below in the unchanged report.
+
+### Labels, errors and limits
+
+Neither Credential marker in media-real or the whole dist, including pieces and cards. 555 WebPs checked for allowed chunks; six MP4s checked for no uuid boxes, and packed full files byte-match media-real. [out/static.json](/home/user/work-build/runs/p4b/out/static.json).
+
+{"pageErrors": 2640, "consoleErrors": 16, "afterRestartErrors": 0, "groups": [{"type": "pageerror", "url": "http://127.0.0.1:8798/open-me.html#video/cs-lennietv-1", "message": "Cannot read properties of null (reading 'ms')", "count": 1330}, {"type": "pageerror", "url": "http://127.0.0.1:8799/open-me.html#video/cs-lennietv-1", "message": "Cannot read properties of null (reading 'ms')", "count": 1310}, {"type": "console", "url": "http://127.0.0.1:8791/open-me.html#video", "message": "Failed to load resource: net::ERR_CONNECTION_REFUSED", "count": 4}, {"type": "console", "url": "http://127.0.0.1:8791/open-me.html#motion", "message": "Failed to load resource: net::ERR_CONNECTION_REFUSED", "count": 6}, {"type": "console", "url": "http://127.0.0.1:8791/open-me.html#screen", "message": "Failed to load resource: net::ERR_CONNECTION_REFUSED", "count": 6}], "abortedOutside": {"https://www.youtube-nocookie.com/embed/M8UT-LS7ILI?autoplay=1&rel=0&playsinline=1": 86}}
+
+Error check: the initial server-stop phase failed with 16 connection-refused console errors. The 2640 page errors are the deliberate old-build null.ms reproductions. After recovery, every completed final-source browser run has zero page/console errors. The aborted outside address and count are named above.
+
+All outside attempts were aborted and logged. Baseline null.ms errors are deliberate reproductions of the reviewed defect. Initial server-stop results are retained under P/out/initial-server-stop: the phone sweep was incomplete, live recorded12 connection-refused failures, and the first overlap run was terminated after35 completed new trials (before the final40-trial rerun). They are not passes. The initial low-group log also printed one failure at360x560 before aborting; it did not save a message/JSON for that cell. The final complete rerun is reported above.
+
+Initial cropped-card selection also changed two secondary pictures; the static assertion caught it. The rule was restricted to the road lead picture. Initial 292-side road measurements are preserved as out/initial-cards.json. Queued, unstarted quiet drivers were interrupted to restore the original four-shard non-timing workflow and inspect the frame comparisons. No test assertions were removed.
+
+No git, installs, reviewer agents, publication or reached outside network. The first foreground server session ended143; a detached launch did not survive its command, so the server was restarted in a separate persistent terminal session. Reference servers stayed running. All scratch/profile files remained under P.
+
+Remaining: Outside-resize loaf task flags above50 ms remain in the diagnostics. The broader all-road contain-card density goal conflicts with keeping other files byte-identical; those files were left unchanged. The cross-return fixture cannot exercise hidden chart controls in both builds at 320x480, 800x260. Different-data cross-return label boxes change with the approved titles and existing fitted-font policy. Strict unmodified-p8799 turn-frame comparisons differ with the approved title-driven Motion layout; the original and controlled results are retained.
+
+---
+
 # Part 4
 
 Status: Part 4 implemented, with failed checks. New data clips four Next labels at 360x640 and exposes one additional stacked side-mark cell. Two of five desktop loads exceed 100 ms; an earlier resize/Back error remains unresolved. Person review is pending.
