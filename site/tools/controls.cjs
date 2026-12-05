@@ -28,7 +28,7 @@ const PAGES = [
   { key: 'cases', name: 'Case studies', url: '/site/case-studies/', group: '.a-go', next: '.a-go .go-next', back: '.a-go .go-back',
     ready: async p => { await p.waitForTimeout(2500); } },
   // Work's crossroads has no way back; one step down a road brings the round button in.
-  { key: 'work', name: 'Work', url: '/site/work/#winds', group: '.wk-stepper', next: '.wk-stepper .wk-next', back: '.wk-stepper .wk-back',
+  { key: 'work', name: 'Work', url: '/site/work/', group: '.wk-stepper', next: '.wk-stepper .wk-next', back: '.wk-stepper .wk-back',
     ready: async p => { await p.waitForTimeout(3000); await p.locator('.wk-stepper .wk-next').first().click(); await p.waitForTimeout(3500); } },
 ];
 

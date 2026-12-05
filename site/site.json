@@ -1,8 +1,8 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "Your resume is in: the public one-page PDF you approved tonight. Let’s talk has a Resume row under LinkedIn, the full-screen phone menu has it beside LinkedIn, and RESUME is back at the end of the journey. Each opens the PDF in a new tab.",
-    "From build 10 (3:47 PM): the journey takes the map’s last fix from its critique, the one you picked: on a phone 390 wide, the ravens’ reel now opens under their tree, clear of “final.pdf” and the serpent’s head, with the map raised about 14 px while it is open. Nothing else changes."
+    "Work is in: the real Work page, part 5, with the pieces you approved, built from its own commit and pictures. On the journey, See it in Work on the map’s cards and chests opens that piece straight away.",
+    "The map’s Preview only switch is hidden, as it goes at launch: Depth stays on."
   ],
   "pick": {
     "talk": "a",
@@ -54,30 +54,49 @@
       "key": "work",
       "name": "Work",
       "out": "site/work/index.html",
-      "hash": "#winds",
-      "label": "The reviewed Four winds preview (18d), standing in until Work part 1 lands",
+      "label": "Work branch ec1d17e: part 5, with the pieces you approved",
       "recipe": {
-        "kind": "local-file",
-        "path": "/home/user/stage/build/work18d/index.html",
-        "md5": "6ded3a8c269e45dac4d810474794df17",
-        "source": "/mnt/project-files/work-page/concepts/open-me-2.html",
-        "media": "/home/user/stage/media-src/work18d"
-      }
+        "kind": "git-pack",
+        "branch": "claude/project-thread-g0xp0p",
+        "commit": "ec1d17eab150dee3dfafcdfa34552dba01193037",
+        "extract": [
+          "design/work"
+        ],
+        "run": [
+          "node",
+          "design/work/tools/pack.mjs",
+          "--media",
+          "{media}",
+          "--cards",
+          "{cards}",
+          "--out",
+          "{out}"
+        ],
+        "html": "open-me.html",
+        "mediaDir": "media",
+        "media": "/home/user/stage/media-src/work-p5",
+        "cards": "/home/user/stage/media-src/work-p5/card",
+        "mediaSha256": "51561062f3cb59dae7da4e26539a350a30619a3b73e370be749729595e0c26fc",
+        "dirs": [
+          "pieces"
+        ]
+      },
+      "inlineCards": true
     }
   ],
   "standIns": [
     "One header on all three pages, drawn by staging over each page's own: the mark 64 px in and 32 down, 40 in under 1200 wide, and on a phone 16 in and down with the page's name and the menu button (a hamburger). In a window under 680 px tall held sideways it sits 16 down with the smaller mark, as the hero already did.",
     "Staging relabels the map's card and chest buttons by where they lead, hides the button on the Laurier card, and points LinkedIn and RESUME at the end of the journey to your profile and your resume.",
-    "Work is the reviewed Four winds preview. Staging hides its strip for switching concepts, so the page starts at the top like the other two. Its links to Work open the crossroads, since this preview has no address per road or piece.",
+    "Work is the real Work page at part 5. In this preview only, Work’s 200 small card pictures load together in one file, as the preview holds at most 511 files; on your domain each is its own file, as Work ships them. The listing videos play from YouTube, which this preview blocks, so their players stay blank here; on your domain they play.",
     "Work's chart keeps its own margin (48 px, 32 under 1200 wide, 20 on a phone), so its frame sits a little wider than the header's mark. Work's thread lines them up when it takes the shared header.",
-    "The map still shows its Preview only switch at the top."
+    "Staging hides the map’s Preview only switch, as it goes at launch: Depth stays on."
   ],
   "launch": [
     {
       "text": "The map's Preview only switch is gone.",
       "owner": "Map thread",
-      "state": "Still in, added for review only",
-      "kind": "todo"
+      "state": "Hidden in staging (Depth stays on); the map drops it at launch",
+      "kind": "going"
     },
     {
       "text": "The map has finished its critique loop, you have approved Preview 38, and the Diploma B question is answered.",
@@ -104,9 +123,9 @@
       "kind": "going"
     },
     {
-      "text": "Work is finished: parts 2 and 3, and the call on playing YouTube clips.",
+      "text": "Work is finished, with every piece you approved.",
       "owner": "Work thread, you",
-      "state": "Part 5 under way; at launch Work comes in as one fresh commit of its final files",
+      "state": "Part 5 in staging, with your approved pieces; the Lennard office map piece is being built and comes in next; at launch Work comes in as one fresh commit of its final files",
       "kind": "going"
     },
     {

@@ -46,12 +46,34 @@ function shareFont(html, p) {
   parts.push(html.subarray(last));
   return { html: Buffer.concat(parts), n };
 }
+// Work's card pictures travel in one file in the preview (assemble.mjs, inlineCards): the page gains one line that
+// loads it, and its cardPath asks that list first. Written out here too, so the check does not take the assembler's
+// word for what it changed.
+const CARD_FROM = "const cardPath=name=>'media/'+(cardFiles.has(name)?'card/':'')+name+'.webp';";
+const CARD_TO = "const cardPath=name=>cardFiles.has(name)&&self.__stgCards&&self.__stgCards[name]||'media/'+(cardFiles.has(name)?'card/':'')+name+'.webp';";
+const CARD_LINE = '<script src="stg-cards.js"></script>\n';
+const CARD_BEFORE = '<script>\nwindow.WK_DATA=';
+function withCards(orig) {
+  const s = orig.toString('latin1'), at = s.indexOf(CARD_BEFORE);
+  return Buffer.from((s.slice(0, at) + CARD_LINE + s.slice(at)).replace(CARD_FROM, CARD_TO), 'latin1');
+}
 function checkFiles() {
   for (const p of build.pages) {
     const orig = fs.readFileSync(path.join(DIST, 'orig', `${p.key}.html`)), out = fs.readFileSync(path.join(PUB, p.out));
-    const shared = cfg.shareFont === false ? { html: orig, n: 0 } : shareFont(orig, p);
+    const staged = p.cards ? withCards(orig) : orig;
+    const shared = cfg.shareFont === false ? { html: staged, n: 0 } : shareFont(staged, p);
     const expect = Buffer.concat([shared.html.subarray(0, p.injectedAt), Buffer.from(p.line), shared.html.subarray(p.injectedAt)]);
-    ok('files', `${p.name} is its source plus one kit line${shared.n ? `, its Outfit pointing at the shared file (${shared.n}x)` : ''}`, out.equals(expect), `${orig.length} + ${p.line.length} bytes`);
+    ok('files', `${p.name} is its source plus one kit line${shared.n ? `, its Outfit pointing at the shared file (${shared.n}x)` : ''}${p.cards ? ', and one line that loads its card pictures, which its cardPath asks first' : ''}`, out.equals(expect) && (!p.cards || (p.cards.from === CARD_FROM && p.cards.to === CARD_TO && orig.toString('latin1').split(CARD_FROM).length === 2)), `${orig.length} + ${p.line.length} bytes`);
+    if (p.cards) {
+      const js = fs.readFileSync(path.join(PUB, path.dirname(p.out), p.cards.file), 'utf8');
+      const m = /^\/\/[^\n]*\nself\.__stgCards=(\{.*\});\n$/s.exec(js);
+      const map = m ? JSON.parse(m[1]) : {};
+      const names = JSON.parse(/window\.WK_CARDS=(\[[^\]]*\]);/.exec(orig.toString('latin1'))[1]);
+      const src = cfg.pages.find(x => x.key === p.key).recipe.cards;
+      const bad = names.filter(n => !map[n] || !map[n].startsWith('data:image/webp;base64,') || sha(Buffer.from(map[n].slice(23), 'base64')) !== sha(fs.readFileSync(path.join(src, n + '.webp'))));
+      ok('files', `${p.name}’s ${p.cards.file} holds each of its ${names.length} card pictures byte for byte, and nothing else`, m && !bad.length && Object.keys(map).length === names.length, `${Object.keys(map).length} in the file${bad.length ? `, wrong: ${bad.slice(0, 3).join(', ')}` : ''}`);
+      ok('files', `${p.name} carries no card files of its own (they are in ${p.cards.file})`, !build.files.some(f => f.path.startsWith(path.dirname(p.out) + '/media/card/')));
+    }
     ok('files', `${p.name} source matches its pin`, sha(orig) === p.sha256);
     if (cfg.shareFont !== false) ok('files', `${p.name} packs no copy of Outfit of its own`, !out.toString('latin1').includes(FONT.toString('base64').slice(0, 400)));
   }
@@ -60,6 +82,8 @@ function checkFiles() {
   const recipe = k => cfg.pages.find(p => p.key === k).recipe;
   const from = r => r.mediaPath ? { commit: r.commit, path: r.mediaPath } : r.media;
   const sources = { 'site/media/': from(recipe('journey')), 'site/work/media/': from(recipe('work')), 'site/case-studies/media/': from(recipe('case-studies')) };
+  // Work's live pieces (the under construction copy) come from its commit.
+  if ((recipe('work').dirs || []).includes('pieces')) sources['site/work/pieces/'] = { commit: recipe('work').commit, path: 'design/work/pieces' };
   for (const [dir, src] of Object.entries(sources)) if (!src) delete sources[dir];
   const gitOut = (...a) => execFileSync('git', ['-C', cfg.repo, ...a], { maxBuffer: 1 << 30 });
   for (const [dir, src] of Object.entries(sources)) {
@@ -293,7 +317,7 @@ async function phoneMenu(s, area, here, root, { follow: go = ['Journey', '/site/
   ok(area, 'the hamburger has turned into an X in its place, the page’s own hidden under it', xTurned(x), xSaid(x));
   await shot(s.page, `${area}-menu`);
   const items = await s.page.evaluate(() => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('nav a')].map(a => `${a.textContent.replace(/^0\d/, '')}${a.getAttribute('aria-current') ? '*' : ''}:${a.getAttribute('href') || ''}`));
-  const want = [['Journey', ''], ['Case studies', 'case-studies/'], ['Work', 'work/#winds']].map(([t, p]) => `${t}${t === here ? '*' : ''}:${root}${p}`).join('|');
+  const want = [['Journey', ''], ['Case studies', 'case-studies/'], ['Work', 'work/']].map(([t, p]) => `${t}${t === here ? '*' : ''}:${root}${p}`).join('|');
   ok(area, `the menu lists Journey, Case studies, Work (${here} current)`, items.join('|') === want, items.join(' | '));
   const [word, expect] = go;
   const j = await s.page.evaluateHandle(word => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('nav a')].find(a => a.textContent.replace(/^0\d/, '') === word), word);
@@ -357,7 +381,7 @@ async function checkHero() {
     const mk = await s.page.evaluate(() => { const r = document.querySelector('a.hero-mark').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.height)]; });
     ok(area, `mark sits ${markX} in, ${markY} down, ${markH} tall`, mk.join() === [markX, markY, markH].join(), mk.join(','));
     await shot(s.page, `hero-${w}`);
-    for (const [text, expect] of [['Case studies', '/site/case-studies/'], ['Work', '/site/work/#winds'], ['Journey', '/site/']]) {
+    for (const [text, expect] of [['Case studies', '/site/case-studies/'], ['Work', '/site/work/'], ['Journey', '/site/']]) {
       const el = await visible(s.page, '.hero-links a', { text });
       if (!el) { ok(area, `${text} in the header`, phone && text !== 'Journey', 'not shown'); continue; }
       ok(area, `${text} opens ${expect}`, (await follow(s, el)) === expect);
@@ -366,7 +390,7 @@ async function checkHero() {
     if (!phone) {
       const contact = await visible(s.page, '.hero-links a', { text: 'Contact' });
       await checkPanel(s, contact, area, { underneath: () => s.page.evaluate(() => [scrollY, document.querySelector('.hero').className, document.documentElement.className]) });
-    } else await phoneMenu(s, area, 'Journey', './', { follow: ['Work', '/site/work/#winds'] });
+    } else await phoneMenu(s, area, 'Journey', './', { follow: ['Work', '/site/work/'] });
     ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
     await s.ctx.close();
   }
@@ -381,7 +405,7 @@ const HEADER_SIZES = [
   ['390', { width: 390, height: 844, isMobile: true, hasTouch: true }, 16, 16, 32, 20],
   ['844x390', { width: 844, height: 390, isMobile: true, hasTouch: true }, 40, 16, 32, 36],
 ];
-const HEADER_PAGES = [['Journey', 'site/'], ['Case studies', 'site/case-studies/'], ['Work', 'site/work/#winds']];
+const HEADER_PAGES = [['Journey', 'site/'], ['Case studies', 'site/case-studies/'], ['Work', 'site/work/']];
 const headerOf = page => page.evaluate(() => {
   const r1 = n => Math.round(n * 10) / 10;
   const box = el => { const b = el.getBoundingClientRect(); return { l: r1(b.left), t: r1(b.top), r: r1(b.right), b: r1(b.bottom), h: r1(b.height) }; };
@@ -448,7 +472,7 @@ async function tabInMap(s, area, phone, where) {
   if (await beat('laurier')) { await s.page.waitForTimeout(1200); seen.push(['the first stop', await coverTabOf(s.page)]); }
   await shot(s.page, `${area.replace(/ /g, '-').toLowerCase()}-tab-map`);
   const fine = seen.length === 2 && seen.every(([, t]) => t && !t.hidden && t.under.length === 0 && t.onTop && where(t));
-  ok(area, 'in the map the tab keeps clear of the Preview only switch and the found count', fine, seen.map(([n, t]) => `${n}: ${t ? (t.hidden ? 'hidden' : `${t.box.l}-${t.box.r}${t.under.length ? ' over ' + t.under.join(', ') : ''}`) : 'none'}`).join('; ') || 'the map did not start');
+  ok(area, 'in the map the tab keeps clear of the found count (the Preview only switch is hidden, as at launch)', fine && !(await s.page.evaluate(() => { const r = document.querySelector('.jm-review'); return !!r && getComputedStyle(r).display !== 'none'; })), seen.map(([n, t]) => `${n}: ${t ? (t.hidden ? 'hidden' : `${t.box.l}-${t.box.r}${t.under.length ? ' over ' + t.under.join(', ') : ''}`) : 'none'}`).join('; ') || 'the map did not start');
 }
 const coverTabLink = page => page.evaluateHandle(() => document.getElementById('stg-cover').shadowRoot.querySelector('a')).then(h => h.asElement());
 async function checkHeader() {
@@ -481,8 +505,8 @@ async function checkHeader() {
         ok(area, 'the hamburger takes a 44 px press and opens a dialog', b && b.reach.every(Boolean) && b.haspopup === 'dialog', b && `${b.reach} ${b.haspopup}`);
       }
       if (here === 'Work') {
-        const strip = await s.page.evaluate(() => [getComputedStyle(document.getElementById('pv')).display, document.getElementById('wk-winds').getBoundingClientRect().top]);
-        ok(area, 'the preview’s concept strip is gone and the page starts at the top', strip[0] === 'none' && strip[1] === 0, strip.join(' '));
+        const top = await s.page.evaluate(() => document.getElementById('wk-winds').getBoundingClientRect().top);
+        ok(area, 'the page starts at the top of the window', top === 0, String(top));
       }
       if (size === '1440') {
         // The pointer turns a grey word Paper and leaves the red one red; keyboard focus draws a red ring.
@@ -497,11 +521,10 @@ async function checkHeader() {
         ok(area, 'keyboard focus draws a 2 px red ring', ring === 'true solid 2px rgb(240, 72, 79)', ring);
       }
       // Back to the staging cover: a tab hanging from the top edge, over nothing. Where the header sits 32 down it takes
-      // the top right; where it sits 16 down, just after the mark (after the map's switch, on the journey's hero in a
-      // short window held sideways under 1200 wide). Last here, as its press is a mouse click, after which a focus set
-      // by script draws no ring.
+      // the top right; where it sits 16 down, just after the mark. Last here, as its press is a mouse click, after which
+      // a focus set by script draws no ring.
       const tab = await coverTabOf(s.page), small = phone || h < 680, tabH = small ? 18 : 20, word = small ? 'Cover' : 'Staging cover';
-      const left = here === 'Journey' && !phone && small && w < 1200 ? G + 243 : G + 58;
+      const left = G + 58;
       const placed = t => small ? near(t.box.l, left, .2) : near(t.vw - t.box.r, G, .2);
       ok(area, `the cover tab reads ${word}, hangs from the top ${tabH} px tall, ${small ? `${left} px in` : `its right edge ${G} from the window's`}`, tab && !tab.hidden && tab.text.toLowerCase() === word.toLowerCase() && tab.label === 'Back to the staging cover' && tab.box.t === 0 && tab.box.h === tabH && tab.box.hostH === tabH && placed(tab), tab && (tab.hidden ? 'hidden' : `"${tab.text}" ${tab.box.l}-${tab.box.r}, ${tab.box.t} down, ${tab.box.h} (host ${tab.box.hostH}) tall`));
       ok(area, 'the tab covers nothing: no word, mark, press area or switch under it, and it takes its own press', tab && !tab.hidden && tab.onTop && tab.under.length === 0, tab && !tab.hidden && `on top ${tab.onTop}${tab.under.length ? ', over ' + tab.under.join(', ') : ''}`);
@@ -594,8 +617,8 @@ async function checkBack() {
 }
 
 // ---------- Journey: the map's hand-offs ----------
-const STOP_TARGETS = { laurier: null, hmc1: ['See it in Work', '/site/work/#winds'], mohawk: ['See it in Work', '/site/work/#winds'], hmc2: ['See the case study', '/site/case-studies/#hmc-report'], interkom: ['See it in Work', '/site/work/#winds'], lennard: ['See it in Work', '/site/work/#winds'] };
-const CHEST_TARGETS = { Laurier: '/site/case-studies/#buildings', 'HMC Connections': '/site/work/#winds', 'HMC, again': '/site/case-studies/#hmc-report', Interkom: '/site/work/#winds', Lennard: '/site/work/#winds' };
+const STOP_TARGETS = { laurier: null, hmc1: ['See it in Work', '/site/work/#screen/sdu-1'], mohawk: ['See it in Work', '/site/work/#screen/spill-the-beans-1'], hmc2: ['See the case study', '/site/case-studies/#hmc-report'], interkom: ['See it in Work', '/site/work/#print/melanoma-1'], lennard: ['See it in Work', '/site/work/#print/1king-1'] };
+const CHEST_TARGETS = { Laurier: '/site/case-studies/#buildings', 'HMC Connections': '/site/work/#screen/sdu-1', 'HMC, again': '/site/case-studies/#hmc-report', Interkom: '/site/work/#print/melanoma-1', Lennard: '/site/work/#print/1king-1' };
 // The map's hook on the open chest popup (bf8be99 on), by the stop the chest is buried near.
 const CHEST_IDS = { Laurier: 'hoard-laurier', 'HMC Connections': 'hoard-hmc1', 'HMC, again': 'hoard-hmc2', Interkom: 'hoard-interkom', Lennard: 'hoard-lennard' };
 async function checkMap() {
@@ -682,7 +705,7 @@ async function checkMap() {
   if (talk) {
     await page.waitForTimeout(1500);
     await shot(page, 'map-end');
-    for (const [text, expect] of [['Case studies', '/site/case-studies/'], ['Work', '/site/work/#winds']]) {
+    for (const [text, expect] of [['Case studies', '/site/case-studies/'], ['Work', '/site/work/']]) {
       const el = await visible(page, '.ft-big .ft-link', { text });
       ok(area, `end ${text} opens ${expect}`, el && (await follow(s, el)) === expect);
     }
@@ -733,7 +756,7 @@ async function checkCases() {
     if (w >= 720) ok(area, 'header looks exactly as before (same boxes)', JSON.stringify(before) === JSON.stringify(after), `${before.join(' ')} | ${after.join(' ')}`);
     else ok(area, 'header looks as before, Menu now the hamburger: its right edge and line, the page name moving up to it', sameBoxes(asBurger(boxesOf(before)), boxesOf(after)), `${before.join(' ')} | ${after.join(' ')}`);
     await shot(s.page, `cases-${w}`);
-    const targets = w >= 720 ? [['Journey', '/site/'], ['Case studies', '/site/case-studies/'], ['Work', '/site/work/#winds']] : [];
+    const targets = w >= 720 ? [['Journey', '/site/'], ['Case studies', '/site/case-studies/'], ['Work', '/site/work/']] : [];
     for (const [text, expect] of targets) {
       const el = await visible(s.page, '.hdr-links > *', { text });
       ok(area, `header ${text} opens ${expect}`, el && (await follow(s, el)) === expect);
@@ -747,7 +770,7 @@ async function checkCases() {
     if (stubs.length) {
       await stubs[0].evaluate(b => b.scrollIntoView({ block: 'center' })); await s.page.waitForTimeout(800);
       const work = await visible(s.page, 'button.a-stub', { text: 'Work' });
-      ok(area, 'bedrock Work opens /site/work/#winds', work && (await follow(s, work)) === '/site/work/#winds');
+      ok(area, 'bedrock Work opens /site/work/', work && (await follow(s, work)) === '/site/work/');
       const talk = await visible(s.page, 'button.a-stub', { text: 'Let' });
       if (talk) { await clickHandle(s.page, talk); await s.page.waitForTimeout(400); const p = await panel(s.page); ok(area, 'bedrock Let’s talk opens the panel', p.open && p.view === 'talk'); await s.page.keyboard.press('Escape'); }
       else ok(area, 'bedrock Let’s talk opens the panel', false, 'not visible');
@@ -762,13 +785,13 @@ async function checkWork() {
   for (const [w, h] of [[1440, 900], [390, 844]]) {
     const area = `work ${w}`;
     const phone = w < 720;
-    const s = await open('site/work/#winds', { w, h, ctxOpts: { permissions: ['clipboard-read', 'clipboard-write'], ...(phone ? { isMobile: true, hasTouch: true } : {}) } });
+    const s = await open('site/work/', { w, h, ctxOpts: { permissions: ['clipboard-read', 'clipboard-write'], ...(phone ? { isMobile: true, hasTouch: true } : {}) } });
     await s.page.waitForTimeout(2000);
     await shot(s.page, `work-${w}`);
     const links = await headerRects(s.page, '.wk-header-links > *');
     ok(area, `header reads ${phone ? 'Work, Menu' : 'Journey, Case studies, Work, Contact'}`, links.map(l => l.split('@')[0]).join(',') === (phone ? 'Work,Menu' : 'Journey,Case studies,Work,Contact'), links.join(' '));
     ok(area, 'header words share one line', new Set(boxesOf(links).map(b => Math.round(b.t + b.h / 2))).size === 1, links.join(' '));
-    for (const [text, expect] of (phone ? [['Work', '/site/work/#winds']] : [['Journey', '/site/'], ['Case studies', '/site/case-studies/'], ['Work', '/site/work/#winds']])) {
+    for (const [text, expect] of (phone ? [['Work', '/site/work/']] : [['Journey', '/site/'], ['Case studies', '/site/case-studies/'], ['Work', '/site/work/']])) {
       const el = await visible(s.page, '.wk-header-links a', { text });
       ok(area, `header ${text} opens ${expect}`, el && (await follow(s, el)) === expect);
     }
@@ -782,7 +805,7 @@ async function checkWork() {
     for (const [title, id] of JOBS) {
       if (tried >= 2) break;
       // Through a blank page: a goto that only differs by its #fragment would not reload.
-      const fresh = async () => { await s.page.goto('about:blank'); await s.page.goto(BASE + 'site/work/#winds'); await s.page.waitForTimeout(1800); };
+      const fresh = async () => { await s.page.goto('about:blank'); await s.page.goto(BASE + 'site/work/'); await s.page.waitForTimeout(1800); };
       await fresh();
       let c = await visible(s.page, `button.w-card[aria-label^="${title} - "]`);
       for (const road of ['Video', 'Motion', 'Screen', 'Print']) {
@@ -812,6 +835,12 @@ async function checkWork() {
       ok(area, `"${label}" opens with its case study button, which opens /site/case-studies/#${id}`, link && (await follow(s, link)) === `/site/case-studies/#${id}`, link ? '' : 'button not visible');
     }
     ok(area, 'found two pieces with a case study to try', tried >= 2, `${tried}`);
+    // Where the map's hand-offs land: each address opens its piece, straight away.
+    for (const [at, title] of [['screen/sdu-1', 'Safety Drives Us website'], ['screen/spill-the-beans-1', 'Spill the Beans app prototype'], ['print/melanoma-1', 'Melanoma: what you need to know'], ['print/1king-1', '1 King Street W']]) {
+      await s.page.goto('about:blank'); await s.page.goto(BASE + 'site/work/#' + at); await s.page.waitForTimeout(2200);
+      const got = await s.page.evaluate(() => [location.hash, [...document.querySelectorAll('.wk-open h1, .wk-open h2, .wk-open h3')].map(h => h.textContent.trim())[0] || '']);
+      ok(area, `#${at} opens ${title}`, got[0] === '#' + at && got[1] === title, got.join(' '));
+    }
     ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
     await s.ctx.close();
   }
@@ -828,7 +857,7 @@ async function checkReview() {
   const c = await open('site/case-studies/?review', { w: 1440, h: 900 });
   await c.page.waitForTimeout(1500);
   const marks = await c.page.evaluate(() => ({ nodraft: !!document.querySelector('.nodraft'), work: document.querySelector('.hdr-links a[href*="work"]') && document.querySelector('.hdr-links a[href*="work"]').getAttribute('href') }));
-  ok('review', 'case studies with ?review shows its draft marks and keeps the flag', !marks.nodraft && marks.work === '../work/?review#winds', JSON.stringify(marks));
+  ok('review', 'case studies with ?review shows its draft marks and keeps the flag', !marks.nodraft && marks.work === '../work/?review', JSON.stringify(marks));
   await shot(c.page, 'review-cases');
   await c.ctx.close();
   const v = await open('site/case-studies/', { w: 1440, h: 900 });
@@ -957,7 +986,7 @@ async function checkTakes() {
     const x = await xState(s.page);
     ok(area, 'the hamburger has turned into an X, the page’s own hidden under it', xTurned(x), xSaid(x));
     const items = await s.page.evaluate(() => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('nav a')].map(a => `${a.textContent.replace(/^0\d/, '')}${a.getAttribute('aria-current') ? '*' : ''}:${a.getAttribute('href')}`));
-    ok(area, 'it lists Journey, Case studies (here), Work, each keeping the take', items.join('|') === `Journey:../?menu=${take}|Case studies*:../case-studies/?menu=${take}|Work:../work/?menu=${take}#winds`, items.join(' | '));
+    ok(area, 'it lists Journey, Case studies (here), Work, each keeping the take', items.join('|') === `Journey:../?menu=${take}|Case studies*:../case-studies/?menu=${take}|Work:../work/?menu=${take}`, items.join(' | '));
     const j = await inPanel(s.page, 'nav a');
     ok(area, 'Journey opens /site/ with the take', (await follow(s, j)) === `/site/?menu=${take}`);
     await tabInside(s, area);
@@ -984,7 +1013,7 @@ async function checkTakes() {
   // The same menus on the journey and on Work, where the single header added Menu: the header drawn again in place.
   for (const [where, url, here] of [['journey', 'site/?menu=', 'journey'], ['work', 'site/work/?menu=', 'work']]) for (const take of ['a', 'b']) {
     const area = `menu ${take.toUpperCase()} 390 ${where}`;
-    const s = await open(url + take + (where === 'work' ? '#winds' : ''), { w: 390, h: 844, ctxOpts: { ...perms, isMobile: true, hasTouch: true } });
+    const s = await open(url + take, { w: 390, h: 844, ctxOpts: { ...perms, isMobile: true, hasTouch: true } });
     if (where === 'journey') await heroReady(s.page); else await s.page.waitForTimeout(2000);
     const menu = await visible(s.page, '[data-stg-links] > *', { text: 'Menu' });
     const at = await pageBox(s.page, '[data-stg-links] > *', 'menu');

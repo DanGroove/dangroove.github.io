@@ -63,7 +63,6 @@ came in, for comparisons).
   names its mark only when it is in view and on top (or under the panel's own drawing of it). A page coming in
   from another staging page waits to show until it is parsed (`<link rel=expect>`), and where its mark is drawn
   a frame later (the trench and Work start once the font is ready) the old mark stays solid until it is there.
-- Work opened with no address goes to Four winds (`#winds`), as the concept strip is hidden.
 - Back on the journey from another staging page (a header link, the menu, the mark, a hand-off or Back), the
   loader and the entrance are skipped: the hero's own `skip-loader` class hides the loader from the first paint,
   the header shows at once, and the rest of the hero waits unseen until the hero sets `window.__ready`, when the
@@ -88,8 +87,20 @@ came in, for comparisons).
   resume thread's `resume/final/` into the container and pinned by md5 in `site.json` `files`. The copy with his
   referees' details never goes into the build or the repo (assemble refuses any file named for references).
 - `?review` is carried through every join, so draft marks stay on from page to page.
-- Work is the reviewed Four winds preview (18d) until Work's own build lands: every Work target opens its
-  crossroads (`work/#winds`), since that preview has no address per road or piece.
+- Work is the real Work page (from build 12), built the way its thread builds it: its pinned commit's
+  `design/work` packed by its own `tools/pack.mjs` with the pictures and clips of its latest preview, staged in the
+  container and pinned by a tree hash (`mediaSha256`, every file's sha256 hashed together). Part 4b rebuilt this
+  way is byte for byte the page the Work preview published (less the viewer's own wrapper). Work's addresses: the
+  crossroads has none, a road is `#print`, `#video`, `#motion` or `#screen`, a piece `#<road>/<part id>`; the
+  map's hand-offs open their pieces (`#screen/sdu-1`, `#screen/spill-the-beans-1`, `#print/melanoma-1`,
+  `#print/1king-1`).
+- The preview holds at most 511 files and Work alone brings about 420, half of them the small copies its cards
+  show first (`media/card/`). So in the preview only (page option `inlineCards`), those copies travel together in
+  `work/stg-cards.js`, each the very bytes of its file as a `data:` address, loaded by one line before Work's data
+  block, and Work's one function that names a card file (`cardPath` in core.js) asks that list first. The
+  assembler stops if `cardPath` is not the exact line it knows. The check rebuilds the page with those two edits
+  and compares every byte, and decodes every card in the file against its source. On the domain the cards are
+  files again, as Work ships them.
 - While the panel is open nothing underneath hears a key, a press or the wheel: the kit's window listeners run
   before the page's own and stop those events there.
 - The hero's entrance has rise timings for two links. The kit adds Case studies, Work and Menu while the page is
@@ -99,8 +110,7 @@ came in, for comparisons).
   page's) and marks it, its mark and its links (`data-stg-head`, `data-stg-mark`, `data-stg-links`) for one
   stylesheet in the kit: 64 px in and 32 down, 40 in under 1200 wide, 16 and 16 on a phone with the 32 px mark,
   and 16 down with the 32 px mark in windows under 680 px tall held sideways. On a phone it shows the page's
-  name and Menu; Contact moves into the menu. On Work it hides the preview's concept strip, as the preview itself
-  does on a phone held sideways.
+  name and Menu; Contact moves into the menu.
 - Menu on a phone is a hamburger (named Menu for screen readers): three 1.5 px lines 6 px apart in a 20 x 14 box,
   in the words' grey, with a 44 px press area. The open menu draws it again over the page's own (which hides) and
   turns it into an X, named Close; closing turns it back while the menu's ink fades under a header row that never

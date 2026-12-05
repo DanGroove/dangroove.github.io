@@ -52,6 +52,14 @@ const et = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', mont
 fs.rmSync(DIST, { recursive: true, force: true });
 for (const d of [PUB, ORIG, TMP]) fs.mkdirSync(d, { recursive: true });
 
+// The hash of a folder: every file under it (sorted by path), each as "<sha256>  <path>", hashed together.
+const treeHash = dir => {
+  const all = [];
+  const go = (d, pre) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { if (f.isDirectory()) go(path.join(d, f.name), pre + f.name + '/'); else all.push(pre + f.name); } };
+  go(dir, '');
+  return sha256(all.sort().map(f => `${sha256(fs.readFileSync(path.join(dir, f)))}  ${f}\n`).join(''));
+};
+
 // ---------- Taking each page in ----------
 function take(page) {
   const r = page.recipe;
@@ -74,11 +82,14 @@ function take(page) {
     fs.mkdirSync(dir, { recursive: true });
     execFileSync('tar', ['-x', '-C', dir], { input: git(cfg.repo, 'archive', '--format=tar', r.commit, ...r.extract), maxBuffer: 1 << 30 });
     const out = path.join(dir, 'out');
-    const run = r.run.map(a => a.replace('{media}', r.media).replace('{out}', out));
+    // The pictures and clips staged in the container, pinned (mediaSha256) by the hash of their list of hashes, so the
+    // build is the page as it was reviewed: its commit, packed with those very files.
+    if (r.mediaSha256 && treeHash(r.media) !== r.mediaSha256) fail(`${page.key}: ${r.media} is not the reviewed set of pictures and clips (tree hash ${treeHash(r.media)}, expected ${r.mediaSha256})`);
+    const run = r.run.map(a => a.replace('{media}', r.media).replace('{cards}', r.cards || '').replace('{out}', out));
     if (run[0] === 'node') run[0] = process.execPath;
     const res = spawnSync(run[0], run.slice(1), { cwd: dir, encoding: 'utf8' });
     if (res.status !== 0) fail(`${page.key}: ${r.run.join(' ')} failed\n${res.stdout}${res.stderr}`);
-    return { html: fs.readFileSync(path.join(out, r.html)), media: path.join(out, r.mediaDir), pin: { branch: r.branch, commit: r.commit }, log: res.stdout.trim() };
+    return { html: fs.readFileSync(path.join(out, r.html)), media: path.join(out, r.mediaDir), dirs: (r.dirs || []).map(d => [d, path.join(out, d)]), pin: { branch: r.branch, commit: r.commit, ...(r.mediaSha256 ? { media: r.mediaSha256 } : {}) }, log: res.stdout.trim() };
   }
   if (r.kind === 'local-file') {
     const html = fs.readFileSync(r.path);
@@ -142,11 +153,41 @@ const copyTree = (from, to) => {
   }
 };
 
+// Work's small card pictures, in one file (page option inlineCards). The preview holds at most 511 files, and Work
+// alone brings about 420, half of them the small copies its cards show first. So, in the preview only, those copies
+// travel together in stg-cards.js beside the page, each the very bytes of its file as a data: address, and the page's
+// one function that names a card file (cardPath) asks that list first. Every other byte of the page is its own.
+const CARD_FROM = "const cardPath=name=>'media/'+(cardFiles.has(name)?'card/':'')+name+'.webp';";
+const CARD_TO = "const cardPath=name=>cardFiles.has(name)&&self.__stgCards&&self.__stgCards[name]||'media/'+(cardFiles.has(name)?'card/':'')+name+'.webp';";
+const CARD_BEFORE = '<script>\nwindow.WK_DATA=';
+const CARD_LINE = '<script src="stg-cards.js"></script>\n';
+function inlineCards(html, page, media) {
+  const s = html.toString('latin1');
+  const count = (t, w) => t.split(w).length - 1;
+  if (count(s, CARD_FROM) !== 1) fail(`${page.key}: its cardPath is not the one staging knows (found ${count(s, CARD_FROM)} times): look at core.js before taking it in`);
+  if (count(s, CARD_BEFORE) !== 1) fail(`${page.key}: no single data block (${JSON.stringify(CARD_BEFORE)}) to put the cards before`);
+  const m = /window\.WK_CARDS=(\[[^\]]*\]);/.exec(s);
+  if (!m) fail(`${page.key}: no WK_CARDS list`);
+  const names = JSON.parse(m[1]);
+  const dir = path.join(media, 'card');
+  const have = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => !f.startsWith('.')) : [];
+  const want = names.map(n => n + '.webp');
+  if (have.length !== want.length || want.some(f => !have.includes(f))) fail(`${page.key}: its card folder holds ${have.length} files, its WK_CARDS names ${want.length}`);
+  const map = {};
+  for (const n of names) map[n] = 'data:image/webp;base64,' + fs.readFileSync(path.join(dir, n + '.webp')).toString('base64');
+  const at = s.indexOf(CARD_BEFORE);
+  const spliced = Buffer.concat([html.subarray(0, at), Buffer.from(CARD_LINE), html.subarray(at)]).toString('latin1').replace(CARD_FROM, CARD_TO);
+  const js = `// Staging only: Work's ${names.length} card pictures, byte for byte, as data: addresses (see site/README.md).\nself.__stgCards=${JSON.stringify(map)};\n`;
+  return { html: Buffer.from(spliced, 'latin1'), js, cards: { at, line: CARD_LINE, from: CARD_FROM, to: CARD_TO, file: 'stg-cards.js', names: names.length } };
+}
+
 const pages = [];
 for (const page of cfg.pages) {
   const got = take(page);
   fs.writeFileSync(path.join(ORIG, `${page.key}.html`), got.html);
-  const font = cfg.shareFont === false ? { html: got.html, shared: 0, saved: 0 } : shareFont(got.html, page);
+  const carded = page.inlineCards ? inlineCards(got.html, page, got.media) : null;
+  const staged = carded ? carded.html : got.html;
+  const font = cfg.shareFont === false ? { html: staged, shared: 0, saved: 0 } : shareFont(staged, page);
   const { out, at, line } = inject(font.html, page, font.shared > 0);
   const dest = path.join(PUB, page.out);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -155,10 +196,14 @@ for (const page of cfg.pages) {
   if (got.media) {
     const to = path.join(path.dirname(dest), 'media');
     copyTree(got.media, to);
+    if (carded) fs.rmSync(path.join(to, 'card'), { recursive: true, force: true });
     media = fs.readdirSync(to).length;
   }
-  pages.push({ key: page.key, name: page.name, out: page.out, hash: page.hash || '', label: page.label, pin: got.pin, bytes: got.html.length, sha256: sha256(got.html), injectedAt: at, line, font: { shared: font.shared, saved: font.saved }, media, log: got.log || '' });
-  console.log(`${page.key}: ${got.html.length} bytes in, kit after byte ${at}, ${font.shared} Outfit cop${font.shared === 1 ? 'y' : 'ies'} now the shared file (${(font.saved / 1024).toFixed(0)} KB lighter), ${media} media files`);
+  if (carded) fs.writeFileSync(path.join(path.dirname(dest), carded.cards.file), carded.js);
+  // Other folders the page loads from beside it (Work's live pieces).
+  for (const [name, from] of got.dirs || []) copyTree(from, path.join(path.dirname(dest), name));
+  pages.push({ key: page.key, name: page.name, out: page.out, hash: page.hash || '', label: page.label, pin: got.pin, bytes: got.html.length, sha256: sha256(got.html), injectedAt: at, line, font: { shared: font.shared, saved: font.saved }, media, ...(carded ? { cards: carded.cards } : {}), ...(got.dirs ? { dirs: got.dirs.map(([n]) => n) } : {}), log: got.log || '' });
+  console.log(`${page.key}: ${got.html.length} bytes in, kit after byte ${at}, ${font.shared} Outfit cop${font.shared === 1 ? 'y' : 'ies'} now the shared file (${(font.saved / 1024).toFixed(0)} KB lighter), ${media} media files${carded ? `, ${carded.cards.names} card pictures in ${carded.cards.file} (${(carded.js.length / MB).toFixed(1)} MB)` : ''}`);
 }
 
 // ---------- One list of the brand colours (site.json "colours") ----------

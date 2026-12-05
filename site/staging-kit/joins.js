@@ -31,12 +31,8 @@
 
   // Where each page sits in the tree, from the site's root.
   const PATHS = { journey: '', 'case-studies': 'case-studies/', work: 'work/' };
-  // Work is the reviewed Four winds preview (18d) for now. It opens Four winds at #winds and has no address per
-  // road or piece, so every Work target is the crossroads until Work's own build lands.
-  const WORK_HOME = '#winds';
-  // Work opened with no address shows the preview's first concept, and staging hides the strip that switches
-  // concepts, so a bare address opens Four winds too (before the page reads it, once the font is ready).
-  if (PAGE === 'work' && !location.hash) history.replaceState(history.state, '', location.pathname + location.search + WORK_HOME);
+  // Work's own addresses: the crossroads has none, a road is #print, #video, #motion or #screen, and a piece is
+  // #<road>/<part id> (Work's address.js). A join to a piece opens it straight away.
   // Arrived from another page of the staging site (a header link, the mark, the menu, a hand-off or Back), rather than
   // a first visit, a reload or a press on the cover. The Navigation API says where from; elsewhere the referrer does.
   const ACT = (() => { try { return (window.navigation && navigation.activation) || null; } catch (_) { return null; } })();
@@ -71,22 +67,19 @@
     setTimeout(show, 4000);
   }
 
-  const to = (page, hash = '') => {
-    const h = hash || (page === 'work' ? WORK_HOME : '');
-    return ROOT + PATHS[page] + (KEEP ? '?' + KEEP : '') + h;
-  };
+  const to = (page, hash = '') => ROOT + PATHS[page] + (KEEP ? '?' + KEEP : '') + hash;
 
   // The map's hand-offs, by stop. Case ids are the hashes the trench routes on.
   const CASE = id => ({ kind: 'case', id });
-  const WORK = job => ({ kind: 'work', job });
-  const CARD = { laurier: null, hmc1: WORK('sdu'), mohawk: WORK('spill-the-beans'), hmc2: CASE('hmc-report'), interkom: WORK('melanoma'), lennard: WORK('1king') };
+  const WORK = at => ({ kind: 'work', at });
+  const CARD = { laurier: null, hmc1: WORK('screen/sdu-1'), mohawk: WORK('screen/spill-the-beans-1'), hmc2: CASE('hmc-report'), interkom: WORK('print/melanoma-1'), lennard: WORK('print/1king-1') };
   // Chests, by the map's own hook: the open piece popup carries data-chest, its hoard's id (from bf8be99). Without it,
   // by the first line of .pop-k, where the piece is from (the Laurier chest holds Toronto's Notable Building Series,
   // from "Lennard, 2026"; before Preview 38 it read "Laurier").
-  const CHEST = { 'hoard-laurier': CASE('buildings'), 'hoard-hmc1': WORK('sdu'), 'hoard-hmc2': CASE('hmc-report'), 'hoard-interkom': WORK('melanoma'), 'hoard-lennard': WORK('1king') };
-  const CHEST_FROM = { 'Lennard, 2026': CASE('buildings'), 'Laurier': CASE('buildings'), 'HMC Connections': WORK('sdu'), 'HMC, again': CASE('hmc-report'), 'Interkom': WORK('melanoma'), 'Lennard': WORK('1king') };
+  const CHEST = { 'hoard-laurier': CASE('buildings'), 'hoard-hmc1': WORK('screen/sdu-1'), 'hoard-hmc2': CASE('hmc-report'), 'hoard-interkom': WORK('print/melanoma-1'), 'hoard-lennard': WORK('print/1king-1') };
+  const CHEST_FROM = { 'Lennard, 2026': CASE('buildings'), 'Laurier': CASE('buildings'), 'HMC Connections': WORK('screen/sdu-1'), 'HMC, again': CASE('hmc-report'), 'Interkom': WORK('print/melanoma-1'), 'Lennard': WORK('print/1king-1') };
   const WORDS = { case: 'See the case study', work: 'See it in Work' };
-  const hrefFor = t => (t.kind === 'case' ? to('case-studies', '#' + t.id) : to('work'));
+  const hrefFor = t => (t.kind === 'case' ? to('case-studies', '#' + t.id) : to('work', '#' + t.at));
   // Work's jobs that have a case study, by the title the opened piece shows.
   const WORK_CASES = { '39 spadina road': 'spadina', "toronto's notable building series": 'buildings', 'make the move animations': 'move', 'lennietv': 'lennietv', 'hmc website redesign': 'hmc-website', 'hmc 2020/21 annual report': 'hmc-report', 'oneburlington logo redesign': 'oneburlington' };
   const norm = s => (s || '').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
@@ -171,33 +164,13 @@ ${PAGE === 'journey' ? `
 html.stg-back .hero.is-entering :is(.hero-mark, .hero-links a, [data-stg-links] > button) { visibility: visible !important; }
 html.stg-back .hero > :not(.hero-nav, .hero-loader) { transition: opacity 280ms cubic-bezier(0, 0, .2, 1); }
 html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important; transition: none !important; }
-/* The cover tab and the map's Preview only switch (with its buttons' 44 px press areas). On a phone, away from the
-   hero, the switch sits at the top centre, so the tab takes the top right (the found count sits lower); under 360
-   wide there is no room beside it. In a short window held sideways under 1200 wide, while the hero shows, the
-   switch sits just after the mark, so the tab hangs 12 px after the switch (163 px wide); under 816 wide that
-   would reach the header's words, so there the tab shows once the map starts. */
+/* The map's Preview only switch was for reviewing the map on its own; it is hidden here as it goes at launch, so
+   Depth stays on (its default) and the map lays out its cards as it does without the switch. */
+.jm-review { display: none !important; }
+/* The cover tab. On a phone, once the map starts, it takes the top right (the found count sits lower); under 360
+   wide there is no room for it there. */
 @media (max-width: 640px) { .jm-joined:has([data-hero].jm-away) #stg-cover { inset: 0 max(var(--stg-g), env(safe-area-inset-right, 0px)) auto auto !important; } }
 @media (max-width: 359px) { .jm-joined:has([data-hero].jm-away) #stg-cover { display: none !important; } }
-@media (orientation: landscape) and (max-height: 679px) and (min-width: 720px) and (max-width: 1199px) {
-  .jm-joined:has([data-hero]:not(.jm-away)) #stg-cover { inset: 0 auto auto calc(max(var(--stg-g), env(safe-area-inset-left, 0px)) + 243px) !important; }
-}
-@media (orientation: landscape) and (max-height: 679px) and (min-width: 720px) and (max-width: 815px) {
-  .jm-joined:has([data-hero]:not(.jm-away)) #stg-cover { display: none !important; }
-}
-/* The map's Preview only switch (a stand-in until launch) sits at the top centre, above the header's row. In a
-   window under 680 px tall held sideways the row moves up to it, so while the hero shows the switch is centred on
-   the row; under 1200 wide the links reach under it, so there it sits just after the mark. */
-@media (orientation: landscape) and (max-height: 679px) and (min-width: 720px) {
-  .jm-joined:has([data-hero]:not(.jm-away)) .jm-review { top: calc(var(--stg-t) + var(--stg-m) / 2) !important; transform: translate(-50%, -50%) !important; background: transparent !important; }
-}
-@media (orientation: landscape) and (max-height: 679px) and (min-width: 720px) and (max-width: 1199px) {
-  .jm-joined:has([data-hero]:not(.jm-away)) .jm-review { left: calc(max(var(--stg-g), env(safe-area-inset-left, 0px)) + 68px) !important; transform: translateY(-50%) !important; }
-}
-` : ''}${PAGE === 'work' ? `
-/* Work: the reviewed preview's strip for switching concepts goes (you picked Four winds), so the page starts at the
-   top of the window as the other two do. The preview itself drops the strip this way on a phone held sideways. */
-:root { --pv-h: 0px !important; }
-#pv, #pv-note { display: none !important; }
 ` : ''}`;
   const addStyle = () => {
     if (document.getElementById('stg-style')) return;
