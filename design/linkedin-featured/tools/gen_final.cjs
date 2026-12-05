@@ -45,6 +45,7 @@ const html = `<!DOCTYPE html>
 <style>${css}
 .gt{left:78.4%;top:84%}  /* keep the icon pill inside the tile, off the art */
 .gl{top:auto;bottom:3%}  /* phone-crop pill low, off the headline */
+.how p,footer{text-wrap:pretty}  /* no one-word last lines */
 .changes{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px;max-width:72ch}
 .changes li{border-left:2px solid var(--red);padding:2px 0 2px 14px}
 .changes b{color:var(--paper);font-weight:600}
@@ -80,12 +81,12 @@ const html = `<!DOCTYPE html>
 <section id="how">
   <h2>How each one gets onto LinkedIn</h2>
   <div class="how">
-    <div><h3>Résumé: page 1 of a PDF</h3><p>For a PDF, LinkedIn shows page 1. Once you OK the résumé, I make a LinkedIn copy with this card as page 1 and the résumé on page 2. The cover is a picture only, so a résumé reader skips straight to your résumé.</p><p>Then you swap the PDF in Featured. The one-page PDF you send with applications stays as it is.</p></div>
-    <div><h3>Portfolio: the site’s share picture</h3><p>LinkedIn doesn’t take an upload for a link. It reads the website’s share picture, so this card becomes danialendrawes.com’s share picture when the new site goes live.</p><p>Then you point the Featured link at danialendrawes.com, and LinkedIn picks the picture up. Until launch the link opens the under-construction page, with its own picture.</p></div>
+    <div><h3>Résumé: your PDF with this card on it</h3><p>Add the one-page résumé PDF to Featured as media and save it. Then press Edit on it: under Thumbnail there’s a pencil that takes a JPG, PNG or GIF. Pick the 2400 × 1254 card above and save, then delete the 2023 Resume.</p><p>The PDF stays one page, the same file you send with applications. If LinkedIn shows a crop box, keep the whole card inside it.</p></div>
+    <div><h3>Portfolio: the same pencil on the link</h3><p>Press Edit on the Portfolio link, use the pencil under Thumbnail, pick the 2400 × 1254 card and save. That works today, before the new site goes live.</p><p>At launch the card also becomes danialendrawes.com’s share picture, so the link shows the same picture wherever it’s shared.</p></div>
   </div>
 </section>
 
-<footer>Both pictures were drawn from the site’s own pages, the journey map and the hype video’s credits, rendered fresh, with no labels inside the files. The titles under each picture are LinkedIn’s, as your profile shows them today; you can rename “Resume” to “Résumé” when you swap the PDF.</footer>
+<footer>Both pictures were drawn from the site’s own pages, the journey map and the hype video’s credits, rendered fresh, with no labels inside the files. The titles under each picture are LinkedIn’s, as your profile shows them today; you can rename “Resume” to “Résumé” when you add the new PDF.</footer>
 </div>
 <script>
 document.querySelectorAll('[data-guides]').forEach(b => b.addEventListener('click', () => {

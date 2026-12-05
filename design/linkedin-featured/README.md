@@ -4,8 +4,8 @@ Two pictures for the Featured section of Danial's LinkedIn profile, picked 12-05
 
 | Card | File | Where it goes |
 | --- | --- | --- |
-| Résumé: the credits roll | `cards/credits-resume.png` (1200 × 627), `@2x` (2400 × 1254) | page 1 of the LinkedIn copy of the résumé PDF |
-| Portfolio: "X marks the work." | `cards/map-portfolio.png` (1200 × 627), `@2x` (2400 × 1254) | the share picture (`og:image`) of danialendrawes.com at launch |
+| Résumé: the credits roll | `cards/credits-resume.png` (1200 × 627), `@2x` (2400 × 1254) | uploaded as the Featured thumbnail of the one-page résumé PDF |
+| Portfolio: "X marks the work." | `cards/map-portfolio.png` (1200 × 627), `@2x` (2400 × 1254) | uploaded as the Featured thumbnail of the Portfolio link; at launch also the share picture (`og:image`) of danialendrawes.com |
 
 Both are drawn from the site itself (the journey map at `1d9f038`, the hype video's credits), rendered in a container. No picture here came from the shared project folder, so none carries a content label.
 
@@ -15,19 +15,22 @@ Both are drawn from the site itself (the journey map at `1d9f038`, the hype vide
 - Phone: the box is 240 × 160 (3 : 2), cover, centred, so a 1200 × 627 card shows x 130–1070. A white icon tile, 37.6 px square on the phone, covers x 923–1070, y 480–627 of the card.
 - Both cards keep every word, the red marks and the whole island inside the phone crop and clear of that tile; only the faded credit rows run under it.
 
-## Résumé: the LinkedIn copy
+## Putting them on LinkedIn
 
-LinkedIn shows page 1 of a PDF as the card. `tools/linkedin_pdf.py` puts a picture-only cover page (864 × 451.44 pt, the card's shape) in front of the résumé and keeps the résumé's own title. The cover has no text layer, so a résumé parser reads the résumé first.
+Every Featured item takes an uploaded thumbnail. In the item's Edit form, the Thumbnail has a pencil ("Edit media") that opens a file picker for JPG, PNG or GIF (checked on the profile 12-05, on both the résumé PDF and the Portfolio link; nothing was uploaded or saved, so whether a crop box follows is unseen). Upload the `@2x` card.
+
+- Résumé: add the one-page public résumé PDF as media and save, then Edit, pencil on Thumbnail, the credits card, Save. Delete the 2023 item. Use the public résumé only (references on request), never the version with referees' details.
+- Portfolio: Edit on the Portfolio link, pencil on Thumbnail, the island card, Save. Works before launch.
+
+Without an upload, LinkedIn shows page 1 of a PDF. `tools/linkedin_pdf.py` is kept for that case: it puts a picture-only cover page (864 × 451.44 pt, the card's shape) in front of the résumé and keeps the résumé's own title, with no text layer on the cover.
 
 ```
 python3 tools/linkedin_pdf.py Danial-Endrawes-Resume.pdf cards/credits-resume@2x.png Danial-Endrawes-Resume-LinkedIn.pdf
 ```
 
-Use the public résumé only (references on request), never the version with referees' details. The one-page PDF for applications stays as it is.
-
 ## Portfolio: the site's share picture
 
-LinkedIn doesn't take an upload for a link card; it reads the page's `og:image`. At launch, serve `cards/map-portfolio.png` as `/og-image.png` on danialendrawes.com and use:
+The Featured link carries the uploaded card; the site's `og:image` covers every other place the link is shared (posts, messages, other sites). At launch, serve `cards/map-portfolio.png` as `/og-image.png` on danialendrawes.com and use:
 
 ```html
 <meta property="og:image" content="https://danialendrawes.com/og-image.png">
@@ -37,7 +40,7 @@ LinkedIn doesn't take an upload for a link card; it reads the page's `og:image`.
 <meta name="twitter:card" content="summary_large_image">
 ```
 
-Then point the Featured link at https://danialendrawes.com/ (LinkedIn's Post Inspector refreshes a cached picture). Until launch the domain serves the under-construction page, which keeps its own share picture.
+If the Featured link is later pointed at https://danialendrawes.com/, LinkedIn may take the page's picture again; with this `og:image` it is the same card (LinkedIn's Post Inspector refreshes a cached picture). Until launch the domain serves the under-construction page, which keeps its own share picture.
 
 ## Rebuilding
 
