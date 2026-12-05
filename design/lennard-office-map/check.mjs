@@ -31,7 +31,9 @@ const check = (ok, message) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${message}`);
   if (!ok) bad++;
 };
-const sha256 = file => createHash('sha256').update(readFileSync(file)).digest('hex');
+// Line endings are normalised first, so a Windows checkout (Git turns LF into CRLF) still matches.
+const sha256 = file =>
+  createHash('sha256').update(readFileSync(file, 'utf8').replace(/\r\n/g, '\n')).digest('hex');
 
 console.log(`Checking ${demo}\n`);
 for (const [file, hash] of Object.entries(fixed)) {
