@@ -115,7 +115,7 @@ the script, with its key order and formatting kept. `picks.json`:
 - A job's `crafts` follow its parts (ImaginAble gains Motion; the new job is Screen).
 
 Expected after: 31 jobs and 49 parts (Print 21, Screen 14, Video 7, Motion 7), from 41 and 61 (31, 16, 7, 7). The
-jobs that leave: the nine unticked flyers' jobs, 1403 Bayview and Make the Move (held). Six case studies stay. Counts,
+jobs that leave: the nine unticked flyers' jobs, a flyer held for new details and Make the Move (held). Six case studies stay. Counts,
 kinds lines, road stops and "Same job, other roads" all come from the data (`BRIEF.md` section 11), so nothing else
 should need a change: check that it does not, and report the counts and kinds lines per road before and after.
 
