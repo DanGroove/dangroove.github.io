@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Office map embed</title>
+  </head>
+  <body style="margin: 0; padding: 24px; background: #fafafa">
+    <!--
+      Lennard office map demo, embedded in a portfolio page.
+      1. Upload the demo folder to the portfolio site. It has to be served by the site;
+         opened straight from disk it can't load its detail files.
+      2. Paste the iframe and the script below where the map should appear.
+         Change src if the demo folder lives somewhere else.
+      The frame fits itself to the map: about 485 px tall on desktop,
+      and 300-340 px plus a row of zoom buttons on phones.
+    -->
+    <iframe
+      id="lennard-office-map"
+      src="demo/index.html"
+      title="Interactive map of Lennard's seven offices (demo)"
+      loading="lazy"
+      style="display: block; width: 100%; height: 485px; border: 0"
+    ></iframe>
+    <script>
+      // Fit the frame to the map's height, which the demo reports whenever it changes.
+      addEventListener('message', event => {
+        const frame = document.getElementById('lennard-office-map');
+        const height = event.data && event.data.lennardOfficeMapHeight;
+        if (event.source === frame.contentWindow && typeof height === 'number') {
+          frame.style.height = Math.ceil(height) + 'px';
+        }
+      });
+    </script>
+  </body>
+</html>
