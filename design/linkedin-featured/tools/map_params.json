@@ -1,0 +1,13 @@
+{
+ "_note": "Map crops, in 4x render px of the journey map (1 map CSS px = 4 px). Card x = (X - ox) * s. map-portfolio: the whole Lennardgard island (bbox incl. hatches x 2427-3400, y 1987-2483, centre x 2905.5 measured on the rendered card: hatch x 2427-3382) at s 0.76, its top on card y 182, centred on x 600; that keeps the coast inside the phone crop and clear of the phone's icon tile.",
+ "map-resume": {
+  "s": 0.92,
+  "ox": 2176.8261,
+  "oy": 202.6087
+ },
+ "map-portfolio": {
+  "s": 0.76,
+  "ox": 2116.0263,
+  "oy": 1747.5263
+ }
+}
