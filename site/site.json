@@ -1,9 +1,9 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "39 Spadina Road, from your newer comments: your Drupal words are in, the step-by-step button and the emails section are gone, Similar work keeps the two listings that are on the Work page, and the HubSpot email shows only its latest version, narrower in its window. The brief, what you took with me and the animation’s My part have proposed words (dotted, for your OK).",
-    "Work has the HMC anti-racism movement website as a new Screen piece, between the HMC website redesign and Safety Drives Us (draft words).",
-    "Build 19: the phones have a camera, Jump to a layer names each layer’s software, the flyer’s My part has proposed words, and the minimap box fix is in the map’s own code."
+    "The case studies thread built all fifteen of your notes: the animation frame now sits on a phone in a LinkedIn post, the flyer’s pages turn in the enlarged view, the photo page’s gap lines up, and the Notable Building Series phone arrives with its thumbnail. Every opening’s phones line up with the right margin.",
+    "The proposed words for the flyer, the animation, the brief and what you took are still dotted drafts, waiting for your OK on those comments.",
+    "Build 20: your Drupal words, no step-by-step button, Similar work trimmed to the Work page’s listings, the latest email only, and Work’s new HMC anti-racism website piece."
   ],
   "pick": {
     "talk": "a",
@@ -31,11 +31,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch be4513b: preview 16 with the email filling the phone (your note, now in its own code) and the step pill’s focus ring. Staging patches show your other notes on 39 Spadina Road (the phone’s camera, software names, your Drupal words, no step-by-step button, Similar work trimmed, the latest email only with room at its sides, and proposed words for the flyer, the animation, the brief and what you took) until the case studies thread takes them in",
+      "label": "Case studies branch 5983242: part 2o, with all fifteen of your 39 Spadina Road and Notable Building Series notes in its own code (the LinkedIn post phone, page turns when enlarged, the photo page gap, phones arriving with their thumbnail and lined up with the right margin on every opening). The proposed words stay dotted drafts for your OK",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "be4513bbdd1810d0bad0b4a6bbe466ce7191c2fc",
+        "commit": "5983242c4fb236b9effcba9804524c375662044d",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
@@ -52,20 +52,7 @@
         "mediaDir": "media",
         "media": "/home/user/stage/media-src/cases"
       },
-      "drafts": true,
-      "patches": [
-        "patches/cases-phone-camera.json",
-        "patches/cases-toc-tools.json",
-        "patches/cases-flyer-part-words.json",
-        "patches/cases-drupal-words.json",
-        "patches/cases-anim-part-words.json",
-        "patches/cases-spadina-bedrock-words.json",
-        "patches/cases-spadina-no-steps-button.json",
-        "patches/cases-similar-approved.json",
-        "patches/cases-no-similar-emails.json",
-        "patches/cases-email-latest.json",
-        "patches/cases-email-room.json"
-      ]
+      "drafts": true
     },
     {
       "key": "work",
@@ -146,22 +133,16 @@
       "kind": "you"
     },
     {
-      "text": "The case studies page’s own code has your notes on 39 Spadina Road that staging shows as patches, with the proposed words once you OK them.",
-      "owner": "Case studies thread",
-      "state": "Sent 12-06; staging re-pins and drops its patches",
-      "kind": "going"
-    },
-    {
-      "text": "Your bigger case studies notes are built: on 39 Spadina Road the animation frame on a phone in a LinkedIn post, pages that flip in the enlarged view and the gallery page’s gap lined up with the one above it; on the Notable Building Series, its phone arriving with the thumbnail and the phones lined up with the right margin.",
-      "owner": "Case studies thread",
-      "state": "Sent 12-06",
-      "kind": "going"
-    },
-    {
       "text": "Every draft line on the case studies page is approved, so no dotted underlines remain.",
       "owner": "You, case studies thread",
       "state": "Some drafts open",
       "kind": "going"
+    },
+    {
+      "text": "39 Spadina Road’s opening phone loads a light top crop of the email (about 1080 by 2340) remade from your original, not the full 952 KB capture.",
+      "owner": "Case studies thread, with the launch pictures",
+      "state": "Noted 12-06; fine for the preview",
+      "kind": "todo"
     },
     {
       "text": "Work is finished, with every piece you approved.",

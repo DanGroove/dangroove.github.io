@@ -1080,5 +1080,61 @@
       "files": 60,
       "of": 328
     }
+  },
+  {
+    "build": 21,
+    "time": "2026-12-06T07:35:42.053Z",
+    "et": "Dec 6, 2:35 AM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch ac75cb4: Preview 38 with the ravens’ reel fix you picked and the minimap box fix from your comment, now in the map’s own code. A staging patch shows proposed words for your five wording notes until the map takes them in",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "ac75cb47da264274e23af2b2d8a028b3cf114828",
+          "path": "design/journey-map/dist/journey-joined.html",
+          "media": "design/journey-map/dist/media"
+        },
+        "sha256": "421b2a36f0e8f6b60623f4e58fc5d72ad2ef5f213dc5a15dee09778a384d9c76"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch 5983242: part 2o, with all fifteen of your 39 Spadina Road and Notable Building Series notes in its own code (the LinkedIn post phone, page turns when enlarged, the photo page gap, phones arriving with their thumbnail and lined up with the right margin on every opening). The proposed words stay dotted drafts for your OK",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "5983242c4fb236b9effcba9804524c375662044d"
+        },
+        "sha256": "5c349a5ab154a26f6babd56f45e3b9c26b8963dbc3e023e75d52d06adf3d6c4e"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "Work branch 7452d56: part 5 with the pieces you approved, the Lennard office map with your shorter wording, and the HMC anti-racism movement website as a new Screen piece (its words are drafts for your OK)",
+        "pin": {
+          "branch": "claude/project-thread-g0xp0p",
+          "commit": "7452d567e3ac01fd9366f7d8c675bf9b9f904952",
+          "media": "7e0de08e125aa62f015a702fc2d36367b429f90a36d453c26835dfb4a3a588d0"
+        },
+        "sha256": "62a7e916250dc46c325c1a3cd7a277029e75c23038126bb30e51204cc9451d29"
+      }
+    ],
+    "kit": "975f6185a78f69a044219271dcc8984b00366b92cc7de8204b9efc65b1b98cf1",
+    "notes": [
+      "The case studies thread built all fifteen of your notes: the animation frame now sits on a phone in a LinkedIn post, the flyer’s pages turn in the enlarged view, the photo page’s gap lines up, and the Notable Building Series phone arrives with its thumbnail. Every opening’s phones line up with the right margin.",
+      "The proposed words for the flyer, the animation, the brief and what you took are still dotted drafts, waiting for your OK on those comments.",
+      "Build 20: your Drupal words, no step-by-step button, Similar work trimmed to the Work page’s listings, the latest email only, and Work’s new HMC anti-racism website piece.",
+      "Colours: one list of 15 brand colours, and each page’s own copy matches it (Journey 11, Case studies 15, Work 15). One name means two colours: “red” is Mark red (Journey --red) but Red (Journey C.red, Case studies --red, Work --red). Nothing shows it today; the shared stylesheet at launch keeps one meaning.",
+      "Case studies: Case studies branch be4513b: preview 16 with the email filling the phone (your note, now in its own code) and the step pill’s focus ring. Staging patches show your other notes on 39 Spadina Road (the phone’s camera, software names, your Drupal words, no step-by-step button, Similar work trimmed, the latest email only with room at its sides, and proposed words for the flyer, the animation, the brief and what you took) until the case studies thread takes them in became Case studies branch 5983242: part 2o, with all fifteen of your 39 Spadina Road and Notable Building Series notes in its own code (the LinkedIn post phone, page turns when enlarged, the photo page gap, phones arriving with their thumbnail and lined up with the right margin on every opening). The proposed words stay dotted drafts for your OK (be4513b to 5983242)."
+    ],
+    "totals": {
+      "files": 337,
+      "bytes": 126069511
+    },
+    "labelled": {
+      "files": 59,
+      "of": 312
+    }
   }
 ]
