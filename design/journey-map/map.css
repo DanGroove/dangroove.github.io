@@ -103,7 +103,7 @@ button { font-family: inherit; }
 .mini svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mm-coast { fill: var(--land); stroke: var(--dim); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .mm-trail { fill: none; stroke: var(--note); stroke-width: 1; stroke-dasharray: 1 2; vector-effect: non-scaling-stroke; }
-.mm-over { position: absolute; inset: 0; overflow: hidden; pointer-events: none; isolation: isolate; }
+.mm-over { position: absolute; inset: 0; overflow: hidden; border-radius: 5px; pointer-events: none; isolation: isolate; }
 .mm-edge { position: absolute; left: 0; top: 0; width: 1px; height: 1px; background: var(--paper); transform-origin: 0 0; mix-blend-mode: plus-lighter; }
 .mini .mm-trav-at { overflow: visible; }
 .mm-trav { fill: var(--red); }

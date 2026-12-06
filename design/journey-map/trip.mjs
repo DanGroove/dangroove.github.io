@@ -1201,10 +1201,17 @@ export function tripApply(st, focus = null) {
   if (mo > .01) {
     // Four strips tile the view rect's 1 px stroke without overlapping (top and bottom take the corners) and add their
     // light (plus-lighter in an isolated group), so a pixel two strips share gets the stroke's coverage; M is the svg's
-    // meet mapping.
-    const M = E.mmMeet || tripMiniMeet(), x = M.ox + M.k * +n2(-c.tx / c.s), y = M.oy + M.k * +n2(-c.ty / c.s), w = M.k * +n2(VIEW.w / c.s), h = M.k * +n2(VIEW.h / c.s), [top, bottom, left, right] = E.mmEdges;
-    tripWrite(top, 'transform', `translate(${x - .5}px,${y - .5}px) scale(${w + 1},1)`); tripWrite(bottom, 'transform', `translate(${x - .5}px,${y + h - .5}px) scale(${w + 1},1)`);
-    tripWrite(left, 'transform', `translate(${x - .5}px,${y + .5}px) scale(1,${h - 1})`); tripWrite(right, 'transform', `translate(${x + w - .5}px,${y + .5}px) scale(1,${h - 1})`);
+    // meet mapping. Dan 12-06 ("4 lines instead of actually a rectangle"): the rect stays closed inside the mini-map. The
+    // view is clipped to the map's own area, half the stroke in from each edge, so a view that runs past the map's edge (a
+    // wide window at a stop) keeps that side on the frame instead of losing it; .mm-over's radius rounds it at a corner.
+    const M = E.mmMeet || tripMiniMeet(), [top, bottom, left, right] = E.mmEdges;
+    const x = Math.max(M.ox + .5, M.ox + M.k * +n2(-c.tx / c.s)), y = Math.max(M.oy + .5, M.oy + M.k * +n2(-c.ty / c.s));
+    const w = Math.min(M.ox + 600 * M.k - .5, M.ox + M.k * +n2((VIEW.w - c.tx) / c.s)) - x, h = Math.min(M.oy + 900 * M.k - .5, M.oy + M.k * +n2((VIEW.h - c.ty) / c.s)) - y;
+    if (w < 1 || h < 1) for (const el of E.mmEdges) tripWrite(el, 'transform', 'scale(0)');
+    else {
+      tripWrite(top, 'transform', `translate(${x - .5}px,${y - .5}px) scale(${w + 1},1)`); tripWrite(bottom, 'transform', `translate(${x - .5}px,${y + h - .5}px) scale(${w + 1},1)`);
+      tripWrite(left, 'transform', `translate(${x - .5}px,${y + .5}px) scale(1,${h - 1})`); tripWrite(right, 'transform', `translate(${x + w - .5}px,${y + .5}px) scale(1,${h - 1})`);
+    }
     const tp = pointAt(st.u), dpr=globalThis.devicePixelRatio||1, snap=v=>E.mmTrav.style.willChange?Math.round(v*dpr)/dpr:v; tripWrite(E.mmTrav, 'transform', `translate(${snap(M.k * +n2(tp[0]))}px,${snap(M.k * +n2(tp[1]))}px)`);
   }
   // 17t: native rest work has its own pending flag; it must not prolong the canvas moved cadence.
