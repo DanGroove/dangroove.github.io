@@ -3,7 +3,7 @@
   "notes": [
     "From your sign-off page: the other six case studies show the brief and took lines you signed off, with your own words in the HMC Annual Report’s brief and in Make the Move’s took line (“Give each reason its own moment.”).",
     "Case studies part 2p: 39 Spadina Road’s four signed-off lines are final and the bottom-up button is gone from every case study, now in the page’s own code.",
-    "From your first sign-off round: the Lennard card reads in your words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”).",
+    "The map took in the card words you signed off, the Lennard card in your own words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”), so no staging patch is left on the journey.",
     "Work: the anti-racism website’s words as you OK’d them, and every apostrophe on the Work page curly like the rest of the site."
   ],
   "pick": {
@@ -16,17 +16,14 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch c5e1236: Preview 38 with your 13 notes from the staging preview and the new card and chest pieces, all in the map’s own code. A staging patch shows the card words you signed off, the Lennard card in your own words, until the map takes them in",
+      "label": "Map branch 1c50e5a: Preview 38 with your 13 notes from the staging preview, the new card and chest pieces, and the card words you signed off (the Lennard card in your own words), all in the map’s own code",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
-        "commit": "c5e1236fae4a625225dc50d6cb57c4976c194762",
+        "commit": "1c50e5aa83d7c773a124aa3eab65713a767c2b1f",
         "path": "design/journey-map/dist/journey-joined.html",
         "mediaPath": "design/journey-map/dist/media"
-      },
-      "patches": [
-        "patches/journey-card-words.json"
-      ]
+      }
     },
     {
       "key": "case-studies",
@@ -127,8 +124,8 @@
     {
       "text": "The card words from your five wording notes are approved and in the map’s own code.",
       "owner": "Map thread",
-      "state": "You signed them off on Dec 6; staging shows them as a patch until the map takes them in",
-      "kind": "going"
+      "state": "In the map’s own code since 1c50e5a (Dec 6)",
+      "kind": "done"
     },
     {
       "text": "Every draft line on the case studies page is approved, so no dotted underlines remain.",
