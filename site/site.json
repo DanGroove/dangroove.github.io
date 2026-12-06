@@ -1,7 +1,7 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "From your sign-off page: the other six case studies show the brief and took lines you signed off, with your own words in the HMC Annual Report’s brief and in Make the Move’s took line (“Give each reason its own moment.”).",
+    "Case studies part 2q: the brief and took lines you signed off for the other six, with your own words in the HMC Annual Report’s brief and Make the Move’s took line (“Give each reason its own moment.”), now in the page’s own code, so no staging patch is left anywhere.",
     "Case studies part 2p: 39 Spadina Road’s four signed-off lines are final and the bottom-up button is gone from every case study, now in the page’s own code.",
     "The map took in the card words you signed off, the Lennard card in your own words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”), so no staging patch is left on the journey.",
     "Work: the anti-racism website’s words as you OK’d them, and every apostrophe on the Work page curly like the rest of the site."
@@ -29,11 +29,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch d2330f2: part 2p, with 39 Spadina Road’s four signed-off lines final and no bottom-up button on any case study, in its own code. A staging patch shows the brief and took lines you signed off on the other six until the case studies thread takes them in",
+      "label": "Case studies branch 427a1a1: part 2q, with every brief and took line you signed off on all seven case studies, 39 Spadina Road’s four lines final and no bottom-up button, all in its own code",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "d2330f26b04112bb0ca72e2ca4a3b4ed1174556c",
+        "commit": "427a1a1a2411716df5e7db6d72eca03ec701d0eb",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
@@ -50,10 +50,7 @@
         "mediaDir": "media",
         "media": "/home/user/stage/media-src/cases"
       },
-      "drafts": true,
-      "patches": [
-        "patches/cases-six-bedrock-words.json"
-      ]
+      "drafts": true
     },
     {
       "key": "work",
@@ -130,7 +127,7 @@
     {
       "text": "Every draft line on the case studies page is approved, so no dotted underlines remain.",
       "owner": "You, case studies thread",
-      "state": "The brief and took lines on all seven case studies are signed off (39 Spadina Road’s already final in the page’s code; the other six shown by a staging patch until the case studies thread takes them in); the other drafts are still open",
+      "state": "The brief and took lines on all seven case studies are signed off and in the page’s own code (2q, Dec 6); the other drafts are still open",
       "kind": "going"
     },
     {
