@@ -1,10 +1,10 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "From your sign-off page: the Lennard card reads in your words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”), and no case study has the bottom-up button any more.",
-    "Work: the anti-racism website’s words as you OK’d them, and every apostrophe on the Work page curly like the rest of the site.",
-    "The other six case studies show proposed lines for The brief and What I took with me, waiting for your OK on the sign-off page.",
-    "Build 22: the map thread fixed all 13 of your journey notes and added the new card and chest pieces."
+    "From your sign-off page: the other six case studies show the brief and took lines you OK’d, your own words in the HMC Annual Report’s brief, and a new take on Make the Move’s took line (A of three on the sign-off page) until you pick.",
+    "Case studies part 2p: 39 Spadina Road’s four signed-off lines are final and the bottom-up button is gone from every case study, now in the page’s own code.",
+    "From your first sign-off round: the Lennard card reads in your words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”).",
+    "Work: the anti-racism website’s words as you OK’d them, and every apostrophe on the Work page curly like the rest of the site."
   ],
   "pick": {
     "talk": "a",
@@ -32,11 +32,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch 5983242: part 2o, with all fifteen of your 39 Spadina Road and Notable Building Series notes in its own code. Staging patches take the bottom-up button off every case study and show proposed brief and took lines on the other six, for your OK",
+      "label": "Case studies branch d2330f2: part 2p, with 39 Spadina Road’s four signed-off lines final and no bottom-up button on any case study, in its own code. A staging patch shows the brief and took lines you signed off on the other six, with a new take on Make the Move’s line waiting for your pick",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "5983242c4fb236b9effcba9804524c375662044d",
+        "commit": "d2330f26b04112bb0ca72e2ca4a3b4ed1174556c",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
@@ -55,8 +55,7 @@
       },
       "drafts": true,
       "patches": [
-        "patches/cases-no-bottom-up-button.json",
-        "patches/cases-six-bedrock-drafts.json"
+        "patches/cases-six-bedrock-words.json"
       ]
     },
     {
@@ -127,14 +126,14 @@
     },
     {
       "text": "The card words from your five wording notes are approved and in the map’s own code.",
-      "owner": "You, then the map thread",
-      "state": "Proposed words shown in staging as a patch",
-      "kind": "you"
+      "owner": "Map thread",
+      "state": "You signed them off on Dec 6; staging shows them as a patch until the map takes them in",
+      "kind": "going"
     },
     {
       "text": "Every draft line on the case studies page is approved, so no dotted underlines remain.",
       "owner": "You, case studies thread",
-      "state": "Some drafts open",
+      "state": "39 Spadina Road’s four signed-off lines are final in the page’s code; the other six’s brief and took lines are signed off except Make the Move’s took line (three new takes for you); the other drafts are still open",
       "kind": "going"
     },
     {
@@ -146,7 +145,7 @@
     {
       "text": "Work is finished, with every piece you approved.",
       "owner": "Work thread, you",
-      "state": "Part 5, the Lennard office map with your final wording, and the HMC anti-racism movement website (draft words) are in staging; at launch Work comes in as one fresh commit of its final files",
+      "state": "Part 5, the Lennard office map with your final wording, and the HMC anti-racism movement website (the words you OK’d) are in staging; at launch Work comes in as one fresh commit of its final files",
       "kind": "going"
     },
     {
