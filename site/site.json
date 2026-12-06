@@ -2,6 +2,7 @@
   "repo": "/home/user/dangroove.github.io",
   "notes": [
     "From your sign-off page: the Lennard card reads in your words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”), and no case study has the bottom-up button any more.",
+    "Work: the anti-racism website’s words as you OK’d them, and every apostrophe on the Work page curly like the rest of the site.",
     "The other six case studies show proposed lines for The brief and What I took with me, waiting for your OK on the sign-off page.",
     "Build 22: the map thread fixed all 13 of your journey notes and added the new card and chest pieces."
   ],
@@ -62,11 +63,11 @@
       "key": "work",
       "name": "Work",
       "out": "site/work/index.html",
-      "label": "Work branch 7452d56: part 5 with the pieces you approved, the Lennard office map with your shorter wording, and the HMC anti-racism movement website as a new Screen piece (you OK'd its words; the draft mark goes when Work takes that in)",
+      "label": "Work branch 8cde6ce: part 5 with the pieces you approved, the Lennard office map with your shorter wording, the HMC anti-racism movement website with the words you OK'd, and curly apostrophes throughout",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-g0xp0p",
-        "commit": "7452d567e3ac01fd9366f7d8c675bf9b9f904952",
+        "commit": "8cde6ce535471e1e32c3c91bcaf31dad7aa421f9",
         "extract": [
           "design/work"
         ],
