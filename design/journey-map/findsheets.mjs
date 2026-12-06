@@ -7,6 +7,8 @@ import { findPointer, FD, FIND_BY, D, ease, out3, fEsc, attr, toMap, found, open
 
 export function findBeacon(svg) {
   const f=FIND_BY.beacon,el=svg.querySelector('#f-beacon'),beam=el.querySelector('.bc-beam'),flame=el.querySelector('.bc-flame'),glow=el.querySelector('.bc-glow');
+  // 2026-12-06, NOTES-1206 N2: a fixed local clip also bounds non-scaling stroke ink at the widest zoom.
+  const widthClip=findSvg('clipPath',{id:'beacon-flame-width',clipPathUnits:'userSpaceOnUse'});widthClip.appendChild(findSvg('rect',{x:-5,y:-512,width:10,height:1024}));svg.querySelector('defs')?.appendChild(widthClip);const flameClip=findSvg('g',{'clip-path':'url(#beacon-flame-width)'});flame.parentElement.appendChild(flameClip);flameClip.appendChild(flame);attr(flame,'vector-effect','non-scaling-stroke');
   const notes=[...svg.querySelectorAll('.bc-note')].map((g,i)=>({g,inner:g.querySelector('.bc-note-in'),en:g.querySelector('.bc-en'),copy:g.querySelector('.bc-note-copy'),d:{...FIND_COPY.beaconNotes[i],x:COMB.readings[i][0],y:COMB.readings[i][1]},time:0,read:false,v:0,ev:0,flash:-Infinity}));
   notes.forEach(n=>{attr(n.g,'transform','translate('+n.d.x+' '+n.d.y+')');n.g.classList.add('reading-halo');});
   const o={id:f.id,el,stage:'idle',head:FIND_PLAY.beacon.baseAngle,manualTs:-Infinity,fire:0,level:0,read:notes.map(()=>false),kept:false,drag:false,ember:0,litTs:-Infinity,hearTs:-Infinity,embers:[],beamTurns:0,finalDone:false,stepTs:-Infinity};
@@ -86,7 +88,10 @@ export function findBeacon(svg) {
     const flareAge=t-(o.flareTs??-Infinity),flare=FD.rm?(flareAge<.4?B.flare[0]:1):flareAge<B.flare[1]?lerp(1,B.flare[0],out3(flareAge/B.flare[1])):lerp(B.flare[0],1,ease((flareAge-B.flare[1])/B.flare[2]));
     size*=flare;glowAlpha=Math.min(1,glowAlpha*flare);radius*=1+(flare-1)*.3;
     o.flameSize=size;o.glowStrength=glowAlpha;o.glowRadius=radius;
-    const sx=FD.rm?size:size*(1+F[0]*Math.sin(F[1]*idleFlame)+F[2]*Math.sin(F[3]*idleFlame)),sy=FD.rm?size:size*(1+F[4]*Math.sin(F[5]*idleFlame));attr(flame,'transform','translate('+foot.join(' ')+') scale('+(sx*hear)+' '+(sy*hear)+') translate('+(-foot[0])+' '+(-foot[1])+')');attr(glow,'opacity',glowAlpha);attr(glow,'r',B.glowR*radius);
+    // 2026-12-06, NOTES-1206 N2: heat grows upward; a non-scaling stroke keeps the painted width inside the bowl.
+    findStyle(flame,'fill',flare>1?C.white:'');
+    // Keep the level-zero idle sway; heat never multiplies its horizontal scale.
+    const sx=FD.rm?1:1+F[0]*Math.sin(F[1]*idleFlame)+F[2]*Math.sin(F[3]*idleFlame),sy=FD.rm?size:size*(1+F[4]*Math.sin(F[5]*idleFlame));attr(flame,'transform','translate('+foot.join(' ')+') scale('+(sx*hear)+' '+(sy*hear)+') translate('+(-foot[0])+' '+(-foot[1])+')');attr(glow,'opacity',glowAlpha);attr(glow,'r',B.glowR*radius);
     const ringQ=FD.rm?1:clamp01(finalAge/B.finaleRing[1]);attr(ring,'cx',O[0]);attr(ring,'cy',O[1]);attr(ring,'r',B.finaleRing[0]*out3(ringQ));attr(ring,'opacity',finale&&ringQ<1?.8*(1-ringQ):0);
     if(o.onScreen&&!FD.rm&&o.playing){o.ember+=o.fire*B.embers*dt;const n=Math.floor(o.ember);o.ember-=n;if(n)findBits('spark',...O,n,FIND_PLAY.bits.sparks);}
     o.playing=flareAge<(FD.rm?.4:B.flare[1]+B.flare[2])||!FD.rm&&(!!o.snap||o.embers.some(e=>!e.done)||t-o.stepTs<B.swellTime||lit&&!o.finalDone||manual&&notes.some(n=>!n.read&&n.time>0));
@@ -113,20 +118,38 @@ export function findRune(svg) {
     o.cells.forEach((p, i) => { if (Math.hypot(p[0] - x, p[1] - y) <= R.cellR) o.rubbed[i] = true; });
     if (o.rubbed.filter(Boolean).length / o.cells.length >= R.done) complete();
   };
-  const complete = () => { if (o.read) return; o.read = o.kept = true; o.readTs = FD.now; o.autoTs = null; o.fill = FD.sheet.querySelector('.rub-fill'); el.classList.add('rune-kept'); };
+  const complete = () => { if (o.read) return; o.read = o.kept = true; o.rubbing?.classList.add('rub-read'); o.readTs = FD.now; o.autoTs = null; o.fill = FD.sheet.querySelector('.rub-fill'); el.classList.add('rune-kept'); };
+  // 2026-12-06, NOTES-1206 N6: CSS ease crosses 90 degrees at 0.2933 of a turn, rather than halfway through its clock.
+  // The stamp shake can restart that transition; follow the actual facing side only while the camera rests.
+  const faceClose = (back=o.flipped) => o.closes.forEach((b,i) => { b.inert=i!==Number(back); b.tabIndex=b.inert?-1:0; });
+  const turnClose = () => {
+    if(!o.flipToken||FD.sheetOwner!==o||FD.sheetClosing)return;
+    // 2026-12-06, NOTES-1206 N6 (review): while the camera moves, look again later.
+    if(FD.st?.gliding||FD.st?.exploreMoving){o.faceTimer=setTimeout(turnClose,16);return;}
+    const raw=getComputedStyle(o.pin).transform,axis=raw==='none'?1:new DOMMatrix(raw).m11,back=axis<0;faceClose(back);
+    if(back!==o.flipped||Math.abs(Math.abs(axis)-1)>.0001)o.faceTimer=setTimeout(turnClose,16);
+  };
   const flip = () => {
     if (!o.read) return;
     o.flipped = !o.flipped; o.pin.classList.toggle('flip', o.flipped);
+    // 2026-12-06, NOTES-1206 N6: the visible face alone owns Close, including during the turn.
+    o.flipToken = {}; clearTimeout(o.faceTimer);
+    findStyle(o.pin, 'transform', `translateX(0px) rotateY(${o.flipped ? FIND_PLAY.kit.deg : 0}deg)`);
+    if (FD.rm) faceClose(); else turnClose();
     if (o.flipped && !o.stamped) { o.stampTs = FD.now; o.stamped = true; }
   };
   const sheet = () => {
     const R = FIND_PLAY.rune, P = FIND_COPY.poster;
     // D7: the unflipped frame owns its first Close; the existing flip controls keep their order.
-    const shown = findSheet(o, 'poster rubbing-sheet', `<div class="pz"><button type="button" class="pz-x jm-close" aria-label="${fEsc(COPY.close)}"><i aria-hidden="true"></i></button><div class="pz-in"><div class="pz-front rubbing-front">${rubbingSvg()}</div><div class="pz-back poster-back"><span class="pz-pin"></span><span class="pz-pin r"></span><b class="pz-h">${fEsc(P.head)}</b><div class="pz-pic">${findMediaImage('media/dan-wanted.jpg','Dan')}</div><b class="pz-who">${fEsc(P.who)}</b><p>${fEsc(P.line1)}<br>${fEsc(P.line2)}</p><b class="pz-rw">${fEsc(P.reward)}</b><span class="pz-stamp">${fEsc(P.stamp)}</span><span class="pz-fold"></span></div></div></div><div class="pz-ctl"><button type="button" class="rub-do">${fEsc(FIND_COPY.rubDo)}</button><button type="button" class="pz-flip" hidden>${fEsc(COPY.flip)}</button></div>`, [f.x, f.y + R.anchor]);
+    const shown = findSheet(o, 'poster rubbing-sheet', `<div class="pz"><div class="pz-in"><div class="pz-front rubbing-front"><button type="button" class="pz-x jm-close" aria-label="${fEsc(COPY.close)}"><i aria-hidden="true"></i></button>${rubbingSvg()}</div><div class="pz-back poster-back"><button type="button" inert tabindex="-1" class="pz-x jm-close" aria-label="${fEsc(COPY.close)}"><i aria-hidden="true"></i></button><span class="pz-pin"></span><span class="pz-pin r"></span><b class="pz-h">${fEsc(P.head)}</b><div class="pz-pic">${findMediaImage('media/dan-wanted.jpg','Dan')}</div><b class="pz-who">${fEsc(P.who)}</b><p>${fEsc(P.line1)}<br>${fEsc(P.line2)}</p><b class="pz-rw">${fEsc(P.reward)}</b><span class="pz-stamp">${fEsc(P.stamp)}</span><span class="pz-fold"></span></div></div></div><div class="pz-ctl"><button type="button" class="rub-do">${fEsc(FIND_COPY.rubDo)}</button><button type="button" class="pz-flip" hidden>${fEsc(COPY.flip)}</button></div>`, [f.x, f.y + R.anchor]);
     if (!shown) { o.onSheetClose(); return; }
     // E3: taller paper keeps the original rubbing and pointer map.
     FD.sheet.style.setProperty('--find-rune-h',R.paperHeight+'px');findMediaLoad(FD.sheet);
+    o.closes = [...FD.sheet.querySelectorAll('.pz-x')];
     o.pz = FD.sheet.querySelector('.pz'); o.pin = FD.sheet.querySelector('.pz-in'); o.rubbing = FD.sheet.querySelector('.rubbing'); o.circles = FD.sheet.querySelector('.rub-circles'); o.fill = FD.sheet.querySelector('.rub-fill'); o.letters = [...FD.sheet.querySelectorAll('.rub-letter')]; o.stamp = FD.sheet.querySelector('.pz-stamp');
+    // 2026-12-06, NOTES-1206 N4: a completed carving has nothing left to rub.
+    o.rubbing.classList.toggle('rub-read', o.read);
+    o.flipToken=null;
     o.flipped = false; o.controls = false; o.hinted=false; o.lastRubTs=FD.now; o.stampTs = o.stamped ? -Infinity : Infinity; o.stage = 'sheet'; o.ts = FD.now; o.autoTs = null; o.lastRub = null;
     const bounds = R.cells; o.cells = [];
     for (let j = 0; j < R.grid[1]; j++) for (let i = 0; i < R.grid[0]; i++) o.cells.push([lerp(bounds[0], bounds[2], (i + 0.5) / R.grid[0]), lerp(bounds[1], bounds[3], (j + 0.5) / R.grid[1])]);
@@ -143,13 +166,13 @@ export function findRune(svg) {
     o.rubbing.addEventListener('pointerdown', e => { o.rubDown = true; o.rubbing.setPointerCapture(e.pointerId); o.lastRub = null; pointerRub(e); e.preventDefault(); });
     o.rubbing.addEventListener('pointermove', e => { if (o.rubDown) pointerRub(e); });
     o.rubbing.addEventListener('pointerup', () => o.rubDown = false); o.rubbing.addEventListener('pointercancel', () => o.rubDown = false);
-    FD.sheet.querySelector('.rub-do').addEventListener('click', autoStart); FD.sheet.querySelector('.pz-flip').addEventListener('click', flip); FD.sheet.querySelector('.pz-x').addEventListener('click', () => closeSheet());
+    FD.sheet.querySelector('.rub-do').addEventListener('click', autoStart); FD.sheet.querySelector('.pz-flip').addEventListener('click', flip); o.closes.forEach(b => b.addEventListener('click', () => closeSheet()));
     found(o.id); if (o.keyboard) autoStart();
   };
   press(el, e => { if (o.stage !== 'rest') return; opened(o); o.keyboard = e.type === 'keydown'; o.stage = 'trace'; o.ts = FD.now; dash(true); if (FD.rm) sheet(); });
   o.hear = () => { o.dashTs = FD.now; dash(false); };
 
-  o.onSheetClose = () => { o.stage = 'rest'; o.rubDown = false; trace.classList.remove('red'); trace.style.opacity = 0; trace.getAnimations().forEach(a => a.cancel()); };
+  o.onSheetClose = () => { clearTimeout(o.faceTimer);o.flipToken=null; o.stage = 'rest'; o.rubDown = false; trace.classList.remove('red'); trace.style.opacity = 0; trace.getAnimations().forEach(a => a.cancel()); };
   o.undo = () => { if (FD.sheetOwner === o) closeSheet(); };
   o.onEscape = () => { if (o.stage === 'trace') { o.stage = 'rest'; trace.classList.remove('red'); } };
   o.tick = t => {
@@ -174,7 +197,7 @@ export function findRune(svg) {
       if (o.hinted) { o.hinted = false; queueMicrotask(() => { if (FD.sheetOwner === o) FD.sheet.querySelector('.rub-hint')?.remove(); }); }
       attr(o.fill, 'opacity', FD.rm ? 1 : ease((t - o.readTs) / R.fill));
       o.letters.forEach((letter, i) => { const k = FD.rm ? 1 : out3((t - o.readTs - R.fill - i * R.letter[0]) / R.letter[1]); attr(letter, 'opacity', k); attr(letter, 'transform', `translate(0 ${R.letterRise * (1 - k)})`); });
-      if (!o.controls && (FD.rm || t - o.readTs >= R.fill + (o.letters.length - 1) * R.letter[0] + R.letter[1])) { o.controls = true; queueMicrotask(() => { if (FD.sheetOwner !== o) return; FD.sheet.querySelector('.rub-do').hidden = true; FD.sheet.querySelector('.pz-flip').hidden = false; FD.sheet.querySelector('.pz-x').hidden = false; FD.sheet.querySelector('.pz-flip').focus({ preventScroll: true }); }); }
+      if (!o.controls && (FD.rm || t - o.readTs >= R.fill + (o.letters.length - 1) * R.letter[0] + R.letter[1])) { o.controls = true; queueMicrotask(() => { if (FD.sheetOwner !== o) return; FD.sheet.querySelector('.rub-do').hidden = true; FD.sheet.querySelector('.pz-flip').hidden = false; o.closes.forEach(b => b.hidden = false); FD.sheet.querySelector('.pz-flip').focus({ preventScroll: true }); }); }
     }
     const stamp = FD.rm ? 1 : out3((t - o.stampTs - R.stamp[0]) / R.stamp[1]);
     findStyle(o.stamp, 'opacity', stamp); findStyle(o.stamp, 'transform', `rotate(${R.stampAngle}deg) scale(${lerp(R.stamp[2], 1, stamp)})`);

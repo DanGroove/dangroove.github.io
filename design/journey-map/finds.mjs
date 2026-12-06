@@ -3,7 +3,7 @@ import { FIND_COPY, FIND_PLAY, COMB } from './data.mjs';
 import { toScreen } from './trip.mjs';
 import { JOURNEY } from './steps.mjs';
 import { depthBeam } from './depth.mjs';
-import { FD, FIND_BY, findKitBuild, findKitFrame, findCapture, findPlace, findLife, closePop, closeSheet, findKitStyle, findHint, findSvg, attr, findScreen, findIdleFrame } from './findkit.mjs';
+import { FD, FIND_BY, findKitBuild, findKitFrame, findCapture, findPlace, findLife, closePop, closeSheet, findKitStyle, findStyle, findHint, findSvg, attr, findScreen, findIdleFrame } from './findkit.mjs';
 import { findWay, findHoards } from './findhoards.mjs';
 import { findRavens, findSerpent } from './findcreatures.mjs';
 import { findBeacon, findRune } from './findsheets.mjs';
@@ -49,6 +49,11 @@ export function * findsBuildSteps(svg, pop, sheet, base, rm) {
   // L5: the finds have their own svg in div#map-stack, so the press capture listens on the stack.
   const root = svg.closest?.('#map-stack') || svg;
   root.addEventListener('click', capture, true); root.addEventListener('keydown', capture, true); root.addEventListener('pointerdown', capture, true);
+  // 2026-12-06, NOTES-1206 N9: reveal covered finds under the departing card once, before its fold.
+  window.addEventListener('jm-departure', () => {
+    for (const o of [...Object.values(FD.list), ...FD.list.hoards.items]) if (o.cover > 0) { o.cover = 0; o.el.style.transition = 'none'; findStyle(o.el, '--jm-find', 1); findStyle(o.el, 'visibility', ''); }
+  });
+  window.addEventListener('jm-arrival', () => { for (const o of [...Object.values(FD.list), ...FD.list.hoards.items]) o.el.style.transition = ''; });
   window.addEventListener('jm-find-release', findsCloseAll);
   window.addEventListener('jm-destination', () => { FD.pendingPress = null; });
   window.addEventListener('jm-explore', () => { if (!FD.st?.exploring || !document.documentElement.classList.contains('jm-explore')) findsCloseAll(); });

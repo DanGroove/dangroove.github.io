@@ -12,11 +12,13 @@ try{
    else if(destination==='timeline')await b.click('.tl-blk[data-i="1"]',touch);
    else await b.key(destination);
    await b.rest();await gWait(3000);const s=await b.read('({pending:__g.FD.pendingPress?.id,focus:__g.SC.focus?.id,pop:__g.FD.popOwner?.id,sheet:__g.FD.sheetOwner?.id,digs:__g.FD.list.hoards.items[0].digs})');
-   const ok=pending==='f-'+id&&!s.pending&&!s.focus&&!s.pop&&!s.sheet&&s.digs===0;rows.push({w,id,destination,pending,s,ok});if(!ok)fail.push(w+' '+id+' '+destination);
+   // 2026-12-06, NOTES-1206 N1: moving presses never enter the pending slot, even before another destination.
+   const ok=!pending&&!s.pending&&!s.focus&&!s.pop&&!s.sheet&&s.digs===0;rows.push({w,id,destination,pending,s,ok});if(!ok)fail.push(w+' '+id+' '+destination);
   }
   for(const id of ['hoard-laurier','ravens']){
    await b.page();await b.click('.go-next',touch);const p=await b.read('('+point.toString()+')('+JSON.stringify(id)+')');await b.tap(...p,touch);await b.rest();await gWait(1700);
-   const s=await b.read('({focus:__g.SC.focus?.id,digs:__g.FD.list.hoards.items[0].digs,ravens:__g.FD.list.ravens.stage})');const ok=s.focus===id&&(id!=='hoard-laurier'||s.digs===1);rows.push({w,id,destination:'uncontested',s,ok});if(!ok)fail.push(w+' '+id+' uncontested');
+   const s=await b.read('({focus:__g.SC.focus?.id,digs:__g.FD.list.hoards.items[0].digs,ravens:__g.FD.list.ravens.stage})');// 2026-12-06, NOTES-1206 N1: an uncontested moving press is ignored rather than replayed on arrival.
+   const ok=!s.focus&&s.digs===0&&s.ravens==='rest';rows.push({w,id,destination:'uncontested',s,ok});if(!ok)fail.push(w+' '+id+' uncontested');
   }
  }
  if(b.errors.length)fail.push(...b.errors);

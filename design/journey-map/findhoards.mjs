@@ -3,7 +3,7 @@ import { C, COPY, CRAFTS, STOPS, MAP, FIND_COPY, FIND_PLAY, PALETTES, COMB, EXPL
 import { clamp01, lerp, VIEW, TRIP_EL, labelScale } from './trip.mjs';
 import { pieceIcon, hoardInside, mapLabelRows } from './art.mjs';
 import { cardsSetCraft, arrowSvg } from './cards.mjs';
-import { tlSetCraft } from './timeline.mjs';
+import { tlSetCraft, tlSetChests } from './timeline.mjs';
 import { JOURNEY, stepsFocus } from './steps.mjs';
 import { findPointer, FD, FIND_BY, D, ease, out3, fEsc, attr, toMap, found, opened, press, showPop, closePop, attend, findBits, findSvg, findFormat, findRange, findLife, findAngleDelta, findReady, findHint, findStyle, findView, findIdleTime, findMediaImage, findMediaLoad } from './findkit.mjs';
 
@@ -227,6 +227,8 @@ export function findHoards(svg) {
       } else if (!h.open) {
         h.number = o.items.filter(item => item.open).length + 1;
         h.open = h.kept = o.kept = true; h.openTs = FD.now; stage('opening');
+        // 2026-12-06, NOTES-1206 N3: a chest counts on its first lid opening.
+        tlSetChests(o.items.filter(item => item.open).length); if (!FD.rm) FD.bump = FD.now;
         found('hoards', d.id); findBits('star', d.x, d.y - H.anchor, H.stars, FIND_PLAY.bits.stars);
         h.pending = true;
         if (FD.rm) { h.lidAngle = H.lidRest; paintLid(); h.pending = false; stage('open'); show(); }

@@ -137,11 +137,13 @@ for (const size of [[1440,900,120],[412,730,96]]) {
     stepAssert(Math.abs(stepClock-started-duration)<17,'second '+key+' at '+ms+' shortened supernova');
   }
   JOURNEY.set(x.P);tick(16);JOURNEY.next();tick(1500);JOURNEY.back();tick(50);JOURNEY.back();finish();
-  stepAssert(JOURNEY.P===x.P,'second Back crossed the X');
+  // 2026-12-06, NOTES-1206 N1: Back during the dig is ignored; its original endpoint is the end.
+  stepAssert(JOURNEY.P===stepEnd,'Back during dig changed its end destination');
   JOURNEY.set(x.P);tick(16);JOURNEY.next();tick(500);stepWindow.fire('keydown',{target:empty,key:'End'});tick(800);
-  stepAssert(JOURNEY.P===stepEnd&&!JOURNEY.moving,'explicit End must still jump');
+  // 2026-12-06, NOTES-1206 N1: End during a dig cannot replace its clock.
+  stepAssert(JOURNEY.P> x.P&&JOURNEY.P<stepEnd&&JOURNEY.moving,'End during dig replaced the active clock');finish();
   stepWindow.fire('keydown',{target:empty,key:'Home'});tick(800);stepAssert(JOURNEY.P===0&&!JOURNEY.moving,'explicit Home must still jump');
-  console.log('ok: C1 '+size[0]+'x'+size[1]+' 20 repeated Next keys preserve '+duration+' ms arrival; repeated Back returns only to X');
+  console.log('ok: C1 '+size[0]+'x'+size[1]+' 20 repeated Next keys preserve '+duration+' ms arrival; Back and End during the dig preserve its end destination');
 }
 tripResize(1440,900,120);
 
@@ -214,8 +216,10 @@ for(const view of [[1440,900,120],[390,844,96]])for(const test of [{kind:'joined
   if(!continuous)continuityFailures.push(label);
   let high=p0,elapsed=16;for(let n=0;JOURNEY.moving&&n<2000;n++){tick(16);elapsed+=16;high=Math.max(high,JOURNEY.P);stepAssert(JOURNEY.P>=from.P&&JOURNEY.P<=to.P,'pace carry crossed a beat');}
   console.log(`D5 pace ${label}: incoming ${incoming.toFixed(6)}, outgoing ${outgoing.toFixed(6)} P/s; cross-frame change ${cross.toFixed(6)}, uninterrupted maximum ${largest.toFixed(6)} P/s; arrival ${(elapsed/1000).toFixed(3)} s; ${continuous?'PASS':'FAIL'}`);
-  stepAssert(!JOURNEY.moving&&JOURNEY.P===from.P,'pace carry must arrive exactly');
-  if(high<=p0)continuityFailures.push(label+' did not slow before returning');
+  // 2026-12-06, NOTES-1206 N1: a mid-move Back preserves the original exact destination.
+  stepAssert(!JOURNEY.moving&&JOURNEY.P===to.P,'ignored Back must reach the original destination exactly');
+  // 2026-12-06, NOTES-1206 N1: Back cannot turn a press-driven journey around.
+  if(high!==to.P)continuityFailures.push(label+' ignored Back changed destination');
   const settled=JOURNEY.P;tick(32);stepAssert(JOURNEY.P===settled,'pace carry arrival must stay settled');
 }
 stepAssert(continuityFailures.length===0,'D5 pace continuity failed: '+continuityFailures.join(', '));

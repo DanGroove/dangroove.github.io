@@ -22,6 +22,8 @@ export function footerBuildX(g, rm = false, canvas = null, hit = null) {
   for (let i = 0; i < 60; i++) { const a = r() * 6.283, d1 = .3 + r() * .5, d2 = d1 + .2 + r() * .6, c = Math.cos(a), sn = Math.sin(a); FT.streaks.push({ from: [+n1(c * d1 * 10), +n1(sn * d1 * 10)], to: [+n1(c * d2 * 10), +n1(sn * d2 * 10)], colour: r() < .3 ? C.red : C.paper, alpha: +n1(.3 + r() * .6), width: +n1(.6 + r()) }); }
   if (FT.hit) {
     const dig = () => {
+      // 2026-12-06, NOTES-1206 N1: the X obeys the same press lock as Next.
+      if (JOURNEY.moving) return;
       if (FT.hit.getAttribute('aria-disabled') === 'true') return;
       if (FT.settled) { novaPress(); return; }
       if (Math.abs(JOURNEY.P - JOURNEY.beats.find(b => b.id === 'x').P) < NOVA.base.hitTolerance) JOURNEY.next();
@@ -129,6 +131,8 @@ function footerConfigure() {
   FT.rays = seeds(NOVA.rays.n); FT.lobes = seeds(count); FT.waves = seeds(NOVA.waves.n);
 }
 const footerColour = (colour, alpha) => `rgba(${colour.slice(1).match(/../g).map(n => parseInt(n, 16)).join(',')},${alpha})`;
+// 2026-12-06, NOTES-1206 N8 (review): red toward white by k, alpha a.
+const footerRedWhite = (k, a = 1) => { const r = C.red.slice(1).match(/../g), w = C.white.slice(1).match(/../g); return 'rgba(' + r.map((n, i) => Math.round(lerp(parseInt(n, 16), parseInt(w[i], 16), k))).join(',') + ',' + a + ')'; };
 const footerHeatColour = heat => { const a = C.warm.slice(1).match(/../g), b = C.white.slice(1).match(/../g); return 'rgb(' + a.map((n,i) => Math.round(lerp(parseInt(n,16),parseInt(b[i],16),smooth(.1,.9,heat)))).join(',') + ')'; };
 function footerGlowSprite(key) {
   if (FT.sprites[key]) return FT.sprites[key];
@@ -147,7 +151,10 @@ function footerRough(scale) {
   const pending = { cv, density }, img = new Image(); FT.roughPending = pending;
   img.onload = () => {
     if (FT.roughPending !== pending) return;
-    cv.getContext('2d').drawImage(img, 0, 0); FT.rough = pending; FT.roughPending = null;
+    cv.getContext('2d').drawImage(img, 0, 0);
+    // 2026-12-06, NOTES-1206 N8: cache white ink with the decoded sprite, outside the camera's frame work.
+    const hot = document.createElement('canvas'); hot.width=cv.width; hot.height=cv.height; const hc=hot.getContext('2d'); hc.drawImage(cv,0,0); hc.globalCompositeOperation='source-in'; hc.fillStyle=C.white; hc.fillRect(0,0,hot.width,hot.height); pending.hot=hot;
+    FT.rough = pending; FT.roughPending = null;
   };
   img.onerror = () => { if (FT.roughPending === pending) { FT.roughPending = null; FT.roughFailed = density; } };
   const filter = mapDefs().match(/<filter id="rough"[^]*?<\/filter>/)[0];
@@ -263,6 +270,8 @@ export function footerMotion(time, dt, st, look, moved) {
   const pulse = 1 + strength * (NOVA.pulse[1] * wave(NOVA.pulse[0]) + NOVA.pulse[3] * wave(NOVA.pulse[2])) + flare;
   // the two strokes: thin, whiten from the centre, stretch into spikes, then cool to a small star
   const out = b => 1 - Math.pow(1 - b, 3);
+  // 2026-12-06, NOTES-1206 N8: whiten before the blast only (explore rest kept), over about 0.4 s (review).
+  const whiten = bT === 0 ? smooth(.68, .75, rT) : 0;
   const build = novaBuild(rT), held = novaBuild(1), blastJoin = out(clamp01(bT / B.spikePeak));
   let len = build.len, thin = build.thin;
   if (bT > 0) len = bT < B.spikePeak ? lerp(held.len, B.peakLen, out(bT / B.spikePeak)) : lerp(B.peakLen, B.endLen, easeIO((bT - B.spikePeak) / (1 - B.spikePeak)));
@@ -292,7 +301,9 @@ export function footerMotion(time, dt, st, look, moved) {
   if (bT > 0) { rg = bT < B.glowPeak ? lerp(B.redGlow[0], big * B.redGlow[1], out(bT / B.glowPeak)) : lerp(big * B.redGlow[1], big * B.redGlow[2], easeIO((bT - B.glowPeak) / (1 - B.glowPeak))); rgo = 1; }
   if (sT > 0) rg = lerp(big * B.redGlow[2], big * B.redGlow[3], sT);
   rg *= 1 + strength * NOVA.glow[1] * wave(NOVA.glow[0]);
-  footerGlow(ctx, 'red', 0, 0, u(rg) * calm * z, u(rg) * B.glowAspect * calm * z, rgo * calmAlpha);
+  // 2026-12-06, NOTES-1206 N8: the held heat also cools the near-stroke glow, so no red band hugs the white silhouette.
+  if (whiten < 1) footerGlow(ctx, 'red', 0, 0, u(rg) * calm * z, u(rg) * B.glowAspect * calm * z, rgo * calmAlpha * (1 - whiten));
+  if (whiten > 0) footerGlow(ctx, 'core', 0, 0, u(rg) * calm * z, u(rg) * B.glowAspect * calm * z, rgo * calmAlpha * whiten);
   const og = bT > 0 ? lerp(...B.orangeGlow, out(bT)) : build.glow * .6;
   footerGlow(ctx, 'orange', 0, 0, u(og) * calm * z, u(og) * calm * z, (bT > 0 ? B.orangeAlpha : heat * .35) * calmAlpha);
   const core = bT > 0 ? lerp(B.core[0], B.core[1], bT) * (sT > 0 ? lerp(1, B.core[2], sT) : 1) : build.core;
@@ -343,14 +354,20 @@ export function footerMotion(time, dt, st, look, moved) {
     if (red > 0) footerRough(Math.max(z * stretch, z * thin));
     ctx.save(); ctx.rotate(angle * Math.PI / 180); ctx.scale(stretch * z, thin * z);
     if (red > 0) {
-      if (FT.rough) { ctx.globalAlpha = red; ctx.drawImage(FT.rough.cv, -20, -8, 40, 16); }
-      else footerLine(ctx, [-12.7, 0], [12.7, 0], C.red, 3.6, red);
+      // 2026-12-06, NOTES-1206 N8: heat reaches rough edges and round tips before the held breath.
+      if (FT.rough) {
+        ctx.globalAlpha=red;if(whiten<1)ctx.drawImage(FT.rough.cv,-20,-8,40,16);
+        if(whiten>0){ctx.globalAlpha=red*whiten;ctx.drawImage(FT.rough.hot,-20,-8,40,16);}
+      }
+      else footerLine(ctx, [-12.7, 0], [12.7, 0], footerRedWhite(whiten), 3.6, red);
     }
     if (white > 0) {
       // The heat whitens the stroke from the crossing out, to a white bar with red only at the tips (the held breath's small
       // white cross); only the build-up's X carries it, gone in the blast's first flash.
-      const whiteK = smooth(...NOVA.build.whiteFrom, heat) * (1 - smooth(0, NOVA.build.whiteOut / STEPS.pace.blast, bT)), plateau = NOVA.build.whiteReach * whiteK, gradient = ctx.createLinearGradient(-12.7, 0, 12.7, 0), hot = footerHeatColour(heat);
-      gradient.addColorStop(0, footerColour(C.red, 0)); gradient.addColorStop(.5 - plateau, hot); gradient.addColorStop(.5 + plateau, hot); gradient.addColorStop(1, footerColour(C.red, 0));
+      const whiteK = smooth(...NOVA.build.whiteFrom, heat) * (1 - smooth(0, NOVA.build.whiteOut / STEPS.pace.blast, bT)), plateau = NOVA.build.whiteReach * whiteK, gradient = ctx.createLinearGradient(-12.7, 0, 12.7, 0), hot = footerHeatColour(Math.max(heat, whiten));
+      // 2026-12-06, NOTES-1206 N8: transparent white endpoints prevent a red fringe at the hot bar's antialiased tips.
+      const edge = footerRedWhite(whiten, 0);
+      gradient.addColorStop(0, edge); gradient.addColorStop(.5 - plateau, hot); gradient.addColorStop(.5 + plateau, hot); gradient.addColorStop(1, edge);
       const taper = 12.7 * (1 - .7 * whiteK);
       ctx.globalAlpha = white; ctx.fillStyle = gradient; ctx.beginPath(); ctx.moveTo(-12.7, 0); ctx.lineTo(-12.7 + taper, -1.7); ctx.lineTo(12.7 - taper, -1.7); ctx.lineTo(12.7, 0); ctx.lineTo(12.7 - taper, 1.7); ctx.lineTo(-12.7 + taper, 1.7); ctx.closePath(); ctx.fill();
     }

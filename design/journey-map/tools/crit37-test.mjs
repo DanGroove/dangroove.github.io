@@ -5,7 +5,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 const S = '/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad';
 // A resumed run keeps new captures separate from the preserved pre-restart evidence.
-const O = resolve(process.env.CRIT37_OUT || join(S, 'codex/crit37z')), require = createRequire(join(S, 'crit37/r1/integrity/s/lib.cjs'));
+// 2026-12-06, NOTES-1206: keep builder output beside the copied modules; crit37z remains read only.
+const O = resolve(process.env.CRIT37_OUT || join(S, 'codex/notes1206/crit37')), require = createRequire(join(S, 'crit37/r1/integrity/s/lib.cjs'));
 const { chromium } = require('playwright');
 const label = process.argv[2] || 'build', root = resolve(process.argv[3] || (label === 'before' ? join(O,'ref') : label === 'reference' ? join(S, 'crit37/v37e') : 'dist'));
 const wanted = (process.env.ITEMS || '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15').split(',').map(Number);
@@ -50,7 +51,8 @@ async function open(size, reduced = false, file = process.env.PAGE || 'journey-m
 function record(item, key, data, ok) { rows.push({item,key,ok:!!ok,data}); if(process.env.ROUND3)writeFileSync(join(O,label+'-C-progress.json'),JSON.stringify({label,rows,errors,pictures},null,2)+'\n'); if(process.env.CRIT37_OUT&&item==='B3')writeFileSync(join(O,label+'-B3-progress.json'),JSON.stringify({label,rows:rows.filter(r=>r.item==='B3'),errors},null,2)+'\n'); console.log('A'+item+' '+key+' '+(ok?'PASS':'FAIL')+' '+JSON.stringify(data)); }
 // Match the critics' ancestor opacity calculation, including display and visibility on every parent.
 const legend = () => { const eff=e=>{let o=1;for(let n=e;n?.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);o*=+s.opacity;if(s.visibility==='hidden'||s.display==='none')return 0;}return o;};return {words:[...document.querySelectorAll('g.lg')].map(eff),symbols:[...document.querySelectorAll('.legend-symbol')].map(eff)}; };
-const boxes = () => {const b=e=>{if(!e)return null;const r=e.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom];};return {pop:b(document.querySelector('#pop .pop-in')),sheet:b(document.querySelector('#sheet .player, #sheet .pz, #sheet .hm-panel')),close:b(document.querySelector('#sheet .reel-close, #sheet .pz-x, #sheet .hm-close')),birds:[...document.querySelectorAll('.rv-a,.rv-b')].map(b),trunk:b(document.querySelector('.rv-tree')),hint:b(document.querySelector('.find-hint:not(.explore-hint)')),hull:b(document.querySelector('.ls-rock path.g'))};};
+// 2026-12-06, NOTES-1206 N6: the shared geometry reader measures the currently visible face Close.
+const boxes = () => {const b=e=>{if(!e)return null;const r=e.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom];};return {pop:b(document.querySelector('#pop .pop-in')),sheet:b(document.querySelector('#sheet .player, #sheet .pz, #sheet .hm-panel')),close:b(document.querySelector('#sheet .reel-close, #sheet .pz-x:not([inert]), #sheet .hm-close')),birds:[...document.querySelectorAll('.rv-a,.rv-b')].map(b),trunk:b(document.querySelector('.rv-tree')),hint:b(document.querySelector('.find-hint:not(.explore-hint)')),hull:b(document.querySelector('.ls-rock path.g'))};};
 const overlap=(a,b)=>a&&b&&a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
 // R2: keep all seven agreement readers in the standing critique runner.
 const R2=(()=>{

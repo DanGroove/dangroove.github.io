@@ -434,7 +434,7 @@ export function findKitBuild(svg, pop, sheet, base, rm) {
   findKitStyle(); window.addEventListener('resize', () => requestAnimationFrame(findSheetBars));
   // an open sheet keeps Tab and Shift+Tab inside it (B-4)
   sheet.addEventListener('keydown', e => {
-    if (e.key === 'Tab' && FD.sheetOwner) { const f = [...new Set([...(FD.dismiss.hidden ? [] : [FD.dismiss]), ...sheet.querySelectorAll('button:not([hidden]):not([disabled]),[tabindex="0"]')])].filter(e=>e.checkVisibility?.({checkVisibilityCSS:true})??true), i = f.indexOf(document.activeElement); if (!f.length || (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0)?.focus(); } return; }
+    if (e.key === 'Tab' && FD.sheetOwner) { const f = [...new Set([...(FD.dismiss.hidden ? [] : [FD.dismiss]), ...sheet.querySelectorAll('button:not([hidden]):not([disabled]):not([inert]),[tabindex="0"]')])].filter(e=>e.checkVisibility?.({checkVisibilityCSS:true})??true), i = f.indexOf(document.activeElement); if (!f.length || (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0)?.focus(); } return; }
     if (e.key === 'Escape' || FD.sheetOwner?.id === 'hammer') return;
     e.stopPropagation(); if (!['Enter', ' '].includes(e.key) || !e.target.closest?.('button')) e.preventDefault(); });
   sheet.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
@@ -442,7 +442,7 @@ export function findKitBuild(svg, pop, sheet, base, rm) {
   // A popup closes on a press anywhere but a find (a find opens its own popup or keeps it) or a control inside the popup.
   // On a phone in explore a popup can sit over the other chests, and there is no Escape key to close it.
   document.addEventListener('pointerdown', e => { if (FD.sheetOwner && !FD.sheet.contains(e.target) && e.target !== FD.dismiss) closeSheet(); if (!FD.popOwner) return; const t = e.target?.closest ? e.target : null; if (t && (t.closest('.find') || t.closest('.pop button, .pop a'))) return; closePop(); }, true);
-  window.addEventListener('keydown', e => { if (!FD.sheetOwner || FD.sheet.contains(e.target)) return; if (e.key === 'Escape') { e.preventDefault(); closeSheet(); } else if (e.key === 'Tab') { e.preventDefault(); const items = [...FD.sheet.querySelectorAll('button:not([hidden]):not([disabled]),[tabindex="0"]')].filter(el => !el.getClientRects || el.getClientRects().length); items.at(e.shiftKey ? -1 : 0)?.focus(); } else if (e.target !== FD.dismiss || !['Enter',' '].includes(e.key)) e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  window.addEventListener('keydown', e => { if (!FD.sheetOwner || FD.sheet.contains(e.target)) return; if (e.key === 'Escape') { e.preventDefault(); closeSheet(); } else if (e.key === 'Tab') { e.preventDefault(); const items = [...FD.sheet.querySelectorAll('button:not([hidden]):not([disabled]):not([inert]),[tabindex="0"]')].filter(el => !el.getClientRects || el.getClientRects().length); items.at(e.shiftKey ? -1 : 0)?.focus(); } else if (e.target !== FD.dismiss || !['Enter',' '].includes(e.key)) e.preventDefault(); e.stopImmediatePropagation(); }, true);
   matchMedia('(hover: hover)').addEventListener('change', e => FD.hover = e.matches);
   FD.say = document.createElement('p'); FD.say.className = 'sr'; FD.say.setAttribute('role', 'status'); pop.after?.(FD.say);
   tlSetCount(0, FINDS.length);
@@ -502,7 +502,8 @@ export function findCapture(e) {
     findPress = { el, id: e.pointerId, x: e.clientX, y: e.clientY }; e.stopImmediatePropagation(); return;
   }
   if (e.type === 'click' && el._focusBlocked) { el._focusBlocked = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
-  if (JOURNEY.moving) { FD.pendingPress = el; e.preventDefault(); e.stopImmediatePropagation(); return; }
+  // 2026-12-06, NOTES-1206 N1: a travelling find press is discarded, never replayed after the stop.
+  if (JOURNEY.moving) { FD.pendingPress = null; e.preventDefault(); e.stopImmediatePropagation(); return; }
 
   if (FD.sheetOwner?.id === key && FD.sheetClosing) { if (!FD.rm && JOURNEY.focus !== key) stepsFocus(key,findView(key)); FD.sheetOwner.overlayEpoch = FD.overlayEpoch; if (findSheetReopen(FD.sheetOwner)) return; }
   if (JOURNEY.focus === key) return;

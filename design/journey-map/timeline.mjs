@@ -39,12 +39,16 @@ export function tlBuild(el, hooks, rm) {
   el.addEventListener('blur', () => TL.tip.classList.remove('on'));
   el.addEventListener('keydown', e => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) return; e.preventDefault();
+    // 2026-12-06, NOTES-1206 N1: only navigation keys are locked; Tab and Escape retain their usual paths.
+    if (e.repeat || TL.hooks.moving?.()) return;
     if (e.key === 'Home' || e.key === 'End') { TL.pending = e.key === 'Home' ? (TL.rm ? -1 : 0) : STOPS.length - 1; jump(TL.pending); return; }
     const P = TL.lastP || 0, cur = currentStop(P), on = TL.hooks.moving?.() && TL.pending != null;
     let i = on ? TL.pending + (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key) ? 1 : -1) : ['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key) ? cur + 1 : (P > progressForStop(Math.max(cur, 0)) + 1 ? cur : cur - 1);
     i = Math.max(TL.rm ? -1 : 0, Math.min(STOPS.length - 1, i)); TL.pending = i; jump(i);
   });
   el.addEventListener('pointerdown', e => {
+    // 2026-12-06, NOTES-1206 N1: no drag, focus or pending destination during travel.
+    if (TL.hooks.moving?.()) { e.preventDefault(); return; }
     e.preventDefault();
     el.focus({ preventScroll: true });
     // B1: lock a fitted drag to absolute dates.
@@ -78,7 +82,15 @@ function tipFor(i, blk) {
   TL.tip.classList.add('on');
 }
 const currentStop = P => { if (TL.rm) return TL.current ?? 0; let c = -1; STOPS.forEach((s, i) => { if (P >= holdStart(i)) c = i; }); return c; };
-export const tlSetCount = (n, t) => { TL.count.textContent = fmt(n === t ? COPY.countAll : COPY.count, { n, t }); if (TL.say) TL.say.textContent = TL.count.textContent; };
+// 2026-12-06, NOTES-1206 N3: independent icon counts share the existing pill and live region.
+export function tlSetCount(n, t, chests = TL.chests || 0) {
+  TL.found = n; TL.total = t; TL.chests = chests;
+  // 2026-12-06, NOTES-1206 N3: the tenth find already needs the extra digit's phone clearance.
+  TL.count.classList.toggle('tl-count-wide', n >= 10);
+  TL.count.innerHTML = `<span class="tl-count-group"><svg viewBox="-8 -8 16 16"><path d="M0 -7Q0 0 7 0Q0 0 0 7Q0 0 -7 0Q0 0 0 -7Z"/></svg><span class="${n === t ? 'complete' : ''}">${n}/${t}</span></span><span class="tl-count-group"><svg viewBox="0 0 16 14"><path d="M1 6V4Q1 1 4 1H12Q15 1 15 4V6ZM1 6H15V13H1ZM5 1V13M11 1V13M7 6V9H9V6"/></svg><span class="${chests === 5 ? 'complete' : ''}">${chests}/5</span></span>`;
+  if (TL.say) TL.say.textContent = fmt(n === t ? COPY.countAllSpoken : COPY.countSpoken, {n,t}) + ' ' + fmt(chests === 5 ? COPY.chestCountAll : COPY.chestCount, {n:chests,t:5});
+}
+export const tlSetChests = n => tlSetCount(TL.found || 0, TL.total || 11, n);
 export const tlSetCraft = mask => TL.blocks.forEach(b => { b.el.classList.toggle('craft-lit', !!mask?.[b.i]); b.el.style.opacity = mask && !mask[b.i] ? FIND_PLAY.way.timelineDim : 1; });
 
 // CRIT37-R1 A2: show all dates.

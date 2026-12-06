@@ -10,7 +10,7 @@ import { tripFocus, tripState, tripResize, tripBuild, tripApply, toScreen, VIEW,
 import { BEATS } from '../pace.mjs';
 import { wayAllStops } from '../findhoards.mjs';
 import { mapDefs } from '../art.mjs';
-import { tlBuild } from '../timeline.mjs';
+import { tlBuild, TL } from '../timeline.mjs';
 import { JOURNEY, stepsBuild, stepsFrame, stepsFocus, stepsFocusNow, stepsRelease } from '../steps.mjs';
 import { findsBuild, findsFrame } from '../finds.mjs';
 import { FD, closeSheet, closePop, findReady, findView, attr, fEsc } from '../findkit.mjs';
@@ -102,7 +102,8 @@ assert.equal(sourceDigest('trip.mjs'), 940167655, 'trip.mjs changed'); // COMB-P
 // 2026-12-04, CRIT37-SIDEWAYS: stopped data.mjs source pin; lag guards retained.
 // 2026-12-04, CRIT37-SIDEWAYS: stopped data.mjs source pin; lag guards retained.
 // 2026-12-04, CRIT37-R4: stopped data.mjs source pin; lag guards retained.
-assert.equal(sourceDigest('data.mjs'), 230422316, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
+// 2026-12-06, NOTES-1206 N3/N5/N11-N15: pin the authorized count words, paper dimensions and five selected entries; then Claude's review: the Lennard caption shortened to fit the laptop card ("39 Spadina Road, 2025 to 2026") and two comments corrected.
+assert.equal(sourceDigest('data.mjs'), 3893190697, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
 // Part 17b (lag), 2026-11-28: the live DEPTH check every 16th frame and the sea rings' path built without per-point arrays.
 // Part 17s-b, 2026-11-30: ordered cloud-build slices and early boot properties; drawing/data pins unchanged.
 // 2026-12-03, CRIT37-R1 hand review 3: re-record the stopped depth pin for resize cloud alpha; other depth paths remain byte-identical.
@@ -373,7 +374,15 @@ assert.equal(window.__jm.finds.state('ash').kept,true);
 const shipOuter = testSvg.querySelector('.ls-ship'), shipTransform = shipOuter.getAttribute('transform');
 for (let i = 0; i < 3; i++) { key('longship'); await tick(1); }
 assert.equal(window.__jm.finds.state('longship').pennant, true); assert.equal(window.__jm.finds.state('longship').lamp, true); assert.equal(shipOuter.getAttribute('transform'), shipTransform);
-await tick(8); assert.equal(window.__jm.finds.found().length, 11); assert.equal(FD.landed, 11); assert.equal(testTl.querySelector('.tl-count').textContent, 'All 11 found'); assert.equal(FD.all.done, false); stepsRelease(); closePop(); await tick(.3); assert.equal(FD.all.done, true);
+// 2026-12-06, NOTES-1206 N3: the recording DOM retains markup, so pin both visible icon numbers and the full spoken count.
+function assertFullCount(node) {
+  const chests=FD.list.hoards.items.filter(h=>h.open).length;
+  assert.equal(node.querySelectorAll('.tl-count-group').length,2);
+  assert.ok(node.recordedHTML.includes('>11/11</span>'));
+  assert.ok(node.recordedHTML.includes('>'+chests+'/5</span>'));
+  assert.equal(TL.say.textContent,'All 11 found. '+(chests===5?'All 5 chests found.':chests+' of 5 chests found.'));
+}
+await tick(8); assert.equal(window.__jm.finds.found().length, 11); assert.equal(FD.landed, 11); assertFullCount(testTl.querySelector('.tl-count')); assert.equal(FD.all.done, false); stepsRelease(); closePop(); await tick(.3); assert.equal(FD.all.done, true);
 assert.equal(testSvg.querySelector('#finds').children.at(-1).id, 'f-bits'); assert.equal(testSvg.querySelector('#hn-rings').getAttribute('pointer-events'), 'none'); assert.equal(testSvg.querySelector('.ash-effects').getAttribute('pointer-events'), 'none');
 JOURNEY.set(mapP); await tick(0.2); key('horn'); key('horn'); await tick(0.7); assert.deepEqual(stepsFocusNow().view, FIND_PLAY.focus.wide); JOURNEY.back(); await tick(5); assert.equal(JOURNEY.focus, null);
 key('horn'); closePop(); testSvg.querySelector('#f-horn').dispatchEvent(new TestEvent('pointerdown', { pointerId: 1 })); await tick(0.6); assert.equal(window.__jm.finds.state('horn').stage, 'sounding'); testSvg.querySelector('#f-horn').dispatchEvent(new TestEvent('pointerup')); JOURNEY.back(); await tick(5);
@@ -569,7 +578,7 @@ closeSheet(); rmKey('hammer'); rmSheet.querySelector('.hm-start').dispatchEvent(
 for (let i = 0; i < 3; i++) rmKey('mist'); rmKey('horn'); rmKey('horn');
 for (let i = 0; i < 3; i++) { rmKey('ash'); await rmTick(); rmKey('longship'); await rmTick(); }
 assert.equal(window.__jm.finds.state('mist').lifted, true); assert.equal(window.__jm.finds.state('ash').presses, 3); assert.equal(window.__jm.finds.state('longship').pennant, true); assert.equal(window.__jm.finds.state('horn').heard.length, 11);
-assert.equal(FD.landed, 11); assert.equal(FD.allPending, true); closePop(); closeSheet(); await rmTick(); assert.equal(FD.all.done, true); assert.equal(rmTl.querySelector('.tl-count').textContent, 'All 11 found'); assert.ok(FD.bits.every(b => !b.live)); assert.equal(FD.flight, null);
+assert.equal(FD.landed, 11); assert.equal(FD.allPending, true); closePop(); closeSheet(); await rmTick(); assert.equal(FD.all.done, true); assertFullCount(rmTl.querySelector('.tl-count')); assert.ok(FD.bits.every(b => !b.live)); assert.equal(FD.flight, null);
 console.log('ok: reduced-motion hammer plays/pauses without map sparks/tremble/hop; mist, horn, ash leaves, pennant and all-eleven feedback land immediately with no bits, flights or camera change');
 // Count the name's actual layout reads over a complete reveal, idle, knock and explore visit.
 const nameLine = new TestNode('span'); nameLine.appendChild({ data: 'Danial Endrawes' });

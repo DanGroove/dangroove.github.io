@@ -102,10 +102,12 @@ for (const [w,h,bar] of [[1440,900,120],[390,844,96]]) {
       const events=[];
       const press=(kind)=>{
         const before=JOURNEY.P, back=kind==='Back'||kind==='go-back';
-        target=back?a.P:b.P;
+        // 2026-12-06, NOTES-1206 N1: every press leaves the existing move's endpoint unchanged.
+        target=to.P;
         if(kind==='Back')JOURNEY.back();else if(kind==='Next')JOURNEY.next();else JOURNEY.go(back?a.id:b.id);
         carryGate(JOURNEY.P===before,label+' press changed P');
-        events.push({at:since,P:before,v:incoming,minimum:(since===0&&hurry)?.45:Math.max(.35,D*Math.abs(target-before)/(g.b-g.a))});
+        // 2026-12-06, NOTES-1206 N1: the minimum is the original remaining travel, since a press cannot hurry it.
+        events.push({at:since,P:before,v:incoming,minimum:Math.max(0,D-start/1000-since/1000)});
         // Independent one-sided derivative probe, then complete the clock tick
         // below. This also works for a bounded rational quintic near a beat.
         const probe=advance(.0001);micro=.0001;
@@ -130,7 +132,8 @@ for (const [w,h,bar] of [[1440,900,120],[390,844,96]]) {
       carryGate(arrival!==null,label+' did not arrive');
       carryGate(JOURNEY.P===target,label+' arrival not exact');
       carryGate(acceleration<=Math.max(w,h)*(hurry?3:1.2)+1e-6,label+' acceleration '+acceleration.toFixed(2));
-      if(hurry&&test.kind!=='Back-Next')carryGate(arrival/1000<D-start/1000,label+' hurry did not arrive sooner');
+      // 2026-12-06, NOTES-1206 N1: ignored presses arrive on the uninterrupted clock within one 4 ms tick.
+      carryGate(Math.abs(arrival/1000-(D-start/1000))<=.00400001,label+' ignored press changed arrival clock');
       for(const event of events){
         if(event===events.at(-1))carryGate((arrival-event.at)/1000>=event.minimum-1e-8,label+' duration below minimum');
       }
@@ -163,4 +166,4 @@ for(const [w,h,bar] of [[1440,900,120],[390,844,96]]){
 if(carryFailures.length)console.log(`D5 FAIL ${carryFailures.length} checks: ${carryFailures.slice(0,16).join('; ')}`);
 assert.deepEqual(failures,[]);
 assert.equal(carryFailures.length,0,`${carryFailures.length} D5 carry checks failed`);
-console.log('ok: 28 rest glides, 336 carry runs and 14 late-hurry guards; 16 ms acceleration/five probes, analytic continuity, bounded reversals through 99 percent, exact settled arrivals, faster feasible hurry and fresh set(P) equality');
+console.log('ok: 28 rest glides, 336 ignored-press runs and 14 late-hurry guards; 16 ms acceleration/five probes, analytic continuity, bounded reversals through 99 percent, exact settled arrivals, unchanged original arrival clock and fresh set(P) equality');

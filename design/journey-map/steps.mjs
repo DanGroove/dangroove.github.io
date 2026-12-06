@@ -4,7 +4,7 @@ import { VIEW, TOTAL_P, tripState, easeIO, lerp, glideMove, GLIDES, glideSeconds
 import { BEATS, PACE_PARTS, paceMove, paceAt, paceEase } from './pace.mjs';
 import { arrowSvg } from './cards.mjs';
 import { tlStop } from './timeline.mjs';
-import { exploreActive, exploreBusy, exploreStart, exploreEnd, exploreReset, exploreDepart, exploreResume, exploreVisit, exploreCloseVisit } from './explore.mjs';
+import { exploreActive, exploreFlying, exploreBusy, exploreStart, exploreEnd, exploreReset, exploreDepart, exploreResume, exploreVisit, exploreCloseVisit } from './explore.mjs';
 
 const SC = {
   mode: 'steps', P: 0, rm: false, exploreStop: null, move: null, cut: null, lastTs: null, fill: 0, focus: null,
@@ -12,6 +12,8 @@ const SC = {
   restoreP: null, announced: null, shown: false, ready: false, endShown: false,
   scrollLive: true, scroll: null, touch: null, pointerOwned: false, swallow: false, holdTop: null,
 };
+// 2026-12-06, NOTES-1206 N1: presses cannot replace or queue a camera clock.
+const stepsPressBusy = () => JOURNEY.moving || exploreFlying();
 const stepsEnd = BEATS[BEATS.length - 1].P;
 const stepsMap = BEATS[1].P;
 const stepsClamp = p => Math.max(0, Math.min(stepsEnd, Number.isFinite(p) ? p : 0));
@@ -123,6 +125,8 @@ function stepsLabel() {
 function stepsArrive(quiet = false, beat = stepsRestBeat()) {
   if (SC.rm) return;
   const s = COPY.steps;
+  // 2026-12-06, NOTES-1206 N9: restore normal find arrival fades after the one-time departure reveal.
+  if (!quiet) window.dispatchEvent(new Event('jm-arrival'));
   if (!quiet) { stepsCompass(); tlStop(STOPS.some(s=>s.id===beat?.id)); }
   if (beat) tripWarmGlides(beat.P);
   if (beat?.id === 'top') SC.scrollLive = true;
@@ -143,7 +147,9 @@ function stepsCancel() {
 function stepsPlay(target, next = false) {
   const p = stepsClamp(target);
   const old = SC.move;
+  if (!old) window.dispatchEvent(new Event('jm-departure'));
   SC.move = old ? stepsCarry(old, p, next && Math.abs(old.P1 - p) < 1e-6 && !old.hurry) : { ...(glideMove(SC.P, p) || paceMove(SC.P, p)), elapsed: 0, baseFill: 0 };
+  // 2026-12-06, NOTES-1206 N1: only a hero scroll gesture can reach this carry while moving.
   // If the bounded carry cannot brake before the beat, remember the requested
   // reversal and turn there. Never discard an acknowledged press.
   SC.pendingTarget = old && SC.move === old && p !== old.P1 ? p : null;
@@ -228,6 +234,7 @@ function stepsCarry(old, target, hurry) {
   return old;
 }
 function stepsJump(target, after, resume = null) {
+  window.dispatchEvent(new Event('jm-departure'));
   if (target !== stepsEnd) exploreDepart();
   stepsCancel(); SC.cut = { target: stepsClamp(target), elapsed: 0, placed: false, after, resume };
   SC.cover.hidden = false; SC.cover.style.opacity = 0; SC.root.dataset.beat = ''; stepsButtons();
@@ -242,7 +249,7 @@ export function stepsReturnFromExplore(index, cam) {
   SC.exploreStop=null;return exploreCloseVisit(index);
 }
 function stepsNavigate(target, opts = {}) {
-  if (SC.cut) return;
+  if (!opts.instant && (SC.cut || SC.move || exploreFlying())) return;
   stepsCompass(target);
   if (document.activeElement?.closest?.('.c-card, .find')) SC.go?.querySelector(target < SC.P ? '.go-back' : '.go-next')?.focus({ preventScroll: true });
   SC.scroll = null; SC.touch = null;
@@ -254,6 +261,7 @@ function stepsNavigate(target, opts = {}) {
   else { if (target !== stepsEnd) exploreReset(); stepsPlay(target, opts.next); }
 }
 function stepsGo(id, opts = {}) {
+  if (!opts.instant && stepsPressBusy()) return;
   stepsDestination();
   if (SC.cut) return;
   const beat = BEATS.find(b => b.id === id); if (!beat) return;
@@ -264,6 +272,7 @@ function stepsGo(id, opts = {}) {
   stepsRelease(); if (SC.rm && SC.reducedGo) { SC.reducedGo(id); stepsReadScroll(); return; } stepsNavigate(beat.P, { ...opts, start: id === 'map' });
 }
 function stepsNext() {
+  if (stepsPressBusy()) return;
   stepsDestination();
   if (SC.cut) return;
   // Dig-to-end has one clock. Repeated Next must never replace it with a hurry.
@@ -273,6 +282,7 @@ function stepsNext() {
   stepsButtons();
 }
 function stepsBack() {
+  if (stepsPressBusy()) return;
   stepsDestination();
   if (SC.cut) return;
   SC.exploreStop = null;
@@ -289,6 +299,7 @@ export function stepsScrubEnd() {
   if(!beat)SC.say.textContent=stepsFormat(COPY.steps.say.between,{a:stepsBackName(stepsBackBeat()),b:stepsBackName(stepsNextBeat())});
 }
 function stepsSet(P, quiet = false) {
+  if (quiet && stepsPressBusy()) return;
   stepsDestination();
   SC.exploreStop = null;
   if (SC.cut) return;
@@ -496,6 +507,13 @@ export function stepsBuild({ stage, rm, joinedTop, reducedGo = null }) {
   stepsClasses(); stepsArrive();
   // Part 17s: an already parked page needs no layout-forcing scrollTo during boot.
   if (SC.mode === 'steps' && window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' });
+  // 2026-12-06, NOTES-1206 N1: cancel native focus/activation too; scroll gestures keep their owner.
+  // Repeated native button keys stay consumed after arrival, so holding Enter cannot begin another beat.
+  const pressTarget = '.go button,.st-btn,.mm-stop,.tl,#nova-hit,.jm-start';
+  for (const type of ['pointerdown','click','keydown']) window.addEventListener(type, e => {
+    if ((!stepsPressBusy() && !(type === 'keydown' && e.repeat)) || !e.target?.closest?.(pressTarget) || type === 'keydown' && !['Enter',' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
   window.addEventListener('wheel', stepsBlockWheel, { passive: false }); window.addEventListener('keydown', stepsKey);
   window.addEventListener('keydown', e => { if (e.key === ' ' && e.shiftKey) stepsKey(e); }, true);
   window.addEventListener('pointerdown', e => { SC.root.classList.add('jm-pointer-focus'); SC.swallow = false; if (e.pointerType === 'touch') SC.pointerOwned = e.defaultPrevented || stepsTouchOwned(stepsTarget(e)); });

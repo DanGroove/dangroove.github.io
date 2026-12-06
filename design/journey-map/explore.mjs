@@ -37,12 +37,16 @@ const EX = { active: false, k: 0, cam: null, target: null, end: null, bounds: nu
   visit: null, visitSerial: 0, motion: null, velocity: [0, 0], pointers: new Map(), gesture: null, samples: [], layer: { c: 1, dx: 0, dy: 0 },
   stage: null, world: null, journey: null, rm: true, hint: null, hintUsed: false, hintLeft: 0, changed: false, suppress: false, suppressTimer: null, owners: new Set(), footer: 1, departing: false, arriving: false };
 export const exploreActive = () => EX.active;
+// 2026-12-06, NOTES-1206 N1: scripted flights reject destination presses, while gestures can take over.
+export const exploreFlying = () => !!EX.motion;
 export const exploreBusy = () => EX.active || EX.k > 0;
 export const exploreTransform = () => EX.layer;
 const exploreAllowed = () => !EX.rm && EX.end && !EX.journey.moving && Math.abs(EX.journey.P - EX.journey.beats.at(-1).P) < Number.EPSILON;
 const exploreBound = cam => exploreClamp(cam, EX.bounds, EX.view, EX.fit, EX.top, EX.keep);
 const exploreFitCam = () => exploreBound({ s: EX.fit, tx: EX.view.w / 2 - (EX.fitBounds[0] + EX.fitBounds[2]) / 2 * EX.fit, ty: EX.view.h / 2 - (EX.fitBounds[1] + EX.fitBounds[3]) / 2 * EX.fit });
 const exploreNotify = () => { EX.changed = true; window.dispatchEvent(new Event('jm-explore')); };
+// 2026-12-06, NOTES-1206 N1: cursor state changes only at a flight boundary.
+const exploreFlight = on => document.documentElement.classList[on ? 'add' : 'remove']('jm-flying');
 const exploreHintOff = () => { EX.hintLeft = 0; EX.hint?.classList.remove('on'); };
 const exploreSuppressClear = () => { EX.suppress = false; clearTimeout(EX.suppressTimer); EX.suppressTimer = null; };
 const exploreWorldStyle = (key, value) => { if (EX.world && EX.world.style[key] !== value) EX.world.style[key] = value; };
@@ -54,7 +58,7 @@ function exploreClearPointers() {
 }
 export function exploreReset() {
   EX.visit = null;
-  exploreSuppressClear();
+  exploreFlight(false); exploreSuppressClear();
   if (!EX.active && !EX.k && !EX.departing) return;
   EX.active = false; EX.k = 0; EX.departing = false; EX.arriving = false; EX.motion = null; EX.velocity = [0, 0]; EX.cam = EX.end && { ...EX.end }; EX.target = EX.cam && { ...EX.cam };
   exploreClearPointers(); exploreHintOff(); EX.layer = { c: 1, dx: 0, dy: 0 };
@@ -64,7 +68,7 @@ export function exploreReset() {
 // A cut ends input immediately, retaining the painted view only until its cover is opaque and P changes.
 export function exploreDepart() {
   EX.visit = null;
-  exploreSuppressClear();
+  exploreFlight(false); exploreSuppressClear();
   if (!exploreBusy()) return;
   EX.active = false; EX.departing = true; EX.motion = null; EX.velocity = [0, 0];
   exploreClearPointers(); exploreHintOff(); explorePromote(); document.documentElement.classList.remove('jm-explore'); exploreNotify();
@@ -73,7 +77,7 @@ export function exploreStart() {
   if (!exploreAllowed() || exploreBusy()) return false;
   EX.active = true; EX.departing = false; EX.footer = 1; EX.cam = { ...EX.end }; EX.target = exploreFitCam(); EX.velocity = [0, 0];
   EX.motion = { from: { ...EX.cam }, to: { ...EX.target }, k0: 0, k1: 1, elapsed: 0, duration: EXPLORE.in };
-  document.documentElement.classList.add('jm-explore');
+  exploreFlight(true); document.documentElement.classList.add('jm-explore');
   if (!EX.hintUsed) { EX.hintUsed = true; EX.hintLeft = EXPLORE.hintTime; EX.hint.textContent = EX.touchInput || window.matchMedia('(pointer: coarse)').matches ? COPY.explore.hintPhone : COPY.explore.hint; EX.hintWait = COMB.hintDelay; }
   document.getElementById('go-say').textContent = COPY.explore.say;
   explorePromote(); exploreNotify(); return true;
@@ -93,7 +97,7 @@ export function exploreEnd() {
   exploreSuppressClear();
   if (!EX.active) return false;
   if (document.activeElement?.closest?.('.find,.pop')) document.getElementById('go')?.querySelector('.go-back')?.focus({preventScroll:true});
-  EX.active = false; EX.target = { ...EX.end }; EX.velocity = [0, 0];
+  exploreFlight(true); EX.active = false; EX.target = { ...EX.end }; EX.velocity = [0, 0];
   EX.motion = { from: { ...EX.cam }, to: { ...EX.end }, k0: EX.k, k1: 0, elapsed: 0, duration: EXPLORE.out, footer0: EX.footer };
   const say = document.getElementById?.('go-say'); if (say) say.textContent = COPY.steps.say.end;
   exploreClearPointers(); exploreHintOff(); explorePromote(); document.documentElement.classList.remove('jm-explore'); exploreNotify(); return true;
@@ -136,22 +140,23 @@ function exploreTakeover() {
     EX.motion = EX.k < 1 ? { from: null, to: null, k0: EX.k, k1: 1, elapsed: 0, duration: EXPLORE.in * (1 - EX.k) } : null;
     EX.target = { ...EX.cam };
   }
-  EX.velocity = [0, 0]; exploreHintOff();
+  exploreFlight(!!EX.motion); EX.velocity = [0, 0]; exploreHintOff();
 }
 // Shield visits retain explore's camera owner and end progress throughout the arrival.
 export function exploreVisit(i, target) {
-  if(!EX.active)return false;
+  if(!EX.active || EX.motion)return false;
   cardsClose();exploreSuppressClear();exploreClearPointers();exploreHintOff();EX.velocity=[0,0];
   const from={...EX.cam},world=c=>[(VIEW.w/2-c.tx)/c.s,(VIEW.h/2-c.ty)/c.s],a=world(from),b=world(target),screens=Math.hypot(b[0]-a[0],b[1]-a[1])*from.s/VIEW.w,duration=Math.min(2.2,1.2+.25*screens);
   const instant=EX.rm||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   EX.target={s:target.s,tx:target.tx,ty:target.ty};
   const motion={from,to:{...EX.target},k0:1,k1:1,elapsed:instant?duration:0,duration,visit:++EX.visitSerial};
-  EX.visit={i,token:motion.visit,motion,closed:false};EX.motion=instant?null:motion;if(instant)EX.cam={...EX.target};
+  exploreFlight(!instant);EX.visit={i,token:motion.visit,motion,closed:false};EX.motion=instant?null:motion;if(instant)EX.cam={...EX.target};
   EX.k=1;EX.changed=true;explorePromote();return true;
 }
+// 2026-12-06, NOTES-1206 N1: Escape can cancel a visit without leaving its cursor locked.
 export function exploreCloseVisit(i) {
   if(!EX.visit||EX.visit.i!==i)return false;
-  EX.visit.closed=true;if(EX.motion?.visit){EX.motion=null;EX.target={...EX.cam};}EX.changed=true;return true;
+  EX.visit.closed=true;if(EX.motion?.visit){EX.motion=null;EX.target={...EX.cam};exploreFlight(false);}EX.changed=true;return true;
 }
 export function exploreApply(st, dt) {
   delete st.coverRects;
@@ -168,11 +173,13 @@ export function exploreApply(st, dt) {
     EX.k = lerp(motion.k0, motion.k1, q);
     if (!EX.active) EX.footer = lerp(motion.footer0 ?? EX.footer, 1, clamp01((motion.elapsed - motion.duration + EXPLORE.footerFade) / EXPLORE.footerFade));
     if (motion.from) EX.cam = exploreMix(motion.from, motion.to, q);
-    if (motion.elapsed === motion.duration) { EX.motion = null; if (!EX.active) { EX.cam = { ...EX.end }; EX.target = { ...EX.end }; exploreNotify(); } }
+    // 2026-12-06, NOTES-1206 N7: exact destination fields prevent roundoff from restarting bounded easing.
+    if (motion.elapsed === motion.duration) { EX.motion = null; exploreFlight(false); if (motion.visit) EX.cam = { ...motion.to }; if (!EX.active) { EX.cam = { ...EX.end }; EX.target = { ...EX.end }; exploreNotify(); } }
   }
   if (EX.active && !EX.motion?.from && !EX.gesture?.dragged) {
     if (EX.velocity.some(Boolean)) { const glide = exploreGlide(EX.cam, EX.velocity, dt, EX.bounds, EX.view, EX.fit, EX.top, EX.keep); EX.cam = glide.cam; EX.target = { ...EX.cam }; EX.velocity = glide.velocity; }
-    else if (['s','tx','ty'].some(key=>EX.cam[key]!==EX.target[key])) {
+    // 2026-12-06, NOTES-1206 N7: a stop camera is authoritative until a gesture takes over.
+    else if ((!EX.visit || EX.visit.closed) && ['s','tx','ty'].some(key=>EX.cam[key]!==EX.target[key])) {
       const q = 1 - Math.exp(-dt / EXPLORE.ease);
       EX.cam = exploreBound({ s: lerp(EX.cam.s, EX.target.s, q), tx: lerp(EX.cam.tx, EX.target.tx, q), ty: lerp(EX.cam.ty, EX.target.ty, q) });
       if (Math.abs(EX.cam.s / EX.target.s - 1) < FRAME_PERF.scaleEnd && Math.abs(EX.cam.tx - EX.target.tx) < FRAME_PERF.positionEnd && Math.abs(EX.cam.ty - EX.target.ty) < FRAME_PERF.positionEnd) EX.cam = { ...EX.target };
@@ -267,6 +274,8 @@ export function exploreBuild({ stage, world, journey, rm }) {
   window.addEventListener('keydown', e => {
     if (!EX.active || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if(e.key==='Escape'&&cardsClose()){e.preventDefault();return;}
+    // 2026-12-06, NOTES-1206 N1: keys cannot interrupt a flight; Escape and free pointer gestures keep their owners.
+    if(EX.motion&&['0','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(e.key)){e.preventDefault();return;}
     if (e.key === 'Escape' || e.key === '0') { e.preventDefault(); exploreEnd(); return; }
     if (e.target?.closest?.('.sheet.on, input, textarea, select')) return;
     const arrows = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
