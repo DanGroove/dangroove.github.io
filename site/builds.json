@@ -967,5 +967,61 @@
       "files": 60,
       "of": 325
     }
+  },
+  {
+    "build": 19,
+    "time": "2026-12-06T05:44:35.041Z",
+    "et": "Dec 6, 12:44 AM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch ac75cb4: Preview 38 with the ravens’ reel fix you picked and the minimap box fix from your comment, now in the map’s own code. A staging patch shows proposed words for your five wording notes until the map takes them in",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "ac75cb47da264274e23af2b2d8a028b3cf114828",
+          "path": "design/journey-map/dist/journey-joined.html",
+          "media": "design/journey-map/dist/media"
+        },
+        "sha256": "421b2a36f0e8f6b60623f4e58fc5d72ad2ef5f213dc5a15dee09778a384d9c76"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch e22fe28, preview 16. Staging patches show your notes on 39 Spadina Road (the email fits the phone, the phone’s camera, software names in Jump to a layer, proposed words for the flyer’s My part) until the case studies thread takes them in",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "e22fe28d3c1d03c7d0e45f060cb91549762040d7"
+        },
+        "sha256": "a37c5bea3adf13cd53b37db1830f21cccba3b7239e7994e54dc8dbdd231268e6"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "Work branch c161037: part 5, with the pieces you approved, and the Lennard office map with your shorter wording",
+        "pin": {
+          "branch": "claude/project-thread-g0xp0p",
+          "commit": "c161037114bfae69a2ce19733a087452d20fa9e3",
+          "media": "4ab62d13bec18ebdad50f5e168184ed4159c035fcaab12d537b98f8434be548a"
+        },
+        "sha256": "6276fdeb27bed215ca35d01037e0db75513c419f110e28d20d1c70d10b9d8382"
+      }
+    ],
+    "kit": "975f6185a78f69a044219271dcc8984b00366b92cc7de8204b9efc65b1b98cf1",
+    "notes": [
+      "39 Spadina Road, from your comments: the phones have a camera, Jump to a layer names each layer’s software in place of its dates, and the flyer’s My part has proposed words for your OK (still dotted, as a draft). The email fills the phone (build 18).",
+      "The minimap box fix is now in the map’s own code (commit ac75cb4), so staging dropped its patch.",
+      "Pressing Journey or the mark while you are on the journey no longer plays the loading animation (build 17). Proposed words for your five wording notes on the map’s cards are in, for your OK on each comment.",
+      "Colours: one list of 15 brand colours, and each page’s own copy matches it (Journey 11, Case studies 15, Work 15). One name means two colours: “red” is Mark red (Journey --red) but Red (Journey C.red, Case studies --red, Work --red). Nothing shows it today; the shared stylesheet at launch keeps one meaning.",
+      "Journey: Map branch 1d9f038: the final Preview 38, with the ravens’ reel fix you picked. Staging patches show the minimap box fix from your comment and proposed words for your five wording notes until the map takes them in became Map branch ac75cb4: Preview 38 with the ravens’ reel fix you picked and the minimap box fix from your comment, now in the map’s own code. A staging patch shows proposed words for your five wording notes until the map takes them in (1d9f038 to ac75cb4)."
+    ],
+    "totals": {
+      "files": 350,
+      "bytes": 137222003
+    },
+    "labelled": {
+      "files": 60,
+      "of": 325
+    }
   }
 ]

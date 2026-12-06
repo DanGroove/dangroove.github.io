@@ -1,10 +1,9 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "Pressing Journey or the mark while you are on the journey no longer plays the loading animation (your comment). The journey starts over at the top, as it does when you come back from another page.",
-    "On 39 Spadina Road the email now fills the phone’s screen, edge to edge, with no black bars above and below (your comment).",
-    "Proposed words for your five wording notes on the map’s cards are in (Laurier, Mohawk twice, HMC again, and Lennard in the past tense). OK them or give other words on each comment; the map thread then takes in the final words.",
-    "The journey’s minimap box stays a closed rectangle at every stop (build 16)."
+    "39 Spadina Road, from your comments: the phones have a camera, Jump to a layer names each layer’s software in place of its dates, and the flyer’s My part has proposed words for your OK (still dotted, as a draft). The email fills the phone (build 18).",
+    "The minimap box fix is now in the map’s own code (commit ac75cb4), so staging dropped its patch.",
+    "Pressing Journey or the mark while you are on the journey no longer plays the loading animation (build 17). Proposed words for your five wording notes on the map’s cards are in, for your OK on each comment."
   ],
   "pick": {
     "talk": "a",
@@ -16,16 +15,15 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch 1d9f038: the final Preview 38, with the ravens’ reel fix you picked. Staging patches show the minimap box fix from your comment and proposed words for your five wording notes until the map takes them in",
+      "label": "Map branch ac75cb4: Preview 38 with the ravens’ reel fix you picked and the minimap box fix from your comment, now in the map’s own code. A staging patch shows proposed words for your five wording notes until the map takes them in",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
-        "commit": "1d9f038845b18f660d786d19724fe6eb99187cd6",
+        "commit": "ac75cb47da264274e23af2b2d8a028b3cf114828",
         "path": "design/journey-map/dist/journey-joined.html",
         "mediaPath": "design/journey-map/dist/media"
       },
       "patches": [
-        "patches/journey-minimap-box.json",
         "patches/journey-card-words.json"
       ]
     },
@@ -33,7 +31,7 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch e22fe28, preview 16. A staging patch fits the email into the phone on 39 Spadina Road (your comment) until the case studies thread takes it in",
+      "label": "Case studies branch e22fe28, preview 16. Staging patches show your notes on 39 Spadina Road (the email fits the phone, the phone’s camera, software names in Jump to a layer, proposed words for the flyer’s My part) until the case studies thread takes them in",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
@@ -56,7 +54,10 @@
       },
       "drafts": true,
       "patches": [
-        "patches/cases-email-phone-fill.json"
+        "patches/cases-email-phone-fill.json",
+        "patches/cases-phone-camera.json",
+        "patches/cases-toc-tools.json",
+        "patches/cases-flyer-part-words.json"
       ]
     },
     {
@@ -126,12 +127,6 @@
       "kind": "going"
     },
     {
-      "text": "The map’s own code has the minimap box fix that staging shows as a patch.",
-      "owner": "Map thread",
-      "state": "Tested change sent 12-06; staging re-pins to the map’s commit and drops its patch",
-      "kind": "going"
-    },
-    {
       "text": "The 13 map notes from your comments on the preview (12-06) are fixed in the map’s own code.",
       "owner": "Map thread",
       "state": "Sent to the map thread 12-06; staging re-pins when its commit lands",
@@ -144,9 +139,15 @@
       "kind": "you"
     },
     {
-      "text": "The case studies page’s own code fits the email into the phone on 39 Spadina Road, which staging shows as a patch.",
+      "text": "The case studies page’s own code has your notes on 39 Spadina Road that staging shows as patches (email in the phone, the phone’s camera, software names in Jump to a layer, the flyer’s My part once you OK its words).",
       "owner": "Case studies thread",
-      "state": "Sent 12-06; staging re-pins and drops its patch",
+      "state": "Sent 12-06; staging re-pins and drops its patches",
+      "kind": "going"
+    },
+    {
+      "text": "Your bigger notes on 39 Spadina Road are built: the animation frame on a phone in a LinkedIn post, pages that flip in the enlarged view, and the photo gallery page’s gap lined up with the one above it.",
+      "owner": "Case studies thread",
+      "state": "Sent 12-06",
       "kind": "going"
     },
     {

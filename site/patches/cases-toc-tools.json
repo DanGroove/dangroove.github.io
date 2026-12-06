@@ -1,0 +1,11 @@
+{
+  "why": "Dan's comment on the preview (12-06, 39 Spadina Road, Jump to a layer): \"remove the dates from this\", then \"actuall maybe just have it say the name of the software used instead of the date\". Each layer's row shows its software in place of its dates.",
+  "until": "The case studies thread folds the same change into its source. Re-pin the case studies page to that commit and delete this file: assemble stops while the pinned page already has the change.",
+  "pairs": [
+    {
+      "what": "Jump to a layer: each row shows the layer's software (its tool) in place of its dates",
+      "find": "<span>${s.name}</span><span>${s.when}</span>${ARR}",
+      "replace": "<span>${s.name}</span><span>${s.tool}</span>${ARR}"
+    }
+  ]
+}
