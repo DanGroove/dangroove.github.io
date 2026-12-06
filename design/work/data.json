@@ -2412,7 +2412,7 @@
           "apps": []
         }
       ],
-      "role": "I designed the map, its functionality and its behaviour, and built it with the help of Codex and Claude Code. Along the way: a national map cut to a tenth of its first size so detail loads only as you zoom, seven review rounds at 12 screen widths, one-click launchers so coworkers could test it without installing anything, and a QA fix that measured card openings frame by frame to stop them snapping. I also prepared the developer handoff.",
+      "role": "I designed the map's look, functionality and behaviour. I built it with the help of Codex and Claude Code. Along the way: a national map cut to a tenth of its first size so detail loads only as you zoom, seven review rounds at 12 screen widths, one-click launchers so coworkers could test it without installing anything, and a QA fix that measured card openings frame by frame to stop them snapping. I also prepared the developer handoff.",
       "note": "Approved and with the site's developer, not live yet. In this demo, View Office and the phone numbers go nowhere.",
       "crafts": [
         "Screen"
