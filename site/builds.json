@@ -1193,5 +1193,60 @@
       "files": 59,
       "of": 315
     }
+  },
+  {
+    "build": 23,
+    "time": "2026-12-06T21:57:32.670Z",
+    "et": "Dec 6, 4:57 PM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch c5e1236: Preview 38 with your 13 notes from the staging preview and the new card and chest pieces, all in the map’s own code. A staging patch shows the card words you signed off, the Lennard card in your own words, until the map takes them in",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "c5e1236fae4a625225dc50d6cb57c4976c194762",
+          "path": "design/journey-map/dist/journey-joined.html",
+          "media": "design/journey-map/dist/media"
+        },
+        "sha256": "4494c154492774b7ae07e04875123578bd873c47091fd2c210ddf21faaffb601"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch 5983242: part 2o, with all fifteen of your 39 Spadina Road and Notable Building Series notes in its own code. Staging patches take the bottom-up button off every case study and show proposed brief and took lines on the other six, for your OK",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "5983242c4fb236b9effcba9804524c375662044d"
+        },
+        "sha256": "5c349a5ab154a26f6babd56f45e3b9c26b8963dbc3e023e75d52d06adf3d6c4e"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "Work branch 7452d56: part 5 with the pieces you approved, the Lennard office map with your shorter wording, and the HMC anti-racism movement website as a new Screen piece (you OK'd its words; the draft mark goes when Work takes that in)",
+        "pin": {
+          "branch": "claude/project-thread-g0xp0p",
+          "commit": "7452d567e3ac01fd9366f7d8c675bf9b9f904952",
+          "media": "7e0de08e125aa62f015a702fc2d36367b429f90a36d453c26835dfb4a3a588d0"
+        },
+        "sha256": "62a7e916250dc46c325c1a3cd7a277029e75c23038126bb30e51204cc9451d29"
+      }
+    ],
+    "kit": "070975db5206ea7bc2d0b633516911a979db2a71e5933056e94162fe2b773cd1",
+    "notes": [
+      "From your sign-off page: the Lennard card reads in your words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”), and no case study has the bottom-up button any more.",
+      "The other six case studies show proposed lines for The brief and What I took with me, waiting for your OK on the sign-off page.",
+      "Build 22: the map thread fixed all 13 of your journey notes and added the new card and chest pieces.",
+      "Colours: one list of 15 brand colours, and each page’s own copy matches it (Journey 11, Case studies 15, Work 15). One name means two colours: “red” is Mark red (Journey --red) but Red (Journey C.red, Case studies --red, Work --red). Nothing shows it today; the shared stylesheet at launch keeps one meaning."
+    ],
+    "totals": {
+      "files": 340,
+      "bytes": 126280816
+    },
+    "labelled": {
+      "files": 59,
+      "of": 315
+    }
   }
 ]

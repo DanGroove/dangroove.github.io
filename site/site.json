@@ -1,9 +1,9 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "The map thread fixed all 13 of your journey notes: presses during a move are ignored, the beacon’s flame grows up and brighter, the found count has an icon and a chests count, the wanted poster has a new cursor, a shorter sheet and a Close on each face, the Interkom card stays beside its shield, the X turns all white before the blast, the longship no longer pops in, and the markers sit under Sköll and Hati.",
-    "New card and chest pieces: the Interkom card shows the booklet’s cover and the Lennard card 39 Spadina Road, which opens its case study. The Interkom chest opens the Bosch Rexroth calendar, HMC, again the anti-racism website and HMC Connections the Micromobility poster, each in Work.",
-    "Build 21: your bigger 39 Spadina Road and Notable Building Series notes (the LinkedIn post phone, page turns when enlarged, the photo page gap, phones flying in on the right margin). The proposed words there still wait for your OK."
+    "From your sign-off page: the Lennard card reads in your words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”), and no case study has the bottom-up button any more.",
+    "The other six case studies show proposed lines for The brief and What I took with me, waiting for your OK on the sign-off page.",
+    "Build 22: the map thread fixed all 13 of your journey notes and added the new card and chest pieces."
   ],
   "pick": {
     "talk": "a",
@@ -15,7 +15,7 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch c5e1236: Preview 38 with your 13 notes from the staging preview and the new card and chest pieces, all in the map’s own code. A staging patch shows proposed words for your five wording notes until the map takes them in",
+      "label": "Map branch c5e1236: Preview 38 with your 13 notes from the staging preview and the new card and chest pieces, all in the map’s own code. A staging patch shows the card words you signed off, the Lennard card in your own words, until the map takes them in",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
@@ -31,7 +31,7 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch 5983242: part 2o, with all fifteen of your 39 Spadina Road and Notable Building Series notes in its own code (the LinkedIn post phone, page turns when enlarged, the photo page gap, phones arriving with their thumbnail and lined up with the right margin on every opening). The proposed words stay dotted drafts for your OK",
+      "label": "Case studies branch 5983242: part 2o, with all fifteen of your 39 Spadina Road and Notable Building Series notes in its own code. Staging patches take the bottom-up button off every case study and show proposed brief and took lines on the other six, for your OK",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
@@ -52,13 +52,17 @@
         "mediaDir": "media",
         "media": "/home/user/stage/media-src/cases"
       },
-      "drafts": true
+      "drafts": true,
+      "patches": [
+        "patches/cases-no-bottom-up-button.json",
+        "patches/cases-six-bedrock-drafts.json"
+      ]
     },
     {
       "key": "work",
       "name": "Work",
       "out": "site/work/index.html",
-      "label": "Work branch 7452d56: part 5 with the pieces you approved, the Lennard office map with your shorter wording, and the HMC anti-racism movement website as a new Screen piece (its words are drafts for your OK)",
+      "label": "Work branch 7452d56: part 5 with the pieces you approved, the Lennard office map with your shorter wording, and the HMC anti-racism movement website as a new Screen piece (you OK'd its words; the draft mark goes when Work takes that in)",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-g0xp0p",

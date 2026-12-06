@@ -1,6 +1,6 @@
 {
-  "why": "Dan's five wording notes on the map's cards (comments on the preview, 12-06). These are proposed words, shown in the preview for his OK; the final words are his.",
-  "until": "Dan OKs or changes each line on its comment; the map thread takes the final words into its card data. Re-pin the journey to that commit and delete this file: assemble stops while the pinned page already has a line.",
+  "why": "Dan's card wording, signed off on his sign-off page (12-06, 21:42 to 21:45Z): four lines OK'd as proposed, and the Lennard card in his own words (the paragraph ends “every quarter”, the dates read 2023 to 2026, the role ends “and finally graphic designer”).",
+  "until": "The map thread takes these words into its card data. Re-pin the journey to that commit and delete this file: assemble stops while the pinned page already has a line.",
   "pairs": [
     {
       "what": "Laurier, what I took with me (Dan: where i learned \"show, dont tell\")",
@@ -23,9 +23,24 @@
       "replace": "\"took\":\"How to keep a 26-page report consistent from cover to cover, and how to apply and maintain a brand’s design.\""
     },
     {
-      "what": "Lennard, the paragraph in the past tense (Dan: this should be past tense)",
+      "what": "Lennard, the paragraph: Dan's own words (past tense, ends “every quarter”)",
       "find": "I design the marketing for commercial listings, edit and animate LennieTV as well as multiple videos for listings, and lay out The Q Market Commentary.",
-      "replace": "I designed the marketing for commercial listings, edited and animated LennieTV as well as multiple videos for listings, and laid out The Q Market Commentary."
+      "replace": "I designed the marketing for commercial listings, edited and animated LennieTV as well as multiple videos for listings, and laid out The Q Market Commentary every quarter."
+    },
+    {
+      "what": "Lennard, the dates on the card: Dan's “2023 to 2026”",
+      "find": "\"dates\":\"2023 to now\"",
+      "replace": "\"dates\":\"2023 to 2026\""
+    },
+    {
+      "what": "Lennard, the dates under its name on the map: “2023 to 2026”",
+      "find": "\"sub\":\"2023 to now\"",
+      "replace": "\"sub\":\"2023 to 2026\""
+    },
+    {
+      "what": "Lennard, the role: Dan's “and finally graphic designer”",
+      "find": "\"role\":\"Freelance, junior, now graphic designer\"",
+      "replace": "\"role\":\"Freelance, junior, and finally graphic designer\""
     }
   ]
 }

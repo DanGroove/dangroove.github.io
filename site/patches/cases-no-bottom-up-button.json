@@ -1,0 +1,11 @@
+{
+  "why": "Dan, sign-off page (12-06 21:48Z): take “Watch it come together, from the bottom up” off the other six case studies too (39 Spadina Road's step-by-step button went in build 20). The page already guards the button's wiring with ?. The replace keeps an empty ${''} so assemble can tell it from the pin.",
+  "until": "The case studies thread removes the button in its template. Re-pin and delete this file.",
+  "pairs": [
+    {
+      "what": "Bedrock: no replay button on any case study",
+      "find": "<div class=\"a-acts\">${L.length && c.order !== 'process' ? `<button type=\"button\" class=\"pill a-tour\">${pillTail(c.order === 'process' ? UI.watchSteps : UI.watch)}</button>` : ''}",
+      "replace": "<div class=\"a-acts\">${''}"
+    }
+  ]
+}
