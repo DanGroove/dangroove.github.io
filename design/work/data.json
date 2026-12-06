@@ -1121,7 +1121,7 @@
       "date": "2025-02",
       "year": "2025",
       "era": "2025",
-      "words": "I designed and laid out this flyer in InDesign. It's the one in the animation on my home page.",
+      "words": "I designed and laid out this flyer in InDesign. It’s the one in the animation on my home page.",
       "parts": [
         {
           "craft": "Print",
@@ -1464,7 +1464,7 @@
       "date": "2026-06",
       "year": "2026",
       "era": "2026",
-      "words": "I edited this listing video. It plays from Lennard's YouTube channel.",
+      "words": "I edited this listing video. It plays from Lennard’s YouTube channel.",
       "parts": [
         {
           "craft": "Video",
@@ -1497,7 +1497,7 @@
       "date": "2026-06",
       "year": "2026",
       "era": "2026",
-      "words": "I edited this listing video. It plays from Lennard's YouTube channel.",
+      "words": "I edited this listing video. It plays from Lennard’s YouTube channel.",
       "parts": [
         {
           "craft": "Video",
@@ -1530,7 +1530,7 @@
       "date": "2025-06",
       "year": "2025",
       "era": "2025",
-      "words": "I edited this listing video. It plays from Lennard's YouTube channel.",
+      "words": "I edited this listing video. It plays from Lennard’s YouTube channel.",
       "parts": [
         {
           "craft": "Video",
@@ -1559,7 +1559,7 @@
       "date": "2024-06",
       "year": "2024",
       "era": "2024",
-      "words": "I edited this listing video. It plays from Lennard's YouTube channel.",
+      "words": "I edited this listing video. It plays from Lennard’s YouTube channel.",
       "parts": [
         {
           "craft": "Video",
@@ -1678,7 +1678,7 @@
       "date": "2022-12",
       "year": "2022",
       "era": "2022",
-      "words": "I laid out this 56-page booklet for Melanoma Canada. The brand wasn't mine, I followed it.",
+      "words": "I laid out this 56-page booklet for Melanoma Canada. The brand wasn’t mine, I followed it.",
       "parts": [
         {
           "craft": "Print",
@@ -1758,7 +1758,7 @@
       "date": "2022-10",
       "year": "2022",
       "era": "2022",
-      "words": "I did the layout and the graphics for this calendar, inside Bosch Rexroth's brand.",
+      "words": "I did the layout and the graphics for this calendar, inside Bosch Rexroth’s brand.",
       "parts": [
         {
           "craft": "Print",
@@ -1903,7 +1903,7 @@
       "date": "2021-02",
       "year": "2021",
       "era": "2021",
-      "words": "A client assigned to us in a school class. I made the mockups, the presentation and the logo animation; the logo itself isn't mine. The animation was reworked in 2026.",
+      "words": "A client assigned to us in a school class. I made the mockups, the presentation and the logo animation; the logo itself isn’t mine. The animation was reworked in 2026.",
       "parts": [
         {
           "craft": "Print",
@@ -1947,7 +1947,7 @@
       "date": "2021-01",
       "year": "2021",
       "era": "2021",
-      "words": "A client assigned to my group in a school class. They chose our group's logo and branding, and still use them today. I made the mockups and the logo animation; the logo itself isn't mine. The animation was reworked in 2026.",
+      "words": "A client assigned to my group in a school class. They chose our group’s logo and branding, and still use them today. I made the mockups and the logo animation; the logo itself isn’t mine. The animation was reworked in 2026.",
       "parts": [
         {
           "craft": "Print",
@@ -1990,7 +1990,7 @@
       "date": "2020",
       "year": "2020",
       "era": "2020",
-      "words": "An app prototype I built in Figma for a UX/UI class. The logo isn't mine.",
+      "words": "An app prototype I built in Figma for a UX/UI class. The logo isn’t mine.",
       "parts": [
         {
           "craft": "Screen",
@@ -2075,7 +2075,7 @@
     },
     {
       "id": "cs-buildings",
-      "title": "Toronto's Notable Building Series",
+      "title": "Toronto’s Notable Building Series",
       "client": "lennard",
       "date": "2026-10",
       "year": "2026",
@@ -2193,7 +2193,7 @@
       "date": "2026-07",
       "year": "2026",
       "era": "2026",
-      "words": "The office's screen show and its monthly Deal Board, rebuilt in After Effects.",
+      "words": "The office’s screen show and its monthly Deal Board, rebuilt in After Effects.",
       "parts": [
         {
           "craft": "Video",
@@ -2384,7 +2384,7 @@
       "date": "2026-11",
       "year": "2026",
       "era": "2026",
-      "words": "A map of Lennard's seven offices, from Vancouver to Ottawa, for the homepage of their new website. Four of the offices sit a few kilometres apart around Toronto, while Vancouver is about 3,300 km away, so the map flies across the country and splits the Ontario group into its offices as you zoom in.",
+      "words": "A map of Lennard’s seven offices, from Vancouver to Ottawa, for the homepage of their new website. Four of the offices sit a few kilometres apart around Toronto, while Vancouver is about 3,300 km away, so the map flies across the country and splits the Ontario group into its offices as you zoom in.",
       "parts": [
         {
           "id": "lennard-office-map-1",
@@ -2412,8 +2412,8 @@
           "apps": []
         }
       ],
-      "role": "I designed the map's look, functionality and behaviour. I built it with the help of Codex and Claude Code. Along the way: a national map cut to a tenth of its first size so detail loads only as you zoom, seven review rounds at 12 screen widths, one-click launchers so coworkers could test it without installing anything, and a QA fix that measured card openings frame by frame to stop them snapping.",
-      "note": "Approved and with the site's developer, not live yet. In this demo, View Office and the phone numbers go nowhere.",
+      "role": "I designed the map’s look, functionality and behaviour. I built it with the help of Codex and Claude Code. Along the way: a national map cut to a tenth of its first size so detail loads only as you zoom, seven review rounds at 12 screen widths, one-click launchers so coworkers could test it without installing anything, and a QA fix that measured card openings frame by frame to stop them snapping.",
+      "note": "Approved and with the site’s developer, not live yet. In this demo, View Office and the phone numbers go nowhere.",
       "crafts": [
         "Screen"
       ]
@@ -2425,7 +2425,7 @@
       "date": "2021",
       "year": "2021",
       "era": "2021",
-      "words": "A website I built on Squarespace for HMC Connections' anti-racism movement. It explains what racism is and the harm it does, and gathers a glossary, an anti-racism framework, outside resources, pledges and ways to take action.",
+      "words": "A website I built on Squarespace for HMC Connections’ anti-racism movement. It explains what racism is and the harm it does, and gathers a glossary, an anti-racism framework, outside resources, pledges and ways to take action.",
       "parts": [
         {
           "id": "hmc-antiracism-1",
@@ -2559,7 +2559,7 @@
     "pageEnd": " · {n}",
     "imageName": "{label} - {title}",
     "thumbnailName": "{label} {n}",
-    "yearMark": "'{year}",
+    "yearMark": "’{year}",
     "before": "Before",
     "header": [
       "Journey",
