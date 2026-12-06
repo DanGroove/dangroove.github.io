@@ -507,7 +507,7 @@ function wFinal(items) {
   const sum = items.reduce((a, it) => a + it.h * far(it), 0), free = 1 - (items.length - 1) * G;
   const root = html(`<div class="w-final" style="--ar:${(sum / free).toFixed(4)};--g:${G * 100}%">${items.map(it => {
     const w = `width:${(it.h * far(it) / sum * free * 100).toFixed(3)}%`, pic = img(it.img, it.alt, it.cover ? 'in' : '', it.cover ? ' data-cover' : ''), fly = it.cover ? ' data-fly' : '';
-    return it.k === 'phone' ? `<div class="dev dev-phone" style="${w}"${fly}><div class="dev-scr">${pic}</div></div>`
+    return it.k === 'phone' ? `<div class="dev dev-phone" style="${w}"${fly}><div class="dev-scr${it.fill ? ' fill' : ''}">${pic}</div></div>`
       : it.k === 'win' ? `<div class="w-win" style="${w};--iar:${it.ar}"${fly}><div class="w-win-bar"><i></i><i></i><i></i></div>${pic}</div>`
       : `<div class="w-f-page" style="${w};--iar:${it.ar}"${fly}>${pic}</div>`;
   }).join('')}</div>`);

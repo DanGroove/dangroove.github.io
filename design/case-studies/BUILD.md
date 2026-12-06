@@ -1304,3 +1304,23 @@ Both pages repacked with --media "$RUN/ref2/media": 297639 / 297464 bytes (full/
 ### Follow-up - items 31 and 30
 
 Changed the shared layer landing, flipbook label markup and visible-span fit test; data and turn internals are unchanged. At 360x640 the three stops move 5/7/19 px; title tops are 11.625/11.406/11.156 px. The 21-profile sweep covers 441 layer stops: 0 flags, 438 unchanged. The full label now lives in .sr, the visible span is aria-hidden, and the region has no aria-label. 280 pages and 8 resize labels record 0 flags, one accessible count, unchanged visible boxes and a 34 px pager. Navigation: 12 observations; books/back covers: 17/8 records. Item 28: 42 fresh/tap views and 8 resizes. Item 29: 105 fresh surface comparisons (0.000 px delta), 10 contents presses and 0 resizes. Static: 122 script blocks, 0 errors; packed/media checks recorded. Only RUN/2mf was packed (298074/297899 bytes); 129 dist files retain their hashes and modification times. Unfinished: surface interrupted by time limit. Logs, pictures and summary.json: RUN/out/2mf/. All test browsers are closed.
+
+## Part 2n
+
+Item 1 changes only Spadina's opening phone picture to spa-email-2026-04-p, adds fill: 1 and its opt-in screen rule, and updates the part2h expectation. Before any page change, the current source was packed to RUN/2n/before and its opening units recorded. At 1920x890, 1440x900, 390x844 and 360x740, fresh #spadina and first landing click/tap give 8 views and 32 unit comparisons: maximum unit delta 0.000 px; image/screen box delta 0.000 px. The 1080x10806 image starts at row 0 with width scales 0.116304977, 0.076822917, 0.054716435 and 0.049348958 respectively. Screenshot samples cover the outer 2 px of all four sides inside the rounded screen clip: 7,766 pixels, 0 matching the screen background within channel tolerance 2.
+
+Item 2 removes only the .go-next resting shadow. At 1440x900 and 390x844, landing, first chest and Spadina's first layer give 6 comparisons: resting box-shadow none, size delta 0.000 px, pointer arrow nudge 2 px and held pointer press scale 0.97, unchanged from before. Real Tab/Shift+Tab reaches the pill without changing the stop. Focus retains the 2 px Paper outline and 2 px gap. Crop counts of exterior Paper pixels (rest/focus) change from 564/1232 to 0/1224 on desktop, and 476/1064 to 0/1046 on phone. Top/bottom rays count exactly two Paper pixels after two gap pixels; curved side rays give 1.995-2.000 px equivalent coverage after antialiasing.
+
+New tools are tools/part2n-{lib,phone,pill,pixels,static}.mjs. They read BASE and OUT from the environment; no part2mf writer was run. Reproduce against the final pack from this directory:
+
+```sh
+export OUT="$RUN/2n"
+export BASE="file://$PWD/dist/case-studies.html"
+node tools/pack.mjs --media "$RUN/ref2/media"
+node tools/part2n-phone.mjs
+node tools/part2n-pill.mjs
+node tools/part2n-pixels.mjs
+node tools/part2n-static.mjs
+```
+
+The before records are retained; baseline capture uses BASE pointing to RUN/2n/before/case-studies.html and the argument before on phone/pill. Final checks: 128 node --check scripts/packed blocks, 0 errors; check.mjs and check.mjs --packed dist/case-studies.html, 0 errors each; 28 before/after pixel records, 0 failures; 0 browser errors. Pack: 298130/297955 full/body bytes, 92 referenced pictures and 11 clips. The obsolete spa-email-phone file was removed from ignored dist/media; the 8 pre-existing retained files remain. No client media was added to source. All evidence is under RUN/2n; all test browsers are closed. Nothing unfinished.

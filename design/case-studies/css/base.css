@@ -57,7 +57,7 @@ h1, h2, h3, p { margin: 0; }
 .go-back { flex: none; width: var(--go-h); height: var(--go-h); padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--ink); border: 1px solid var(--mid); color: var(--paper); }
 .go-back .arr { transform: rotate(180deg); }
 .go-back:disabled { opacity: .35; cursor: default; }
-.go-next { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-width: 230px; height: var(--go-h); padding: 0 48px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 0 0 3px var(--ink), 0 0 0 4px var(--paper); }
+.go-next { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-width: 230px; height: var(--go-h); padding: 0 48px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .go-next .arr { position: absolute; right: 20px; transition: transform .2s; }
 .go-next:hover .arr { transform: translateX(2px); }
 .go-next:active { transform: scale(.97); }

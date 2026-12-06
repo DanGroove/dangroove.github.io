@@ -22,7 +22,7 @@ try{
    check(!c.requests.some(s=>s.endsWith('.mp4')),w+' no clips before hover/press');
    await p.goto(URL+query(7)+'#spadina');await wait(p,650);
    const final=await p.locator(sc+' .w-final').evaluate(root=>[...root.children].map(e=>{const im=e.querySelector('img'),r=e.getBoundingClientRect();return{src:im.getAttribute('src'),natural:im.naturalWidth,width:r.width,height:r.height,bottom:r.bottom};}));
-   check(final.length===4&&final[2].src.endsWith('/spa-email-phone.webp')&&final.every(x=>x.natural>0),w+' final four loaded items');
+   check(final.length===4&&final[2].src.endsWith('/spa-email-2026-04-p.webp')&&final.every(x=>x.natural>0),w+' final four loaded items');
    check(Math.abs(final[0].height-final[2].height)<=.1,w+' phone same height as flyer');
    record({test:'final lineup',w,h,items:final});await p.screenshot({path:path.join(folder,`spadina-final-${w}.png`)});
    check(JSON.stringify(await p.locator(sc+' .a-row:not([data-always])').evaluateAll(els=>els.map(e=>e.dataset.stage)))===JSON.stringify(order),w+' DOM order');

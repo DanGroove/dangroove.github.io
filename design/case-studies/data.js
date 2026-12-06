@@ -283,7 +283,8 @@ const DATA = {
           },
           {
             "k": "phone",
-            "img": "spa-email-phone",
+            "img": "spa-email-2026-04-p",
+            "fill": 1,
             "h": 1,
             "alt": "The HubSpot email on a phone, top of the email"
           },

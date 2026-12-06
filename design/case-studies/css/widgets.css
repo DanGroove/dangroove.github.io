@@ -93,6 +93,7 @@ img[data-im].in { opacity: 1; }
 .dev-phone { aspect-ratio: 632 / 1332; container-type: inline-size; border-radius: 9% / 4.27%; }
 .dev-scr { position: absolute; inset: 2.53cqw; border-radius: 6.65cqw; overflow: hidden; background: var(--piece-tone-3); display: grid; place-items: center; }
 .dev-scr > img, .dev-scr > video { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; }
+.dev-scr.fill > img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: 50% 0; }
 
 /* ---- a clip ---- */
 .w-clips { --bar: 72px; --gap: 48px; width: min(100cqw, calc((100cqh - var(--bar)) * var(--far) * var(--n) + (var(--n) - 1) * var(--gap))); }
