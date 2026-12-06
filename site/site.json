@@ -1,7 +1,9 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "The journey’s minimap box is a closed rectangle at every stop now (your comment on the preview). On a wide window the view runs past the map’s edge, and that side of the box used to drop off the minimap; now it sits on the minimap’s frame, so the box always shows the part of the map you are looking at."
+    "Pressing Journey or the mark while you are on the journey no longer plays the loading animation (your comment). The journey starts over at the top, as it does when you come back from another page.",
+    "Proposed words for your five wording notes on the map’s cards are in (Laurier, Mohawk twice, HMC again, and Lennard in the past tense). OK them or give other words on each comment; the map thread then takes in the final words.",
+    "The journey’s minimap box stays a closed rectangle at every stop (build 16)."
   ],
   "pick": {
     "talk": "a",
@@ -13,7 +15,7 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch 1d9f038: the final Preview 38, with the ravens’ reel fix you picked, and the minimap box fix from your comment (staging’s patch until the map takes it in)",
+      "label": "Map branch 1d9f038: the final Preview 38, with the ravens’ reel fix you picked. Staging patches show the minimap box fix from your comment and proposed words for your five wording notes until the map takes them in",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
@@ -22,7 +24,8 @@
         "mediaPath": "design/journey-map/dist/media"
       },
       "patches": [
-        "patches/journey-minimap-box.json"
+        "patches/journey-minimap-box.json",
+        "patches/journey-card-words.json"
       ]
     },
     {
@@ -123,6 +126,18 @@
       "owner": "Map thread",
       "state": "Tested change sent 12-06; staging re-pins to the map’s commit and drops its patch",
       "kind": "going"
+    },
+    {
+      "text": "The 13 map notes from your comments on the preview (12-06) are fixed in the map’s own code.",
+      "owner": "Map thread",
+      "state": "Sent to the map thread 12-06; staging re-pins when its commit lands",
+      "kind": "going"
+    },
+    {
+      "text": "The card words from your five wording notes are approved and in the map’s own code.",
+      "owner": "You, then the map thread",
+      "state": "Proposed words shown in staging as a patch",
+      "kind": "you"
     },
     {
       "text": "Every draft line on the case studies page is approved, so no dotted underlines remain.",

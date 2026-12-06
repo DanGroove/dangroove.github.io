@@ -600,9 +600,11 @@ const FRAMES = () => {
   // Brought back from the back/forward cache: the same document, shown again as it was left.
   addEventListener('pageshow', e => { if (e.persisted) { window.__bf = true; start(); } });
 };
-async function journeyBack(s, area, how, press) {
+async function journeyBack(s, area, how, press, same = false) {
   s.nav.on = false;
-  await press();
+  // Pressed on the journey itself, the address stays; wait for the new page instead.
+  if (same) await Promise.all([s.page.waitForNavigation({ waitUntil: 'commit', timeout: 20000 }).catch(() => {}), press()]);
+  else await press();
   await s.page.waitForURL(u => new URL(u).pathname === '/site/', { timeout: 20000 }).catch(() => {});
   await s.page.waitForFunction(() => window.__ready === true && window.__hero && !window.__hero.loading, null, { timeout: 30000 }).catch(() => {});
   await s.page.waitForTimeout(1500);
@@ -611,7 +613,7 @@ async function journeyBack(s, area, how, press) {
   ok(area, `${how}: the journey never shows its loader`, f.length > 20 && !f.some(x => x.loader), `${f.filter(x => x.loader).length} of ${f.length} frames${st[1] ? ', from the back/forward cache' : ''}`);
   ok(area, `${how}: the mark and the header words are there from the first frame, still`, withMark.length > 20 && withMark.every(x => x.mark) && withWords.every(x => x.words), `${withMark.filter(x => !x.mark).length} frames without the mark, ${withWords.filter(x => !x.words).length} without the words`);
   ok(area, `${how}: no entrance, the hero ready and its words faded in`, st[2] === false && !st[3] && end.say === 1 && (st[0] === true || st[1]), `back ${st[0]}, loading ${st[2]}, entering ${st[3]}, words ${end.say}`);
-  await shot(s.page, `${area.replace(/ /g, '-')}-${how.split(' ')[0].toLowerCase()}`);
+  await shot(s.page, `${area.replace(/ /g, '-')}-${how.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}`);
 }
 async function checkBack() {
   // Opening the preview: its front page hands over to the journey at once, which plays its loader as on a first
@@ -644,6 +646,17 @@ async function checkBack() {
       return a.asElement() && clickHandle(s.page, a.asElement());
     };
     const leave = async (word, path) => { await go(word); await s.page.waitForURL(u => new URL(u).pathname === path, { timeout: 20000 }).catch(() => {}); await s.page.waitForTimeout(2500); };
+    // On the journey itself, Journey (and the mark) start it over: no loader either, and no new entry (Dan, 12-06).
+    const entries = () => s.page.evaluate(() => navigation.entries().map(e => new URL(e.url).pathname).join(' '));
+    const onJourney = async (how, press) => {
+      const before = await entries();
+      await journeyBack(s, area, how, press, true);
+      const after = await entries();
+      ok(area, `${how}: the history gains no entry`, after === before, `before ${before}, after ${after}`);
+      await heroReady(s.page);
+    };
+    await onJourney(phone ? 'Menu Journey, on the journey' : 'Header Journey, on the journey', () => go('Journey'));
+    if (!phone) await onJourney('The mark, on the journey', async () => clickHandle(s.page, await visible(s.page, '[data-stg-head] [data-stg-mark]')));
     await leave('Case studies', '/site/case-studies/');
     await journeyBack(s, area, phone ? 'Menu Journey' : 'Header Journey', () => go('Journey'));
     if (!phone) {

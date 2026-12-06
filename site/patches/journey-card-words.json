@@ -1,0 +1,31 @@
+{
+  "why": "Dan's five wording notes on the map's cards (comments on the preview, 12-06). These are proposed words, shown in the preview for his OK; the final words are his.",
+  "until": "Dan OKs or changes each line on its comment; the map thread takes the final words into its card data. Re-pin the journey to that commit and delete this file: assemble stops while the pinned page already has a line.",
+  "pairs": [
+    {
+      "what": "Laurier, what I took with me (Dan: where i learned \"show, dont tell\")",
+      "find": "\"took\":\"How to show people where to go without telling them.\"",
+      "replace": "\"took\":\"“Show, don’t tell.”\""
+    },
+    {
+      "what": "Mohawk, the paragraph's last line (Dan: what is this last line? its not saying anything)",
+      "find": "for print and for screens, and every project went up for critique.\"",
+      "replace": "for print and for screens, and how to really use the Adobe programs.\""
+    },
+    {
+      "what": "Mohawk, what I took with me (Dan: more impactful; effective design is more important than good design)",
+      "find": "\"took\":\"How to explain every choice I make on a page.\"",
+      "replace": "\"took\":\"Effective design matters more than good design.\""
+    },
+    {
+      "what": "HMC again, what I took with me (Dan: as well as applying and maintaining a brand's design)",
+      "find": "\"took\":\"How to keep a 26-page report consistent from cover to cover.\"",
+      "replace": "\"took\":\"How to keep a 26-page report consistent from cover to cover, and how to apply and maintain a brand’s design.\""
+    },
+    {
+      "what": "Lennard, the paragraph in the past tense (Dan: this should be past tense)",
+      "find": "I design the marketing for commercial listings, edit and animate LennieTV as well as multiple videos for listings, and lay out The Q Market Commentary.",
+      "replace": "I designed the marketing for commercial listings, edited and animated LennieTV as well as multiple videos for listings, and laid out The Q Market Commentary."
+    }
+  ]
+}

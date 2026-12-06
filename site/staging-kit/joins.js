@@ -31,9 +31,9 @@
   const PATHS = { journey: '', 'case-studies': 'case-studies/', work: 'work/' };
   // Work's own addresses: the crossroads has none, a road is #print, #video, #motion or #screen, and a piece is
   // #<road>/<part id> (Work's address.js). A join to a piece opens it straight away.
-  // Arrived from another page of the staging site (a header link, the mark, the menu, a hand-off or Back), rather than
-  // a first visit, a reload or the preview's front page handing over. The Navigation API says where from; elsewhere
-  // the referrer does.
+  // Arrived from a page of the staging site (a header link, the mark, the menu, a hand-off or Back, or the page itself
+  // started over from its own header), rather than a first visit, a reload or the preview's front page handing over.
+  // The Navigation API says where from; elsewhere the referrer does.
   const ACT = (() => { try { return (window.navigation && navigation.activation) || null; } catch (_) { return null; } })();
   const FROM_SITE = (() => {
     try {
@@ -389,7 +389,10 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
   // ---------- Following a join ----------
   const go = url => {
     const next = new URL(url, location.href);
-    if (next.href === location.href) location.reload();
+    // The page you are on again (Journey or the mark on the journey): start it over by a replace, not a reload. The
+    // new page then reads as arrived from the site, as a link to its own address does, so the journey skips its
+    // loader (Dan, 12-06), it starts at the top, and the history gains no entry.
+    if (next.href === location.href) location.replace(next.href);
     else location.assign(next.href);
   };
 
