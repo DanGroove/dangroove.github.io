@@ -11,7 +11,7 @@ An interactive office map for the homepage of Lennard Commercial Realty's 2026 w
 - **Client / employer:** Lennard Commercial Realty, a Toronto-based commercial real estate brokerage with seven offices.
 - **Project:** the "Our offices" map section of the redesigned lennard.com homepage (a Drupal 11 site).
 - **When:** concepts and build 19–24 September 2026; QA, fixes and final developer handoff 2 November 2026.
-- **Dan's role (Graphic Designer):** design direction and every design decision, brand calls, the pin artwork and icons, review and approval of each iteration, coworker testing, and the developer handoff. The code was built with AI coding agents under his direction (Codex for the original build; Claude Code for the November fixes and clean-up). _Dan's decision (5 December 2026): on the site the piece says the map was built to his design and direction, and names no tool._
+- **Dan's role (Graphic Designer):** design direction and every design decision, brand calls, the pin artwork and icons, review and approval of each iteration, coworker testing, and the developer handoff. The code was built with AI coding agents under his direction (Codex for the original build; Claude Code for the November fixes and clean-up). _Dan's decision (6 December 2026): on the site, MY PART says he designed the map, its functionality and its behaviour, and built it with the help of Codex and Claude Code._
 - **Status:** design approved and handed to the website's developer for Drupal integration. A working demo exists; the map is not yet live on lennard.com, so don't describe it as launched.
 - **Permission:** Lennard has approved showing this work publicly (confirmed by Dan, 5 December 2026).
 

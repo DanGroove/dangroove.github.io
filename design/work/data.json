@@ -2384,7 +2384,7 @@
       "date": "2026-11",
       "year": "2026",
       "era": "2026",
-      "words": "I designed this map of Lennard's seven offices, from Vancouver to Ottawa, for the homepage of their new website. It's drawn from open map data, with no Google Maps or paid map service. Four of the offices sit a few kilometres apart around Toronto, while Vancouver is about 3,300 km away, so the map flies across the country and splits the Ontario group into its offices as you zoom in.",
+      "words": "A map of Lennard's seven offices, from Vancouver to Ottawa, for the homepage of their new website. It's drawn from open map data, with no Google Maps or paid map service. Four of the offices sit a few kilometres apart around Toronto, while Vancouver is about 3,300 km away, so the map flies across the country and splits the Ontario group into its offices as you zoom in.",
       "parts": [
         {
           "id": "lennard-office-map-1",
@@ -2412,7 +2412,7 @@
           "apps": []
         }
       ],
-      "role": "Built to my design and direction: I made every design and brand call, drew the pins and icons, reviewed every round, ran the coworker tests and prepared the developer handoff.",
+      "role": "I designed the map, its functionality and its behaviour, and built it with the help of Codex and Claude Code. Along the way: a national map cut to a tenth of its first size so detail loads only as you zoom, seven review rounds at 12 screen widths, one-click launchers so coworkers could test it without installing anything, and a QA fix that measured card openings frame by frame to stop them snapping. I also prepared the developer handoff.",
       "note": "Approved and with the site's developer, not live yet. In this demo, View Office and the phone numbers go nowhere.",
       "crafts": [
         "Screen"

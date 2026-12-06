@@ -4,7 +4,7 @@ Material for a portfolio work piece about the office map Dan designed for Lennar
 
 ## What's here
 
-- `portfolio-brief.md`: the facts, the credit line (Dan chose it on 2026-12-05: built to his design and direction, no tool named) and what must stay out of the site.
+- `portfolio-brief.md`: the facts, the credit line (Dan's choice on 2026-12-06: he designed the map and built it with the help of Codex and Claude Code) and what must stay out of the site.
 - `screenshots/`: six images. Desktop shots are 2400 × 970 (2×), the phone shot is 3×. `04-toronto-card.png` makes the strongest hero.
 - The working map as static files (one page, one stylesheet, one script and its geography data; no framework, no dependencies, no build step). It was `demo/` here and now lives in the Work page's pieces folder, `design/work/pieces/lennard-office-map/` (moved 2026-12-05, unchanged).
 - `embed-snippet.html`: the iframe and the short script that fit the frame to the map, for a page that embeds it on its own.
