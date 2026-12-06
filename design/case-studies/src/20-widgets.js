@@ -180,8 +180,17 @@ function wFlip(L) {
     if (!frontCover) book.prepend(picture(low, 'left', 'w-turn-under'));
     if (!backCover) book.insertBefore(picture(high, 'right', 'w-turn-under'), cast);
     const count = DATA.layout.flipStrips, bleed = DATA.layout.flipOverlap, viewBox = view.getBoundingClientRect(), box = sheets[backCover ? low : high].getBoundingClientRect(), cover = sheets[backCover ? n - 1 : 0].getBoundingClientRect(), pageWidth = box.width / 2, step = pageWidth / count;
+    const pull = enlarged && closed && Math.abs(cover.width / pageWidth - 1) > .005;
+    let scene;
+    if (pull) {
+      // Scale the whole projected booklet, including the pages beneath the leaf.
+      // Project about the edge that stays put, then fit the actual bent outline.
+      scene = html('<div class="w-turn-scene"></div>');
+      Object.assign(scene.style, { position: 'absolute', inset: '0', transformOrigin: 'left top', perspective: box.width * DATA.layout.flipPerspective + 'px', perspectiveOrigin: `${frontCover ? 100 : 0}% 50%` });
+      overlay.append(scene); scene.append(book); overlay.style.perspective = 'none';
+    }
     Object.assign(overlay.style, { inset: 'auto', left: box.left - viewBox.left + 'px', top: box.top - viewBox.top + 'px', width: box.width + 'px', height: box.height + 'px' });
-    overlay.style.perspective = box.width * DATA.layout.flipPerspective + 'px';
+    if (!pull) overlay.style.perspective = box.width * DATA.layout.flipPerspective + 'px';
     overlay.style.setProperty('--flip-bleed', bleed + 'px');
     Object.assign(coverShadow.style, { inset: 'auto', left: cover.left - box.left + 'px', top: cover.top - box.top + 'px', width: cover.width + 'px', height: cover.height + 'px' });
     leaf.style.left = '0px'; leaf.style.transformOrigin = 'left top';
@@ -215,7 +224,8 @@ function wFlip(L) {
     const [x1, y1, x2, y2] = DATA.layout.flipEase.match(/[\d.]+/g).map(Number), duration = DATA.layout.flipTurn, flat = 30;
     const cubic = (u, a, b) => 3 * (1 - u) ** 2 * u * a + 3 * (1 - u) * u * u * b + u ** 3;
     const ease = t => { let lo = 0, hi = 1; for (let j = 0; j < 36; j++) { const u = (lo + hi) / 2; if (cubic(u, x1, x2) < t) lo = u; else hi = u; } return t <= 0 ? 0 : t >= 1 ? 1 : cubic((lo + hi) / 2, y1, y2); };
-    const times = [...new Set([flat + .25, flat + .5, flat + 1, duration - flat - 1, duration - flat - .5, duration - flat - .25, ...Array.from({ length: DATA.layout.flipSamples + 1 }, (_, f) => f * duration / DATA.layout.flipSamples), ...Array.from({ length: 13 }, (_, f) => f * flat / 12), ...Array.from({ length: 13 }, (_, f) => duration - flat + f * flat / 12)])].sort((a, b) => a - b);
+    const samples = DATA.layout.flipSamples * (pull ? 4 : 1);
+    const times = [...new Set([flat + .25, flat + .5, flat + 1, duration - flat - 1, duration - flat - .5, duration - flat - .25, ...Array.from({ length: samples + 1 }, (_, f) => f * duration / samples), ...Array.from({ length: 13 }, (_, f) => f * flat / 12), ...Array.from({ length: 13 }, (_, f) => duration - flat + f * flat / 12)])].sort((a, b) => a - b);
     const poses = times.map(time => {
       const q = ease(time / duration), sampled = ease(clamp((time - flat) / (duration - 2 * flat), 0, 1));
       // The back cover's two cancelling image scales need an exact flat endpoint, not a residual 3D tilt.
@@ -242,13 +252,38 @@ function wFlip(L) {
       const clock = el.animate(lean, timing); clocks.push(clock); return clock;
     };
     const slide = frontCover ? cover.left - box.left - pageWidth : cover.right - box.left - pageWidth;
+    if (pull) {
+      const room = root.closest('.cx').getBoundingClientRect(), side = isPhone() ? 12 : 40, top = room.top + (isPhone() ? 58 : 76), bottom = room.bottom - (isPhone() ? 76 : 96);
+      motion(scene, poses.map(p => {
+        const anchor = frontCover ? box.width : 0, distance = box.width * DATA.layout.flipPerspective;
+        let x = pageWidth, z = 0, min = frontCover ? pageWidth : 0, max = frontCover ? box.width : pageWidth, height = box.height;
+        const edge = (ex = x, ez = z) => {
+          const projection = distance / (distance - ez), at = anchor + (ex - anchor) * projection;
+          min = Math.min(min, at); max = Math.max(max, at); height = Math.max(height, box.height * projection);
+        };
+        edge();
+        p.angles.forEach((angle, j) => {
+          const rad = angle * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad), back = cos < 0;
+          const a = j || (back ? !backCover : !frontCover) ? bleed / 2 : 0, b = j < count - 1 ? bleed / 2 : 0;
+          edge(x - a * cos, z + a * sin);
+          edge(x + (step + b) * cos, z - (step + b) * sin);
+          x += step * cos; z -= step * sin;
+        });
+        const pin = lerp(frontCover ? cover.right : cover.left, frontCover ? box.right : box.left, p.open), cy = lerp(cover.top + cover.height / 2, box.top + box.height / 2, p.open);
+        let scale = Math.min(cover.width / pageWidth, 2 * (cy - top) / height, 2 * (bottom - cy) / height);
+        if (min < anchor - .001) scale = Math.min(scale, (pin - room.left - side) / (anchor - min));
+        if (max > anchor + .001) scale = Math.min(scale, (room.right - side - pin) / (max - anchor));
+        return { offset: p.q, transform: `translate(${pin - box.left - anchor * scale}px,${cy - box.top - box.height * scale / 2}px) scale(${scale})` };
+      }));
+    }
     motion(book, poses.map(p => {
+      if (pull) return { offset: p.q, transform: 'none' };
       const x = frontCover ? slide * (1 - p.p) : backCover ? slide * p.p : 0;
       // Enlarged covers have their own fit and vertical centre. Carry that
       // difference inside the same paper turn; home turns retain their geometry.
       return { offset: p.q, transform: enlarged ? `translate(${x}px,${closed ? (cover.top - box.top) * (1 - p.open) : 0}px)` : `translateX(${x}px)` };
     }));
-    motion(leaf, poses.map(p => ({ offset: p.q, transform: `translateX(${pageWidth}px) scale(${closed ? lerp(cover.width / pageWidth, 1, p.open) : 1},${closed ? lerp(cover.height / box.height, 1, p.open) : 1})` })));
+    motion(leaf, poses.map(p => ({ offset: p.q, transform: `translateX(${pageWidth}px) scale(${closed && !pull ? lerp(cover.width / pageWidth, 1, p.open) : 1},${closed && !pull ? lerp(cover.height / box.height, 1, p.open) : 1})` })));
     // Keep an opaque flat backing while the curved raster enters or leaves; two fading sheets would dim the artwork.
     motion(pgs[from], poses.map(p => ({ offset: p.q, opacity: p.start })));
     motion(pgs[to], poses.map(p => ({ offset: p.q, opacity: p.end })));

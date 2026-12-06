@@ -1336,8 +1336,30 @@ Built in order: 1, E, D, C, A, B. Changed data.js, src/{20-widgets,30-dig}.js an
 | D | Whole frames and browser corner clipping travel with the picture. 16 out/home flights, including HMC Website, at 1440x900/390x844: 746 picture samples, 915 film frames; registration <= 0.000550 px, landing/frame-corner delta 0 px, picture-corner delta <= 0.000002 px. |
 | C | Original PDF page 10 only. Uniform 4000-to-2000 px reduction; 2000x1295 WebP, quality 87, 311064 bytes (within 1 percent of the old weight). Gap edges agree within 1 px. Photo x/y scales: 1/1 and 1.103498542/1.103498542; 0 seams/uncovered pixels. Outside-region maximum channel difference: 0 before encoding, 19/255 through the same WebP encoder. |
 | A | 8 fresh/click/tap openings at all four requested sizes: square/full-width/phone-height errors 0 px, 3 text lines, 8 px fade clearance. Exact alt; app words hidden from accessibility; no draft underline. |
-| B | Both books and sizes: 24 filmed turns, 954 turn samples, 952 film frames, 0 blanks; measured endpoint error <= 0.054616 px, endpoint-matrix error <= 0.026263 px. Captions, dots, close, focus and 4 immediate reduced-motion checks pass. 28 home pages retain their geometry except the approved longer Spadina part line shifting its 390 px layout by 42 px. Four before/after interrupted-close and veil/focus comparisons pass. |
+| B | Both books and sizes: 24 filmed turns, 954 turn samples, 952 film frames, 0 blanks; measured endpoint error <= 0.054616 px, endpoint-matrix error <= 0.026263 px. Captions, dots, close, focus and 4 immediate reduced-motion checks pass. 28 home pages retain their geometry except for a 42 px shift in Spadina's 390 px layout from its longer My part line, which remains a proposed draft. Four before/after interrupted-close and veil/focus comparisons pass. |
 
 Rebuild C with `python3 tools/part2o-gallery.py <original.pdf> "$RUN/2o/media/spa-s6.webp"`. Set OUT to RUN/2o, run part2o-media.mjs, then `node tools/pack.mjs --media "$RUN/2o/media-pack"`. This links the originals with only spa-s6 overridden. All 103 initial packed media files retain their input hashes. Sixteen newly unused dist files were removed; the 8 older retained files remain. Final pack: 305958/305783 full/body bytes, 76 pictures, 11 clips, 74259449 referenced media bytes; no client media in source.
 
 Checks use BASE and OUT. Run part2o-book.mjs separately with WIDTH=1440 or 390 and CASE=spadina or hmc-report; opening's `final` argument preserves E's earlier record while allowing A's two changed stacked views. Final: 142 Node script/packed syntax checks, Python syntax, source check.mjs and packed check.mjs: 0 errors. Evidence: RUN/2o/{summary.json,progress.md}, screenshots and films. The initial combined book run hit exit 143 (book-initial.json); bounded runs resolve missed 30 ms samples with endpoint matrices and measure the copy-height shift. All final checks pass; nothing remains open.
+
+## Part 2o-b
+
+Only enlarged cover turns with unequal cover/spread scales use a shared projected scene. The leaf, both faces and the pages beneath it share one scale; the stationary outside edge stays pinned while the bent outline, including strip overlaps, fits the room. This path samples the existing flipTurn/flipEase more densely to keep interpolation within tolerance. The baseline was packed to RUN/2ob/before before source changes. The flyer's My part line remains a proposed draft.
+
+Scales below are relative to one page of the resting enlarged spread. L/R are the minimum distances from the drawn paper to the viewport edges, in px; required side margins are 12 on phones and 40 at 768. Both books used real swipes at 390/360 and buttons at 768.
+
+| Book | Size | Front scale | Back scale | Front min L/R px | Back min L/R px |
+| --- | --- | --- | --- | --- | --- |
+| hmc-report | 360x740 | 2.000 to 1.000 | 1.000 to 2.000 | 11.898 / 12.015 | 11.986 / 11.897 |
+| spadina | 360x740 | 2.000 to 1.000 | 1.000 to 2.000 | 11.892 / 12.013 | 11.994 / 11.897 |
+| hmc-report | 390x844 | 2.000 to 1.000 | 1.000 to 2.000 | 11.896 / 12.000 | 11.996 / 11.880 |
+| spadina | 390x844 | 2.000 to 1.000 | 1.000 to 2.000 | 11.890 / 11.999 | 12.001 / 11.876 |
+| hmc-report | 768x1024 | 1.913 to 1.000 | 1.000 to 1.913 | 39.871 / 40.002 | 40.016 / 39.830 |
+| spadina | 768x1024 | 1.913 to 1.000 | 1.000 to 1.913 | 39.881 / 40.001 | 40.016 / 39.828 |
+| spadina | 1440x900 | 1.000 to 1.000 | 1.000 to 1.000 | 129.657 / 157.826 | 158.136 / 132.627 |
+
+The 12 requested changed cover turns and four reverse turns have exactly equal leaf/under-page scales, no blank frames, endpoint error <= 0.375 px, side excursion <= 0.173 px and room excursion <= 0.019 px. The 1440 turns retain the baseline geometry, including its existing perspective-related vertical room excursions. Tools and evidence use tools/part2ob-*.mjs and RUN/2ob only; no part 2o writer was run and no client media was added to source.
+
+Unchanged checks compare every animation keyframe and timing, plus exact endpoints: the flyer's two 1440 cover turns, and both books' 390 spread/home turns are identical to before. Four before/after interrupted-close, keyboard, Previous, veil and focus records are identical. Captions, dots, pager, close, Escape and the Tab loop pass throughout the films; eight reduced-motion checks switch immediately.
+
+Final checks: 149 Node syntax checks, source check.mjs and packed check.mjs all report 0 errors. The 16 changed-direction films contain 802 turn samples and 774 screencast frames. Final pack: 308539/308364 full/body bytes, 76 pictures, 11 clips and 74259449 referenced media bytes. RUN/2ob/summary.json and summary.md index the measurements and unchanged comparisons. All browser contexts are closed; nothing is left open within this follow-up.
