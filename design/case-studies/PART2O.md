@@ -138,3 +138,37 @@ Real input only (mouse, keyboard, touch on phones). New tools `tools/part2o-*.mj
   itself unchanged.
 
 Add a short "Part 2o" section to `BUILD.md`. No git commands that write. No client media in the repository.
+
+## Follow-up (2o-b): cover turns in the enlarged view on phones
+
+Work on top of 1b66383. Everything not named here stays as 1b66383 builds it.
+
+On phones a booklet's cover, enlarged on its own, is about twice the size of a page of an enlarged spread (at 390x844 the
+cover is 366 px wide, a spread page 183 px). In 1b66383 the turn from the front cover carries that change on the leaf
+alone: the pages under it are drawn at the spread's size from the first frame, so while the cover lifts it reveals a
+page half its size, and the inside left page then swings out at the cover's size, past the screen's left edge (for
+about 300 ms at 390x844), before it shrinks into the spread. The turn to the back cover does the same in mirror, past
+the right edge. Make these two turns read as one booklet that turns while the view pulls back (front cover) or moves in
+(back cover):
+
+- At every frame, every page of the turn (the leaf, both its faces, and the pages under it) is drawn at one common
+  scale. That scale goes from the cover's enlarged scale to the spreads' enlarged scale (front cover), or back (back
+  cover), within the turn, as its paper turn runs (`flipTurn`, `flipEase`).
+- At every frame, nothing of the turn is drawn outside the enlarged view's side margins (12 px on phones, 40 px
+  wider), within 2 px, and nothing leaves the room above the pager. One way that holds: keep the scale while the leaf
+  is still over the page it covers, and change it as the leaf comes down on the other side, so the edge of the page
+  that stays (the front cover's right edge, the back cover's left edge) holds its place.
+- The first frame of the turn is the enlarged cover or spread as it sat, and the last is the enlarged spread or cover
+  as it then sits (0.5 px), as now. No blank frame, no page at its home size.
+- Unchanged from 1b66383: turns between spreads, every turn where the cover and the spreads already share a scale (for
+  example 1440x900), captions, dots, pager, close, Escape, the Tab loop, the swipe, where focus goes back to, reduced
+  motion, and every turn on the page itself.
+
+In `BUILD.md`, the Part 2o section calls the flyer's new My part line "approved": it is a proposed draft. Say so, and add
+a short "Part 2o-b" section.
+
+Checks (real input; one at a time; output to `$RUN/2ob/`): film the front cover turn and the turn to the back cover of
+both booklets at 390x844 and 360x740 (swipe) and at 768x1024 (buttons): per frame, the scales of the leaf and of the
+pages under it (equal within 0.5%), the drawn box of the turn against the margins, and the endpoints. At 1440x900 one
+front cover and one back cover turn of the flyer against 1b66383, frame for frame (unchanged). `node --check`,
+`node tools/check.mjs` and the packed check: 0 errors.
