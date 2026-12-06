@@ -1023,5 +1023,62 @@
       "files": 60,
       "of": 325
     }
+  },
+  {
+    "build": 20,
+    "time": "2026-12-06T06:08:30.981Z",
+    "et": "Dec 6, 1:08 AM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch ac75cb4: Preview 38 with the ravens’ reel fix you picked and the minimap box fix from your comment, now in the map’s own code. A staging patch shows proposed words for your five wording notes until the map takes them in",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "ac75cb47da264274e23af2b2d8a028b3cf114828",
+          "path": "design/journey-map/dist/journey-joined.html",
+          "media": "design/journey-map/dist/media"
+        },
+        "sha256": "421b2a36f0e8f6b60623f4e58fc5d72ad2ef5f213dc5a15dee09778a384d9c76"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch be4513b: preview 16 with the email filling the phone (your note, now in its own code) and the step pill’s focus ring. Staging patches show your other notes on 39 Spadina Road (the phone’s camera, software names, your Drupal words, no step-by-step button, Similar work trimmed, the latest email only with room at its sides, and proposed words for the flyer, the animation, the brief and what you took) until the case studies thread takes them in",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "be4513bbdd1810d0bad0b4a6bbe466ce7191c2fc"
+        },
+        "sha256": "591ce0bf32329a3c98581892c34c88926548ae5f6dc7da76b3ae9d9a8c6cf519"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "Work branch 7452d56: part 5 with the pieces you approved, the Lennard office map with your shorter wording, and the HMC anti-racism movement website as a new Screen piece (its words are drafts for your OK)",
+        "pin": {
+          "branch": "claude/project-thread-g0xp0p",
+          "commit": "7452d567e3ac01fd9366f7d8c675bf9b9f904952",
+          "media": "7e0de08e125aa62f015a702fc2d36367b429f90a36d453c26835dfb4a3a588d0"
+        },
+        "sha256": "62a7e916250dc46c325c1a3cd7a277029e75c23038126bb30e51204cc9451d29"
+      }
+    ],
+    "kit": "975f6185a78f69a044219271dcc8984b00366b92cc7de8204b9efc65b1b98cf1",
+    "notes": [
+      "39 Spadina Road, from your newer comments: your Drupal words are in, the step-by-step button and the emails section are gone, Similar work keeps the two listings that are on the Work page, and the HubSpot email shows only its latest version, narrower in its window. The brief, what you took with me and the animation’s My part have proposed words (dotted, for your OK).",
+      "Work has the HMC anti-racism movement website as a new Screen piece, between the HMC website redesign and Safety Drives Us (draft words).",
+      "Build 19: the phones have a camera, Jump to a layer names each layer’s software, the flyer’s My part has proposed words, and the minimap box fix is in the map’s own code.",
+      "Colours: one list of 15 brand colours, and each page’s own copy matches it (Journey 11, Case studies 15, Work 15). One name means two colours: “red” is Mark red (Journey --red) but Red (Journey C.red, Case studies --red, Work --red). Nothing shows it today; the shared stylesheet at launch keeps one meaning.",
+      "Case studies: Case studies branch e22fe28, preview 16. Staging patches show your notes on 39 Spadina Road (the email fits the phone, the phone’s camera, software names in Jump to a layer, proposed words for the flyer’s My part) until the case studies thread takes them in became Case studies branch be4513b: preview 16 with the email filling the phone (your note, now in its own code) and the step pill’s focus ring. Staging patches show your other notes on 39 Spadina Road (the phone’s camera, software names, your Drupal words, no step-by-step button, Similar work trimmed, the latest email only with room at its sides, and proposed words for the flyer, the animation, the brief and what you took) until the case studies thread takes them in (e22fe28 to be4513b).",
+      "Work: Work branch c161037: part 5, with the pieces you approved, and the Lennard office map with your shorter wording became Work branch 7452d56: part 5 with the pieces you approved, the Lennard office map with your shorter wording, and the HMC anti-racism movement website as a new Screen piece (its words are drafts for your OK) (c161037 to 7452d56)."
+    ],
+    "totals": {
+      "files": 353,
+      "bytes": 137345965
+    },
+    "labelled": {
+      "files": 60,
+      "of": 328
+    }
   }
 ]

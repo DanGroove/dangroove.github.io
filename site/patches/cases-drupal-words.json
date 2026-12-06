@@ -1,0 +1,16 @@
+{
+  "why": "Dan's comment on the preview (12-06, 39 Spadina Road, the web listing's My part \"I built it in Drupal and prepared everything that went on it\"): \"i built it using the drupal interface*\". His words go in the My part line; the line above it said the same thing (\"in Drupal\"), so it gets the same fix.",
+  "until": "The case studies thread takes the words into its data. Re-pin and delete this file.",
+  "pairs": [
+    {
+      "what": "39 Spadina Road, the web listing, My part: Dan's words",
+      "find": "\"text\": \"I built it in Drupal and prepared everything that went on it\",",
+      "replace": "\"text\": \"I built it using the Drupal interface and prepared everything that went on it\","
+    },
+    {
+      "what": "39 Spadina Road, the web listing, the line above: the same fix",
+      "find": "\"text\": \"I built the listing page on Lennard\\u2019s website in Drupal. ",
+      "replace": "\"text\": \"I built the listing page on Lennard\\u2019s website using the Drupal interface. "
+    }
+  ]
+}

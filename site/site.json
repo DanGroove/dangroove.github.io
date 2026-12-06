@@ -1,9 +1,9 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "39 Spadina Road, from your comments: the phones have a camera, Jump to a layer names each layer’s software in place of its dates, and the flyer’s My part has proposed words for your OK (still dotted, as a draft). The email fills the phone (build 18).",
-    "The minimap box fix is now in the map’s own code (commit ac75cb4), so staging dropped its patch.",
-    "Pressing Journey or the mark while you are on the journey no longer plays the loading animation (build 17). Proposed words for your five wording notes on the map’s cards are in, for your OK on each comment."
+    "39 Spadina Road, from your newer comments: your Drupal words are in, the step-by-step button and the emails section are gone, Similar work keeps the two listings that are on the Work page, and the HubSpot email shows only its latest version, narrower in its window. The brief, what you took with me and the animation’s My part have proposed words (dotted, for your OK).",
+    "Work has the HMC anti-racism movement website as a new Screen piece, between the HMC website redesign and Safety Drives Us (draft words).",
+    "Build 19: the phones have a camera, Jump to a layer names each layer’s software, the flyer’s My part has proposed words, and the minimap box fix is in the map’s own code."
   ],
   "pick": {
     "talk": "a",
@@ -31,11 +31,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch e22fe28, preview 16. Staging patches show your notes on 39 Spadina Road (the email fits the phone, the phone’s camera, software names in Jump to a layer, proposed words for the flyer’s My part) until the case studies thread takes them in",
+      "label": "Case studies branch be4513b: preview 16 with the email filling the phone (your note, now in its own code) and the step pill’s focus ring. Staging patches show your other notes on 39 Spadina Road (the phone’s camera, software names, your Drupal words, no step-by-step button, Similar work trimmed, the latest email only with room at its sides, and proposed words for the flyer, the animation, the brief and what you took) until the case studies thread takes them in",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "e22fe28d3c1d03c7d0e45f060cb91549762040d7",
+        "commit": "be4513bbdd1810d0bad0b4a6bbe466ce7191c2fc",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
@@ -54,21 +54,28 @@
       },
       "drafts": true,
       "patches": [
-        "patches/cases-email-phone-fill.json",
         "patches/cases-phone-camera.json",
         "patches/cases-toc-tools.json",
-        "patches/cases-flyer-part-words.json"
+        "patches/cases-flyer-part-words.json",
+        "patches/cases-drupal-words.json",
+        "patches/cases-anim-part-words.json",
+        "patches/cases-spadina-bedrock-words.json",
+        "patches/cases-spadina-no-steps-button.json",
+        "patches/cases-similar-approved.json",
+        "patches/cases-no-similar-emails.json",
+        "patches/cases-email-latest.json",
+        "patches/cases-email-room.json"
       ]
     },
     {
       "key": "work",
       "name": "Work",
       "out": "site/work/index.html",
-      "label": "Work branch c161037: part 5, with the pieces you approved, and the Lennard office map with your shorter wording",
+      "label": "Work branch 7452d56: part 5 with the pieces you approved, the Lennard office map with your shorter wording, and the HMC anti-racism movement website as a new Screen piece (its words are drafts for your OK)",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-g0xp0p",
-        "commit": "c161037114bfae69a2ce19733a087452d20fa9e3",
+        "commit": "7452d567e3ac01fd9366f7d8c675bf9b9f904952",
         "extract": [
           "design/work"
         ],
@@ -84,9 +91,9 @@
         ],
         "html": "open-me.html",
         "mediaDir": "media",
-        "media": "/home/user/stage/media-src/work-p5m",
-        "cards": "/home/user/stage/media-src/work-p5m/card",
-        "mediaSha256": "4ab62d13bec18ebdad50f5e168184ed4159c035fcaab12d537b98f8434be548a",
+        "media": "/home/user/stage/media-src/work-p5ar/media",
+        "cards": "/home/user/stage/media-src/work-p5ar/media/card",
+        "mediaSha256": "7e0de08e125aa62f015a702fc2d36367b429f90a36d453c26835dfb4a3a588d0",
         "dirs": [
           "pieces"
         ]
@@ -139,13 +146,13 @@
       "kind": "you"
     },
     {
-      "text": "The case studies page’s own code has your notes on 39 Spadina Road that staging shows as patches (email in the phone, the phone’s camera, software names in Jump to a layer, the flyer’s My part once you OK its words).",
+      "text": "The case studies page’s own code has your notes on 39 Spadina Road that staging shows as patches, with the proposed words once you OK them.",
       "owner": "Case studies thread",
       "state": "Sent 12-06; staging re-pins and drops its patches",
       "kind": "going"
     },
     {
-      "text": "Your bigger notes on 39 Spadina Road are built: the animation frame on a phone in a LinkedIn post, pages that flip in the enlarged view, and the photo gallery page’s gap lined up with the one above it.",
+      "text": "Your bigger case studies notes are built: on 39 Spadina Road the animation frame on a phone in a LinkedIn post, pages that flip in the enlarged view and the gallery page’s gap lined up with the one above it; on the Notable Building Series, its phone arriving with the thumbnail and the phones lined up with the right margin.",
       "owner": "Case studies thread",
       "state": "Sent 12-06",
       "kind": "going"
@@ -159,7 +166,7 @@
     {
       "text": "Work is finished, with every piece you approved.",
       "owner": "Work thread, you",
-      "state": "Part 5 and the Lennard office map in staging, with your final wording; at launch Work comes in as one fresh commit of its final files",
+      "state": "Part 5, the Lennard office map with your final wording, and the HMC anti-racism movement website (draft words) are in staging; at launch Work comes in as one fresh commit of its final files",
       "kind": "going"
     },
     {

@@ -1,0 +1,11 @@
+{
+  "why": "Dan's comment on the preview (12-06, 39 Spadina Road, Bedrock button \"Watch it come together, step by step\"): \"no need for this button\". The step-by-step label belongs to the one case study in process order (39 Spadina Road), so the button goes there; the other case studies keep \"Watch it come together, from the bottom up\". Its click wiring already allows a missing button.",
+  "until": "The case studies thread takes it into its own code. Re-pin and delete this file.",
+  "pairs": [
+    {
+      "what": "Bedrock: no replay button on a process-order case study",
+      "find": "<div class=\"a-acts\">${L.length ? `<button type=\"button\" class=\"pill a-tour\">",
+      "replace": "<div class=\"a-acts\">${L.length && c.order !== 'process' ? `<button type=\"button\" class=\"pill a-tour\">"
+    }
+  ]
+}

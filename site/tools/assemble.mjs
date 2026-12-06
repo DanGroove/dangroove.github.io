@@ -190,15 +190,16 @@ function inlineCards(html, page, media) {
 // same change in and the pin moves. Each find must be in the page exactly once. A pinned page that already holds a
 // replace stops the build, so a patch never outlives the change it stands in for.
 function patchPage(html, page) {
-  const count = (b, w) => { let n = 0; for (let i = b.indexOf(w); i >= 0; i = b.indexOf(w, i + w.length)) n++; return n; };
+  const count = (b, w) => { if (!w.length) return 0; let n = 0; for (let i = b.indexOf(w); i >= 0; i = b.indexOf(w, i + w.length)) n++; return n; };
   const applied = [];
   for (const file of page.patches) {
     const raw = fs.readFileSync(path.join(SITE, file)), doc = JSON.parse(raw.toString('utf8'));
     for (const pair of doc.pairs) {
       const find = Buffer.from(pair.find), put = Buffer.from(pair.replace);
-      if (count(html, put)) fail(`${page.key}: its pin already has "${pair.what}" (${file}): re-pin, then delete the patch`);
+      // A pair that only removes text (an empty replace) is known to be folded in when its find is gone, below.
+      if (put.length && count(html, put)) fail(`${page.key}: its pin already has "${pair.what}" (${file}): re-pin, then delete the patch`);
       const n = count(html, find);
-      if (n !== 1) fail(`${page.key}: "${pair.what}" (${file}) is in the pinned page ${n} times, not once: look at its source before taking it in`);
+      if (n !== 1) fail(`${page.key}: "${pair.what}" (${file}) is in the pinned page ${n} times, not once: ${!n && !put.length ? 'a removal the pin may already hold: re-pin, then delete the patch' : 'look at its source before taking it in'}`);
       const at = html.indexOf(find);
       html = Buffer.concat([html.subarray(0, at), put, html.subarray(at + find.length)]);
     }

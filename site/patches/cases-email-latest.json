@@ -1,0 +1,21 @@
+{
+  "why": "Dan's comment on the preview (12-06, 39 Spadina Road, the HubSpot email's view): \"also lets just include the latest one\". The view keeps April 2026 (the price reduction); with one page its bar shows the page's name in place of the three tabs.",
+  "until": "The case studies thread takes it into its data. Re-pin and delete this file.",
+  "pairs": [
+    {
+      "what": "The email view: drop April 2025",
+      "find": "{\n              \"name\": \"April 2025\",\n              \"img\": \"spa-email-2025-04\",\n              \"w\": 1360,\n              \"h\": 5634,\n              \"imgp\": \"spa-email-2025-04-p\",\n              \"wp\": 1080,\n              \"hp\": 9894\n            },\n            ",
+      "replace": ""
+    },
+    {
+      "what": "The email view: drop July 2025",
+      "find": "{\n              \"name\": \"July 2025\",\n              \"img\": \"spa-email-2025-07\",\n              \"w\": 1360,\n              \"h\": 5866,\n              \"imgp\": \"spa-email-2025-07-p\",\n              \"wp\": 1080,\n              \"hp\": 10194\n            },\n            ",
+      "replace": ""
+    },
+    {
+      "what": "The email words",
+      "find": " Here are all three versions.\",",
+      "replace": " Here\\u2019s the latest version.\","
+    }
+  ]
+}
