@@ -1375,3 +1375,13 @@ The untouched source was packed to RUN/2p/before first; final output is in dist.
 Whole-page review .d counts at 1440x900: Spadina 38 to 34; buildings 34, move 26, lennietv 27, hmc-website 31, hmc-report 25 and oneburlington 34 remain unchanged, including draft text and fill-ins. Public case text is unchanged apart from the removed button. All seven cases have identical before/after step labels and Next chest labels/destinations with mouse at 1440x900 and touch at 390x844. Every Bedrock block remains 900 px and 844 px respectively; Spadina's height delta is 0 px. Spadina retains its existing Similar work stop after Bedrock. Fourteen after screenshots and the full label sequences are indexed by RUN/2p/summary.{json,md}.
 
 Final checks: 153 Node script/packed-block syntax checks and both check.mjs runs, 0 errors; all comparisons, 0 failures. Initial Spadina return samples preceded the end of smooth scrolling; final reruns wait for scrollTop 0. An initial after run exited 143 after five cases; bounded reruns completed the remaining cases. Initial records are retained. Final pack: 306050/305875 full/body bytes, 76 pictures, 11 clips and 74259449 referenced media bytes. No client media was added to source; nothing remains open.
+
+## Part 2q
+
+Added the six signed brief/took pairs exactly as plain strings after tools in data.js, with apostrophes escaped as \u2019. Make the Move's empty brief is removed. Spadina and all other data, page code, styles and media are unchanged.
+
+The untouched page was packed to RUN/2q/before first. Tools are tools/part2q-{proof,check}.mjs, with OUT=RUN/2q; proof accepts before/after and optional CASES for bounded reruns. Evidence, exact inner heights, page/case draft counts and 14 after-only screenshots are in RUN/2q; summary.md and summary.json index the results. Initial hit tests included points outside rounded pill corners; final tests follow the painted shape. An interrupted combined after run was completed with a bounded rerun.
+
+All fresh review/public text comparisons pass. Each changed case loses exactly two .d spans; Spadina is unchanged. All 14 mouse/touch Next chest pills are on screen, clear of the step control and scrim, and open the expected case at 1440x900 and 390x844. Both packed HTML files match before exactly after substituting the old data.js; all 87 referenced media files match before byte for byte.
+
+Final checks: 155 Node syntax checks and both check.mjs runs, 0 errors; all comparisons, 0 failures. Final dist pack: 307428/307253 full/body bytes, 76 pictures, 11 clips and 74259449 referenced media bytes. No client media was added to source; nothing remains open.

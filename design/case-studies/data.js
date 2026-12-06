@@ -636,6 +636,8 @@ const DATA = {
         "draft": true
       },
       "tools": "Premiere Pro, After Effects, InDesign, Photoshop",
+      "brief": "Turn the broker\u2019s weekly pick of a notable Toronto building into a LinkedIn series, with every episode cut, captioned and dressed so the whole run looks like one show.",
+      "took": "Build the templates first, and every week after gets easier.",
       "formats": "Series intro, 5 weekly vertical videos, 9 motion graphics templates, 8 thumbnails, captions",
       "withWhom": {
         "text": "The broker wrote and hosted the series, and a hired videographer shot weeks 1 to 3.",
@@ -901,8 +903,9 @@ const DATA = {
         "draft": true
       },
       "tools": "Illustrator, After Effects, Lottie",
+      "brief": "Bring the reasons to work at Lennard to life on the careers page, starting from one still infographic, and make them play well on desktop and on phones.",
+      "took": "Give each reason its own moment.",
       "formats": "Five animated cards in desktop and portrait layouts, with a playback spec for the web developer",
-      "brief": "",
       "final": {
         "text": {
           "text": "Five cards, each one a reason to work at Lennard, with the numbers building up as you watch.",
@@ -1010,6 +1013,8 @@ const DATA = {
         "draft": true
       },
       "tools": "After Effects",
+      "brief": "Rebuild the monthly Deal Board for the office screens so each month\u2019s deals go up in the same look, and give the show around it graphics to match.",
+      "took": "Design for the screen across the room, not the one on my desk.",
       "formats": "The show\u2019s editions and a Deal Board every month, for the office screens",
       "final": {
         "text": {
@@ -1143,6 +1148,8 @@ const DATA = {
         "draft": true
       },
       "tools": "Adobe XD",
+      "brief": "Give hmcconnections.com a fresh look and a clearer structure, from the site map to every page design.",
+      "took": "Plan the structure before you design a single page.",
       "formats": "Site map, style guide, full page designs",
       "final": {
         "text": {
@@ -1291,6 +1298,8 @@ const DATA = {
         "draft": true
       },
       "tools": "InDesign, Illustrator",
+      "brief": "Tell the story of HMC\u2019s year in one report, with each program\u2019s results easy to take in at a glance. Work with multiple people to gather all the required information for the project.",
+      "took": "Pull out the big numbers and let them do the talking.",
       "formats": "26-page annual report (PDF)",
       "final": {
         "text": {
@@ -1406,6 +1415,8 @@ const DATA = {
         "draft": true
       },
       "tools": "Illustrator, After Effects",
+      "brief": "Redesign OneBurlington\u2019s logo with a new mark and wordmark to replace the one they had.",
+      "took": "Show the client options, but keep the one you believe in.",
       "formats": "Logo mark and wordmark, old-to-new logo animation",
       "final": {
         "text": {
