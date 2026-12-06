@@ -25,7 +25,7 @@ function makeDig() {
   const { BANDS, soil, chest, burst, wave, bury, spine } = DIG;
   const QUART = t => 1 - Math.pow(1 - t, 4);
   const PAST = 48;
-  let root, go, goT, goBack, idx, cas, cur = null, raf = 0, tour = null, stick = 378, dragEnd = 0, pointerReady = 0, digRun = 0, rowSeen = false, flight = null, focusRestoring = false;
+  let root, go, goT, goBack, idx, cas, cur = null, raf = 0, stick = 378, dragEnd = 0, pointerReady = 0, digRun = 0, rowSeen = false, flight = null, focusRestoring = false;
   const cache = new Map();
   const later = (fn, ms) => setTimeout(fn, RM ? 0 : ms);
   function keepFocus(el) {
@@ -399,9 +399,9 @@ function makeDig() {
           <div class="a-side"><dl class="a-facts">${facts}</dl>${craftList(c.crafts)}
             ${L.length ? `<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${L.map(s => `<li><button type="button" data-to="${s.id}">${appTile(s.app)}<span>${s.name}</span><span>${s.tool}</span>${ARR}</button></li>`).join('')}</ol></nav>` : ''}</div>
         </div></li></ol></div>
-        <div class="a-bed a-fade"><div class="a-bed-in"><i class="a-end"></i><p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${esc(UI.brief)}</h2><p class="lede">${d(c.brief || UI.briefBlank)}</p>
-          <div class="a-took"><p class="eyebrow">${esc(UI.took)}</p><p>${d(c.took || UI.tookBlank)}</p></div>
-          <div class="a-acts">${L.length && c.order !== 'process' ? `<button type="button" class="pill a-tour">${pillTail(c.order === 'process' ? UI.watchSteps : UI.watch)}</button>` : ''}<button type="button" class="pill ghost a-nextc">${pillTail(nextc ? UI.nextChest + nick(nextc) : UI.all)}</button></div></div></div>
+        <div class="a-bed a-fade"><div class="a-bed-in"><i class="a-end"></i><p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${esc(UI.brief)}</h2><p class="lede">${c.brief ? copy(c.brief) : d(UI.briefBlank)}</p>
+          <div class="a-took"><p class="eyebrow">${esc(UI.took)}</p><p>${c.took ? copy(c.took) : d(UI.tookBlank)}</p></div>
+          <div class="a-acts"><button type="button" class="pill ghost a-nextc">${pillTail(nextc ? UI.nextChest + nick(nextc) : UI.all)}</button></div></div></div>
         ${c.similar ? `<section class="a-similar a-fade" data-stage="similar"><p class="eyebrow">${esc(UI.similar)}</p><h2 class="t800">${copy(c.similar.title)}</h2><p class="lede">${d(c.similar.text)}</p><div class="a-similar-pieces"></div>${c.similar.emails ? `<section class="a-similar-emails" data-stage="similar-emails"><div class="a-similar-email-words"><h3 class="t800">${copy(c.similar.emails.title)}</h3><p class="lede">${d(c.similar.emails.text)}</p></div><div class="a-similar-email-box fit"></div></section>` : ''}</section>` : ''}
       </section></div>`);
     let related, relatedEmails;
@@ -413,7 +413,7 @@ function makeDig() {
     L.forEach((s, i) => {
       const w = evidence(s);
       const li = html(`<li class="a-row a-layer${s.wide === 'tall' ? ' widet' : s.wide ? ' wide' : ''}" data-stage="${s.id}" style="--bg:${BANDS[i + 1]};--pbg:${BANDS[i]}">${wave(i)}<span class="a-strat">${s.when}</span>${i % 2 ? bury(['pebbles', 'spiral', 'stone'][(i >> 1) % 3], `left:${12 + i * 5}%;bottom:26px`) : ''}<div class="a-in"><div class="a-mark">${appTile(s.app)}</div>
-        <div class="a-txt"><div class="a-words"><p class="a-meta"><span class="eyebrow">${s.tool}</span></p><h2 class="t800">${copy(s.title)}</h2><p class="lede">${d(s.text)}</p></div>${s.part ? `<p class="a-part"><span class="eyebrow">${esc(UI.part)}</span><span>${d(s.part)}</span></p>` : ''}</div>
+        <div class="a-txt"><div class="a-words"><p class="a-meta"><span class="eyebrow">${s.tool}</span></p><h2 class="t800">${copy(s.title)}</h2><p class="lede">${d(s.text)}</p></div>${s.part ? `<p class="a-part"><span class="eyebrow">${esc(UI.part)}</span><span>${copy(s.part)}</span></p>` : ''}</div>
         <div class="niche" style="--nard:${s.nar || 1.6};--narp:${s.narp || s.nar || 1.6}${s.nart ? `;--nart:${s.nart}` : ''}"><div class="fit"></div></div></div></li>`);
       $('.fit', li).append(w); list.append(li);
       let loading = null, ready = false, hinted = false; w.inert = true;
@@ -421,7 +421,7 @@ function makeDig() {
       const load = () => loading || (loading = Promise.resolve(loadPiece(w)).then(() => { ready = true; li.classList.add('piece-ready'); w.inert = false; if (li.classList.contains('on')) hit(); }));
       hooks[s.id] = { load, hit, play: w.play, rest: w.rest, pause: w.pause, stop: w.stop, hold: w.hold, measure: w.measure };
     });
-    const v = { el, id: c.id, process: c.order === 'process', similar: $('.a-similar', el), similarEmails: $('.a-similar-emails', el), related, relatedEmails, final:fin, top: 0, first: UI.down, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: (L.find(s => s.id === r.dataset.stage) || {}).name || '', ...(hooks[r.dataset.stage] || {}) })) };
+    const v = { el, id: c.id, similar: $('.a-similar', el), similarEmails: $('.a-similar-emails', el), related, relatedEmails, final:fin, top: 0, first: UI.down, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: (L.find(s => s.id === r.dataset.stage) || {}).name || '', ...(hooks[r.dataset.stage] || {}) })) };
     const other = (box, w) => { if (!box || !w) return null; let loading; w.inert = true; return {el:box, load:()=>loading || (loading=Promise.resolve(loadPiece(w)).then(()=>{box.classList.add('piece-ready');w.inert=false;}))}; };
     const mediaRows = v.rows.filter(r=>!r.always);
     v.lazyStops = [null, null, ...mediaRows, null];
@@ -436,11 +436,9 @@ function makeDig() {
     el.addEventListener('touchmove',()=>v.startLoading(),{passive:true});
     el.addEventListener('pointermove',e=>{if(e.buttons)v.startLoading();},{passive:true});
     el.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))v.startLoading();});
-    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => el.addEventListener(t, e => { if (tour && !(e.target.closest && e.target.closest('.a-tour'))) stopTour(); }, { passive: true }));
     $('.a-back', el).addEventListener('click', () => goTo(''));
     $$('.a-toc button', el).forEach(b => b.addEventListener('click', () => { const j=L.findIndex(s => s.id === b.dataset.to)+2; v.startLoading();v.loadAt(j);scrollTo(el,v.stops[j]); }));
     $('.a-nextc', el).addEventListener('click', () => goTo(nextc?.id));
-    $('.a-tour', el)?.addEventListener('click', startTour);
     DEFER_MEDIA = wasDeferred; return v;
   }
   function cMeasure(v) {
@@ -513,7 +511,7 @@ function makeDig() {
   const scrollerHeight = v => v.el.clientHeight;
   function cUpdate() {
     const v = cur; if (!v.stops) return; const st = v.el.scrollTop, line = st + stick + 2;v.el.classList.toggle('opening',st<8);
-    v.rows.forEach(r => { if (!r.on && r.y <= line) { r.on = true; r.el.classList.add('on'); if (r.hit && !tour) r.hit(); } });
+    v.rows.forEach(r => { if (!r.on && r.y <= line) { r.on = true; r.el.classList.add('on'); if (r.hit) r.hit(); } });
     const k = v.stops.reduce((a, s, i) => s <= st + 8 ? i : a, 0), end = k >= v.stops.length - 1 || st >= v.max - 4;
     v.k = k; v.end = end;
     if (v.started) {
@@ -522,8 +520,8 @@ function makeDig() {
     }
     const s0 = v.stops[k], s1 = v.stops[Math.min(k + 1, v.stops.length - 1)];       // where the page is, for a resize: on a stop, or part of the way to the next
     v.on = Math.abs(st - s0) <= 8; v.frac = s1 > s0 ? clamp((st - s0) / (s1 - s0), 0, 1) : 0;
-    goT.textContent = tour ? UI.stop : end ? UI.surface : st < 8 ? v.first : UI.next + v.names[k + 1];
-    go.dataset.n = end && !tour ? 'up' : 'down'; go.dataset.b = 'up'; goBack.disabled = st < 8;
+    goT.textContent = end ? UI.surface : st < 8 ? v.first : UI.next + v.names[k + 1];
+    go.dataset.n = end ? 'up' : 'down'; go.dataset.b = 'up'; goBack.disabled = st < 8;
   }
   function cStep(dir) {
     const v = cur, st = v.el.scrollTop; v.startLoading();v.loadAt(dir>0?v.k+1:Math.max(0,v.k-1));
@@ -544,30 +542,11 @@ function makeDig() {
     v.edges.forEach((button,i)=>{const on=show&&(i?v.k<v.n-1:v.k>0);button.classList.toggle('on',on);button.disabled=!on;});
   }
   function update() { if (cur) cur === idx ? hUpdate() : cUpdate(); updateEdges(); }
-  function scrollTo(sc, top) { stopTour();if(sc===idx?.el)idx.verticalProgram();sc.scrollTo({ top, behavior: RM ? 'auto' : 'smooth' }); }
-
-  // The replay: from the deepest layer back up to the surface, each layer doing its one move on the way.
-  // With reduced motion the page does not glide between the layers: it cuts from one to the next, and waits on each as long.
-  function startTour() {
-    const v = cur; if (!v || v === idx) return;
-    v.startLoading();
-    const sc = v.el, steps = v.rows.filter(r => !r.always), order = v.process ? steps.slice() : steps.slice().reverse(); stopTour();
-    let i = 0, tw = null, timer = 0, last = null, session = null;
-    const glide = (to, ms, done) => { const from = sc.scrollTop; tw = tween(ms, t => { sc.scrollTop = lerp(from, to, t); }, done); };
-    const next = () => {
-      if (last && last.pause) last.pause();
-      if (i >= order.length) { glide(0, 1500, () => { tour = null; go.classList.remove('touring'); update(); }); return; }
-      const r = order[i++]; last = r; const target=steps.indexOf(r)+2;v.loadAt(target);
-      glide(v.stops[target], i === 1 ? 700 : 1100, () => { Promise.race([r.load?.(),new Promise(resolve=>setTimeout(resolve,2000))]).then(()=>{if(tour!==session)return;r.play && r.play(); timer = setTimeout(next, (r.hold || (r.play ? 2100 : 1100)) + (RM ? 1000 : 0));}); });
-    };
-    tour = session = { stop() { tw && tw.stop(); clearTimeout(timer); if (last && last.pause) last.pause(); } }; go.classList.add('touring'); goT.textContent = UI.stop;
-    v.rows.forEach(r => r.rest && r.rest()); next();
-  }
-  function stopTour() { if (!tour) return; tour.stop(); tour = null; go.classList.remove('touring'); update(); }
+  function scrollTo(sc, top) { if(sc===idx?.el)idx.verticalProgram();sc.scrollTo({ top, behavior: RM ? 'auto' : 'smooth' }); }
 
   function swap(to) {
     if(flight)flight.stop();
-    const from=cur;stopTour();if(ZOOM)ZOOM.close(true);
+    const from=cur;if(ZOOM)ZOOM.close(true);
     if(from&&from!==idx){from.rows.forEach(r=>r.stop&&r.stop());from.related?.stop();from.relatedEmails?.stop();}
     const returning=to===idx,cv=returning?from:from===idx?to:null;
     const rowImage=id=>$(`.h-item[data-id="${id}"] [data-scene-cover], .h-item[data-id="${id}"] .fit > img`,idx.el);
@@ -661,9 +640,9 @@ function makeDig() {
       root=r;root.addEventListener('load', e => { if(e.target.matches?.('img[data-im]'))e.target.classList.add('in'); },true);root.style.setProperty('--soil',soil);idx=buildIndex();
       go=html(`<div class="go a-go" data-n="down" data-b="up"><button type="button" class="go-back" aria-label="${esc(UI.back)}">${ARR}</button><button type="button" class="go-next"><span class="go-t">${esc(UI.dig)}</span>${ARR}</button></div>`);
       root.append(idx.el,html('<div class="a-scrim"></div>'),idx.rail,go);goT=$('.go-t',go);goBack=$('.go-back',go);
-      goBack.addEventListener('click',()=>{stopTour();cur===idx?hStep(-1):cStep(-1);});
-      go.addEventListener('wheel',e=>{if(e.ctrlKey||!cur)return;stopTour();if(cur!==idx)cur.startLoading();if(cur===idx)idx.verticalInput();cur.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();},{passive:false});
-      $('.go-next',go).addEventListener('click',()=>tour?stopTour():cur===idx?hStep(1):cStep(1));
+      goBack.addEventListener('click',()=>{cur===idx?hStep(-1):cStep(-1);});
+      go.addEventListener('wheel',e=>{if(e.ctrlKey||!cur)return;if(cur!==idx)cur.startLoading();if(cur===idx)idx.verticalInput();cur.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();},{passive:false});
+      $('.go-next',go).addEventListener('click',()=>cur===idx?hStep(1):cStep(1));
     },
     show(id) {
       let to=idx;
@@ -692,7 +671,6 @@ function makeDig() {
           if(target?.matches('.h-item .pill')){e.preventDefault();target.focus({preventScroll:true});return;}
         }
       }
-      if(tour)stopTour();
       if(e.key==='Escape'&&ZOOM){ZOOM.close();return;}
       if(e.key==='Escape'&&cur!==idx){goTo();return;}
       if(cur===idx&&idx.el.contains(document.activeElement)){

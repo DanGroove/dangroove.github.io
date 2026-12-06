@@ -200,8 +200,6 @@ const DATA = {
     "under": "Under the surface",
     "brief": "The brief.",
     "took": "What I took with me",
-    "watch": "Watch it come together, from the bottom up",
-    "stop": "Stop the replay",
     "back": "Back one step",
     "prevPages": "Previous pages",
     "nextPages": "Next pages",
@@ -254,7 +252,6 @@ const DATA = {
     "percent": "%",
     "timeSeparator": ":",
     "timeSlash": " / ",
-    "watchSteps": "Watch it come together, step by step",
     "similar": "Similar work",
     "similarEmails": "Their HubSpot emails",
     "flyerFor": "The flyer for "
@@ -283,12 +280,10 @@ const DATA = {
       },
       "tools": "InDesign, Photoshop, Drupal, HubSpot, After Effects",
       "brief": {
-        "text": "Market an 8,368 SF building near Spadina and Bloor with one look across print, web, email and LinkedIn, and keep every piece current as the listing changes.",
-        "draft": true
+        "text": "Market an 8,368 SF building near Spadina and Bloor with one look across print, web, email and LinkedIn, and keep every piece current as the listing changes."
       },
       "took": {
-        "text": "Design for the update, not just the launch.",
-        "draft": true
+        "text": "Design for the update, not just the launch."
       },
       "formats": "12-page flyer, 13 gallery images, web listing, HubSpot email in three versions, 28-second square animation",
       "final": {
@@ -346,8 +341,7 @@ const DATA = {
             "draft": true
           },
           "part": {
-            "text": "I laid out all 12 pages in InDesign and updated them each time the listing changed: school space, office space, then the price reduction",
-            "draft": true
+            "text": "I laid out all 12 pages in InDesign and updated them each time the listing changed: school space, office space, then the price reduction"
           },
           "text": {
             "text": "Here\u2019s the flyer as it is today. Flip through it from the cover to the back cover.",
@@ -562,8 +556,7 @@ const DATA = {
             "draft": true
           },
           "part": {
-            "text": "I animated all 28 seconds in After Effects, from the opening logo to the agent\u2019s card",
-            "draft": true
+            "text": "I animated all 28 seconds in After Effects, from the opening logo to the agent\u2019s card"
           },
           "text": {
             "text": "I turned the listing into a square animation for LinkedIn. The logo opens, the cover builds itself, and then come the details, the labelled aerial and the agent\u2019s card.",
@@ -597,7 +590,6 @@ const DATA = {
           }
         ]
       },
-      "order": "process",
       "similar": {
         "title": {
           "text": "Same process, more listings.",

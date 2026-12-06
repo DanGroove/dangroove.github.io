@@ -1,6 +1,7 @@
 // The ways a layer can show its piece. Every one returns an element whose size comes from its box (.fit), and may carry:
-//   hint()  one small move the first time it is seen     play() / rest()  its move in the replay, and putting it back
-//   stop()  called when the case study is left           hold  how long the replay waits on it, in ms
+//   hint()  one small move the first time it is seen
+//   stop()  called when the case study is left
+//   play() / rest() / pause() / hold  retained optional animation hooks
 
 // ---------- Look closer ----------
 // The piece you press grows to fill the page, over a veil. It is the same element: only its transform changes, so nothing is
@@ -346,8 +347,8 @@ function wFlip(L) {
 }
 
 // ---------- A clip ----------
-// Press to play. It never plays by itself (the replay plays it without sound), one plays at a time, and it stops when it
-// leaves the screen. The file is asked for on the first press.
+// Press to play. One clip plays at a time, and it stops when it leaves the screen.
+// The file is asked for on the first press.
 const CLIPS = new Set(); let SOUND = true;
 function makeClip(c) {
   const url = `media/${c.src}.mp4`, label = c.cap;
