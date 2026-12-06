@@ -1,0 +1,16 @@
+{
+  "why": "Dan's comment on the preview (12-06): the minimap's view box showed as loose lines, because on a wide window the view runs past the map's edge and the side past it was clipped away. The box now stays a closed rectangle inside the minimap.",
+  "until": "The map thread folds the same change into design/journey-map/trip.mjs and map.css. Re-pin the journey to that commit and delete this file: assemble stops while the pinned page already has the change.",
+  "pairs": [
+    {
+      "what": "trip.mjs, tripApply: clip the view rect to the minimap's map area",
+      "find": "    // meet mapping.\n    const M = E.mmMeet || tripMiniMeet(), x = M.ox + M.k * +n2(-c.tx / c.s), y = M.oy + M.k * +n2(-c.ty / c.s), w = M.k * +n2(VIEW.w / c.s), h = M.k * +n2(VIEW.h / c.s), [top, bottom, left, right] = E.mmEdges;\n    tripWrite(top, 'transform', `translate(${x - .5}px,${y - .5}px) scale(${w + 1},1)`); tripWrite(bottom, 'transform', `translate(${x - .5}px,${y + h - .5}px) scale(${w + 1},1)`);\n    tripWrite(left, 'transform', `translate(${x - .5}px,${y + .5}px) scale(1,${h - 1})`); tripWrite(right, 'transform', `translate(${x + w - .5}px,${y + .5}px) scale(1,${h - 1})`);\n",
+      "replace": "    // meet mapping. Dan 12-06 (\"4 lines instead of actually a rectangle\"): the rect stays closed inside the mini-map. The\n    // view is clipped to the map's own area, half the stroke in from each edge, so a view that runs past the map's edge (a\n    // wide window at a stop) keeps that side on the frame instead of losing it; .mm-over's radius rounds it at a corner.\n    const M = E.mmMeet || tripMiniMeet(), [top, bottom, left, right] = E.mmEdges;\n    const x = Math.max(M.ox + .5, M.ox + M.k * +n2(-c.tx / c.s)), y = Math.max(M.oy + .5, M.oy + M.k * +n2(-c.ty / c.s));\n    const w = Math.min(M.ox + 600 * M.k - .5, M.ox + M.k * +n2((VIEW.w - c.tx) / c.s)) - x, h = Math.min(M.oy + 900 * M.k - .5, M.oy + M.k * +n2((VIEW.h - c.ty) / c.s)) - y;\n    if (w < 1 || h < 1) for (const el of E.mmEdges) tripWrite(el, 'transform', 'scale(0)');\n    else {\n      tripWrite(top, 'transform', `translate(${x - .5}px,${y - .5}px) scale(${w + 1},1)`); tripWrite(bottom, 'transform', `translate(${x - .5}px,${y + h - .5}px) scale(${w + 1},1)`);\n      tripWrite(left, 'transform', `translate(${x - .5}px,${y + .5}px) scale(1,${h - 1})`); tripWrite(right, 'transform', `translate(${x + w - .5}px,${y + .5}px) scale(1,${h - 1})`);\n    }\n"
+    },
+    {
+      "what": "map.css: .mm-over follows the frame's inner radius",
+      "find": ".mm-over { position: absolute; inset: 0; overflow: hidden; pointer-events: none; isolation: isolate; }",
+      "replace": ".mm-over { position: absolute; inset: 0; overflow: hidden; border-radius: 5px; pointer-events: none; isolation: isolate; }"
+    }
+  ]
+}

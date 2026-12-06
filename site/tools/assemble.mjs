@@ -185,12 +185,35 @@ function inlineCards(html, page, media) {
   return { html: Buffer.from(spliced, 'latin1'), js, cards: { at, line: CARD_LINE, from: CARD_FROM, to: CARD_TO, file: 'stg-cards.js', names: names.length } };
 }
 
+// Staging patches (page option patches: files in site/patches/). A fix Dan asks for on the preview that belongs to a
+// page's own code shows at once as exact find and replace pairs on the pinned page, until the page's thread folds the
+// same change in and the pin moves. Each find must be in the page exactly once. A pinned page that already holds a
+// replace stops the build, so a patch never outlives the change it stands in for.
+function patchPage(html, page) {
+  const count = (b, w) => { let n = 0; for (let i = b.indexOf(w); i >= 0; i = b.indexOf(w, i + w.length)) n++; return n; };
+  const applied = [];
+  for (const file of page.patches) {
+    const raw = fs.readFileSync(path.join(SITE, file)), doc = JSON.parse(raw.toString('utf8'));
+    for (const pair of doc.pairs) {
+      const find = Buffer.from(pair.find), put = Buffer.from(pair.replace);
+      if (count(html, put)) fail(`${page.key}: its pin already has "${pair.what}" (${file}): re-pin, then delete the patch`);
+      const n = count(html, find);
+      if (n !== 1) fail(`${page.key}: "${pair.what}" (${file}) is in the pinned page ${n} times, not once: look at its source before taking it in`);
+      const at = html.indexOf(find);
+      html = Buffer.concat([html.subarray(0, at), put, html.subarray(at + find.length)]);
+    }
+    applied.push({ file, sha256: sha256(raw), pairs: doc.pairs.map(p => p.what) });
+  }
+  return { html, applied };
+}
+
 const pages = [];
 for (const page of cfg.pages) {
   const got = take(page);
   fs.writeFileSync(path.join(ORIG, `${page.key}.html`), got.html);
-  const carded = page.inlineCards ? inlineCards(got.html, page, got.media) : null;
-  const staged = carded ? carded.html : got.html;
+  const patched = page.patches?.length ? patchPage(got.html, page) : null;
+  const carded = page.inlineCards ? inlineCards(patched ? patched.html : got.html, page, got.media) : null;
+  const staged = carded ? carded.html : patched ? patched.html : got.html;
   const font = cfg.shareFont === false ? { html: staged, shared: 0, saved: 0 } : shareFont(staged, page);
   const { out, at, line } = inject(font.html, page, font.shared > 0);
   const dest = path.join(PUB, page.out);
@@ -206,8 +229,8 @@ for (const page of cfg.pages) {
   if (carded) fs.writeFileSync(path.join(path.dirname(dest), carded.cards.file), carded.js);
   // Other folders the page loads from beside it (Work's live pieces).
   for (const [name, from] of got.dirs || []) copyTree(from, path.join(path.dirname(dest), name));
-  pages.push({ key: page.key, name: page.name, out: page.out, hash: page.hash || '', drafts: !!page.drafts, label: page.label, pin: got.pin, bytes: got.html.length, sha256: sha256(got.html), injectedAt: at, line, font: { shared: font.shared, saved: font.saved }, media, ...(carded ? { cards: carded.cards } : {}), ...(got.dirs ? { dirs: got.dirs.map(([n]) => n) } : {}), log: got.log || '' });
-  console.log(`${page.key}: ${got.html.length} bytes in, kit after byte ${at}, ${font.shared} Outfit cop${font.shared === 1 ? 'y' : 'ies'} now the shared file (${(font.saved / 1024).toFixed(0)} KB lighter), ${media} media files${carded ? `, ${carded.cards.names} card pictures in ${carded.cards.file} (${(carded.js.length / MB).toFixed(1)} MB)` : ''}`);
+  pages.push({ key: page.key, name: page.name, out: page.out, hash: page.hash || '', drafts: !!page.drafts, label: page.label, pin: got.pin, bytes: got.html.length, sha256: sha256(got.html), injectedAt: at, line, font: { shared: font.shared, saved: font.saved }, media, ...(carded ? { cards: carded.cards } : {}), ...(patched ? { patches: patched.applied } : {}), ...(got.dirs ? { dirs: got.dirs.map(([n]) => n) } : {}), log: got.log || '' });
+  console.log(`${page.key}: ${got.html.length} bytes in, kit after byte ${at}, ${font.shared} Outfit cop${font.shared === 1 ? 'y' : 'ies'} now the shared file (${(font.saved / 1024).toFixed(0)} KB lighter), ${media} media files${carded ? `, ${carded.cards.names} card pictures in ${carded.cards.file} (${(carded.js.length / MB).toFixed(1)} MB)` : ''}${patched ? `, staging patches: ${patched.applied.map(a => a.file).join(', ')}` : ''}`);
 }
 
 // ---------- One list of the brand colours (site.json "colours") ----------

@@ -1,8 +1,7 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "The site preview opens straight on the journey, as your domain will, and this cover moved to a link of its own. Its links open the preview in a new tab, at the page or sketch they name. The Staging cover tab is gone from every page.",
-    "The Lennard office map in Work carries your shorter words and MY PART (Work c161037)."
+    "The journey’s minimap box is a closed rectangle at every stop now (your comment on the preview). On a wide window the view runs past the map’s edge, and that side of the box used to drop off the minimap; now it sits on the minimap’s frame, so the box always shows the part of the map you are looking at."
   ],
   "pick": {
     "talk": "a",
@@ -14,14 +13,17 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch 1d9f038: the final Preview 38, with the ravens’ reel fix you picked",
+      "label": "Map branch 1d9f038: the final Preview 38, with the ravens’ reel fix you picked, and the minimap box fix from your comment (staging’s patch until the map takes it in)",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
         "commit": "1d9f038845b18f660d786d19724fe6eb99187cd6",
         "path": "design/journey-map/dist/journey-joined.html",
         "mediaPath": "design/journey-map/dist/media"
-      }
+      },
+      "patches": [
+        "patches/journey-minimap-box.json"
+      ]
     },
     {
       "key": "case-studies",
@@ -114,6 +116,12 @@
       "text": "Coming back to the journey from another page skips its loading animation, built into the journey itself.",
       "owner": "Map thread, briefed from staging",
       "state": "Staging does it for now; map thread asked",
+      "kind": "going"
+    },
+    {
+      "text": "The map’s own code has the minimap box fix that staging shows as a patch.",
+      "owner": "Map thread",
+      "state": "Tested change sent 12-06; staging re-pins to the map’s commit and drops its patch",
       "kind": "going"
     },
     {

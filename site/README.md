@@ -40,13 +40,15 @@ pointer, held pressed, with keyboard focus (after a key press, as a keyboard use
 motion, and saves `controls.json` and the `ctl-*.webp` pictures to the same folder. Run it on an assembled build,
 then assemble again.
 
-`check.cjs` options: `--only=files,cover,hero,header,back,cases,work,review,takes,map`, `--port=8802`, `--out=check`.
+`check.cjs` options: `--only=files,cover,hero,header,back,cases,work,review,takes,map,mini`, `--port=8802`, `--out=check`.
 `cover` opens every `#name` on the front page (each must open its site address) and checks the cover itself.
 `header` measures the single header on all three pages at 1440x900, 1024x768, 1366x650, 390x844 and 844x390 (and
 that nothing of staging's hangs over them). `back` opens the preview (its front page must hand over to the journey,
 which plays its loader, and leave no entry in the history), leaves the journey by real presses and comes back to it
 (header, Menu, the mark, Back), writing down every frame from the first, and checks that a reload still plays the
 loader.
+`mini` steps through the journey at 1920x890 (2x) and 1440x900 and checks the minimap's view box on every frame: a
+closed rectangle inside the minimap, on the part of the map the window shows.
 `serve.cjs [port]` serves the build locally as the preview does (`<page dir>/__orig.html` serves a page as it
 came in, for comparisons; `/__cover/` serves the cover).
 
@@ -63,6 +65,12 @@ came in, for comparisons; `/__cover/` serves the cover).
   or the site address of a `#name` the cover links to. It goes at launch, when the journey is the site's root.
 - `cover/cover.mjs`: the staging cover, an artifact of its own (review only, never part of the site).
 - `tools/`: `assemble.mjs`, `check.cjs`, `controls.cjs`, `serve.cjs`, `shots.cjs`.
+- `patches/`: staging's patches on a page's own code (page option `patches`), each a list of exact find and replace
+  pairs with why it exists and until when. A fix Dan asks for on the preview that belongs to a page shows here at
+  once, while the page's thread folds the same change into its source; then the pin moves and the file goes. Each
+  find must be in the pinned page exactly once, and a pin that already holds a replace stops the build, so a patch
+  never outlives its change. The byte check applies the files itself. Now: `journey-minimap-box.json` (Dan 12-06),
+  the minimap's view box clipped to the map's area so it stays a closed rectangle.
 - `BRIEF-S1.md`: the spec for this first step.
 
 ## Rules the kit keeps

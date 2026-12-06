@@ -1,4 +1,5 @@
-// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,review,takes,map]
+// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,review,takes,map,mini]
+// mini: the journey's minimap box, every frame through the stops at 1920x890 (2x) and 1440x900.
 // cover: the site preview's front page (each #name it knows opens its site address) and the staging cover, an
 // artifact of its own (site/dist/cover, served at /__cover/).
 // Real clicks, keys and taps in Chromium (WebGL by SwiftShader), on the local server, at 1440x900 and 390x844.
@@ -62,13 +63,33 @@ function withCards(orig) {
   const s = orig.toString('latin1'), at = s.indexOf(CARD_BEFORE);
   return Buffer.from((s.slice(0, at) + CARD_LINE + s.slice(at)).replace(CARD_FROM, CARD_TO), 'latin1');
 }
+// Staging patches (assemble.mjs, page option patches): applied here again from the files in site/patches/, so the check
+// does not take the assembler's word for what it changed. Null when a find is not in the page.
+function withPatches(orig, p) {
+  let html = orig;
+  for (const a of p.patches) {
+    const doc = JSON.parse(fs.readFileSync(path.join(SITE, a.file), 'utf8'));
+    for (const pair of doc.pairs) {
+      const f = Buffer.from(pair.find), at = html.indexOf(f);
+      if (at < 0 || html.indexOf(f, at + f.length) >= 0) return null;
+      html = Buffer.concat([html.subarray(0, at), Buffer.from(pair.replace), html.subarray(at + f.length)]);
+    }
+  }
+  return html;
+}
 function checkFiles() {
   for (const p of build.pages) {
     const orig = fs.readFileSync(path.join(DIST, 'orig', `${p.key}.html`)), out = fs.readFileSync(path.join(PUB, p.out));
-    const staged = p.cards ? withCards(orig) : orig;
+    const base = p.patches ? withPatches(orig, p) : orig;
+    if (p.patches) {
+      const now = p.patches.map(a => [a.file, sha(fs.readFileSync(path.join(SITE, a.file))) === a.sha256]);
+      ok('files', `${p.name} carries staging's patch${p.patches.length > 1 ? 'es' : ''} (${p.patches.map(a => a.file).join(', ')}), each find once in its pinned page`, !!base && now.every(([, same]) => same), now.filter(([, same]) => !same).map(([f]) => `${f} changed since assemble`).join(', ') || (base ? '' : 'a find is not in the page once'));
+      if (!base) continue;
+    }
+    const staged = p.cards ? withCards(base) : base;
     const shared = cfg.shareFont === false ? { html: staged, n: 0 } : shareFont(staged, p);
     const expect = Buffer.concat([shared.html.subarray(0, p.injectedAt), Buffer.from(p.line), shared.html.subarray(p.injectedAt)]);
-    ok('files', `${p.name} is its source plus one kit line${shared.n ? `, its Outfit pointing at the shared file (${shared.n}x)` : ''}${p.cards ? ', and one line that loads its card pictures, which its cardPath asks first' : ''}`, out.equals(expect) && (!p.cards || (p.cards.from === CARD_FROM && p.cards.to === CARD_TO && orig.toString('latin1').split(CARD_FROM).length === 2)), `${orig.length} + ${p.line.length} bytes`);
+    ok('files', `${p.name} is its source plus one kit line${p.patches ? ', with staging’s patch' : ''}${shared.n ? `, its Outfit pointing at the shared file (${shared.n}x)` : ''}${p.cards ? ', and one line that loads its card pictures, which its cardPath asks first' : ''}`, out.equals(expect) && (!p.cards || (p.cards.from === CARD_FROM && p.cards.to === CARD_TO && orig.toString('latin1').split(CARD_FROM).length === 2)), `${orig.length} + ${p.line.length} bytes`);
     if (p.cards) {
       const js = fs.readFileSync(path.join(PUB, path.dirname(p.out), p.cards.file), 'utf8');
       const m = /^\/\/[^\n]*\nself\.__stgCards=(\{.*\});\n$/s.exec(js);
@@ -754,6 +775,59 @@ async function checkMap() {
   await s.ctx.close();
 }
 
+// ---------- The journey's minimap ----------
+// Its view box (four 1 px strips; staging's patch site/patches/journey-minimap-box.json until the map takes it in) on
+// every frame through the steps: a closed rectangle inside the minimap, on the part of the map the window shows (the
+// window's view clipped to the map's area), measured from the coast as the map draws it. Dan's PC is 1920 wide at 2x.
+const STOPS = ['laurier', 'hmc1', 'mohawk', 'hmc2', 'interkom', 'lennard'];
+function miniSampler() {
+  window.__stgMini = [];
+  const coast = document.querySelector('#b-coast path'), bb = coast.getBBox();
+  const mini = document.getElementById('mini'), svg = mini.querySelector('svg'), over = mini.querySelector('.mm-over');
+  const tick = () => {
+    if (getComputedStyle(mini).display !== 'none' && +getComputedStyle(mini).opacity > 0.01) {
+      const r = coast.getBoundingClientRect(), a = r.width / bb.width, e = r.left - bb.x * a, f = r.top - bb.y * a;
+      const cs = getComputedStyle(svg), W = parseFloat(cs.width), H = parseFloat(cs.height), k = Math.min(W / 600, H / 900), ox = (W - 600 * k) / 2, oy = (H - 900 * k) / 2;
+      const v = [ox + k * (-e / a), oy + k * (-f / a), ox + k * ((innerWidth - e) / a), oy + k * ((innerHeight - f) / a)];
+      const want = [Math.max(ox + .5, v[0]), Math.max(oy + .5, v[1]), Math.min(ox + 600 * k - .5, v[2]), Math.min(oy + 900 * k - .5, v[3])];
+      const o = over.getBoundingClientRect(), [top, bottom, left, right] = [...mini.querySelectorAll('.mm-edge')].map(el => el.getBoundingClientRect());
+      const drawn = [left.left - o.left + .5, top.top - o.top + .5, right.left - o.left + .5, bottom.top - o.top + .5];
+      const inside = [top, bottom, left, right].every(q => q.width > 0 && q.height > 0 && q.left >= o.left - .01 && q.right <= o.right + .01 && q.top >= o.top - .01 && q.bottom <= o.bottom + .01);
+      const near = (x, y) => Math.abs(x - y) < .01;
+      const meet = near(top.left, left.left) && near(top.right, right.right) && near(bottom.left, left.left) && near(bottom.right, right.right) && near(left.top, top.bottom) && near(left.bottom, bottom.top) && near(right.top, top.bottom) && near(right.bottom, bottom.top);
+      window.__stgMini.push({ inside, meet, off: Math.max(...drawn.map((d, i) => Math.abs(d - want[i]))), past: v[0] < want[0] - .01 || v[1] < want[1] - .01 || v[2] > want[2] + .01 || v[3] > want[3] + .01 });
+    }
+    if (window.__stgMini.length < 20000) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+async function checkMini() {
+  const area = 'mini';
+  for (const [w, h, dpr] of [[1920, 890, 2], [1440, 900, 1]]) {
+    const s = await open('site/?t', { w, h, ctxOpts: { deviceScaleFactor: dpr } }), { page } = s, size = `${w}x${h} at ${dpr}x`;
+    await page.waitForTimeout(2500);
+    await clickHandle(page, await page.$('button.jm-start'));
+    await page.waitForFunction(() => document.documentElement.dataset.beat === 'map', null, { timeout: 25000 }).catch(() => {});
+    await page.waitForTimeout(2000);
+    await page.evaluate(`(${miniSampler})()`);
+    const seen = [];
+    for (let i = 0; i < 16 && !seen.includes('x'); i++) {
+      await page.keyboard.press('ArrowDown'); await page.waitForTimeout(3000);
+      const beat = await page.evaluate(() => document.documentElement.dataset.beat);
+      if (beat && !seen.includes(beat)) {
+        seen.push(beat);
+        const box = beat === 'laurier' && await page.evaluate(() => { const r = document.getElementById('mini').getBoundingClientRect(); return { x: r.left - 4, y: r.top - 4, width: r.width + 8, height: r.height + 8 }; });
+        if (box) await page.screenshot({ path: path.join(OUT, `mini-laurier-${w}.png`), clip: box });
+      }
+    }
+    const log = await page.evaluate(() => window.__stgMini), open_ = log.filter(r => !r.inside || !r.meet), worst = log.reduce((m, r) => Math.max(m, r.off), 0);
+    ok(area, `${size}: the minimap's box is a closed rectangle inside it on every frame through the six stops`, log.length > 100 && !open_.length && STOPS.every(t => seen.includes(t)), `${log.length} frames, ${open_.length} open; stops reached: ${seen.join(' ')}`);
+    ok(area, `${size}: the box sits on the part of the map the window shows`, log.length > 100 && worst < 0.05, `worst ${worst.toFixed(3)} px off; the view ran past the map's edge in ${log.filter(r => r.past).length} frames`);
+    ok(area, `${size}: no console errors`, !s.errors.length, s.errors.slice(0, 3).join(' | '));
+    await s.ctx.close();
+  }
+}
+
 // ---------- Case studies ----------
 async function headerRects(page, sel) {
   return page.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width).map(e => { const r = e.getBoundingClientRect(); return `${e.textContent.trim() || 'mark'}@${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)}`; }), sel);
@@ -1109,6 +1183,7 @@ async function checkTakes() {
     if (want('review')) await checkReview();
     if (want('takes')) await checkTakes();
     if (want('map')) await checkMap();
+    if (want('mini')) await checkMini();
   } catch (e) { ok('run', 'checks ran to the end', false, e.stack.split('\n').slice(0, 3).join(' ')); }
   finally { if (browser) await browser.close(); server.kill(); }
   const failed = results.filter(r => !r.pass);
