@@ -607,8 +607,9 @@ async function journeyBack(s, area, how, press, same = false) {
   else await press();
   await s.page.waitForURL(u => new URL(u).pathname === '/site/', { timeout: 20000 }).catch(() => {});
   await s.page.waitForFunction(() => window.__ready === true && window.__hero && !window.__hero.loading, null, { timeout: 30000 }).catch(() => {});
-  // The 280 ms fade can only run once the map's first work after ready is done: about a second in a headless browser
-  // without a GPU (builds 21 and 22 alike), so wait for the words to finish fading in, up to 5 s, rather than a fixed time.
+  // In a headless browser the fade lands late: its software compositing reads the hero's WebGL canvas (.hero-art) back
+  // from the GPU right after ready, two blocked commits of about 0.6 to 1 s (map thread's trace, 12-06; builds 21 and
+  // 22 alike, not the page). So wait for the words to finish fading in, up to 5 s, rather than a fixed time.
   await s.page.waitForFunction(() => { const say = document.querySelector('.hero-say'); return !!say && +getComputedStyle(say).opacity === 1; }, null, { timeout: 5000 }).catch(() => {});
   await s.page.waitForTimeout(300);
   const f = await s.page.evaluate(() => window.__frames || []), st = await s.page.evaluate(() => [window.__staging && window.__staging.back, !!window.__bf, window.__hero && window.__hero.loading, window.__hero && window.__hero.entering]);
