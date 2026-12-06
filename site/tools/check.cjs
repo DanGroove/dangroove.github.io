@@ -607,7 +607,10 @@ async function journeyBack(s, area, how, press, same = false) {
   else await press();
   await s.page.waitForURL(u => new URL(u).pathname === '/site/', { timeout: 20000 }).catch(() => {});
   await s.page.waitForFunction(() => window.__ready === true && window.__hero && !window.__hero.loading, null, { timeout: 30000 }).catch(() => {});
-  await s.page.waitForTimeout(1500);
+  // The 280 ms fade can only run once the map's first work after ready is done: about a second in a headless browser
+  // without a GPU (builds 21 and 22 alike), so wait for the words to finish fading in, up to 5 s, rather than a fixed time.
+  await s.page.waitForFunction(() => { const say = document.querySelector('.hero-say'); return !!say && +getComputedStyle(say).opacity === 1; }, null, { timeout: 5000 }).catch(() => {});
+  await s.page.waitForTimeout(300);
   const f = await s.page.evaluate(() => window.__frames || []), st = await s.page.evaluate(() => [window.__staging && window.__staging.back, !!window.__bf, window.__hero && window.__hero.loading, window.__hero && window.__hero.entering]);
   const withMark = f.filter(x => x.mark !== null), withWords = f.filter(x => x.words !== null), end = f[f.length - 1] || {};
   ok(area, `${how}: the journey never shows its loader`, f.length > 20 && !f.some(x => x.loader), `${f.filter(x => x.loader).length} of ${f.length} frames${st[1] ? ', from the back/forward cache' : ''}`);
@@ -675,8 +678,8 @@ async function checkBack() {
 }
 
 // ---------- Journey: the map's hand-offs ----------
-const STOP_TARGETS = { laurier: null, hmc1: ['See it in Work', '/site/work/#screen/sdu-1'], mohawk: ['See it in Work', '/site/work/#screen/spill-the-beans-1'], hmc2: ['See the case study', '/site/case-studies/#hmc-report'], interkom: ['See it in Work', '/site/work/#print/melanoma-1'], lennard: ['See it in Work', '/site/work/#print/1king-1'] };
-const CHEST_TARGETS = { Laurier: '/site/case-studies/#buildings', 'HMC Connections': '/site/work/#screen/sdu-1', 'HMC, again': '/site/case-studies/#hmc-report', Interkom: '/site/work/#print/melanoma-1', Lennard: '/site/work/#print/1king-1' };
+const STOP_TARGETS = { laurier: null, hmc1: ['See it in Work', '/site/work/#screen/sdu-1'], mohawk: ['See it in Work', '/site/work/#screen/spill-the-beans-1'], hmc2: ['See the case study', '/site/case-studies/#hmc-report'], interkom: ['See it in Work', '/site/work/#print/melanoma-1'], lennard: ['See the case study', '/site/case-studies/#spadina'] };
+const CHEST_TARGETS = { Laurier: '/site/case-studies/#buildings', 'HMC Connections': '/site/work/#print/micromobility-1', 'HMC, again': '/site/work/#screen/hmc-antiracism-1', Interkom: '/site/work/#print/bosch-1', Lennard: '/site/work/#print/1king-1' };
 // The map's hook on the open chest popup (bf8be99 on), by the stop the chest is buried near.
 const CHEST_IDS = { Laurier: 'hoard-laurier', 'HMC Connections': 'hoard-hmc1', 'HMC, again': 'hoard-hmc2', Interkom: 'hoard-interkom', Lennard: 'hoard-lennard' };
 async function checkMap() {
@@ -825,7 +828,11 @@ async function checkMini() {
     await page.evaluate(`(${miniSampler})()`);
     const seen = [];
     for (let i = 0; i < 16 && !seen.includes('x'); i++) {
-      await page.keyboard.press('ArrowDown'); await page.waitForTimeout(3000);
+      // Since c5e1236 a press during a move is ignored (Dan, 12-06), so each press waits for the move to end.
+      const was = await page.evaluate(() => document.documentElement.dataset.beat || '');
+      await page.keyboard.press('ArrowDown');
+      await page.waitForFunction(was => { const b = document.documentElement.dataset.beat; return !!b && b !== was; }, was, { timeout: 12000 }).catch(() => {});
+      await page.waitForTimeout(400);
       const beat = await page.evaluate(() => document.documentElement.dataset.beat);
       if (beat && !seen.includes(beat)) {
         seen.push(beat);
@@ -947,7 +954,7 @@ async function checkWork() {
     }
     ok(area, 'found two pieces with a case study to try', tried >= 2, `${tried}`);
     // Where the map's hand-offs land: each address opens its piece, straight away.
-    for (const [at, title] of [['screen/sdu-1', 'Safety Drives Us website'], ['screen/spill-the-beans-1', 'Spill the Beans app prototype'], ['print/melanoma-1', 'Melanoma: what you need to know'], ['print/1king-1', '1 King Street W']]) {
+    for (const [at, title] of [['screen/sdu-1', 'Safety Drives Us website'], ['screen/spill-the-beans-1', 'Spill the Beans app prototype'], ['print/melanoma-1', 'Melanoma: what you need to know'], ['print/1king-1', '1 King Street W'], ['print/bosch-1', 'Bosch Rexroth 2023 calendar'], ['print/micromobility-1', 'Micromobility safety poster'], ['screen/hmc-antiracism-1', 'Anti-racism movement website']]) {
       await s.page.goto('about:blank'); await s.page.goto(BASE + 'site/work/#' + at); await s.page.waitForTimeout(2200);
       const got = await s.page.evaluate(() => [location.hash, [...document.querySelectorAll('.wk-open h1, .wk-open h2, .wk-open h3')].map(h => h.textContent.trim())[0] || '']);
       ok(area, `#${at} opens ${title}`, got[0] === '#' + at && got[1] === title, got.join(' '));

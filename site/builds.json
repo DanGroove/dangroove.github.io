@@ -1136,5 +1136,62 @@
       "files": 59,
       "of": 312
     }
+  },
+  {
+    "build": 22,
+    "time": "2026-12-06T14:15:18.283Z",
+    "et": "Dec 6, 9:15 AM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch c5e1236: Preview 38 with your 13 notes from the staging preview and the new card and chest pieces, all in the map’s own code. A staging patch shows proposed words for your five wording notes until the map takes them in",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "c5e1236fae4a625225dc50d6cb57c4976c194762",
+          "path": "design/journey-map/dist/journey-joined.html",
+          "media": "design/journey-map/dist/media"
+        },
+        "sha256": "4494c154492774b7ae07e04875123578bd873c47091fd2c210ddf21faaffb601"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch 5983242: part 2o, with all fifteen of your 39 Spadina Road and Notable Building Series notes in its own code (the LinkedIn post phone, page turns when enlarged, the photo page gap, phones arriving with their thumbnail and lined up with the right margin on every opening). The proposed words stay dotted drafts for your OK",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "5983242c4fb236b9effcba9804524c375662044d"
+        },
+        "sha256": "5c349a5ab154a26f6babd56f45e3b9c26b8963dbc3e023e75d52d06adf3d6c4e"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "Work branch 7452d56: part 5 with the pieces you approved, the Lennard office map with your shorter wording, and the HMC anti-racism movement website as a new Screen piece (its words are drafts for your OK)",
+        "pin": {
+          "branch": "claude/project-thread-g0xp0p",
+          "commit": "7452d567e3ac01fd9366f7d8c675bf9b9f904952",
+          "media": "7e0de08e125aa62f015a702fc2d36367b429f90a36d453c26835dfb4a3a588d0"
+        },
+        "sha256": "62a7e916250dc46c325c1a3cd7a277029e75c23038126bb30e51204cc9451d29"
+      }
+    ],
+    "kit": "070975db5206ea7bc2d0b633516911a979db2a71e5933056e94162fe2b773cd1",
+    "notes": [
+      "The map thread fixed all 13 of your journey notes: presses during a move are ignored, the beacon’s flame grows up and brighter, the found count has an icon and a chests count, the wanted poster has a new cursor, a shorter sheet and a Close on each face, the Interkom card stays beside its shield, the X turns all white before the blast, the longship no longer pops in, and the markers sit under Sköll and Hati.",
+      "New card and chest pieces: the Interkom card shows the booklet’s cover and the Lennard card 39 Spadina Road, which opens its case study. The Interkom chest opens the Bosch Rexroth calendar, HMC, again the anti-racism website and HMC Connections the Micromobility poster, each in Work.",
+      "Build 21: your bigger 39 Spadina Road and Notable Building Series notes (the LinkedIn post phone, page turns when enlarged, the photo page gap, phones flying in on the right margin). The proposed words there still wait for your OK.",
+      "Colours: one list of 15 brand colours, and each page’s own copy matches it (Journey 11, Case studies 15, Work 15). One name means two colours: “red” is Mark red (Journey --red) but Red (Journey C.red, Case studies --red, Work --red). Nothing shows it today; the shared stylesheet at launch keeps one meaning.",
+      "Journey: Map branch ac75cb4: Preview 38 with the ravens’ reel fix you picked and the minimap box fix from your comment, now in the map’s own code. A staging patch shows proposed words for your five wording notes until the map takes them in became Map branch c5e1236: Preview 38 with your 13 notes from the staging preview and the new card and chest pieces, all in the map’s own code. A staging patch shows proposed words for your five wording notes until the map takes them in (ac75cb4 to c5e1236).",
+      "The staging kit changed (the joins, the header, the Let’s talk panel or the menu)."
+    ],
+    "totals": {
+      "files": 340,
+      "bytes": 126279026
+    },
+    "labelled": {
+      "files": 59,
+      "of": 315
+    }
   }
 ]

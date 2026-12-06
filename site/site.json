@@ -1,9 +1,9 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "The case studies thread built all fifteen of your notes: the animation frame now sits on a phone in a LinkedIn post, the flyer’s pages turn in the enlarged view, the photo page’s gap lines up, and the Notable Building Series phone arrives with its thumbnail. Every opening’s phones line up with the right margin.",
-    "The proposed words for the flyer, the animation, the brief and what you took are still dotted drafts, waiting for your OK on those comments.",
-    "Build 20: your Drupal words, no step-by-step button, Similar work trimmed to the Work page’s listings, the latest email only, and Work’s new HMC anti-racism website piece."
+    "The map thread fixed all 13 of your journey notes: presses during a move are ignored, the beacon’s flame grows up and brighter, the found count has an icon and a chests count, the wanted poster has a new cursor, a shorter sheet and a Close on each face, the Interkom card stays beside its shield, the X turns all white before the blast, the longship no longer pops in, and the markers sit under Sköll and Hati.",
+    "New card and chest pieces: the Interkom card shows the booklet’s cover and the Lennard card 39 Spadina Road, which opens its case study. The Interkom chest opens the Bosch Rexroth calendar, HMC, again the anti-racism website and HMC Connections the Micromobility poster, each in Work.",
+    "Build 21: your bigger 39 Spadina Road and Notable Building Series notes (the LinkedIn post phone, page turns when enlarged, the photo page gap, phones flying in on the right margin). The proposed words there still wait for your OK."
   ],
   "pick": {
     "talk": "a",
@@ -15,11 +15,11 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch ac75cb4: Preview 38 with the ravens’ reel fix you picked and the minimap box fix from your comment, now in the map’s own code. A staging patch shows proposed words for your five wording notes until the map takes them in",
+      "label": "Map branch c5e1236: Preview 38 with your 13 notes from the staging preview and the new card and chest pieces, all in the map’s own code. A staging patch shows proposed words for your five wording notes until the map takes them in",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
-        "commit": "ac75cb47da264274e23af2b2d8a028b3cf114828",
+        "commit": "c5e1236fae4a625225dc50d6cb57c4976c194762",
         "path": "design/journey-map/dist/journey-joined.html",
         "mediaPath": "design/journey-map/dist/media"
       },
@@ -118,12 +118,6 @@
       "text": "Coming back to the journey from another page skips its loading animation, built into the journey itself.",
       "owner": "Map thread, briefed from staging",
       "state": "Staging does it for now; map thread asked",
-      "kind": "going"
-    },
-    {
-      "text": "The 13 map notes from your comments on the preview (12-06) are fixed in the map’s own code.",
-      "owner": "Map thread",
-      "state": "Sent to the map thread 12-06; staging re-pins when its commit lands",
       "kind": "going"
     },
     {

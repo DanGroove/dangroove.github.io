@@ -71,12 +71,13 @@
   // The map's hand-offs, by stop. Case ids are the hashes the trench routes on.
   const CASE = id => ({ kind: 'case', id });
   const WORK = at => ({ kind: 'work', at });
-  const CARD = { laurier: null, hmc1: WORK('screen/sdu-1'), mohawk: WORK('screen/spill-the-beans-1'), hmc2: CASE('hmc-report'), interkom: WORK('print/melanoma-1'), lennard: WORK('print/1king-1') };
+  const CARD = { laurier: null, hmc1: WORK('screen/sdu-1'), mohawk: WORK('screen/spill-the-beans-1'), hmc2: CASE('hmc-report'), interkom: WORK('print/melanoma-1'), lennard: CASE('spadina') };
   // Chests, by the map's own hook: the open piece popup carries data-chest, its hoard's id (from bf8be99). Without it,
   // by the first line of .pop-k, where the piece is from (the Laurier chest holds Toronto's Notable Building Series,
-  // from "Lennard, 2026"; before Preview 38 it read "Laurier").
-  const CHEST = { 'hoard-laurier': CASE('buildings'), 'hoard-hmc1': WORK('screen/sdu-1'), 'hoard-hmc2': CASE('hmc-report'), 'hoard-interkom': WORK('print/melanoma-1'), 'hoard-lennard': WORK('print/1king-1') };
-  const CHEST_FROM = { 'Lennard, 2026': CASE('buildings'), 'Laurier': CASE('buildings'), 'HMC Connections': WORK('screen/sdu-1'), 'HMC, again': CASE('hmc-report'), 'Interkom': WORK('print/melanoma-1'), 'Lennard': WORK('print/1king-1') };
+  // from "Lennard, 2026"; before Preview 38 it read "Laurier"). Since c5e1236 the Interkom chest holds the Bosch Rexroth
+  // calendar, HMC, again the anti-racism movement website and HMC Connections the Micromobility poster.
+  const CHEST = { 'hoard-laurier': CASE('buildings'), 'hoard-hmc1': WORK('print/micromobility-1'), 'hoard-hmc2': WORK('screen/hmc-antiracism-1'), 'hoard-interkom': WORK('print/bosch-1'), 'hoard-lennard': WORK('print/1king-1') };
+  const CHEST_FROM = { 'Lennard, 2026': CASE('buildings'), 'Laurier': CASE('buildings'), 'HMC Connections': WORK('print/micromobility-1'), 'HMC, again': WORK('screen/hmc-antiracism-1'), 'Interkom': WORK('print/bosch-1'), 'Lennard': WORK('print/1king-1') };
   const WORDS = { case: 'See the case study', work: 'See it in Work' };
   const hrefFor = t => (t.kind === 'case' ? to('case-studies', '#' + t.id) : to('work', '#' + t.at));
   // Work's jobs that have a case study, by the title the opened piece shows.
