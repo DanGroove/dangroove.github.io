@@ -2417,6 +2417,34 @@
       "crafts": [
         "Screen"
       ]
+    },
+    {
+      "id": "hmc-antiracism",
+      "title": "Anti-racism movement website",
+      "client": "hmc",
+      "date": "2021",
+      "year": "2021",
+      "era": "2021",
+      "words": "A website I built on Squarespace for HMC Connections' anti-racism movement. It explains what racism is and the harm it does, and gathers a glossary, an anti-racism framework, outside resources, pledges and ways to take action.",
+      "parts": [
+        {
+          "id": "hmc-antiracism-1",
+          "craft": "Screen",
+          "kind": "set",
+          "object": "screen",
+          "label": "The website",
+          "pics": [
+            "hmc-ar-home",
+            "hmc-ar-about",
+            "hmc-ar-framework",
+            "hmc-ar-glossary"
+          ],
+          "apps": []
+        }
+      ],
+      "crafts": [
+        "Screen"
+      ]
     }
   ],
   "tokens": {
@@ -2833,6 +2861,11 @@
         "note": true
       },
       "lennard-office-map": {
+        "words": true,
+        "role": true,
+        "note": true
+      },
+      "hmc-antiracism": {
         "words": true,
         "role": true,
         "note": true
@@ -3834,6 +3867,26 @@
       "w": 1600,
       "h": 970,
       "kb": 34
+    },
+    "hmc-ar-home": {
+      "w": 1600,
+      "h": 1000,
+      "kb": 146
+    },
+    "hmc-ar-about": {
+      "w": 1600,
+      "h": 1000,
+      "kb": 51
+    },
+    "hmc-ar-framework": {
+      "w": 1600,
+      "h": 1000,
+      "kb": 50
+    },
+    "hmc-ar-glossary": {
+      "w": 1600,
+      "h": 1000,
+      "kb": 45
     },
     "holding-desktop": {
       "w": 1440,
