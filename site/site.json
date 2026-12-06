@@ -2,6 +2,7 @@
   "repo": "/home/user/dangroove.github.io",
   "notes": [
     "Pressing Journey or the mark while you are on the journey no longer plays the loading animation (your comment). The journey starts over at the top, as it does when you come back from another page.",
+    "On 39 Spadina Road the email now fills the phone’s screen, edge to edge, with no black bars above and below (your comment).",
     "Proposed words for your five wording notes on the map’s cards are in (Laurier, Mohawk twice, HMC again, and Lennard in the past tense). OK them or give other words on each comment; the map thread then takes in the final words.",
     "The journey’s minimap box stays a closed rectangle at every stop (build 16)."
   ],
@@ -32,7 +33,7 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch e22fe28, preview 16",
+      "label": "Case studies branch e22fe28, preview 16. A staging patch fits the email into the phone on 39 Spadina Road (your comment) until the case studies thread takes it in",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
@@ -53,7 +54,10 @@
         "mediaDir": "media",
         "media": "/home/user/stage/media-src/cases"
       },
-      "drafts": true
+      "drafts": true,
+      "patches": [
+        "patches/cases-email-phone-fill.json"
+      ]
     },
     {
       "key": "work",
@@ -138,6 +142,12 @@
       "owner": "You, then the map thread",
       "state": "Proposed words shown in staging as a patch",
       "kind": "you"
+    },
+    {
+      "text": "The case studies page’s own code fits the email into the phone on 39 Spadina Road, which staging shows as a patch.",
+      "owner": "Case studies thread",
+      "state": "Sent 12-06; staging re-pins and drops its patch",
+      "kind": "going"
     },
     {
       "text": "Every draft line on the case studies page is approved, so no dotted underlines remain.",
