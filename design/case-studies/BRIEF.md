@@ -59,7 +59,7 @@ Red is only for the X, its label, and the traveller's star. Client colour appear
 
 Drawings are thin Paper lines, as on the map: the chest (60 by 56, lid swings back when it opens), the X (44 px, 7 px Red strokes), the four-point star, roots at the top of the ground, and a faint speckle in the soil (one seeded 420 px tile). All of them are in `30-dig.js` (`DIG`) and `00-core.js`.
 
-Controls shared with the map: the Next bar (a 46 px round Back button and a Paper pill 328 px wide with a double ring, 48 px tall on phones), the Paper "See the case study" pill (44 px tall), the four craft stripes (Print, Video, Motion, Screen; lit ones are Paper and underlined), the focus ring (2 px Paper, 2 px off).
+Controls shared with the map: the Next bar (a 46 px round Back button and a Paper pill 328 px wide, 48 px tall on phones, with no ring at rest so that a ring means keyboard focus), the Paper "See the case study" pill (44 px tall), the four craft stripes (Print, Video, Motion, Screen; lit ones are Paper and underlined), the focus ring (2 px Paper, 2 px off).
 
 Page margins: 64 px left and right from 1200 px wide, 40 px below that, 16 px on phones, never less than the device's safe area.
 
