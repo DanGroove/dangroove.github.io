@@ -1,7 +1,7 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "The Lennard office map is in Work, the last piece on the Screen road. Try it swaps the picture for the running map, as it will on your domain; on a phone it opens at full width. Its MY PART line is the wording you were asked about in its own thread.",
+    "The Lennard office map is in Work, the last piece on the Screen road, with the MY PART wording you settled tonight. Try it swaps the picture for the running map, as it will on your domain; on a phone it opens at full width.",
     "From build 12 (6:30 PM): Work is the real Work page, part 5, with the pieces you approved, and See it in Work on the map’s cards and chests opens that piece straight away. The map’s Preview only switch is hidden, as it goes at launch."
   ],
   "pick": {
@@ -54,11 +54,11 @@
       "key": "work",
       "name": "Work",
       "out": "site/work/index.html",
-      "label": "Work branch 2cab647: part 5, with the pieces you approved, and the Lennard office map",
+      "label": "Work branch c1bc201: part 5, with the pieces you approved, and the Lennard office map with your final wording",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-g0xp0p",
-        "commit": "2cab647ebd5518ca7c046de48afbf76ccfa4c732",
+        "commit": "c1bc201638d9de46bdffd51d76b36f2ffbef0e27",
         "extract": [
           "design/work"
         ],
@@ -125,7 +125,7 @@
     {
       "text": "Work is finished, with every piece you approved.",
       "owner": "Work thread, you",
-      "state": "Part 5 and the Lennard office map in staging; the map piece’s MY PART line waits on your OK; at launch Work comes in as one fresh commit of its final files",
+      "state": "Part 5 and the Lennard office map in staging, with your final wording; at launch Work comes in as one fresh commit of its final files",
       "kind": "going"
     },
     {
