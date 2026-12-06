@@ -7,20 +7,25 @@
 // Reads site/site.json. Each page is taken from a pinned commit (or a checked local file), copied byte for byte,
 // and given one line: the staging kit's <script>, right after its <meta charset>. Pictures and clips are copied
 // unchanged. Writes:
-//   dist/publish/            what the preview publishes: index.html (the cover, a fragment) and site/ (the site)
+//   dist/publish/            what the site preview publishes: index.html (its front page, a fragment that hands
+//                            straight over to the journey) and site/ (the site)
+//   dist/cover/              the staging cover, published as an artifact of its own: index.html (a fragment), its
+//                            pictures (cover/) and its font (fonts/)
 //   dist/orig/<key>.html     each page as it came in, for the byte check
 //   dist/build.json          pins, every file with its size and hash, totals against the preview's limits,
-//                            the publish batches, and how many files still carry the preview label
+//                            the publish batches, the cover's files, and how many files still carry the preview label
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { renderCover } from '../cover/cover.mjs';
+import { renderFront, routes } from '../cover/front.mjs';
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(SITE, 'dist');
 const PUB = path.join(DIST, 'publish');
+const COVER = path.join(DIST, 'cover');
 const ORIG = path.join(DIST, 'orig');
 const TMP = path.join(DIST, 'tmp');
 const HISTORY = path.join(SITE, 'builds.json');
@@ -40,7 +45,6 @@ function fail(msg) { console.error(`assemble: ${msg}`); process.exit(1); }
 const sha256 = b => crypto.createHash('sha256').update(b).digest('hex');
 const md5 = b => crypto.createHash('md5').update(b).digest('hex');
 const git = (repo, ...a) => execFileSync('git', ['-C', repo, ...a], { maxBuffer: 1 << 30 });
-const rel = p => path.relative(PUB, p).split(path.sep).join('/');
 
 const cfg = JSON.parse(fs.readFileSync(path.join(SITE, 'site.json'), 'utf8'));
 const history = fs.existsSync(HISTORY) ? JSON.parse(fs.readFileSync(HISTORY, 'utf8')) : [];
@@ -50,7 +54,7 @@ const now = new Date();
 const et = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(now);
 
 fs.rmSync(DIST, { recursive: true, force: true });
-for (const d of [PUB, ORIG, TMP]) fs.mkdirSync(d, { recursive: true });
+for (const d of [PUB, COVER, ORIG, TMP]) fs.mkdirSync(d, { recursive: true });
 
 // The hash of a folder: every file under it (sorted by path), each as "<sha256>  <path>", hashed together.
 const treeHash = dir => {
@@ -202,7 +206,7 @@ for (const page of cfg.pages) {
   if (carded) fs.writeFileSync(path.join(path.dirname(dest), carded.cards.file), carded.js);
   // Other folders the page loads from beside it (Work's live pieces).
   for (const [name, from] of got.dirs || []) copyTree(from, path.join(path.dirname(dest), name));
-  pages.push({ key: page.key, name: page.name, out: page.out, hash: page.hash || '', label: page.label, pin: got.pin, bytes: got.html.length, sha256: sha256(got.html), injectedAt: at, line, font: { shared: font.shared, saved: font.saved }, media, ...(carded ? { cards: carded.cards } : {}), ...(got.dirs ? { dirs: got.dirs.map(([n]) => n) } : {}), log: got.log || '' });
+  pages.push({ key: page.key, name: page.name, out: page.out, hash: page.hash || '', drafts: !!page.drafts, label: page.label, pin: got.pin, bytes: got.html.length, sha256: sha256(got.html), injectedAt: at, line, font: { shared: font.shared, saved: font.saved }, media, ...(carded ? { cards: carded.cards } : {}), ...(got.dirs ? { dirs: got.dirs.map(([n]) => n) } : {}), log: got.log || '' });
   console.log(`${page.key}: ${got.html.length} bytes in, kit after byte ${at}, ${font.shared} Outfit cop${font.shared === 1 ? 'y' : 'ies'} now the shared file (${(font.saved / 1024).toFixed(0)} KB lighter), ${media} media files${carded ? `, ${carded.cards.names} card pictures in ${carded.cards.file} (${(carded.js.length / MB).toFixed(1)} MB)` : ''}`);
 }
 
@@ -260,15 +264,18 @@ for (const f of cfg.files || []) {
 }
 
 // ---------- The cover's pictures of the sketches (taken by tools/shots.cjs, kept outside the repo) ----------
+// The cover is its own artifact: its pictures and its font travel with it, not with the site.
 const shots = [];
 const SHOTS = cfg.cover && cfg.cover.shots;
 if (SHOTS && fs.existsSync(SHOTS)) {
-  fs.mkdirSync(path.join(PUB, 'cover'), { recursive: true });
+  fs.mkdirSync(path.join(COVER, 'cover'), { recursive: true });
   for (const f of fs.readdirSync(SHOTS).filter(f => f.endsWith('.webp')).sort()) {
-    fs.copyFileSync(path.join(SHOTS, f), path.join(PUB, 'cover', f));
+    fs.copyFileSync(path.join(SHOTS, f), path.join(COVER, 'cover', f));
     shots.push(f.replace(/\.webp$/, ''));
   }
 }
+fs.mkdirSync(path.join(COVER, 'fonts'), { recursive: true });
+fs.copyFileSync(FONT_FILE, path.join(COVER, 'fonts', path.basename(FONT_FILE)));
 if (SHOTS && !shots.length) console.log(`no pictures of the sketches in ${SHOTS} yet: run tools/shots.cjs, then assemble again`);
 // The step control of the three pages, measured by tools/controls.cjs on an assembled build.
 let controls = null;
@@ -276,9 +283,9 @@ if (SHOTS && fs.existsSync(path.join(SHOTS, 'controls.json'))) controls = JSON.p
 
 // ---------- Every file: size, hash, label ----------
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(path.join(dir, f.name)) : [path.join(dir, f.name)]);
-const fileInfo = () => walk(PUB).map(p => {
+const fileInfo = (dir = PUB) => walk(dir).map(p => {
   const b = fs.readFileSync(p);
-  return { path: rel(p), bytes: b.length, sha256: sha256(b), labelled: b.includes(LABEL) };
+  return { path: path.relative(dir, p).split(path.sep).join('/'), bytes: b.length, sha256: sha256(b), labelled: b.includes(LABEL) };
 }).sort((a, b) => a.path.localeCompare(b.path));
 
 let files = fileInfo().filter(f => f.path !== 'index.html');
@@ -303,10 +310,18 @@ if (last) {
 }
 const notes = [...(cfg.notes || []), COLOUR_NOTE, ...changes];
 
-// ---------- The cover ----------
+// ---------- The front page and the cover ----------
+// The site preview opens straight on the site, as the domain will; its front page also turns the cover's #names
+// into the site addresses they stand for. The two links (the preview's and the cover's) stay out of the repo, in the
+// file site.json names (cover.links): {"preview": "https://claude.ai/artifact/...", "cover": "..."}.
+const LINKS_FILE = cfg.cover && cfg.cover.links;
+if (!LINKS_FILE || !fs.existsSync(LINKS_FILE)) fail(`the site preview's link is kept outside the repo, in ${LINKS_FILE || '(site.json cover.links)'}: write {"preview": "https://claude.ai/artifact/..."} there`);
+const LINKS = JSON.parse(fs.readFileSync(LINKS_FILE, 'utf8'));
+const ROUTES = routes(cfg.pages);
+fs.writeFileSync(path.join(PUB, 'index.html'), renderFront(ROUTES));
 const launch = cfg.launch.map(it => ({ ...it, state: it.state.replace('{labelled}', `${labelled.files} of ${labelled.of} files still carry it`) }));
-const cover = renderCover({ number, et, pages, notes, standIns: cfg.standIns, launch, kinds: cfg.kinds, shots, pick: PICK, controls });
-fs.writeFileSync(path.join(PUB, 'index.html'), cover);
+const cover = renderCover({ number, et, pages, notes, standIns: cfg.standIns, launch, kinds: cfg.kinds, shots, pick: PICK, controls, preview: LINKS.preview });
+fs.writeFileSync(path.join(COVER, 'index.html'), cover);
 
 // ---------- Totals and publish batches ----------
 const all = fileInfo();
@@ -331,8 +346,9 @@ if (cur.files.length) batches.push(cur);
 // ---------- An update to a published build: only what changed (--since=<that build's build.json>) ----------
 let update = null;
 const SINCE = (process.argv.find(a => a.startsWith('--since=')) || '').slice(8);
+const SINCE_BUILD = SINCE ? JSON.parse(fs.readFileSync(SINCE, 'utf8')) : null;
 if (SINCE) {
-  const before = new Map(JSON.parse(fs.readFileSync(SINCE, 'utf8')).files.map(f => [f.path, f.sha256]));
+  const before = new Map(SINCE_BUILD.files.map(f => [f.path, f.sha256]));
   const changed = files.filter(f => before.get(f.path) !== f.sha256);
   const removed = [...before.keys()].filter(p => p !== 'index.html' && !all.some(f => f.path === p));
   const ub = [];
@@ -346,14 +362,32 @@ if (SINCE) {
   console.log(`update since ${path.basename(SINCE)}: ${changed.length} files changed or new, ${removed.length} removed, in ${ub.length} publish${ub.length > 1 ? 'es' : ''}`);
 }
 
+// ---------- The cover's own artifact: every file, and (--since) the ones to send ----------
+// Its page goes as the page; its pictures and font as files beside it. A build that has no cover of its own yet
+// (build 14 and before, when the cover was the site preview's front page) sends them all.
+const coverFiles = fileInfo(COVER);
+const coverTotals = { files: coverFiles.length, bytes: coverFiles.reduce((n, f) => n + f.bytes, 0) };
+if (coverTotals.files > LIMITS.publishFiles || coverTotals.bytes > BATCH.bytes) fail(`the cover's ${coverTotals.files} files (${(coverTotals.bytes / MB).toFixed(1)} MB) are more than one publish`);
+let coverUpdate = null;
+if (SINCE) {
+  const before = new Map(((SINCE_BUILD.cover && SINCE_BUILD.cover.files) || []).map(f => [f.path, f.sha256]));
+  coverUpdate = {
+    changed: coverFiles.filter(f => f.path !== 'index.html' && before.get(f.path) !== f.sha256).map(f => f.path),
+    removed: [...before.keys()].filter(p => p !== 'index.html' && !coverFiles.some(f => f.path === p)),
+  };
+  console.log(`cover update: the page, ${coverUpdate.changed.length} files changed or new, ${coverUpdate.removed.length} removed`);
+}
+const coverOut = { preview: LINKS.preview, url: LINKS.cover || null, routes: ROUTES, totals: coverTotals, update: coverUpdate, files: coverFiles };
+
 const kitHash = sha256(fs.readFileSync(path.join(SITE, 'staging-kit', 'joins.js')));
-const build = { build: number, time: now.toISOString(), et, pages, kit: kitHash, notes, totals, limits: LIMITS, labelled, batches, update, files: all };
+const build = { build: number, time: now.toISOString(), et, pages, kit: kitHash, notes, totals, limits: LIMITS, labelled, batches, update, cover: coverOut, files: all };
 fs.writeFileSync(path.join(DIST, 'build.json'), JSON.stringify(build, null, 2) + '\n');
 fs.rmSync(TMP, { recursive: true, force: true });
 
 console.log(`build ${number}: ${totals.files} files, ${(totals.bytes / MB).toFixed(1)} MB (limits ${LIMITS.versionFiles} files, ${LIMITS.versionBytes / MB} MB)`);
 console.log(`publish in ${batches.length} batches: ${batches.map(b => `${b.files.length + 1} files ${(b.bytes / MB).toFixed(1)} MB`).join('; ')}`);
 console.log(`labelled media: ${labelled.files} of ${labelled.of}`);
+console.log(`cover: ${coverTotals.files} files, ${(coverTotals.bytes / MB).toFixed(2)} MB, its own artifact${coverOut.url ? ` (${coverOut.url})` : ' (not published yet)'}`);
 
 if (RECORD) {
   history.push({ build: number, time: build.time, et, pages: pages.map(({ key, name, label, pin, sha256: h }) => ({ key, name, label, pin, sha256: h })), kit: kitHash, notes, totals, labelled: { files: labelled.files, of: labelled.of } });

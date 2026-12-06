@@ -746,5 +746,61 @@
       "files": 60,
       "of": 325
     }
+  },
+  {
+    "build": 15,
+    "time": "2026-12-06T04:22:48.338Z",
+    "et": "Dec 5, 11:22 PM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch 1d9f038: the final Preview 38, with the ravens’ reel fix you picked",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "1d9f038845b18f660d786d19724fe6eb99187cd6",
+          "path": "design/journey-map/dist/journey-joined.html",
+          "media": "design/journey-map/dist/media"
+        },
+        "sha256": "2536376fd4813f62f01a7f74f8a975379fbf5ba4880515a1c5c2d312ae8276ae"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch e22fe28, preview 16",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "e22fe28d3c1d03c7d0e45f060cb91549762040d7"
+        },
+        "sha256": "a37c5bea3adf13cd53b37db1830f21cccba3b7239e7994e54dc8dbdd231268e6"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "Work branch c161037: part 5, with the pieces you approved, and the Lennard office map with your shorter wording",
+        "pin": {
+          "branch": "claude/project-thread-g0xp0p",
+          "commit": "c161037114bfae69a2ce19733a087452d20fa9e3",
+          "media": "4ab62d13bec18ebdad50f5e168184ed4159c035fcaab12d537b98f8434be548a"
+        },
+        "sha256": "6276fdeb27bed215ca35d01037e0db75513c419f110e28d20d1c70d10b9d8382"
+      }
+    ],
+    "kit": "8ba48ec105a6a122f8b6034f33b9e05d86786edb0a2e120cf6a69808a73a439a",
+    "notes": [
+      "The site preview opens straight on the journey, as your domain will, and this cover moved to a link of its own. Its links open the preview in a new tab, at the page or sketch they name. The Staging cover tab is gone from every page.",
+      "The Lennard office map in Work carries your shorter words and MY PART (Work c161037).",
+      "Colours: one list of 15 brand colours, and each page’s own copy matches it (Journey 11, Case studies 15, Work 15). One name means two colours: “red” is Mark red (Journey --red) but Red (Journey C.red, Case studies --red, Work --red). Nothing shows it today; the shared stylesheet at launch keeps one meaning.",
+      "Work: Work branch c1bc201: part 5, with the pieces you approved, and the Lennard office map with your final wording became Work branch c161037: part 5, with the pieces you approved, and the Lennard office map with your shorter wording (c1bc201 to c161037).",
+      "The staging kit changed (the joins, the header, the Let’s talk panel or the menu)."
+    ],
+    "totals": {
+      "files": 350,
+      "bytes": 137220399
+    },
+    "labelled": {
+      "files": 60,
+      "of": 325
+    }
   }
 ]

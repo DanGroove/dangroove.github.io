@@ -1,4 +1,6 @@
 // Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,review,takes,map]
+// cover: the site preview's front page (each #name it knows opens its site address) and the staging cover, an
+// artifact of its own (site/dist/cover, served at /__cover/).
 // Real clicks, keys and taps in Chromium (WebGL by SwiftShader), on the local server, at 1440x900 and 390x844.
 // A followed join is caught as its request and answered 204, so the page stays put and the run goes on.
 // Writes site/dist/check/report.json and screenshots beside it. Exit code 1 if any check fails.
@@ -6,12 +8,15 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto'), { 
 const { chromium } = require('playwright');
 
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
-const SITE = path.resolve(__dirname, '..'), DIST = path.join(SITE, 'dist'), PUB = path.join(DIST, 'publish'), OUT = path.join(DIST, arg('out', 'check'));
+const SITE = path.resolve(__dirname, '..'), DIST = path.join(SITE, 'dist'), PUB = path.join(DIST, 'publish'), COVER = path.join(DIST, 'cover'), OUT = path.join(DIST, arg('out', 'check'));
 const PORT = +arg('port', 8802), BASE = `http://127.0.0.1:${PORT}/`;
 const build = JSON.parse(fs.readFileSync(path.join(DIST, 'build.json'), 'utf8'));
 const cfg = JSON.parse(fs.readFileSync(path.join(SITE, 'site.json'), 'utf8'));
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const want = k => !ONLY.length || ONLY.includes(k);
+// The site preview's address, and the #names its front page knows with the site address each opens (front.mjs).
+const PREVIEW = build.cover.preview, ROUTES = build.cover.routes;
+const pageRoute = (p, review = false) => (p.key === 'journey' ? (review ? 'review' : '') : p.key + (review ? '-review' : ''));
 // Dan's own (12-04): the email and the LinkedIn address the site shows, and the handle shown for it.
 const EMAIL = 'danialendrawes@gmail.com', LINKEDIN = 'https://www.linkedin.com/in/danialend/', LINKEDIN_SHORT = 'in/danialend';
 // Every LinkedIn link in the open panel: [href, the words shown].
@@ -107,10 +112,19 @@ function checkFiles() {
   ok('files', 'every publish batch within one publish', build.batches.every(b => b.files.length + 1 <= build.limits.publishFiles && b.bytes <= build.limits.publishBytes), build.batches.map(b => b.files.length + 1).join(' + ') + ' files');
   const kit = fs.readFileSync(path.join(PUB, 'site/staging-kit/joins.js'), 'utf8');
   ok('files', 'the kit links only within the site (relative) or to LinkedIn', !/["'`]\/(?!\/)/.test(kit.replace(/<\/?[a-z][^>]*>/gi, '')) && !/https?:\/\/(?!www\.linkedin\.com)/.test(kit.replace(/http:\/\/www\.w3\.org/g, '')));
-  const cover = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
-  const hrefs = [...cover.matchAll(/(?:href|src|url)\s*[=(]\s*"([^"]+)"/g)].map(m => m[1]);
-  const missing = hrefs.filter(h => !/^(#|https?:)/.test(h)).map(h => h.split(/[?#]/)[0]).map(h => h.endsWith('/') ? h + 'index.html' : h).filter(h => !fs.existsSync(path.join(PUB, h)));
-  ok('files', 'every cover link reaches a file in the build', !missing.length, missing.join(', '));
+  // The front page: every #name it knows leads to a page in the build.
+  const front = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+  const lands = Object.values(ROUTES).map(h => h.split(/[?#]/)[0]).map(h => h.endsWith('/') ? h + 'index.html' : h);
+  ok('files', `the front page's ${Object.keys(ROUTES).length} #names each lead to a page in the build`, lands.every(h => fs.existsSync(path.join(PUB, h))) && front.includes(JSON.stringify(ROUTES)), lands.filter(h => !fs.existsSync(path.join(PUB, h))).join(', '));
+  ok('files', 'the cover’s pictures have left the site preview', !build.files.some(f => /^cover\//.test(f.path)));
+  // The cover, its own artifact: its pictures and font beside it, and every link into the site at the preview.
+  const cover = fs.readFileSync(path.join(COVER, 'index.html'), 'utf8');
+  const hrefs = [...cover.matchAll(/(?:href|src|url|data-to)\s*[=(]\s*"([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, '&'));
+  const missing = hrefs.filter(h => !/^(#|https?:)/.test(h)).map(h => h.split(/[?#]/)[0]).filter(h => !fs.existsSync(path.join(COVER, h)));
+  ok('files', 'every cover link to its own files reaches one', !missing.length, missing.join(', '));
+  const outside = hrefs.filter(h => /^https?:/.test(h)), strays = outside.filter(h => !(h === PREVIEW || h.startsWith(PREVIEW + '#')) || !(h.slice(PREVIEW.length + 1) in ROUTES || h === PREVIEW + '#pair-'));
+  ok('files', `every other cover link (${outside.length}) is the site preview at a #name its front page knows`, outside.length && !strays.length, strays.join(', '));
+  ok('files', 'the cover goes in one publish', build.cover.totals.files <= build.limits.publishFiles && build.cover.totals.bytes <= build.limits.publishBytes, `${build.cover.totals.files} files, ${(build.cover.totals.bytes / 2 ** 20).toFixed(2)} MB`);
   ok('files', 'pictures and clips still carrying the preview label (fine for staging, refused at launch)', true, `${build.labelled.files} of ${build.labelled.of}`);
 }
 
@@ -268,15 +282,32 @@ function xClosing(area, f) {
   xSteady(area, 'closing', f);
 }
 
-// ---------- Cover ----------
+// ---------- The front page and the cover ----------
+// The site preview's front page: each #name opens its site address (the navigation caught and answered 204), and a
+// name it does not know opens the journey.
+async function checkFront() {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(), errors = [];
+  page.on('pageerror', e => errors.push('uncaught: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  let to = null;
+  await page.route(/\/site\//, r => { if (r.request().isNavigationRequest()) { to = r.request().url().replace(BASE, ''); return r.fulfill({ status: 204 }); } return r.continue(); });
+  const go = async name => { to = null; await page.goto('about:blank'); await page.goto(BASE + (name ? '#' + name : ''), { waitUntil: 'load' }); for (let i = 0; i < 20 && to === null; i++) await page.waitForTimeout(50); return to; };
+  const wrong = [];
+  for (const [name, want] of Object.entries(ROUTES)) { const got = await go(name); if (got !== want) wrong.push(`#${name}: ${got} not ${want}`); }
+  ok('cover', `the preview's front page opens the site address each of its ${Object.keys(ROUTES).length} #names stands for`, !wrong.length, wrong.join('; '));
+  ok('cover', 'a #name it does not know opens the journey', (await go('nothing-here')) === ROUTES['']);
+  ok('cover', 'the front page has no console errors', !errors.length, errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
 async function checkCover() {
+  await checkFront();
   for (const [w, h] of [[1440, 900], [390, 844], [320, 640]]) {
-    const s = await open('', { w, h });
+    const s = await open('__cover/', { w, h });
     await s.page.waitForTimeout(500);
     const sw = await s.page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     ok('cover', `no sideways scroll at ${w}`, sw[0] <= sw[1], sw.join(' <= '));
     const font = await s.page.evaluate(() => document.fonts.check('600 16px Outfit') && [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Outfit' && f.status === 'loaded'));
-    ok('cover', `Outfit loads from the kit at ${w}`, font);
+    ok('cover', `Outfit loads from the cover’s own copy at ${w}`, font);
     await shot(s.page, `cover-${w}`);
     // The step control review: a picture per page at rest, with focus and on a phone, and a row per measure.
     const ctl = await s.page.evaluate(async () => {
@@ -286,17 +317,34 @@ async function checkCover() {
     });
     ok('cover', `the step control review shows its 9 pictures and 11 measures at ${w}`, ctl.pics === 9 && ctl.shown === 9 && ctl.rows === 11 && ctl.cols === 5, JSON.stringify(ctl));
     if (w === 1440) {
-      for (const [text, expect] of [['Open the site', '/site/'], ['Open with draft marks', '/site/?review']]) {
+      // Into the site: the preview in a new tab, at the #name of the page or sketch (the front page's check above
+      // opens each name). Not pressed here: the preview lives on claude.ai.
+      const at = name => PREVIEW + (name ? '#' + name : '');
+      const links = await s.page.evaluate(P => [...document.querySelectorAll('a')].filter(a => a.getAttribute('href').startsWith(P)).map(a => [a.textContent.trim().slice(0, 32), a.getAttribute('href'), a.target, a.rel]), PREVIEW);
+      ok('cover', `its ${links.length} links into the site open the preview in a new tab`, links.length >= 13 && links.every(([, , t, r]) => t === '_blank' && /noopener/.test(r)), links.filter(([, , t, r]) => t !== '_blank' || !/noopener/.test(r)).map(x => x[0]).join(', '));
+      for (const [text, name] of [['Open the site preview', ''], ['Open with draft marks', 'review']]) {
         const el = await visible(s.page, 'a.door', { text });
-        ok('cover', `"${text}" opens ${expect}`, (await follow(s, el)) === expect);
+        ok('cover', `"${text}" opens the preview${name ? ` at #${name} (${ROUTES[name]})` : ', on the journey'}`, el && (await el.getAttribute('href')) === at(name));
       }
       const tiles = await s.page.$$('.tile');
       for (const [i, p] of build.pages.entries()) {
-        const a = await tiles[i].$('h3 a');
-        await a.scrollIntoViewIfNeeded(); await s.page.waitForTimeout(150);
-        const expect = '/' + p.out.replace(/index\.html$/, '') + (p.hash || '');
-        ok('cover', `${p.name} tile opens ${expect}`, (await follow(s, a)) === expect);
+        const hrefs = await tiles[i].$$eval('a', as => as.map(a => a.getAttribute('href')));
+        const want = [at(pageRoute(p)), at(pageRoute(p)), ...(cfg.pages[i].drafts ? [at(pageRoute(p, true))] : [])];
+        ok('cover', `the ${p.name} tile opens ${ROUTES[pageRoute(p)]}${cfg.pages[i].drafts ? `, and with draft marks ${ROUTES[pageRoute(p, true)]}` : ''}`, hrefs.join('|') === want.join('|'), hrefs.join(' | '));
       }
+      // The sketches: a picture of each, the two picked say so, each take opens where it is tried, and the pair picker.
+      const imgs = await s.page.evaluate(async () => { const a = [...document.querySelectorAll('.pic img')]; for (const i of a) { i.loading = 'eager'; try { await i.decode(); } catch (_) {} } return a.map(i => i.naturalWidth > 0); });
+      ok('cover', 'it shows a picture of every sketch', imgs.length === 8 && imgs.every(Boolean), `${imgs.filter(Boolean).length} of ${imgs.length}`);
+      const picks = await s.page.$$eval('.take h4', hs => hs.filter(h => h.querySelector('.now')).map(h => h.textContent.trim()));
+      const P = cfg.pick || {};
+      ok('cover', `your picks are marked: Let’s talk ${String(P.talk).toUpperCase()} and the menu ${String(P.menu).toUpperCase()}`, picks.length === 2 && picks[0].startsWith(String(P.talk).toUpperCase()) && picks[1].startsWith(String(P.menu).toUpperCase()) && picks.every(t => /Your pick$/.test(t)), picks.join(' | '));
+      const tries = await s.page.$$eval('.take .ways a', as => as.map(a => a.getAttribute('href')));
+      ok('cover', 'each take opens the preview where it is tried', tries.join('|') === ['talk-a', 'talk-b', 'menu-a', 'menu-b'].map(at).join('|'), tries.join(' | '));
+      await s.page.$eval('#mix', el => el.scrollIntoView({ block: 'center' })); await s.page.waitForTimeout(200);
+      await clickHandle(s.page, await s.page.$('input[name=talk][value=b]'));
+      await clickHandle(s.page, await s.page.$('input[name=menu][value=b]'));
+      const pair = await s.page.$eval('#pair', a => a.getAttribute('href'));
+      ok('cover', `the pair picker opens Case studies with both takes (#pair-b-b, ${ROUTES['pair-b-b']})`, pair === at('pair-b-b'), pair);
     }
     ok('cover', `no console errors at ${w}`, !s.errors.length, s.errors.slice(0, 3).join(' | '));
     await s.ctx.close();
@@ -427,54 +475,24 @@ const headerOf = page => page.evaluate(() => {
   const mhits = [hit(mk, mb.left + mb.width / 2, mb.top - 5), hit(mk, mb.left + mb.width / 2, mb.bottom + 5), hit(mk, mb.left - 4, mb.top + mb.height / 2)];
   return { mark: box(mk), mhits, items, name: mk.getAttribute('aria-label'), nav: nav.getAttribute('aria-label'), vw: innerWidth };
 });
-// The Staging cover tab (review only): where it hangs, what it reads, and what lies under it: the header's mark and
-// words with their press areas (6 px round the mark; 15 above and below a word, 8 to each side), the map's Preview
-// only switch with its buttons' 44 px press areas, and the map's found count.
-const coverTabOf = page => page.evaluate(() => {
-  const host = document.getElementById('stg-cover'), a = host && host.shadowRoot && host.shadowRoot.querySelector('a');
-  if (!a) return null;
-  const b = a.getBoundingClientRect(), r1 = n => Math.round(n * 10) / 10;
-  if (!b.width) return { hidden: true };
-  const shown = e => { if (!e) return false; const r = e.getBoundingClientRect(); let op = 1; for (let x = e; x; x = x.parentElement) op *= +getComputedStyle(x).opacity; return r.width && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility === 'visible' && op > 0.05; };
-  const grow = (r, x, y) => ({ l: r.left - x, r: r.right + x, t: r.top - y, b: r.bottom + y });
-  const things = [];
-  for (const head of document.querySelectorAll('[data-stg-head]')) {
-    const mk = head.querySelector('[data-stg-mark]');
-    if (shown(mk)) things.push(['the mark', grow(mk.getBoundingClientRect(), 6, 6)]);
-    for (const w of head.querySelectorAll('[data-stg-links] > *')) if (shown(w)) things.push([w.textContent.trim(), grow(w.getBoundingClientRect(), w.querySelector('.stg-burger') ? 12 : 8, 15)]);
-  }
-  const sw = document.querySelector('.jm-review');
-  if (shown(sw)) {
-    things.push(['the Preview only switch', grow(sw.getBoundingClientRect(), 0, 0)]);
-    for (const btn of sw.querySelectorAll('button')) { const r = btn.getBoundingClientRect(), cy = r.top + r.height / 2, w = Math.max(r.width, 44); things.push([`the switch’s ${btn.textContent.trim()}`, { l: r.left + r.width / 2 - w / 2, r: r.left + r.width / 2 + w / 2, t: cy - 22, b: cy + 22 }]); }
-  }
-  const count = document.querySelector('.tl-count-screen');
-  if (shown(count)) things.push(['the found count', grow(count.getBoundingClientRect(), 0, 0)]);
-  return {
-    box: { l: r1(b.left), t: r1(b.top), r: r1(b.right), b: r1(b.bottom), h: r1(b.height), hostH: r1(host.getBoundingClientRect().height) },
-    text: a.innerText.trim(), label: a.getAttribute('aria-label'), vw: innerWidth,
-    onTop: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === host,
-    under: things.filter(([, r]) => r.l < b.right && r.r > b.left && r.t < b.bottom && r.b > b.top).map(([n]) => n),
-  };
-});
-// Into the map from the hero, then to its first stop: the tab stays clear of the switch and the count throughout.
-async function tabInMap(s, area, phone, where) {
+// Into the map from the hero, then to its first stop: the Preview only switch stays hidden (as at launch), and no
+// staging tab hangs anywhere (the cover has a link of its own).
+async function mapClear(s, area, phone) {
   // On a first visit the hero's bottom row rises in last (below the window for a few seconds on a phone).
   await s.page.waitForFunction(() => { const b = document.querySelector('button.jm-start'), r = b && b.getBoundingClientRect(); return !!r && r.top >= 0 && r.bottom <= innerHeight; }, null, { timeout: 20000 }).catch(() => {});
   await s.page.waitForTimeout(1200);
   const start = await s.page.$('button.jm-start'), sb = start && await start.boundingBox();
-  if (!sb) { ok(area, 'the map starts for the tab check', false, 'no Start button'); return; }
+  if (!sb) { ok(area, 'the map starts', false, 'no Start button'); return; }
   if (phone) await s.page.touchscreen.tap(sb.x + sb.width / 2, sb.y + sb.height / 2); else await s.page.mouse.click(sb.x + sb.width / 2, sb.y + sb.height / 2);
   const beat = want => s.page.waitForFunction(b => document.documentElement.dataset.beat === b, want, { timeout: 25000 }).then(() => true, () => false);
+  const look = () => s.page.evaluate(() => { const r = document.querySelector('.jm-review'); return { tab: !!document.getElementById('stg-cover'), switch: !!r && getComputedStyle(r).display !== 'none' }; });
   const seen = [];
-  if (await beat('map')) { await s.page.waitForTimeout(800); seen.push(['the overview', await coverTabOf(s.page)]); }
+  if (await beat('map')) { await s.page.waitForTimeout(800); seen.push(['the overview', await look()]); }
   await s.page.keyboard.press('ArrowDown');
-  if (await beat('laurier')) { await s.page.waitForTimeout(1200); seen.push(['the first stop', await coverTabOf(s.page)]); }
-  await shot(s.page, `${area.replace(/ /g, '-').toLowerCase()}-tab-map`);
-  const fine = seen.length === 2 && seen.every(([, t]) => t && !t.hidden && t.under.length === 0 && t.onTop && where(t));
-  ok(area, 'in the map the tab keeps clear of the found count (the Preview only switch is hidden, as at launch)', fine && !(await s.page.evaluate(() => { const r = document.querySelector('.jm-review'); return !!r && getComputedStyle(r).display !== 'none'; })), seen.map(([n, t]) => `${n}: ${t ? (t.hidden ? 'hidden' : `${t.box.l}-${t.box.r}${t.under.length ? ' over ' + t.under.join(', ') : ''}`) : 'none'}`).join('; ') || 'the map did not start');
+  if (await beat('laurier')) { await s.page.waitForTimeout(1200); seen.push(['the first stop', await look()]); }
+  await shot(s.page, `${area.replace(/ /g, '-').toLowerCase()}-map`);
+  ok(area, 'in the map the Preview only switch stays hidden, as at launch, and no staging tab hangs', seen.length === 2 && seen.every(([, l]) => !l.tab && !l.switch), seen.map(([n, l]) => `${n}: ${l.switch ? 'switch shows' : 'no switch'}${l.tab ? ', a tab' : ''}`).join('; ') || 'the map did not start');
 }
-const coverTabLink = page => page.evaluateHandle(() => document.getElementById('stg-cover').shadowRoot.querySelector('a')).then(h => h.asElement());
 async function checkHeader() {
   for (const [size, vp, G, T, M, GAP] of HEADER_SIZES) {
     const { width: w, height: h, ...rest } = vp;
@@ -520,16 +538,9 @@ async function checkHeader() {
         const ring = await s.page.evaluate(() => { const el = [...document.querySelectorAll('[data-stg-head] [data-stg-links] > *')].find(e => e.getBoundingClientRect().width && e.getBoundingClientRect().bottom > 0); el.focus(); const cs = getComputedStyle(el); const r = [el.matches(':focus-visible'), cs.outlineStyle, cs.outlineWidth, cs.outlineColor].join(' '); el.blur(); return r; });
         ok(area, 'keyboard focus draws a 2 px red ring', ring === 'true solid 2px rgb(240, 72, 79)', ring);
       }
-      // Back to the staging cover: a tab hanging from the top edge, over nothing. Where the header sits 32 down it takes
-      // the top right; where it sits 16 down, just after the mark. Last here, as its press is a mouse click, after which
-      // a focus set by script draws no ring.
-      const tab = await coverTabOf(s.page), small = phone || h < 680, tabH = small ? 18 : 20, word = small ? 'Cover' : 'Staging cover';
-      const left = G + 58;
-      const placed = t => small ? near(t.box.l, left, .2) : near(t.vw - t.box.r, G, .2);
-      ok(area, `the cover tab reads ${word}, hangs from the top ${tabH} px tall, ${small ? `${left} px in` : `its right edge ${G} from the window's`}`, tab && !tab.hidden && tab.text.toLowerCase() === word.toLowerCase() && tab.label === 'Back to the staging cover' && tab.box.t === 0 && tab.box.h === tabH && tab.box.hostH === tabH && placed(tab), tab && (tab.hidden ? 'hidden' : `"${tab.text}" ${tab.box.l}-${tab.box.r}, ${tab.box.t} down, ${tab.box.h} (host ${tab.box.hostH}) tall`));
-      ok(area, 'the tab covers nothing: no word, mark, press area or switch under it, and it takes its own press', tab && !tab.hidden && tab.onTop && tab.under.length === 0, tab && !tab.hidden && `on top ${tab.onTop}${tab.under.length ? ', over ' + tab.under.join(', ') : ''}`);
-      ok(area, 'the tab opens the staging cover', tab && !tab.hidden && (await follow(s, await coverTabLink(s.page))) === '/');
-      if (here === 'Journey' && ['1440', '390', '844x390'].includes(size)) await tabInMap(s, area, phone, t => size === '390' ? near(t.vw - t.box.r, G, .2) : size === '844x390' ? near(t.box.l, G + 58, .2) : near(t.vw - t.box.r, G, .2));
+      // The cover has a link of its own now: nothing of staging's hangs over the page.
+      ok(area, 'no staging tab on the page', !(await s.page.evaluate(() => !!document.getElementById('stg-cover'))));
+      if (here === 'Journey' && ['1440', '390', '844x390'].includes(size)) await mapClear(s, area, phone);
       ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
       await s.ctx.close();
     }
@@ -582,6 +593,19 @@ async function journeyBack(s, area, how, press) {
   await shot(s.page, `${area.replace(/ /g, '-')}-${how.split(' ')[0].toLowerCase()}`);
 }
 async function checkBack() {
+  // Opening the preview: its front page hands over to the journey at once, which plays its loader as on a first
+  // visit, and leaves no entry of its own (Back never lands on it).
+  {
+    const s = await open('', { w: 1440, h: 900, init: FRAMES });
+    const landed = await s.page.waitForURL(u => new URL(u).pathname === '/site/', { timeout: 20000 }).then(() => true, () => false);
+    await s.page.waitForFunction(() => window.__ready === true, null, { timeout: 30000 }).catch(() => {});
+    const f = await s.page.evaluate(() => window.__frames || []), st = await s.page.evaluate(() => [window.__staging && window.__staging.back, navigation.entries().map(e => new URL(e.url).pathname)]);
+    ok('back front', 'opening the preview lands on the journey', landed, s.page.url().replace(BASE, '/'));
+    ok('back front', 'the journey plays its loading animation, as on a first visit', f.some(x => x.loader && x.loading === true) && st[0] === false, `${f.filter(x => x.loader).length} of ${f.length} frames, back ${st[0]}`);
+    ok('back front', 'the front page leaves no entry in the history, so Back never lands on it', st[1].join() === '/site/', `entries ${st[1].join(', ')}`);
+    ok('back front', 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
+    await s.ctx.close();
+  }
   for (const [size, vp] of [['1440', { width: 1440, height: 900 }], ['390', { width: 390, height: 844, isMobile: true, hasTouch: true }]]) {
     const { width: w, height: h, ...rest } = vp, phone = w < 720, area = `back ${size}`;
     const s = await open('site/', { w, h, ctxOpts: rest, init: FRAMES });
@@ -882,7 +906,7 @@ async function checkReview() {
   await v.ctx.close();
 }
 
-// ---------- The sketches: talk=a|b and menu=a|b, tried from the cover ----------
+// ---------- The sketches: talk=a|b and menu=a|b (the cover opens them through the front page) ----------
 const inPanel = (page, sel) => page.evaluateHandle(sel => { const h = document.getElementById('stg-panel'); return h ? h.shadowRoot.querySelector(sel) : null; }, sel).then(h => h.asElement());
 const sketchGeo = page => page.evaluate(() => {
   const root = document.getElementById('stg-panel').shadowRoot, d = root.querySelector('dialog');
@@ -1068,20 +1092,6 @@ async function checkTakes() {
   const qy = await xState(q.page);
   ok('takes', 'with reduced motion the hamburger is an X at once, and back at once', xTurned(qx) && !qy.open && qy.page && qy.page.shows && (await activeText(q.page)) === 'Menu', `${xSaid(qx)} -> ${xSaid(qy)}`);
   await q.ctx.close();
-  // The cover: pictures load, the try-it links and the pair picker lead where they say.
-  const v = await open('', { w: 1440, h: 900 });
-  await v.page.waitForTimeout(800);
-  const imgs = await v.page.evaluate(async () => { const a = [...document.querySelectorAll('.pic img')]; for (const i of a) { i.loading = 'eager'; try { await i.decode(); } catch (_) {} } return a.map(i => i.naturalWidth > 0); });
-  ok('takes', 'the cover shows a picture of every sketch', imgs.length === 8 && imgs.every(Boolean), `${imgs.filter(Boolean).length} of ${imgs.length}`);
-  const tries = await v.page.evaluate(() => [...document.querySelectorAll('.take .ways a')].map(a => a.getAttribute('href')));
-  ok('takes', 'each take’s link opens its page with the take named', tries.join('|') === 'site/?talk=a&menu=a|site/?talk=b&menu=a|site/case-studies/?menu=a|site/case-studies/?menu=b', tries.join(' | '));
-  await v.page.$eval('#mix', el => el.scrollIntoView({ block: 'center' })); await v.page.waitForTimeout(200);
-  await clickHandle(v.page, await v.page.$('input[name=talk][value=b]'));
-  await clickHandle(v.page, await v.page.$('input[name=menu][value=b]'));
-  const pair = await v.page.$eval('#pair', a => a.getAttribute('href'));
-  ok('takes', 'the pair picker opens Case studies with both takes', pair === 'site/case-studies/?talk=b&menu=b', pair);
-  ok('takes', 'the pair link goes there', (await follow(v, await v.page.$('#pair'))) === '/site/case-studies/?talk=b&menu=b');
-  await v.ctx.close();
 }
 
 (async () => {

@@ -1,5 +1,7 @@
-// The staging cover: the preview's front page, for review only. It is never part of the site.
-// renderCover() returns a page fragment (the preview wraps it in a document), with every value escaped.
+// The staging cover: an artifact of its own beside the site preview, for review only. It is never part of the site.
+// renderCover() returns a page fragment (the viewer wraps it in a document), with every value escaped. Its links into
+// the site open the preview in a new tab at a #name its front page knows (front.mjs).
+import { pageRoute } from './front.mjs';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const MARK = `<svg class="mark" viewBox="0 0 1080 797.3" role="img" aria-label="Danial Endrawes"><path fill="#F7F6F3" d="M1078.2 361.1L1068.7 361.1L967.5 361.1L947.1 361.1L931.6 361.1L780.5 361.1L780.5 503.8L911.6 503.8C871.7 591.1 783.6 651.7 681.4 651.7C541.4 651.7 427.6 537.3 428.3 397.3C428.4 375.9 431.2 355 436.3 335.2C436.7 333.8 436.6 332.5 436.2 331.2C418.1 281.3 380.7 240.7 333 218.4C329.7 216.9 325.7 218.3 324.1 221.6C297.6 274.9 282.7 335 282.7 398.6C282.7 618.9 462.7 798.2 683 797.3C902.4 796.4 1080 618.3 1080 398.6C1080 386 1079.4 373.4 1078.2 361.1Z"/><path fill="#F7F6F3" d="M596.1 85.3C614.4 103.7 631 123.4 645.8 144.4C647.2 146.5 649.6 147.6 652.1 147.3C661.7 146.2 671.5 145.6 681.4 145.6C771.7 145.6 851 193 895.8 264.3L1024.1 195.1C954.6 78.3 827.1 0 681.4 0C631.9 0 584.6 9 540.9 25.5C535.8 27.4 534.9 34.2 539.3 37.3C559.4 51.6 578.4 67.6 596.1 85.3Z"/><path fill="#C0262E" d="M368 712C345.6 689.7 325.9 665.3 309 639.1C307.5 636.7 304.6 635.6 301.9 636.2C284.9 639.9 267.3 641.9 249.2 641.9L184.1 641.9L184.1 155.4L247 155.4C382 155.4 493.7 265.9 492.5 401C492.3 422.2 489.3 442.9 484 462.5C483.7 463.8 483.7 465.2 484.1 466.5C505.9 529.7 557.3 579.2 621.7 598.5C624.7 599.4 627.9 598.1 629.5 595.4C662.5 537.3 681.4 470.1 681.4 398.4C681.2 177.9 500.7 0 280.2 0L0 0L0 797.3L282.7 797.3C332.1 797.3 379.5 788.3 423.2 771.8C428.2 769.9 429.1 763.1 424.7 760C404.6 745.7 385.7 729.7 368 712Z"/></svg>`;
@@ -7,12 +9,12 @@ const ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 
 
 const CSS = `
 /* VOICE work: a review cover for one reader, quiet and exact
-   IDEA the site's own night ground and header, used as the contents sheet of a build
+   IDEA the site's own night ground and header, used as the contents sheet of a build beside the site preview
    PICTURE the three pages as doors in a row, each with its address, its source and its way in
    COLOUR ink #151314 ground, paper #F7F6F3 text, red #F0484F for work under way, warm greys for rules
    TYPE Outfit throughout: 600 for titles, 300 and 400 for text
    LAYOUT laptop: title and doors, then the three pages across; under 900 px the pages stack; phone: one column */
-@font-face{font-family:"Outfit";src:url("site/staging-kit/fonts/outfit-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Outfit";src:url("fonts/outfit-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:dark;--bg:#151314;--ink:#F7F6F3;--muted:#B9B4AE;--dim:#9A948D;--line:#2E2B29;--mid:#4A4541;--idle:#5A5552;--red:#F0484F;--panel:#1B1819}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -152,7 +154,7 @@ const ALT = {
   'menu-b-phone': 'The full-screen index open on a phone',
 };
 
-function pickSection(shots, pick = { talk: 's', menu: 's', state: 'stand-in' }) {
+function pickSection(shots, pick = { talk: 's', menu: 's', state: 'stand-in' }, go) {
   const img = (name, cls, w, h) => shots.includes(name)
     ? `<a class="shot ${cls}" href="cover/${name}.webp"><img src="cover/${name}.webp" width="${w}" height="${h}" alt="${esc(ALT[name])}" loading="lazy"></a>` : '';
   const pic = (names, cls) => {
@@ -164,14 +166,14 @@ function pickSection(shots, pick = { talk: 's', menu: 's', state: 'stand-in' }) 
 ${pic([[`talk-${k}-desk`, 'd', 1440, 900], [`talk-${k}-phone`, 'p', 540, 1169]])}
 <h4><span class="ltr">${k.toUpperCase()}</span>${esc(name)}${now('talk', k)}</h4>
 <p class="what">${esc(what)}</p>
-<p class="ways"><a href="site/?talk=${k}&amp;menu=a">Try it on the journey: press Contact${ARROW}</a></p>
+<p class="ways"><a href="${go(`talk-${k}`)}" target="_blank" rel="noopener">Try it on the journey: press Contact${ARROW}</a></p>
 <p class="note">On a phone, open the menu, then press Let’s talk.</p>
 </li>`;
   const menu = ([k, name, what]) => `<li class="take">
 ${pic([['menu-closed-phone', 'p', 540, 1169], [`menu-${k}-phone`, 'p', 540, 1169]], 'menu')}
 <h4><span class="ltr">${k.toUpperCase()}</span>${esc(name)}${now('menu', k)}</h4>
 <p class="what">${esc(what)}</p>
-<p class="ways"><a href="site/case-studies/?menu=${k}">Try it on Case studies: open the menu${ARROW}</a></p>
+<p class="ways"><a href="${go(`menu-${k}`)}" target="_blank" rel="noopener">Try it on Case studies: open the menu${ARROW}</a></p>
 <p class="note">The menu button (three lines) shows on a phone, or in a window under 720 px wide.</p>
 </li>`;
   const seg = (name, k, on) => `<label class="seg"><input type="radio" name="${name}" value="${k}"${on ? ' checked' : ''}><span>${k.toUpperCase()}</span></label>`;
@@ -192,11 +194,11 @@ ${pic([['menu-closed-phone', 'p', 540, 1169], [`menu-${k}-phone`, 'p', 540, 1169
 <p class="mix-t">Try a pair</p>
 <fieldset><legend>Let’s talk</legend>${seg('talk', 'a', on.talk === 'a')}${seg('talk', 'b', on.talk === 'b')}</fieldset>
 <fieldset><legend>Menu</legend>${seg('menu', 'a', on.menu === 'a')}${seg('menu', 'b', on.menu === 'b')}</fieldset>
-<a class="door" id="pair" href="site/case-studies/?talk=${on.talk}&amp;menu=${on.menu}">Open Case studies with both${ARROW}</a>
+<a class="door" id="pair" href="${go(`pair-${on.talk}-${on.menu}`)}" target="_blank" rel="noopener" data-to="${go('pair-')}">Open Case studies with both${ARROW}</a>
 </div>
 <script>(() => { const f = document.getElementById('mix'), a = document.getElementById('pair'); if (!f || !a) return;
 const v = n => (f.querySelector('input[name=' + n + ']:checked') || { value: 'a' }).value;
-const set = () => { a.href = 'site/case-studies/?talk=' + v('talk') + '&menu=' + v('menu'); };
+const set = () => { a.href = a.dataset.to + v('talk') + '-' + v('menu'); };
 f.addEventListener('change', set); set(); })();</script>
 </div></section>`;
 }
@@ -280,14 +282,17 @@ ${differs.length ? `<h3 class="grp">Going to the page threads<span>For each page
 </div></section>`;
 }
 
-export function renderCover({ number, et, pages, notes, standIns, launch, kinds, shots = [], pick, controls }) {
+export function renderCover({ number, et, pages, notes, standIns, launch, kinds, shots = [], pick, controls, preview }) {
+  if (!/^https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+$/.test(preview || '')) throw new Error(`cover: the site preview's address is "${preview}"`);
+  // A link into the site preview: its front page opens the site address the #name stands for, in a new tab.
+  const go = route => esc(preview + (route ? '#' + route : ''));
+  const out = 'target="_blank" rel="noopener"';
   const addr = p => '/' + p.out.replace(/^site\//, '').replace(/index\.html$/, '');
-  const href = (p, review) => p.out.replace(/index\.html$/, '') + (review ? '?review' : '') + (p.hash || '');
   const tile = p => `<li class="tile">
 <p class="addr">${esc(addr(p))}</p>
-<h3><a href="${esc(href(p))}">${esc(p.name)}</a>${p.key === 'journey' ? '<span class="tag">Home</span>' : ''}</h3>
+<h3><a href="${go(pageRoute(p))}" ${out}>${esc(p.name)}</a>${p.key === 'journey' ? '<span class="tag">Home</span>' : ''}</h3>
 <p class="src">${esc(p.label)}</p>
-<p class="ways"><a href="${esc(href(p))}">Visitor view${ARROW}</a>${p.drafts ? `<a href="${esc(href(p, true))}">With draft marks${ARROW}</a>` : ''}</p>
+<p class="ways"><a href="${go(pageRoute(p))}" ${out}>Visitor view${ARROW}</a>${p.drafts ? `<a href="${go(pageRoute(p, true))}" ${out}>With draft marks${ARROW}</a>` : ''}</p>
 </li>`;
   const count = k => launch.filter(it => it.kind === k).length;
   const order = ['done', 'going', 'you', 'todo'];
@@ -302,11 +307,11 @@ export function renderCover({ number, et, pages, notes, standIns, launch, kinds,
 <main>
 <section class="band hero"><div class="wrap">
 <h1>Site staging</h1>
-<p class="lede">The whole site behind one link, each page as it stands today. The header links and hand-offs between pages work. Nothing here is live.</p>
-<div class="doors"><a class="door go" href="site/">Open the site${ARROW}</a><a class="door" href="site/?review">Open with draft marks</a></div>
+<p class="lede">The site preview has a link of its own and opens straight on the journey, as your domain will. This page keeps what sits around it: what each build changed, its stand-ins, the sketches and what stands between it and danialendrawes.com. Nothing here is live.</p>
+<div class="doors"><a class="door go" href="${go('')}" ${out}>Open the site preview${ARROW}</a><a class="door" href="${go('review')}" ${out}>Open with draft marks</a></div>
 <p class="build">Build ${esc(number)}, made ${esc(et)} ET</p>
 </div></section>
-${pickSection(shots, pick)}
+${pickSection(shots, pick, go)}
 <section class="band sec" aria-labelledby="in"><div class="wrap">
 <h2 id="in">Inside this build</h2>
 <ul class="tiles">${pages.map(tile).join('\n')}</ul>
@@ -328,6 +333,6 @@ ${rows}
 </tbody></table></div>
 </div></section>
 </main>
-<footer class="band foot"><div class="wrap"><p>Each new build replaces this one at the same link. The pictures and clips here are preview copies; the live site gets them remade from your originals.</p></div></footer>
+<footer class="band foot"><div class="wrap"><p>Each new build updates this page and the site preview, each at its own link. Links to the site open the preview in a new tab. The pictures and clips there are preview copies; the live site gets them remade from your originals.</p></div></footer>
 `;
 }

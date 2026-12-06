@@ -9,12 +9,10 @@
   const PAGE = (me && me.dataset.page) || '';
   const KIT = me ? new URL('.', me.src).href : '';
   const ROOT = PAGE === 'journey' ? './' : '../';
-  // The staging cover (the preview's front page) sits one folder above the site.
-  const COVER = ROOT + '../';
   const QS = new URLSearchParams(location.search);
   const REVIEW = QS.has('review');
   // The Let's talk panel and the phone menu the site uses, named on this script's line by the assembler (site.json
-  // "pick"). Another take tried from the cover (talk=a|b, menu=a|b; s for the first build's plain stand-in) rides
+  // "pick"). Another take named in the address (talk=a|b, menu=a|b; s for the first build's plain stand-in) rides
   // along every join, like the review flag.
   const isTake = v => v === 'a' || v === 'b' || v === 's';
   const PICK = {};
@@ -34,7 +32,8 @@
   // Work's own addresses: the crossroads has none, a road is #print, #video, #motion or #screen, and a piece is
   // #<road>/<part id> (Work's address.js). A join to a piece opens it straight away.
   // Arrived from another page of the staging site (a header link, the mark, the menu, a hand-off or Back), rather than
-  // a first visit, a reload or a press on the cover. The Navigation API says where from; elsewhere the referrer does.
+  // a first visit, a reload or the preview's front page handing over. The Navigation API says where from; elsewhere
+  // the referrer does.
   const ACT = (() => { try { return (window.navigation && navigation.activation) || null; } catch (_) { return null; } })();
   const FROM_SITE = (() => {
     try {
@@ -149,15 +148,6 @@ html.stg-vt-wait::view-transition-old(stg-mark):only-child { animation: stg-vt-h
 @keyframes stg-vt-in { from { opacity: 0; } }
 @keyframes stg-vt-hold { from, to { opacity: 1; } }
 [data-stg-mark].stg-vt { view-transition-name: stg-mark; }
-/* Back to the staging cover (review only): a small tab hanging from the top edge. Where the header sits 32 down, the
-   tab takes the top right, its right edge on the header's. On a phone and in a short window held sideways the header
-   sits 16 down and its words' press areas reach to 10 px from the top, so there the tab hangs just after the mark
-   (43 px wide, its press area 6 more) and reads Cover. */
-#stg-cover { position: fixed !important; z-index: 2147483000 !important; inset: 0 max(var(--stg-g), env(safe-area-inset-right, 0px)) auto auto !important;
-  display: block !important; margin: 0 !important; padding: 0 !important; transform: none !important; }
-@media (max-width: 719px), (orientation: landscape) and (max-height: 679px) {
-  #stg-cover { inset: 0 auto auto calc(max(var(--stg-g), env(safe-area-inset-left, 0px)) + 58px) !important; }
-}
 ${PAGE === 'journey' ? `
 /* Back on the journey from another page (stg-back): the loader stays hidden and the header shows at once; the rest
    of the hero waits unseen until it is drawn, then fades in. */
@@ -167,10 +157,6 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
 /* The map's Preview only switch was for reviewing the map on its own; it is hidden here as it goes at launch, so
    Depth stays on (its default) and the map lays out its cards as it does without the switch. */
 .jm-review { display: none !important; }
-/* The cover tab. On a phone, once the map starts, it takes the top right (the found count sits lower); under 360
-   wide there is no room for it there. */
-@media (max-width: 640px) { .jm-joined:has([data-hero].jm-away) #stg-cover { inset: 0 max(var(--stg-g), env(safe-area-inset-right, 0px)) auto auto !important; } }
-@media (max-width: 359px) { .jm-joined:has([data-hero].jm-away) #stg-cover { display: none !important; } }
 ` : ''}`;
   const addStyle = () => {
     if (document.getElementById('stg-style')) return;
@@ -451,7 +437,7 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
 
   // ---------- The Let's talk panel and the phone menu ----------
   // One modal dialog with two views, talk and menu, each in the take PICK names unless the address names another.
-  // talk=a|b and menu=a|b try the sketches from the cover page (s is the first build's plain stand-in):
+  // talk=a|b and menu=a|b in the address try the other sketches (s is the first build's plain stand-in):
   //   talk A  your card, handed over from Contact: a paper card under the link (a sheet from the bottom on phones)
   //   talk B  full screen: Ink over the page, the address set big (press it to copy), Close where Contact was
   //   menu A  a sheet that drops under the header: the three pages and a Let's talk button
@@ -924,27 +910,6 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     }
   } catch (_) { /* no Navigation API: the page shows as soon as it can */ }
 
-  // ---------- Back to the staging cover (review only) ----------
-  const COVER_CSS = `:host { all: initial; }
-a { display: flex; align-items: center; gap: 7px; height: 20px; padding: 0 10px; box-sizing: border-box; background: #151314; color: #9A948D;
-  border: 1px solid #2E2B29; border-top: 0; border-radius: 0 0 6px 6px; font: 400 10px/1 Outfit, "Staging Outfit", system-ui, sans-serif;
-  letter-spacing: .12em; text-transform: uppercase; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-a svg { width: 10px; height: 10px; flex: none; }
-@media (hover: hover) { a:hover { color: #F7F6F3; } }
-a:focus-visible { outline: 2px solid #F0484F; outline-offset: 2px; }
-.s { display: none; }
-@media (max-width: 719px), (max-height: 679px) and (orientation: landscape) { a { height: 18px; } .l { display: none; } .s { display: inline; } }`;
-  const BACK_ARROW = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M9 5H1.5M4.5 1.5 1 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
-  const coverTab = () => {
-    if (!document.body || document.getElementById('stg-cover')) return;
-    const h = document.createElement('div');
-    h.id = 'stg-cover';
-    const sh = h.attachShadow({ mode: 'open' });
-    sh.innerHTML = `<style>${COVER_CSS}</style><a href="${COVER}" aria-label="Back to the staging cover">${BACK_ARROW}<span class="l">Staging cover</span><span class="s">Cover</span></a>`;
-    document.body.appendChild(h);
-  };
-  if (document.body) coverTab(); else document.addEventListener('DOMContentLoaded', coverTab, { once: true });
-
   // Watch from the start, while the page is still being parsed. The parser hands mutations over before it runs
   // each script, so a header written in the HTML is upgraded before the page's own code first reads it (the hero's
   // entrance takes its list of links once, as its module starts).
@@ -953,5 +918,5 @@ a:focus-visible { outline: 2px solid #F0484F; outline-offset: 2px; }
   if (document.body) upgrade();
 
   // For the staging checks only: what this script did to the page.
-  window.__staging = { page: PAGE, review: REVIEW, take: TAKE, pick: PICK, to, cover: COVER, back: PAGE === 'journey' && FROM_SITE, open: () => sheet.open, view: () => sheet.dataset && sheet.dataset.view };
+  window.__staging = { page: PAGE, review: REVIEW, take: TAKE, pick: PICK, to, back: PAGE === 'journey' && FROM_SITE, open: () => sheet.open, view: () => sheet.dataset && sheet.dataset.view };
 })();

@@ -1,8 +1,8 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "The Lennard office map is in Work, the last piece on the Screen road, with the MY PART wording you settled tonight. Try it swaps the picture for the running map, as it will on your domain; on a phone it opens at full width.",
-    "From build 12 (6:30 PM): Work is the real Work page, part 5, with the pieces you approved, and See it in Work on the map’s cards and chests opens that piece straight away. The map’s Preview only switch is hidden, as it goes at launch."
+    "The site preview opens straight on the journey, as your domain will, and this cover moved to a link of its own. Its links open the preview in a new tab, at the page or sketch they name. The Staging cover tab is gone from every page.",
+    "The Lennard office map in Work carries your shorter words and MY PART (Work c161037)."
   ],
   "pick": {
     "talk": "a",
@@ -54,11 +54,11 @@
       "key": "work",
       "name": "Work",
       "out": "site/work/index.html",
-      "label": "Work branch c1bc201: part 5, with the pieces you approved, and the Lennard office map with your final wording",
+      "label": "Work branch c161037: part 5, with the pieces you approved, and the Lennard office map with your shorter wording",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-g0xp0p",
-        "commit": "c1bc201638d9de46bdffd51d76b36f2ffbef0e27",
+        "commit": "c161037114bfae69a2ce19733a087452d20fa9e3",
         "extract": [
           "design/work"
         ],
@@ -271,7 +271,8 @@
     }
   },
   "cover": {
-    "shots": "/home/user/stage/shots"
+    "shots": "/home/user/stage/shots",
+    "links": "/home/user/stage/links.json"
   },
   "kinds": {
     "done": "Done",
