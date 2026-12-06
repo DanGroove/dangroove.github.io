@@ -1,7 +1,7 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "From your sign-off page: the other six case studies show the brief and took lines you OK’d, your own words in the HMC Annual Report’s brief, and a new take on Make the Move’s took line (A of three on the sign-off page) until you pick.",
+    "From your sign-off page: the other six case studies show the brief and took lines you signed off, with your own words in the HMC Annual Report’s brief and in Make the Move’s took line (“Give each reason its own moment.”).",
     "Case studies part 2p: 39 Spadina Road’s four signed-off lines are final and the bottom-up button is gone from every case study, now in the page’s own code.",
     "From your first sign-off round: the Lennard card reads in your words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”).",
     "Work: the anti-racism website’s words as you OK’d them, and every apostrophe on the Work page curly like the rest of the site."
@@ -32,7 +32,7 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch d2330f2: part 2p, with 39 Spadina Road’s four signed-off lines final and no bottom-up button on any case study, in its own code. A staging patch shows the brief and took lines you signed off on the other six, with a new take on Make the Move’s line waiting for your pick",
+      "label": "Case studies branch d2330f2: part 2p, with 39 Spadina Road’s four signed-off lines final and no bottom-up button on any case study, in its own code. A staging patch shows the brief and took lines you signed off on the other six until the case studies thread takes them in",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
@@ -133,7 +133,7 @@
     {
       "text": "Every draft line on the case studies page is approved, so no dotted underlines remain.",
       "owner": "You, case studies thread",
-      "state": "39 Spadina Road’s four signed-off lines are final in the page’s code; the other six’s brief and took lines are signed off except Make the Move’s took line (three new takes for you); the other drafts are still open",
+      "state": "The brief and took lines on all seven case studies are signed off (39 Spadina Road’s already final in the page’s code; the other six shown by a staging patch until the case studies thread takes them in); the other drafts are still open",
       "kind": "going"
     },
     {

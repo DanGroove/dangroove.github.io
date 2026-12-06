@@ -1,6 +1,6 @@
 {
-  "why": "Dan, sign-off page round 2 (12-06 22:02-22:05Z): OK’d ten of my twelve drafted lines for the other six case studies, put his own words in the HMC 2020/21 Annual Report brief, and called Make the Move’s took line generic. The eleven signed-off lines show as plain text; Make the Move’s took line shows my take A (of three on the sign-off page), still a draft, until he picks.",
-  "until": "Dan picks Make the Move’s took line; the case studies thread takes all twelve into its data. Re-pin and delete this file.",
+  "why": "Dan, sign-off page (12-06 22:02-22:21Z): OK’d ten of my twelve drafted lines for the other six case studies, put his own words in the HMC 2020/21 Annual Report brief, and, after calling Make the Move’s took line generic, wrote his own from my take B. All twelve show as plain, signed-off text.",
+  "until": "The case studies thread takes all twelve into its data (it folds them in one commit). Re-pin and delete this file.",
   "pairs": [
     {
       "what": "Toronto’s Notable Building Series: the brief and took line Dan signed off",
@@ -8,9 +8,9 @@
       "replace": "\"id\": \"buildings\",\n      \"brief\": \"Turn the broker\\u2019s weekly pick of a notable Toronto building into a LinkedIn series, with every episode cut, captioned and dressed so the whole run looks like one show.\",\n      \"took\": \"Build the templates first, and every week after gets easier.\","
     },
     {
-      "what": "Make the Move animations: the brief Dan signed off, and my new took line (A) waiting for his pick",
+      "what": "Make the Move animations: the brief and took line Dan signed off",
       "find": "\"formats\": \"Five animated cards in desktop and portrait layouts, with a playback spec for the web developer\",\n      \"brief\": \"\",",
-      "replace": "\"formats\": \"Five animated cards in desktop and portrait layouts, with a playback spec for the web developer\",\n      \"brief\": \"Bring the reasons to work at Lennard to life on the careers page, starting from one still infographic, and make them play well on desktop and on phones.\",\n      \"took\": {\n        \"text\": \"A number sticks when you watch it climb.\",\n        \"draft\": true\n      },"
+      "replace": "\"formats\": \"Five animated cards in desktop and portrait layouts, with a playback spec for the web developer\",\n      \"brief\": \"Bring the reasons to work at Lennard to life on the careers page, starting from one still infographic, and make them play well on desktop and on phones.\",\n      \"took\": \"Give each reason its own moment.\","
     },
     {
       "what": "LennieTV: the brief and took line Dan signed off",
