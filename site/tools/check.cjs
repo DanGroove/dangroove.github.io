@@ -841,6 +841,22 @@ async function checkWork() {
       const got = await s.page.evaluate(() => [location.hash, [...document.querySelectorAll('.wk-open h1, .wk-open h2, .wk-open h3')].map(h => h.textContent.trim())[0] || '']);
       ok(area, `#${at} opens ${title}`, got[0] === '#' + at && got[1] === title, got.join(' '));
     }
+    // The live piece: its address opens it, and Try it swaps the picture for the running office map (a same-origin
+    // frame on the piece's own files), with its offices pinned.
+    {
+      const at = 'screen/lennard-office-map-1', name = 'Lennard office map', TRY = 'button[aria-label="Try it live"]';
+      await s.page.goto('about:blank'); await s.page.goto(BASE + 'site/work/#' + at); await s.page.waitForTimeout(2200);
+      const got = await s.page.evaluate(() => [location.hash, [...document.querySelectorAll('.wk-open h1, .wk-open h2, .wk-open h3')].map(h => h.textContent.trim())[0] || '']);
+      ok(area, `#${at} opens ${name}`, got[0] === '#' + at && got[1] === name, got.join(' '));
+      let tryIt = await visible(s.page, TRY);
+      if (!tryIt) { const any = await s.page.$(TRY); if (any) { await any.evaluate(b => b.scrollIntoView({ block: 'center' })); await s.page.waitForTimeout(600); tryIt = await visible(s.page, TRY); } }
+      if (tryIt) await clickHandle(s.page, tryIt);
+      const shown = !!tryIt && await s.page.waitForFunction(() => { const f = document.querySelector('iframe.wk-live-frame'); return !!f && f.style.visibility === 'visible' && !f.hasAttribute('aria-hidden'); }, null, { timeout: 15000 }).then(() => true, () => false);
+      const inside = shown ? await s.page.evaluate(() => { const d = document.querySelector('iframe.wk-live-frame').contentDocument; return { markers: d.querySelectorAll('#markers > *').length, at: d.location.pathname }; }) : null;
+      await s.page.waitForTimeout(800);
+      await shot(s.page, `${area}-live-map`);
+      ok(area, 'Try it brings the live office map in, with its offices pinned', !!inside && inside.markers > 0 && inside.at.endsWith('/site/work/pieces/lennard-office-map/index.html'), tryIt ? JSON.stringify(inside) : 'no Try it button');
+    }
     ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
     await s.ctx.close();
   }

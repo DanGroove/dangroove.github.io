@@ -20,6 +20,8 @@ to the same preview link.
 Once a build is published, keep its `dist/build.json` (outside the repo, for example
 `/home/user/stage/published/build-N.json`). `assemble.mjs --since=<that file>` then also lists only the files that
 changed (`update` in `dist/build.json`), so the next publish sends those and the page, not every picture again.
+Files the update drops (`update.removed`) go in the same publish as `null`. The office map's `MAP-DATA.md` is sent
+with its type named (`text/markdown`), so the preview serves it as text, as GitHub Pages does.
 
 The cover's pictures of the sketches come from `node site/tools/shots.cjs` (real presses on the assembled build,
 saved as WebP to the folder named in `site.json` under `cover.shots`, outside the repo). Assemble, take the
