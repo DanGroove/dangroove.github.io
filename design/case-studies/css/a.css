@@ -229,3 +229,6 @@
 .a-case.opening [data-always] > .bury { visibility: hidden; }
 
 @media (max-width: 959px) { .a-chead > :not(.a-back) { transform: translateY(var(--head-drop, 0px)); } }
+
+/* Side-by-side openings end at the same right margin as the header. */
+@media (min-width: 960px) { .a-cfinal .w-final { margin-left: auto; } }

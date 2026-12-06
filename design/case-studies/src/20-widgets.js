@@ -59,7 +59,8 @@ function zoomable(root, items, opts = {}) {
       if(cur===i){pending=-1;readyToken++;return;}
       if(opts.ready && !opts.readyNow(i)){pending=i;const token=++readyToken;opts.ready(i).then(()=>{if(token!==readyToken)return;pending=-1;api.open(i);});return;}
       pending=-1;readyToken++;
-      const first = cur < 0, barHadFocus = cur >= 0 && !!items[cur].clip && items[cur].clip.bar.contains(document.activeElement);
+      opts.settle && opts.settle();
+      const previous = cur, first = cur < 0, barHadFocus = cur >= 0 && !!items[cur].clip && items[cur].clip.bar.contains(document.activeElement);
       if (first) {
         if (ZOOM && ZOOM !== api) ZOOM.close(true);
         ZOOM = api; opener = document.activeElement;
@@ -68,21 +69,22 @@ function zoomable(root, items, opts = {}) {
         timers.forEach(clearTimeout); timers = []; items.forEach((it, j) => { if (j !== i) { lift(it).classList.remove('zm-up'); if (it.el.style.transform && !it.el.classList.contains('zm-on')) it.el.style.transform = ''; } });
         ui.hidden = false; void ui.offsetWidth; ui.classList.add('on'); root.classList.add('zm-open'); pit() && pit().classList.add('zoomed'); $('#app').classList.add('zooming');
         document.addEventListener('keydown', onKey, true); sc() && sc().addEventListener('scroll', onScroll, { passive: true });
-      } else back(cur, false, opts.fade, i);
+      } else if (!opts.turn) back(cur, false, opts.fade, i);
       const from = first ? null : items[cur]; cur = i; const it = items[i];
-      opts.onShow && opts.onShow(i);
+      if (first || !opts.turn) opts.onShow && opts.onShow(i);
       lift(it).classList.add('zm-up'); it.el.classList.add('zm-on');
       const T = fit(i);
-      if (!first && opts.fade) { it.el.style.transition = 'none'; it.el.style.transform = T; void it.el.offsetWidth; it.el.style.transition = ''; } else it.el.style.transform = T;
+      if (!first && (opts.fade || opts.turn)) { it.el.style.transition = 'none'; it.el.style.transform = T; void it.el.offsetWidth; it.el.style.transition = ''; } else it.el.style.transform = T;
       if (it.el.matches('button')) it.el.setAttribute('aria-expanded', 'true');
       cap.textContent = n > 1 ? `${it.cap}${UI.pageSeparator}${i + 1}${UI.of}${n}` : it.cap; ends(prev, next, i, n);
       ctl.replaceChildren(); if (it.clip) carry(it.clip.bar, ctl);
       // the keyboard was on the bar of the clip that just went home: it comes along to this one
       if (barHadFocus) { const to = it.clip ? $('.w-clip-play', it.clip.bar) : it.el; to.focus({ preventScroll: true }); }
+      if (!first && opts.turn) opts.turn(previous, i, () => back(previous, true, false, i));
     },
     close(now) {
       pending=-1;readyToken++;
-      if (cur < 0) return; const i = cur, inUi = ui.contains(document.activeElement); cur = -1; back(i, now);
+      if (cur < 0) return; opts.settle && opts.settle(); const i = cur, inUi = ui.contains(document.activeElement); cur = -1; back(i, now);
       ui.classList.remove('on'); $('#app').classList.remove('zooming');
       document.removeEventListener('keydown', onKey, true); sc() && sc().removeEventListener('scroll', onScroll);
       const done = () => { if (cur >= 0) return; ui.hidden = true; root.classList.remove('zm-open'); pit() && pit().classList.remove('zoomed'); };
@@ -170,9 +172,10 @@ function wFlip(L) {
     const el = html(`<div class="${cls} ${side}" data-page="${k}" data-half="${side}"></div>`), im = pictures[k].cloneNode();
     im.removeAttribute('data-im'); im.removeAttribute('style'); im.className = ''; im.alt = ''; el.append(im); return el;
   };
-  function turn(from, to, done) {
+  function turn(from, to, done, enlarged = false) {
     const forward = to > from, low = Math.min(from, to), high = Math.max(from, to), frontCover = low === 0, backCover = !!L.backCover && high === n - 1, closed = frontCover || backCover;
     const overlay = html('<div class="w-turn" aria-hidden="true"><div class="w-turn-shadow"></div><div class="w-turn-shadow w-turn-cover-shadow"></div><div class="w-turn-book"><div class="w-turn-cast"></div><div class="w-turn-leaf"></div></div></div>');
+    if (enlarged) overlay.classList.add('w-turn-zoom');
     const book = $('.w-turn-book', overlay), leaf = $('.w-turn-leaf', overlay), cast = $('.w-turn-cast', overlay), shadow = $('.w-turn-shadow', overlay), coverShadow = $('.w-turn-cover-shadow', overlay);
     if (!frontCover) book.prepend(picture(low, 'left', 'w-turn-under'));
     if (!backCover) book.insertBefore(picture(high, 'right', 'w-turn-under'), cast);
@@ -239,7 +242,12 @@ function wFlip(L) {
       const clock = el.animate(lean, timing); clocks.push(clock); return clock;
     };
     const slide = frontCover ? cover.left - box.left - pageWidth : cover.right - box.left - pageWidth;
-    motion(book, poses.map(p => ({ offset: p.q, transform: `translateX(${frontCover ? slide * (1 - p.p) : backCover ? slide * p.p : 0}px)` })));
+    motion(book, poses.map(p => {
+      const x = frontCover ? slide * (1 - p.p) : backCover ? slide * p.p : 0;
+      // Enlarged covers have their own fit and vertical centre. Carry that
+      // difference inside the same paper turn; home turns retain their geometry.
+      return { offset: p.q, transform: enlarged ? `translate(${x}px,${closed ? (cover.top - box.top) * (1 - p.open) : 0}px)` : `translateX(${x}px)` };
+    }));
     motion(leaf, poses.map(p => ({ offset: p.q, transform: `translateX(${pageWidth}px) scale(${closed ? lerp(cover.width / pageWidth, 1, p.open) : 1},${closed ? lerp(cover.height / box.height, 1, p.open) : 1})` })));
     // Keep an opaque flat backing while the curved raster enters or leaves; two fading sheets would dim the artwork.
     motion(pgs[from], poses.map(p => ({ offset: p.q, opacity: p.start })));
@@ -273,7 +281,14 @@ function wFlip(L) {
     if (waiting) { waiting.resolve(); waiting = null; }
     queue.forEach(e => e.resolve()); queue = []; i = shown = clamp(k, 0, n - 1); paint(i);
   };
-  const z = zoomable(root, sheets.map((el, j) => ({ el, lift: pgs[j], cap: `${L.what}${UI.captionSeparator}${P[j][0]}`, max: 2000 })), { onShow: jump, ready: loaded, readyNow: j => pictures[j]?.dataset.decoded === '1', fade: true, home: $('.w-grow', root) });
+  const z = zoomable(root, sheets.map((el, j) => ({ el, lift: pgs[j], cap: `${L.what}${UI.captionSeparator}${P[j][0]}`, max: 2000 })), { onShow: jump, ready: loaded, readyNow: j => pictures[j]?.dataset.decoded === '1', home: $('.w-grow', root),
+    settle: () => active && active.finish(),
+    turn: (from, to, done) => {
+      replay++; i = to;
+      if (RM || Math.abs(to - from) !== 1) { jump(to); done(); }
+      else turn(from, to, done, true);
+    }
+  });
   const step = dir => { replay++; go(i + dir); };
   const grow = () => { const token=++replay;loaded(i).then(()=>{if(token!==replay)return;jump(i);z.open(i);}); };
   prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
@@ -398,7 +413,7 @@ function wSet(L) {
 
 // Related covers keep a common printed height, with their addresses underneath.
 function wSimilar(S) {
-  const T = S.items, root = html(`<div class="w-similar" style="--columns:${T.map(t => t.ar + 'fr').join(' ')};--max-ar:${Math.max(...T.map(t => t.ar))}"><div class="w-similar-grid">${T.map((t, i) => `<figure style="--iar:${t.ar}"><button type="button" class="w-similar-tile zm-it" style="--iar:${t.ar}" tabindex="${i ? -1 : 0}" aria-label="${esc(UI.look + t.name)}" aria-expanded="false">${img(t.img, UI.flyerFor + t.name)}</button><figcaption><span class="caption-words">${captionWords(t.name)}</span></figcaption></figure>`).join('')}</div></div>`);
+  const T = S.items, root = html(`<div class="w-similar" style="--columns:${[...T.map(t => t.ar + 'fr'), ...(T.reduce((a, t) => a + t.ar, 0) < 6.7 ? [(6.7 - T.reduce((a, t) => a + t.ar, 0)).toFixed(3) + 'fr'] : [])].join(' ')};--max-ar:${Math.max(...T.map(t => t.ar))}"><div class="w-similar-grid">${T.map((t, i) => `<figure style="--iar:${t.ar}"><button type="button" class="w-similar-tile zm-it" style="--iar:${t.ar}" tabindex="${i ? -1 : 0}" aria-label="${esc(UI.look + t.name)}" aria-expanded="false">${img(t.img, UI.flyerFor + t.name)}</button><figcaption><span class="caption-words">${captionWords(t.name)}</span></figcaption></figure>`).join('')}</div></div>`);
   const tiles = $$('.w-similar-tile', root), rove = to => tiles.forEach((b, i) => { b.tabIndex = i === to ? 0 : -1; });
   const z = zoomable(root, tiles.map((el, i) => ({ el, cap: T[i].name, max: 2000 })), { onShow: rove });
   tiles.forEach((b, i) => b.addEventListener('click', () => z.toggle(i)));
@@ -452,7 +467,7 @@ function wLong(L) {
       const url = src(narrow ? p.imgp : p.img), im = imgs[k];
       if (im.getAttribute('src') !== url) { halt(); im.style.setProperty('--par', w / h); im.src = url; }
     }
-    vh = view.clientHeight; const ih = view.clientWidth / (w / h);
+    vh = view.clientHeight; const ih = (imgs[k].clientWidth || view.clientWidth) / (w / h);
     max = Math.max(0, ih - vh); th = Math.max(28, vh * Math.min(1, vh / ih));
     thumb.style.height = th + 'px'; rail.hidden = max <= 0; set(f * max); label();
   };
@@ -501,13 +516,39 @@ function wLong(L) {
 
 // ---------- Everything that went out, standing side by side ----------
 // items: [{ k: 'page' | 'phone' | 'win', img, ar, h, cover, alt }]. h is each one's height against the tallest (1).
+// A static feed picture: its only accessible words are the opening unit's alt.
+function postFeed(post, pic) {
+  const paths = {
+    search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
+    message: '<path d="M3 4h18v13H9l-6 4Z"/><path d="M7 8h10M7 12h7"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/>',
+    like: '<path d="M7 21H3V10h4m0 11h11l3-11h-8l1-6c0-3-3-3-4 0l-3 6Z"/>',
+    comment: '<path d="M3 3h18v14H9l-6 4Z"/>',
+    repost: '<path d="m3 8 4-4 4 4M7 4v13h8m6-1-4 4-4-4m4 4V7H9"/>',
+    send: '<path d="m2 3 20 9-20 9 4-9Zm4 9h16"/>',
+    home: '<path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/>',
+    video: '<rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/>',
+    network: '<circle cx="8" cy="7" r="4"/><path d="M1 22v-4a7 7 0 0 1 14 0v4M17 3a4 4 0 0 1 0 8m1 3a6 6 0 0 1 5 6v2"/>',
+    notifications: '<path d="M4 17h16l-2-4V8a6 6 0 0 0-12 0v5Zm5 3a3 3 0 0 0 6 0"/>',
+    jobs: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V3h8v4M2 12a23 23 0 0 0 20 0M10 13h4"/>'
+  };
+  const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[key]}</svg>`;
+  const logo = '<b class="post-logo">L</b>';
+  const avatar = '<svg class="post-avatar" viewBox="0 0 24 24" aria-hidden="true"><circle class="post-avatar-bg" cx="12" cy="12" r="12"/><path class="post-avatar-body" d="M2 24v-3a10 10 0 0 1 20 0v3Z"/><ellipse class="post-avatar-face" cx="12" cy="10" rx="5" ry="6"/><path class="post-avatar-hair" d="M7 10V7c0-7 11-6 10 1l-2-2-5 2Z"/></svg>';
+  return `<div class="post-feed" aria-hidden="true"><div class="post-top">${avatar}<span class="post-search">${icon('search')}${esc(UI.postSearch)}</span>${icon('message')}</div>
+    <div class="post-stream"><div class="post-card"><div class="post-head">${logo}<span class="post-identity"><b>${esc(post.name)}</b>${icon('globe')}</span><span class="post-follow">+ ${esc(UI.postFollow)}</span></div>
+      <p class="post-words">${esc(post.text)}</p><div class="post-picture">${pic}</div>
+      <div class="post-actions">${[['like','postLike'],['comment','postComment'],['repost','postRepost'],['send','postSend']].map(([key,word])=>`<span>${icon(key)}<span>${esc(UI[word])}</span></span>`).join('')}</div></div>
+      <div class="post-card post-next"><div class="post-head">${logo}<span class="post-lines"><i></i><i></i></span></div></div></div>
+    <div class="post-tabs">${[['home','postHome'],['video','postVideo'],['network','postNetwork'],['notifications','postNotifications'],['jobs','postJobs']].map(([key,word])=>`<span>${icon(key)}<span>${esc(UI[word])}</span></span>`).join('')}</div></div>`;
+}
 const WINBAR = .062;                                                // a browser frame's top bar, as a share of its width
 function wFinal(items) {
   const G = .045, far = it => it.k === 'phone' ? 632 / 1332 : it.k === 'win' ? 1 / (1 / it.ar + WINBAR) : it.ar;
   const sum = items.reduce((a, it) => a + it.h * far(it), 0), free = 1 - (items.length - 1) * G;
   const root = html(`<div class="w-final" style="--ar:${(sum / free).toFixed(4)};--g:${G * 100}%">${items.map(it => {
     const w = `width:${(it.h * far(it) / sum * free * 100).toFixed(3)}%`, pic = img(it.img, it.alt, it.cover ? 'in' : '', it.cover ? ' data-cover' : ''), fly = it.cover ? ' data-fly' : '';
-    return it.k === 'phone' ? `<div class="dev dev-phone" style="${w}"${fly}><div class="dev-scr${it.fill ? ' fill' : ''}">${pic}</div></div>`
+    return it.k === 'phone' ? `<div class="dev dev-phone" style="${w}"${fly}${it.post ? ` role="img" aria-label="${esc(it.alt)}"` : ''}><div class="dev-scr${it.fill ? ' fill' : ''}${it.post ? ' post-screen' : ''}">${it.post ? postFeed(it.post, pic) : pic}</div></div>`
       : it.k === 'win' ? `<div class="w-win" style="${w};--iar:${it.ar}"${fly}><div class="w-win-bar"><i></i><i></i><i></i></div>${pic}</div>`
       : `<div class="w-f-page" style="${w};--iar:${it.ar}"${fly}>${pic}</div>`;
   }).join('')}</div>`);
@@ -519,7 +560,7 @@ function wFinal(items) {
   root.layoutOpening=(room,stacked)=>{
     root.classList.remove('final-stacked');root.style.removeProperty('width');root.style.removeProperty('height');
     units.forEach((el,i)=>{el.style.width=widths[i];el.style.removeProperty('left');el.style.removeProperty('bottom');});
-    if(!stacked)return null;
+    if(!stacked){radius();return null;}
     const base=units.map((el,i)=>{const w=el.getBoundingClientRect().width;return{w,h:w/far(items[i]),pixels:Number($('img',el).getAttribute('width'))};}),column=root.parentElement.clientWidth,gap=root.getBoundingClientRect().width*G,H=Math.max(...base.map(it=>it.h));
     const sharp=Math.max(1,Math.min(...base.map(it=>it.pixels/(3*it.w))));
     const fit=rows=>{const heights=rows.map(row=>Math.max(...row.map(i=>base[i].h))),byWidth=Math.min(...rows.map(row=>(column-gap*(row.length-1))/row.reduce((sum,i)=>sum+base[i].w,0))),byHeight=(room-(rows.length-1)*12)/heights.reduce((a,b)=>a+b,0);return{rows,heights,scale:Math.max(0,Math.min(byWidth,byHeight,sharp))};};

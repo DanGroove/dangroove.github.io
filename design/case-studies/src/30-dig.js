@@ -397,11 +397,11 @@ function makeDig() {
         <li class="a-row a-layer on" data-stage="final" data-always="1" style="--bg:${BANDS[0]}">${bury('roots', 'right:5%;top:0')}<div class="a-in"><div class="a-chest">${chest()}</div>
           <div class="a-txt"><p class="a-meta"><span class="eyebrow">${d(UI.surfaceStrat)}</span></p><h2 class="t800">${copy(UI.finalTitle)}</h2><p class="lede">${d(c.final.text)}</p></div>
           <div class="a-side"><dl class="a-facts">${facts}</dl>${craftList(c.crafts)}
-            ${L.length ? `<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${L.map(s => `<li><button type="button" data-to="${s.id}">${appTile(s.app)}<span>${s.name}</span><span>${s.when}</span>${ARR}</button></li>`).join('')}</ol></nav>` : ''}</div>
+            ${L.length ? `<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${L.map(s => `<li><button type="button" data-to="${s.id}">${appTile(s.app)}<span>${s.name}</span><span>${s.tool}</span>${ARR}</button></li>`).join('')}</ol></nav>` : ''}</div>
         </div></li></ol></div>
         <div class="a-bed a-fade"><div class="a-bed-in"><i class="a-end"></i><p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${esc(UI.brief)}</h2><p class="lede">${d(c.brief || UI.briefBlank)}</p>
-          <div class="a-took"><p class="eyebrow">${esc(UI.took)}</p><p>${d(UI.tookBlank)}</p></div>
-          <div class="a-acts">${L.length ? `<button type="button" class="pill a-tour">${pillTail(c.order === 'process' ? UI.watchSteps : UI.watch)}</button>` : ''}<button type="button" class="pill ghost a-nextc">${pillTail(nextc ? UI.nextChest + nick(nextc) : UI.all)}</button></div></div></div>
+          <div class="a-took"><p class="eyebrow">${esc(UI.took)}</p><p>${d(c.took || UI.tookBlank)}</p></div>
+          <div class="a-acts">${L.length && c.order !== 'process' ? `<button type="button" class="pill a-tour">${pillTail(c.order === 'process' ? UI.watchSteps : UI.watch)}</button>` : ''}<button type="button" class="pill ghost a-nextc">${pillTail(nextc ? UI.nextChest + nick(nextc) : UI.all)}</button></div></div></div>
         ${c.similar ? `<section class="a-similar a-fade" data-stage="similar"><p class="eyebrow">${esc(UI.similar)}</p><h2 class="t800">${copy(c.similar.title)}</h2><p class="lede">${d(c.similar.text)}</p><div class="a-similar-pieces"></div>${c.similar.emails ? `<section class="a-similar-emails" data-stage="similar-emails"><div class="a-similar-email-words"><h3 class="t800">${copy(c.similar.emails.title)}</h3><p class="lede">${d(c.similar.emails.text)}</p></div><div class="a-similar-email-box fit"></div></section>` : ''}</section>` : ''}
       </section></div>`);
     let related, relatedEmails;
@@ -619,9 +619,36 @@ function makeDig() {
     const a=from.closest('.final-unit')||from.closest('[data-scene-face]')||from.closest('.sc-media')||from,b=to.closest('.final-unit')||to.closest('[data-scene-face]')||to.closest('.sc-media')||to,av=a.style.visibility,bv=b.style.visibility;
     const screens=[from.closest('.sc-screen'),to.closest('.sc-screen')].filter(Boolean);screens.forEach(screen=>screen.classList.add('sc-vacant'));
     Object.assign(copy.style,{width:start.nw+'px',height:start.nh+'px'});
-    const draw=t=>{copy.style.transform=`translate(${lerp(start.x,end.x,t)}px,${lerp(start.y,end.y,t)}px) rotate(${lerp(start.angle,end.angle,t)}deg) scale(${lerp(start.width,end.width,t)/start.nw},${lerp(start.height,end.height,t)/start.nh})`;};
+    // The settled unit supplies the frame's local coordinates. Apply the picture's exact
+    // plane to that frame on every tick; its hidden picture is the registration point.
+    const framed = [from, to].find(im => im.closest('.final-unit:is(.dev-phone,.w-win)'));
+    let frame = null, local = null;
+    const home = !!from.closest('.final-unit');
+    if (framed) {
+      const unit = framed.closest('.final-unit'), u = unit.getBoundingClientRect(), p = coverPlane(framed);
+      local = { x: p.x - (u.left - root.getBoundingClientRect().left), y: p.y - (u.top - root.getBoundingClientRect().top), width: p.width, height: p.height, radius: unit.matches('.w-win') ? parseFloat(getComputedStyle(unit).borderBottomLeftRadius) * start.nw / p.width : 0 };
+      frame = html('<div class="w-final cover-flight-frame" aria-hidden="true"></div>');
+      Object.assign(frame.style, { width: u.width + 'px', height: u.height + 'px' });
+      const shell = unit.cloneNode(true);
+      Object.assign(shell.style, { position: 'relative', width: '100%', height: '100%', left: 'auto', bottom: 'auto', visibility: 'visible', opacity: '1', animation: 'none', transform: 'none' });
+      shell.removeAttribute('data-fly');
+      $$('img', shell).forEach(im => { im.removeAttribute('data-cover'); im.removeAttribute('data-im'); im.style.visibility = 'hidden'; });
+      frame.append(shell); root.append(frame);
+    }
+    const draw=t=>{
+      const x=lerp(start.x,end.x,t),y=lerp(start.y,end.y,t),angle=lerp(start.angle,end.angle,t),w=lerp(start.width,end.width,t),h=lerp(start.height,end.height,t);
+      copy.style.transform=`translate(${x}px,${y}px) rotate(${angle}deg) scale(${w/start.nw},${h/start.nh})`;
+      if(frame){
+        const sx=w/local.width,sy=h/local.height,rad=angle*Math.PI/180,dx=local.x*sx,dy=local.y*sy;
+        frame.style.transform=`translate(${x-dx*Math.cos(rad)+dy*Math.sin(rad)}px,${y-dx*Math.sin(rad)-dy*Math.cos(rad)}px) rotate(${angle}deg) scale(${sx},${sy})`;
+        const time=1-Math.pow(1-t,.25); // inverse of QUART: fade over half the flight's time
+        const opacity=clamp(home?2*(1-time):2*time,0,1);frame.style.opacity=opacity;
+        // The browser's lower corners clip its picture as well as its body.
+        if(local.radius)copy.style.borderRadius=`0 0 ${local.radius*opacity}px ${local.radius*opacity}px`;
+      }
+    };
     let cleared=false;
-    const clear=()=>{if(cleared)return;cleared=true;a.style.visibility=av;b.style.visibility=bv;screens.forEach(screen=>screen.classList.remove('sc-vacant'));copy.remove();flight=null;};
+    const clear=()=>{if(cleared)return;cleared=true;a.style.visibility=av;b.style.visibility=bv;screens.forEach(screen=>screen.classList.remove('sc-vacant'));copy.remove();frame?.remove();flight=null;};
     draw(0);a.style.visibility='hidden';b.style.visibility='hidden';root.append(copy);
     const unit=to.closest('.final-unit');if(unit)unit.classList.add('landing');
     const landed=()=>Promise.resolve(unit?.ready).then(()=>requestAnimationFrame(()=>requestAnimationFrame(clear)));

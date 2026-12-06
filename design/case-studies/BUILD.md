@@ -1324,3 +1324,20 @@ node tools/part2n-static.mjs
 ```
 
 The before records are retained; baseline capture uses BASE pointing to RUN/2n/before/case-studies.html and the argument before on phone/pill. Final checks: 128 node --check scripts/packed blocks, 0 errors; check.mjs and check.mjs --packed dist/case-studies.html, 0 errors each; 28 before/after pixel records, 0 failures; 0 browser errors. Pack: 298130/297955 full/body bytes, 92 referenced pictures and 11 clips. The obsolete spa-email-phone file was removed from ignored dist/media; the 8 pre-existing retained files remain. No client media was added to source. All evidence is under RUN/2n; all test browsers are closed. Nothing unfinished.
+
+## Part 2o
+
+Built in order: 1, E, D, C, A, B. Changed data.js, src/{20-widgets,30-dig}.js and css/{a,h,widgets}.css; added tools/part2o-*.mjs and part2o-gallery.py. The unchanged page was packed to RUN/2o/before first; every comparison uses it. The exact patch-data contract passes, including the three proposed-word drafts.
+
+| Item | Final measurements |
+| --- | --- |
+| 1 | 11 patches, 23 exact pairs; 18 changed-place screenshots and 14 all-case software contents views at 1440x900/390x844; 0 failures. |
+| E | 14 desktop openings at 1440x900/1920x890: edge error <= 0.09375 px (final: 0.078125 px). Before A, all 14 stacked openings at 390x844/360x740 match before within 0 px. |
+| D | Whole frames and browser corner clipping travel with the picture. 16 out/home flights, including HMC Website, at 1440x900/390x844: 746 picture samples, 915 film frames; registration <= 0.000550 px, landing/frame-corner delta 0 px, picture-corner delta <= 0.000002 px. |
+| C | Original PDF page 10 only. Uniform 4000-to-2000 px reduction; 2000x1295 WebP, quality 87, 311064 bytes (within 1 percent of the old weight). Gap edges agree within 1 px. Photo x/y scales: 1/1 and 1.103498542/1.103498542; 0 seams/uncovered pixels. Outside-region maximum channel difference: 0 before encoding, 19/255 through the same WebP encoder. |
+| A | 8 fresh/click/tap openings at all four requested sizes: square/full-width/phone-height errors 0 px, 3 text lines, 8 px fade clearance. Exact alt; app words hidden from accessibility; no draft underline. |
+| B | Both books and sizes: 24 filmed turns, 954 turn samples, 952 film frames, 0 blanks; measured endpoint error <= 0.054616 px, endpoint-matrix error <= 0.026263 px. Captions, dots, close, focus and 4 immediate reduced-motion checks pass. 28 home pages retain their geometry except the approved longer Spadina part line shifting its 390 px layout by 42 px. Four before/after interrupted-close and veil/focus comparisons pass. |
+
+Rebuild C with `python3 tools/part2o-gallery.py <original.pdf> "$RUN/2o/media/spa-s6.webp"`. Set OUT to RUN/2o, run part2o-media.mjs, then `node tools/pack.mjs --media "$RUN/2o/media-pack"`. This links the originals with only spa-s6 overridden. All 103 initial packed media files retain their input hashes. Sixteen newly unused dist files were removed; the 8 older retained files remain. Final pack: 305958/305783 full/body bytes, 76 pictures, 11 clips, 74259449 referenced media bytes; no client media in source.
+
+Checks use BASE and OUT. Run part2o-book.mjs separately with WIDTH=1440 or 390 and CASE=spadina or hmc-report; opening's `final` argument preserves E's earlier record while allowing A's two changed stacked views. Final: 142 Node script/packed syntax checks, Python syntax, source check.mjs and packed check.mjs: 0 errors. Evidence: RUN/2o/{summary.json,progress.md}, screenshots and films. The initial combined book run hit exit 143 (book-initial.json); bounded runs resolve missed 30 ms samples with endpoint matrices and measure the copy-height shift. All final checks pass; nothing remains open.

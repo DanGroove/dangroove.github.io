@@ -91,6 +91,7 @@ img[data-im].in { opacity: 1; }
 /* ---- devices: one phone model everywhere. The screen is 9:19.5; a 9:16 picture or clip sits in it with its own bars. ---- */
 .dev { position: relative; background: var(--tone-19); box-shadow: inset 0 0 0 1px var(--mid), 0 18px 46px var(--tone-17); }
 .dev-phone { aspect-ratio: 632 / 1332; container-type: inline-size; border-radius: 9% / 4.27%; }
+    .dev-phone::after { content: ""; position: absolute; z-index: 2; top: 5.4cqw; left: calc(50% - 1.75cqw); width: 3.5cqw; height: 3.5cqw; border-radius: 50%; background: var(--phone-camera); box-shadow: inset 0 0 0 .45cqw var(--phone-camera-rim); pointer-events: none; }
 .dev-scr { position: absolute; inset: 2.53cqw; border-radius: 6.65cqw; overflow: hidden; background: var(--piece-tone-3); display: grid; place-items: center; }
 .dev-scr > img, .dev-scr > video { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; }
 .dev-scr.fill > img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: 50% 0; }
@@ -150,6 +151,8 @@ img[data-im].in { opacity: 1; }
 .w-seg button[aria-selected="true"] { background: var(--paper); color: var(--ink); font-weight: 700; }
 /* Whole-pixel email windows keep the long-page client-width measurement aligned with the artwork. */
 .a-row[data-stage="email"] .w-long { width: min(round(down, 100cqw, 1px), 1200px); }
+.a-row[data-stage="email"] .w-long-view { background: var(--email-margin); }
+.a-row[data-stage="email"] .w-long-img { left: max(0px, calc((100% - 600px) / 2)); width: min(100%, 600px); }
 /* Keep the email's three date tabs inside its compact window. */
 @media (max-width: 719px) { .a-row[data-stage="email"] .w-seg button { padding-inline: 8px; } }
 .w-long { width: min(100cqw, 1200px); height: 100cqh; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }
@@ -227,3 +230,39 @@ img[data-im].in { opacity: 1; }
   .w-final.final-stacked { display: block; aspect-ratio: auto; }
   .w-final.final-stacked > .final-unit { position: absolute; }
 }
+
+/* Static LinkedIn feed, drawn in the phone model's own units. */
+.dev-scr.post-screen { display: block; background: var(--post-feed); color: var(--post-ink); }
+.post-feed { position: absolute; inset: 0; display: grid; grid-template-rows: 20cqw minmax(0, 1fr) 21cqw; font-family: Arial, Helvetica, sans-serif; line-height: 1.3; }
+.post-feed svg { flex: none; width: 6cqw; height: 6cqw; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.post-top { display: flex; align-items: center; gap: 3cqw; padding: 8.5cqw 3cqw 3cqw; background: var(--post-card); color: var(--post-grey); }
+.post-top .post-avatar { width: 8cqw; height: 8cqw; stroke: none; }
+.post-avatar-bg { fill: var(--post-feed); } .post-avatar-body { fill: var(--post-blue); }
+.post-avatar-face { fill: var(--post-avatar-skin); } .post-avatar-hair { fill: var(--post-avatar-hair); }
+.post-search { flex: 1; display: flex; align-items: center; gap: 2cqw; height: 8cqw; padding: 0 3cqw; border-radius: 2cqw; background: var(--post-feed); font-size: 3.5cqw; }
+.post-search svg { width: 4cqw; height: 4cqw; }
+.post-stream { min-height: 0; overflow: hidden; padding-top: 2cqw; }
+.post-card { background: var(--post-card); }
+.post-head { display: flex; align-items: center; gap: 2cqw; height: 18cqw; padding: 3cqw; }
+.post-logo { flex: none; display: grid; place-items: center; width: 10cqw; height: 10cqw; border-radius: 1.5cqw; background: var(--client-lennard); color: var(--post-card); font-size: 7cqw; line-height: 1; }
+.post-identity { flex: 1; min-width: 0; display: grid; gap: 1cqw; }
+.post-identity b { font-size: 3.5cqw; line-height: 1.1; white-space: nowrap; }
+.post-identity svg { width: 3cqw; height: 3cqw; color: var(--post-grey); }
+.post-follow { flex: none; color: var(--post-blue); font-size: 3.3cqw; font-weight: 700; white-space: nowrap; }
+.post-words { margin: 0; padding: 0 3cqw 3cqw; font-size: 3.5cqw; line-height: 1.3; }
+.post-picture { width: 100%; aspect-ratio: 1; }
+.post-picture img { display: block; width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; }
+.post-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 16cqw; border-top: .15cqw solid var(--post-rule); color: var(--post-grey); }
+.post-actions > span, .post-tabs > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqw; font-size: 2.8cqw; white-space: nowrap; }
+.post-actions svg { width: 5.5cqw; height: 5.5cqw; }
+.post-next { margin-top: 2cqw; }
+.post-lines { flex: 1; display: grid; gap: 2cqw; }
+.post-lines i { display: block; width: 58%; height: 2.5cqw; border-radius: 1cqw; background: var(--post-rule); }
+.post-lines i + i { width: 37%; height: 2cqw; }
+.post-tabs { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 1cqw 0 4cqw; border-top: .15cqw solid var(--post-rule); background: var(--post-card); color: var(--post-grey); }
+.post-tabs > span { font-size: 2.5cqw; }
+.post-tabs > span:first-child { color: var(--post-ink); }
+.post-tabs svg { width: 5.5cqw; height: 5.5cqw; }
+
+/* The same paper renderer sits above both enlarged endpoint sheets and the veil. */
+.w-turn.w-turn-zoom { z-index: 7; }

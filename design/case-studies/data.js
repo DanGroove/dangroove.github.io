@@ -33,6 +33,17 @@ const DATA = {
     }
   },
   "tokens": {
+    "post-feed": "#f4f2ee",
+    "post-card": "#ffffff",
+    "post-ink": "#191919",
+    "post-grey": "#666666",
+    "post-blue": "#0a66c2",
+    "post-rule": "#e5e5e5",
+    "post-avatar-skin": "#bc967e",
+    "post-avatar-hair": "#46392f",
+    "phone-camera": "#050505",
+    "phone-camera-rim": "#1b1a1a",
+    "email-margin": "rgb(244, 242, 240)",
     "ink": "#151314",
     "row-rail": "#4A4541",
     "row-thumb": "#9A948D",
@@ -130,6 +141,18 @@ const DATA = {
     "hs": "Hs"
   },
   "ui": {
+    "postSearch": "Search",
+    "postFollow": "Follow",
+    "postLike": "Like",
+    "postComment": "Comment",
+    "postRepost": "Repost",
+    "postSend": "Send",
+    "postHome": "Home",
+    "postVideo": "Video",
+    "postNetwork": "My Network",
+    "postNotifications": "Notifications",
+    "postJobs": "Jobs",
+
     "title": "Case studies",
     "mark": "Dan",
     "siteMenu": "Site menu, a stand-in here",
@@ -259,6 +282,14 @@ const DATA = {
         "draft": true
       },
       "tools": "InDesign, Photoshop, Drupal, HubSpot, After Effects",
+      "brief": {
+        "text": "Market an 8,368 SF building near Spadina and Bloor with one look across print, web, email and LinkedIn, and keep every piece current as the listing changes.",
+        "draft": true
+      },
+      "took": {
+        "text": "Design for the update, not just the launch.",
+        "draft": true
+      },
       "formats": "12-page flyer, 13 gallery images, web listing, HubSpot email in three versions, 28-second square animation",
       "final": {
         "text": {
@@ -289,11 +320,17 @@ const DATA = {
             "alt": "The HubSpot email on a phone, top of the email"
           },
           {
-            "k": "page",
+            "k": "phone",
             "img": "spa-anim-details",
-            "ar": 1,
-            "h": 0.66,
-            "alt": "A frame of the listing animation: the property details"
+            "h": 1,
+            "post": {
+              "name": "Lennard Commercial Realty",
+              "text": {
+                "text": "39 Spadina Road, Toronto: 8,368 SF available for sale near the corner of Spadina Road and Bloor Street W, 10 minutes from Toronto\u2019s downtown core.",
+                "draft": true
+              }
+            },
+            "alt": "The listing animation in a LinkedIn post on a phone"
           }
         ]
       },
@@ -309,7 +346,7 @@ const DATA = {
             "draft": true
           },
           "part": {
-            "text": "I laid it out and updated it",
+            "text": "I laid out all 12 pages in InDesign and updated them each time the listing changed: school space, office space, then the price reduction",
             "draft": true
           },
           "text": {
@@ -458,11 +495,11 @@ const DATA = {
             "draft": true
           },
           "part": {
-            "text": "I built it in Drupal and prepared everything that went on it",
+            "text": "I built it using the Drupal interface and prepared everything that went on it",
             "draft": true
           },
           "text": {
-            "text": "I built the listing page on Lennard\u2019s website in Drupal. Here\u2019s the whole page, captured as it looks today.",
+            "text": "I built the listing page on Lennard\u2019s website using the Drupal interface. Here\u2019s the whole page, captured as it looks today.",
             "draft": true
           },
           "kind": "long",
@@ -495,7 +532,7 @@ const DATA = {
             "draft": true
           },
           "text": {
-            "text": "I built the listing\u2019s email in HubSpot and kept it up to date as the listing changed: first as school space, then as office space, then with the price reduction. Here are all three versions.",
+            "text": "I built the listing\u2019s email in HubSpot and kept it up to date as the listing changed: first as school space, then as office space, then with the price reduction. Here\u2019s the latest version.",
             "draft": true
           },
           "kind": "long",
@@ -503,24 +540,6 @@ const DATA = {
           "nar": 1.15,
           "narp": 0.8,
           "pages": [
-            {
-              "name": "April 2025",
-              "img": "spa-email-2025-04",
-              "w": 1360,
-              "h": 5634,
-              "imgp": "spa-email-2025-04-p",
-              "wp": 1080,
-              "hp": 9894
-            },
-            {
-              "name": "July 2025",
-              "img": "spa-email-2025-07",
-              "w": 1360,
-              "h": 5866,
-              "imgp": "spa-email-2025-07-p",
-              "wp": 1080,
-              "hp": 10194
-            },
             {
               "name": "April 2026",
               "img": "spa-email-2026-04",
@@ -543,7 +562,7 @@ const DATA = {
             "draft": true
           },
           "part": {
-            "text": "I animated it",
+            "text": "I animated all 28 seconds in After Effects, from the opening logo to the agent\u2019s card",
             "draft": true
           },
           "text": {
@@ -585,91 +604,21 @@ const DATA = {
           "draft": true
         },
         "text": {
-          "text": "I\u2019ve done the same for a lot of Lennard\u2019s listings: the flyer, the web listing and the HubSpot images. Here are eight more.",
+          "text": "I\u2019ve done the same for a lot of Lennard\u2019s listings: the flyer, the web listing and the HubSpot images. Here are two more.",
           "draft": true
         },
         "items": [
-          {
-            "img": "sim-149-verobeach",
-            "ar": 0.7733419188667096,
-            "name": "149 Verobeach Boulevard"
-          },
-          {
-            "img": "sim-210-vaughan",
-            "ar": 0.7733419188667096,
-            "name": "210 Vaughan Road"
-          },
-          {
-            "img": "sim-2486-dunwin",
-            "ar": 1.2930890924229808,
-            "name": "2486\u20132488 Dunwin Drive, Mississauga"
-          },
           {
             "img": "sim-324-dundas",
             "ar": 0.7733419188667096,
             "name": "324\u2013326 Dundas Street W"
           },
           {
-            "img": "sim-141-adelaide",
-            "ar": 0.7733419188667096,
-            "name": "141 Adelaide Street W"
-          },
-          {
-            "img": "sim-2352-yonge",
-            "ar": 0.7733419188667096,
-            "name": "2352 Yonge Street"
-          },
-          {
-            "img": "sim-174-spadina-ave",
-            "ar": 0.7733419188667096,
-            "name": "174 Spadina Avenue"
-          },
-          {
             "img": "sim-1270-central-pkwy",
             "ar": 0.7733419188667096,
             "name": "1270 Central Parkway W, Mississauga"
           }
-        ],
-        "emails": {
-          "title": {
-            "text": "Their HubSpot emails.",
-            "draft": true
-          },
-          "text": {
-            "text": "Here are the emails I built in HubSpot for three of these listings.",
-            "draft": true
-          },
-          "what": "HubSpot email",
-          "pages": [
-            {
-              "name": "324 Dundas",
-              "img": "sim-email-324-dundas",
-              "w": 1360,
-              "h": 7048,
-              "imgp": "sim-email-324-dundas-p",
-              "wp": 1080,
-              "hp": 15846
-            },
-            {
-              "name": "141 Adelaide",
-              "img": "sim-email-141-adelaide",
-              "w": 1360,
-              "h": 7058,
-              "imgp": "sim-email-141-adelaide-p",
-              "wp": 1080,
-              "hp": 10845
-            },
-            {
-              "name": "1270 Central",
-              "img": "sim-email-1270-central",
-              "w": 1360,
-              "h": 7972,
-              "imgp": "sim-email-1270-central-p",
-              "wp": 1008,
-              "hp": 16346
-            }
-          ]
-        }
+        ]
       }
     },
     {

@@ -147,3 +147,6 @@
 .h-item.on .fit > * { transition-delay: .24s, .24s; }
 .h-item :is(.a-meta, h2) { position: relative; z-index: 4; background: var(--land); }
 .h-item.on :is(.a-meta, h2) { opacity: 1; transition: none; }
+
+/* A complete cover frame shares the flying picture's plane and clock. */
+.cover-flight-frame { position: absolute; z-index: 59; left: 0; top: 0; display: block; margin: 0; transform-origin: 0 0; pointer-events: none; will-change: transform, opacity; }
