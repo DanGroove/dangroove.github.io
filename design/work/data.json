@@ -2376,6 +2376,47 @@
       "crafts": [
         "Screen"
       ]
+    },
+    {
+      "id": "lennard-office-map",
+      "title": "Lennard office map",
+      "client": "lennard",
+      "date": "2026-11",
+      "year": "2026",
+      "era": "2026",
+      "words": "I designed this map of Lennard's seven offices, from Vancouver to Ottawa, for the homepage of their new website. It's drawn from open map data, with no Google Maps or paid map service. Four of the offices sit a few kilometres apart around Toronto, while Vancouver is about 3,300 km away, so the map flies across the country and splits the Ontario group into its offices as you zoom in.",
+      "parts": [
+        {
+          "id": "lennard-office-map-1",
+          "craft": "Screen",
+          "kind": "picture",
+          "object": "screen",
+          "label": "The map, live",
+          "pics": [
+            "lennard-office-map"
+          ],
+          "live": {
+            "src": "pieces/lennard-office-map/index.html",
+            "views": {
+              "lennard-office-map": [
+                800,
+                485
+              ]
+            },
+            "title": "Lennard office map, live",
+            "ready": "#office-experience:not(.lm-enter-pending):not(.lm-enter-active) #markers > *",
+            "keepEscape": "#office-card:not([hidden])",
+            "timeout": 12000,
+            "fullBelow": 0.6
+          },
+          "apps": []
+        }
+      ],
+      "role": "Built to my design and direction: I made every design and brand call, drew the pins and icons, reviewed every round, ran the coworker tests and prepared the developer handoff.",
+      "note": "Approved and with the site's developer, not live yet. In this demo, View Office and the phone numbers go nowhere.",
+      "crafts": [
+        "Screen"
+      ]
     }
   ],
   "tokens": {
@@ -2787,6 +2828,11 @@
         "note": true
       },
       "holding": {
+        "words": true,
+        "role": true,
+        "note": true
+      },
+      "lennard-office-map": {
         "words": true,
         "role": true,
         "note": true
@@ -3793,6 +3839,11 @@
       "w": 780,
       "h": 1688,
       "kb": 49
+    },
+    "lennard-office-map": {
+      "w": 1600,
+      "h": 970,
+      "kb": 24
     }
   }
 }
