@@ -29,28 +29,29 @@ export const PIECE_IMAGE = 'assets/hmc-report.jpg';
 // Stops: real facts. spans are [start, end] as 'YYYY-MM' (end month inclusive) or 'now'.
 // crafts: draft for Dan to correct.
 // E8: approved copy keeps the shared card structure.
+// 2026-12-06: card words, Lennard dates and role as Dan signed off (staging).
 export const STOPS = [
   { id: 'laurier', palette: 'laurier', name: 'Wilfrid Laurier University', short: 'Laurier', dates: '2016 to 2017', spans: [['2016-09', '2017-12']], track: 'school', role: 'Game Design and Development', crafts: ['Screen'], w: 0, rune: 'l',
     // the name 4 units lower, its dates unmoved: the traveller's glow stays off the L (K-3)
     label: { t: 'Laurier', sub: '2016 to 2017, game design', x: 158, y: 240, subDY: -4, a: 'middle' },
-    copy: {"headline": "Where it started.", "para": "I went to Laurier for game design. Systems, rules and play came first, before I ever chose graphic design.", "took": "How to show people where to go without telling them.", "piece": null, "caption": ""} },
+    copy: {"headline": "Where it started.", "para": "I went to Laurier for game design. Systems, rules and play came first, before I ever chose graphic design.", "took": "“Show, don’t tell.”", "piece": null, "caption": ""} },
   { id: 'hmc1', palette: 'hmc', name: 'HMC Connections', short: 'HMC Connections', dates: 'Summers 2018 and 2020', spans: [['2018-04', '2018-08'], ['2020-06', '2020-08']], track: 'work', role: 'Graphic designer, video editor, web designer', crafts: ['Print', 'Video', 'Screen'], w: 7, rune: 'h',
     label: { t: 'HMC Connections', sub: 'summers 2018 and 2020', x: 431, y: 271, a: 'end', tracking: -0.55 },
     copy: {"headline": "First job, three hats.", "para": "Two summers as the student who did design, video and web at once. I designed the SafetyDrivesUs logo and built its website, plus flyers and infographics.", "took": "One person can carry a job across print, video and web.", "piece": "media/sdu-site.jpg", "caption": "Safety Drives Us website, 2020", "focus": "50% 0%"} },
   { id: 'mohawk', palette: 'mohawk', name: 'Mohawk College', short: 'Mohawk', dates: '2019 to 2021', spans: [['2019-01', '2021-04']], track: 'school', role: 'Advanced Diploma, Graphic Design', crafts: ['Print', 'Screen'], w: 17, rune: 'm',
     // tracked in, 2 left and 4 down (was 131, 392): the k clears the trail's dots (K-5); phones leave no more room
     label: { t: 'Mohawk', sub: '2019 to 2021', x: 129, y: 396, a: 'middle', tracking: -0.5 },
-    copy: {"headline": "Where I learned design.", "para": "Everything I know about design started here. Over two years in the Advanced Diploma I learned type, layout, colour and branding, for print and for screens, and every project went up for critique.", "took": "How to explain every choice I make on a page.", "piece": "media/spill-the-beans.jpg", "caption": "Spill The Beans app"} },
+    copy: {"headline": "Where I learned design.", "para": "Everything I know about design started here. Over two years in the Advanced Diploma I learned type, layout, colour and branding, for print and for screens, and how to really use the Adobe programs.", "took": "Effective design matters more than good design.", "piece": "media/spill-the-beans.jpg", "caption": "Spill The Beans app"} },
   { id: 'hmc2', palette: 'hmc', name: 'HMC Connections', short: 'HMC, again', dates: '2021 to 2022', spans: [['2021-06', '2022-03']], track: 'work', role: 'Graphic designer, on contract', crafts: ['Print', 'Screen'], w: 26, rune: 'h',
     label: { t: 'HMC, again', sub: 'on contract, 2021 to 2022', x: 461, y: 297, a: 'start' },
-    copy: {"headline": "Back as the designer.", "para": "I came back on contract, redesigned hmcconnections.com, designed the 2020/2021 annual report and built the HMC anti-racism movement website.", "took": "How to keep a 26-page report consistent from cover to cover.", "piece": PIECE_IMAGE, "caption": "Annual report, 2020 to 2021"} },
+    copy: {"headline": "Back as the designer.", "para": "I came back on contract, redesigned hmcconnections.com, designed the 2020/2021 annual report and built the HMC anti-racism movement website.", "took": "How to keep a 26-page report consistent from cover to cover, and how to apply and maintain a brand’s design.", "piece": PIECE_IMAGE, "caption": "Annual report, 2020 to 2021"} },
   // 2026-12-06, NOTES-1206 N11/N13: the card pictures Dan's staging notes asked for.
   { id: 'interkom', palette: 'interkom', name: 'Interkom', short: 'Interkom', dates: 'Autumn 2022', spans: [['2022-09', '2022-12']], track: 'work', role: 'Junior graphic designer, on contract', crafts: ['Print', 'Screen'], w: 29, rune: 'i',
     label: { t: 'Interkom', sub: 'autumn 2022', x: 494, y: 465, a: 'end' },
     copy: {"headline": "Agency pace.", "para": "Four months and several clients at once. I created social graphics for Flato Markham Theatre, Art Windsor-Essex and JNAAG, and redesigned Melanoma Canada’s sixth edition booklet.", "took": "How to work with multiple projects in a short timeline.", "piece": "media/melanoma-cover.jpg", "caption": "Melanoma Canada booklet, 2022", "focus": "50% 55%"} },
-  { id: 'lennard', palette: 'lennard', name: 'Lennard Commercial Realty', short: 'Lennard', dates: '2023 to now', spans: [['2023-10', '2024-03'], ['2024-04', '2025-07'], ['2025-07', 'now']], track: 'work', role: 'Freelance, junior, now graphic designer', crafts: ['Print', 'Video', 'Motion', 'Screen'], w: 35, rune: 'l',
-    label: { t: 'Lennard', sub: '2023 to now', x: 313, y: 702, a: 'end' },
-    copy: {"headline": "All four crafts, one job.", "para": "I started as a freelancer, came on as a junior and became the graphic designer. I design the marketing for commercial listings, edit and animate LennieTV as well as multiple videos for listings, and lay out The Q Market Commentary.", "took": "Carry the idea from first sketch to final cut and everything in between.", "piece": "media/spadina-flyer.jpg", "caption": "39 Spadina Road, 2025 to 2026", "focus": "50% 75%", "steps": ["Freelance 2023", "Junior 2024", "Graphic designer 2025"]} },
+  { id: 'lennard', palette: 'lennard', name: 'Lennard Commercial Realty', short: 'Lennard', dates: '2023 to 2026', spans: [['2023-10', '2024-03'], ['2024-04', '2025-07'], ['2025-07', 'now']], track: 'work', role: 'Freelance, junior, and finally graphic designer', crafts: ['Print', 'Video', 'Motion', 'Screen'], w: 35, rune: 'l',
+    label: { t: 'Lennard', sub: '2023 to 2026', x: 313, y: 702, a: 'end' },
+    copy: {"headline": "All four crafts, one job.", "para": "I started as a freelancer, came on as a junior and became the graphic designer. I designed the marketing for commercial listings, edited and animated LennieTV as well as multiple videos for listings, and laid out The Q Market Commentary every quarter.", "took": "Carry the idea from first sketch to final cut and everything in between.", "piece": "media/spadina-flyer.jpg", "caption": "39 Spadina Road, 2025 to 2026", "focus": "50% 75%", "steps": ["Freelance 2023", "Junior 2024", "Graphic designer 2025"]} },
 ];
 
 // Map geometry (600 by 900 units), ported from reference/round2.cjs
