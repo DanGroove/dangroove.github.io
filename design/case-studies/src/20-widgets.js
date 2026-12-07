@@ -55,12 +55,13 @@ function zoomable(root, items, opts = {}) {
   }
 
   let cur = -1, opener = null, swipe = null, swipedAt = 0, timers = [], pending = -1, readyToken = 0, waitTimer = 0;
-  // The piece that is up waits for the next one's pixels: after a quarter of a second, the dots sit over its middle.
+  // The piece that is up waits for the next one's pixels: after a quarter of a second, the dots sit over its middle
+  // (over the pressed piece, when none is up yet).
   const pend = i => {
-    pending = i; if (cur < 0 || waitTimer || wait.dataset.busy) return;
+    pending = i; if (waitTimer || wait.dataset.busy) return;
     waitTimer = setTimeout(() => {
-      waitTimer = 0; if (pending < 0 || cur < 0) return;
-      const r = items[cur].el.getBoundingClientRect(), R = root.getBoundingClientRect();
+      waitTimer = 0; if (pending < 0) return;
+      const r = items[cur >= 0 ? cur : pending].el.getBoundingClientRect(), R = root.getBoundingClientRect();
       wait.style.left = (r.left + r.width / 2 - R.left).toFixed(1) + 'px'; wait.style.top = (r.top + r.height / 2 - R.top).toFixed(1) + 'px'; wait.dataset.busy = '1';
     }, 250);
   };
@@ -570,15 +571,23 @@ function wClips(L) {
 
 // ---------- A set ----------
 // Tiles together. Press one to look closer; the arrow keys walk the set.
+// Graphics made to sit over video stand on a board: the see-through checkerboard, 18 squares across a 9:16 frame, white at the top left.
+// Their loops play small in the set; looking closer puts in the full-size loop once its pixels are in. With reduced motion, the still.
+const BOARD = (() => { let d = ''; for (let y = 0; y < 32; y++) for (let x = (y + 1) % 2; x < 18; x += 2) d += `M${x} ${y}h1v1h-1z`; return `<svg class="w-board" viewBox="0 0 18 32" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`; })();
 function wSet(L) {
   const T = L.tiles, n = T.length, c = L.cols || n, cp = L.colsP || c;
-  const root = html(`<div class="w-set${L.paper ? ' paper' : ''}" style="--cd:${c};--rd:${Math.ceil(n / c)};--cp:${cp};--rp:${Math.ceil(n / cp)};--tar:${L.tar}">
-    <div class="w-set-grid" role="group" aria-label="${L.name}">${T.map((t, i) => `<button type="button" class="w-tile zm-it" tabindex="${i ? -1 : 0}" aria-label="${UI.look}${esc(t.cap)}" aria-expanded="false">${img(t.img, t.cap)}</button>`).join('')}</div>
+  const shown = t => RM && t.still && PICTURES[t.still] ? t.still : t.img, bigOf = i => !RM && T[i].big && PICTURES[T[i].big] ? PICTURES[T[i].big].src : '';
+  const root = html(`<div class="w-set${L.paper ? ' paper' : ''}${L.board ? ' board' : ''}" style="--cd:${c};--rd:${Math.ceil(n / c)};--cp:${cp};--rp:${Math.ceil(n / cp)};--tar:${L.tar}">
+    <div class="w-set-grid" role="group" aria-label="${L.name}">${T.map((t, i) => `<button type="button" class="w-tile zm-it" tabindex="${i ? -1 : 0}" aria-label="${UI.look}${esc(t.cap)}" aria-expanded="false">${L.board ? BOARD : ''}${img(shown(t), t.cap)}</button>`).join('')}</div>
     <p class="w-note">${n} ${L.noun}${UI.pressLook}</p></div>`);
   const tiles = $$('.w-tile', root);
   const rove = to => tiles.forEach((b, j) => { b.tabIndex = j === to ? 0 : -1; });
-  const z = zoomable(root, tiles.map((el, i) => ({ el, cap: T[i].cap, max: 1400 })), { onShow: rove });
-  tiles.forEach((b, i) => b.addEventListener('click', () => z.toggle(i)));
+  // the full-size loop is fetched once a tile is pointed at, focused or pressed; a file that fails leaves the small one in place
+  const jobs = [], swapped = [];
+  const fetchBig = i => jobs[i] || (jobs[i] = new Promise(done => { const im = new Image(); im.decoding = 'async'; im.addEventListener('load', () => im.decode().then(() => done(true), () => done(true)), { once: true }); im.addEventListener('error', () => done(false), { once: true }); im.src = bigOf(i); }));
+  const swapIn = i => fetchBig(i).then(ok => { const im = $('img', tiles[i]); if (swapped[i]) return; swapped[i] = true; if (!ok || !im) return; im.src = bigOf(i); return im.decode().catch(() => {}); });
+  const z = zoomable(root, tiles.map((el, i) => ({ el, cap: T[i].cap, max: 1400 })), { onShow: rove, ready: swapIn, readyNow: i => !bigOf(i) || !!swapped[i] });
+  tiles.forEach((b, i) => { b.addEventListener('click', () => z.toggle(i)); if (bigOf(i)) ['pointerenter', 'pointerdown', 'focus'].forEach(e => b.addEventListener(e, () => fetchBig(i), { passive: true })); });
   $('.w-set-grid', root).addEventListener('keydown', e => {
     if (z.at >= 0) return; const at = tiles.indexOf(document.activeElement), cols = isCompact() ? cp : c; if (at < 0) return;
     const to = { ArrowRight: at + 1, ArrowLeft: at - 1, ArrowDown: at + cols, ArrowUp: at - cols, Home: 0, End: n - 1 }[e.key];

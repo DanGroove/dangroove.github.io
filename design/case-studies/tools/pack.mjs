@@ -23,7 +23,7 @@ export function mediaKeys(data){
    else v.forEach(x=>walk(x,'',parent));
   }else if(typeof v==='object')for(const [k,x]of Object.entries(v))walk(x,k,v);
   else if(typeof v==='string'){
-   if(['cover','img','imgp','poster'].includes(key)||parent.kind==='wipe'&&['a','b'].includes(key))pictures.add(v);
+   if(['cover','img','imgp','poster','big','still'].includes(key)||parent.kind==='wipe'&&['a','b'].includes(key))pictures.add(v);
    if(key==='src')clips.add(v);
   }
  }

@@ -94,6 +94,9 @@ img[data-im].in { opacity: 1; }
 .w-set-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); }
 .w-set .w-tile { flex: 0 0 calc((100% - (var(--c) - 1) * var(--g)) / var(--c) - .02px); width: auto; aspect-ratio: var(--tar); box-shadow: 0 8px 24px var(--tone-17); }
 .w-set.paper .w-tile { background: var(--tone-1); } .w-set.paper .w-tile img { object-fit: contain; }
+.w-board { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--check-1); shape-rendering: crispEdges; pointer-events: none; }
+.w-board path { fill: var(--check-2); }
+.w-set.board .w-tile img { position: relative; }
 @media (max-width: 959px) { .w-set { --c: var(--cp); --r: var(--rp); } }
 @media (max-width: 719px) { .w-set { --g: 10px; } }
 

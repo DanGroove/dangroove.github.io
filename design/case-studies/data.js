@@ -55,6 +55,8 @@ const DATA = {
     "dim": "#9A948D",
     "note": "#C9C4BD",
     "land": "#1F1C1D",
+    "check-1": "#FFFFFF",
+    "check-2": "#CCCCCC",
     "muted": "#B9B4AE",
     "warm": "#FF8A4C",
     "night": "#3B3735",
@@ -818,28 +820,39 @@ const DATA = {
           "tar": 0.5625,
           "cols": 5,
           "colsP": 3,
+          "board": 1,
           "noun": "templates",
           "nar": 2.5,
           "narp": 0.8,
           "tiles": [
             {
               "img": "nbs-g-caption",
+              "big": "nbs-g-caption-big",
+              "still": "nbs-g-caption-still",
               "cap": "Animated caption"
             },
             {
               "img": "nbs-g-location",
+              "big": "nbs-g-location-big",
+              "still": "nbs-g-location-still",
               "cap": "Location card"
             },
             {
               "img": "nbs-g-stat",
+              "big": "nbs-g-stat-big",
+              "still": "nbs-g-stat-still",
               "cap": "Stat card"
             },
             {
               "img": "nbs-g-facts",
+              "big": "nbs-g-facts-big",
+              "still": "nbs-g-facts-still",
               "cap": "Fact list"
             },
             {
               "img": "nbs-g-question",
+              "big": "nbs-g-question-big",
+              "still": "nbs-g-question-still",
               "cap": "Question card"
             }
           ]
