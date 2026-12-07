@@ -1115,6 +1115,99 @@ async function checkAsh() {
   }
 }
 
+// ---------- Dan's case studies notes of 12-07 (cases-notes-12-07c, items 1 to 14) ----------
+// Read off the words and the structure, so they hold whatever markup the case studies thread picks. The end of every
+// dig: no "Bedrock" anywhere, Next chest right under the last section with nothing drawn between them. Then one row per
+// note on its own case study.
+const caseIds = () => { const src = fs.readFileSync(path.join(PUB, 'site/case-studies/index.html'), 'utf8'), ids = [], re = /\{\s*"id":\s*"([a-z0-9-]+)",\s*"title"/g; re.lastIndex = src.indexOf('"CASES"'); for (let m; (m = re.exec(src));) ids.push(m[1]); return ids; };
+async function digTo(page, re) { // the stop whose heading matches, reached as a reader would (its row in Under the surface)
+  const stage = await page.evaluate(src => { const re = new RegExp(src, 'i'); const li = [...document.querySelectorAll('.a-case:not([hidden]) li[data-stage]')].find(l => re.test((l.querySelector('h2, h3, h4') || l).textContent)); return li ? li.dataset.stage : null; }, re.source);
+  if (!stage) return null;
+  const toc = await page.$(`.a-case:not([hidden]) .a-toc button[data-to="${stage}"]`);
+  if (toc) { await toc.evaluate(b => b.click()); await page.waitForTimeout(2600); }
+  else { await page.evaluate(st => { const l = document.querySelector(`.a-case:not([hidden]) li[data-stage="${st}"]`); l.scrollIntoView({ block: 'start' }); }, stage); await page.waitForTimeout(1800); }
+  return stage;
+}
+async function checkDig() {
+  const ids = caseIds();
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const area = `dig ${w}`;
+    for (const id of ids) {
+      const s = await open(`site/case-studies/#${id}`, { w, h }), { page } = s;
+      await page.waitForTimeout(3500);
+      ok(area, `${id}: the word Bedrock is gone`, await page.evaluate(() => !/bedrock/i.test(document.querySelector('.a-case:not([hidden])').innerText)));
+      // Next chest sits right under the last section: no rule, border or thin bar spans the gap between them.
+      const end = await page.evaluate(async () => {
+        const c = document.querySelector('.a-case:not([hidden])');
+        const btn = [...c.querySelectorAll('button, a')].filter(b => b.getClientRects().length).find(b => /^Next chest/i.test(b.textContent.trim()));
+        if (!btn) return { err: 'no Next chest button' };
+        btn.scrollIntoView({ block: 'end' }); await new Promise(r => setTimeout(r, 900));
+        const b = btn.getBoundingClientRect(), col = (btn.closest('li, section, div') || c).getBoundingClientRect();
+        let above = -1e9, what = '';
+        for (const e of c.querySelectorAll('h2, h3, h4, p, li, img, video, canvas, figure, a, button')) {
+          if (e === btn || btn.contains(e) || e.contains(btn)) continue;
+          const r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).visibility === 'hidden') continue;
+          if (r.bottom <= b.top + 1 && r.bottom > above && r.right > col.left && r.left < col.right) { above = r.bottom; what = (e.textContent || e.tagName).trim().slice(0, 30); }
+        }
+        const lines = [];
+        for (const e of c.querySelectorAll('*')) {
+          const r = e.getBoundingClientRect(); if (!r.width || r.width < col.width * 0.4 || r.bottom < above - 1 || r.top > b.top + 1) continue;
+          const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+          const edge = side => parseFloat(cs[`border${side}Width`]) >= 0.5 && !/rgba\(.*, 0\)|transparent/.test(cs[`border${side}Color`]);
+          const thin = r.height <= 3 && !/rgba\(.*, 0\)|transparent/.test(cs.backgroundColor);
+          if (e.tagName === 'HR' || thin || (edge('Top') && r.top >= above - 1 && r.top <= b.top + 1) || (edge('Bottom') && r.bottom >= above - 1 && r.bottom <= b.top + 1)) lines.push(`${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} at ${Math.round(r.top)}`);
+        }
+        return { gap: Math.round(b.top - above), what, lines };
+      });
+      if (end.err) ok(area, `${id}: Next chest found at the end of the dig`, false, end.err);
+      else {
+        ok(area, `${id}: Next chest sits right under the last section`, end.gap >= 0 && end.gap <= (w >= 720 ? 160 : 120), `${end.gap}px under "${end.what}"`);
+        ok(area, `${id}: no divider between the last section and Next chest`, !end.lines.length, end.lines.slice(0, 3).join(', '));
+      }
+      const stop = async (re, fn, arg) => { const st = await digTo(page, re); return st ? page.evaluate(([st, src, arg]) => (new Function(`return (${src})`))()(document.querySelector(`.a-case:not([hidden]) li[data-stage="${st}"]`), arg), [st, fn.toString(), arg]) : { err: `no stop matching ${re}` }; };
+      if (id === 'buildings') {
+        const ep = await stop(/episodes/, li => ({ clips: Math.max(li.querySelectorAll('video').length, li.querySelectorAll('.w-clip-play').length), links: [...li.querySelectorAll('a')].map(a => [a.textContent.trim(), a.getAttribute('href') || '']) }));
+        ok(area, 'Notable Building Series: three episodes (84df8bfe, f13a5433)', !ep.err && ep.clips >= 3, ep.err || `${ep.clips} clips`);
+        ok(area, 'Notable Building Series: a link to the full series on Ethan’s LinkedIn (51f14b59)', !ep.err && ep.links.some(([t]) => /LinkedIn/i.test(t) && /series/i.test(t)), ep.err || JSON.stringify(ep.links));
+        const gr = await stop(/graphics/, li => { const v = [...li.querySelectorAll('video')]; let check = 0; for (const e of li.querySelectorAll('*')) if (/gradient|checker/i.test(getComputedStyle(e).backgroundImage)) check++; return { videos: v.length, looping: v.filter(x => x.loop && x.autoplay !== false && x.muted).length, playing: v.filter(x => !x.paused).length, check }; });
+        ok(area, 'Notable Building Series: the graphics play by themselves, on a loop, over a see-through checkerboard (247bf459)', !gr.err && gr.videos >= 5 && gr.looping === gr.videos && gr.playing >= 1 && gr.check >= 1, gr.err || JSON.stringify(gr));
+        const intro = await stop(/series intro/, li => li.innerText.replace(/[‘’]/g, "'"));
+        ok(area, 'Notable Building Series: the intro’s line is Dan’s (f5223c82)', typeof intro === 'string' && intro.includes('to show the creative direction I was taking the series towards'), typeof intro === 'string' ? '' : intro.err);
+      }
+      if (id === 'move') {
+        const mv = await stop(/in motion/, li => ({ videos: li.querySelectorAll('video').length, svgs: [...li.querySelectorAll('svg')].filter(g => g.getBoundingClientRect().width > 60).length }));
+        ok(area, 'Make the Move: All five, in motion plays the Lottie versions, no clips (157b7ee5)', !mv.err && mv.videos === 0 && mv.svgs >= 5, mv.err || JSON.stringify(mv));
+      }
+      if (id === 'lennietv') {
+        const nb = await stop(/Deal Board/, li => {
+          const note = [...li.querySelectorAll('*')].find(e => /placeholder/i.test(e.textContent) && ![...e.children].some(k => /placeholder/i.test(k.textContent)));
+          if (!note) return { err: 'no placeholder note' };
+          const para = [...li.querySelectorAll('p')].find(p => p !== note && !p.contains(note) && p.textContent.trim().length > 40);
+          const frame = [...li.querySelectorAll('video, img, .w-clip, figure')].map(e => e.getBoundingClientRect()).filter(r => r.width > 200).sort((a, b) => b.width * b.height - a.width * a.height)[0];
+          const r = note.getBoundingClientRect(), icon = note.querySelector('svg, [class*="icon" i], [class*="info" i]') || note.previousElementSibling;
+          return { own: !/Every month/i.test(note.textContent) && (!para || !/placeholder/i.test(para.textContent)), small: para ? parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(para).fontSize) : null, icon: !!icon && icon.getBoundingClientRect().right <= r.left + 24, bottom: frame ? Math.round(r.bottom - frame.bottom) : null, side: frame ? frame.left > r.right - 2 : null };
+        });
+        ok(area, 'LennieTV: the placeholder line is its own small note with an i in a circle on its left (b4c9a1e5)', !nb.err && nb.own && nb.small && nb.icon, nb.err || JSON.stringify(nb));
+        if (w >= 720) ok(area, 'LennieTV: that note’s bottom lines up with the clip’s bottom (b4c9a1e5)', !nb.err && nb.side && Math.abs(nb.bottom) <= 2, nb.err || `${nb.bottom}px`);
+      }
+      if (id === 'hmc-website') {
+        const t = await page.evaluate(() => document.querySelector('.a-case:not([hidden])').innerText);
+        ok(area, 'HMC website: Figma everywhere, no Adobe XD (43ef3cc2)', !/Adobe XD|\bXd\b/.test(t) && /Figma/.test(t), (t.match(/Adobe XD|\bXd\b/g) || []).length + ' XD left');
+      }
+      if (id === 'hmc-report') {
+        const rp = await stop(/The report/, li => { const t = li.innerText, m = t.match(/of (\d+)/); return { of: m ? +m[1] : 0, three: /three of the program spreads/i.test(t) }; });
+        ok(area, 'HMC report: the whole report, not 6 pages (61110422)', !rp.err && !rp.three && rp.of > 6, rp.err || JSON.stringify(rp));
+      }
+      if (id === 'oneburlington') {
+        const order = await page.evaluate(() => [...document.querySelectorAll('.a-case:not([hidden]) li[data-stage]')].map(l => (l.querySelector('h2, h3, h4') || l).textContent.trim()).filter(t => !/^Final cut/.test(t)));
+        ok(area, 'OneBurlington: the dig goes From old to new, The new mark, The rounds, First drafts (e00f088c)', /^From old to new.*\|The new mark.*\|The rounds.*\|First drafts/.test(order.join('|')), order.join(' | '));
+      }
+      ok(area, `${id}: no console errors`, !s.errors.length, s.errors.slice(0, 3).join(' | '));
+      await s.ctx.close();
+    }
+  }
+}
+
 // ---------- Work ----------
 async function checkWork() {
   for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -1425,6 +1518,7 @@ async function checkTakes() {
     if (want('timeline')) await checkTimeline();
     if (want('zoom')) await checkZoom();
     if (want('ash')) await checkAsh();
+    if (want('dig')) await checkDig();
   } catch (e) { ok('run', 'checks ran to the end', false, e.stack.split('\n').slice(0, 3).join(' ')); }
   finally { if (browser) await browser.close(); server.kill(); if (viewer) viewer.kill(); }
   const failed = results.filter(r => !r.pass);
