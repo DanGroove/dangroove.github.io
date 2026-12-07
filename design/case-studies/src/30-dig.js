@@ -72,6 +72,8 @@ function makeDig() {
       else if(q.top<8)el.scrollTop+=q.top-8;
     });
   }
+  // A link's words with its arrow kept on the last word's line.
+  const outWords = l => { const t = esc(l).split(' '), last = t.pop(), w = `${t.join(' ')} <span class="a-nw">${last}&nbsp;${UPR}</span>`; return l.draft ? `<span class="d">${w}</span>` : w; };
   function buildIndex() {
     const box = c => `<div class="a-chest">${chest()}${c.open===false?'':`<span class="a-burst">${burst}</span>`}</div>`;
     const meta = c => `<p class="a-meta">${chip(c)}<span class="eyebrow">${copy(c.when)}</span></p>`;
@@ -450,7 +452,7 @@ function makeDig() {
     L.forEach((s, i) => {
       const w = evidence(s);
       const li = html(`<li class="a-row a-layer${s.wide ? ' wide' : ''}" data-stage="${s.id}" style="--bg:${BANDS[i + 1]};--pbg:${BANDS[i]}">${wave(i)}<span class="a-strat">${s.when}</span>${i % 2 ? bury(['pebbles', 'spiral', 'stone'][(i >> 1) % 3], `left:${12 + i * 5}%;bottom:26px`) : ''}<div class="a-in"><div class="a-mark">${appTile(s.app)}</div>
-        <div class="a-txt"><div class="a-words"><p class="a-meta"><span class="eyebrow">${s.tool}</span></p><h2 class="t800">${copy(s.title)}</h2><p class="lede">${d(s.text)}</p></div>${s.part ? `<p class="a-part"><span class="eyebrow">${esc(UI.part)}</span><span>${copy(s.part)}</span></p>` : ''}</div>
+        <div class="a-txt"><div class="a-words"><p class="a-meta"><span class="eyebrow">${s.tool}</span></p><h2 class="t800">${copy(s.title)}</h2><p class="lede">${copy(s.text)}</p>${s.link ? `<p class="a-out">${s.link.href ? `<a class="up" href="${esc(s.link.href)}" target="_blank" rel="noopener">` : '<span class="up">'}${outWords(s.link)}${s.link.href ? '</a>' : '</span>'}</p>` : ''}</div>${s.part ? `<p class="a-part"><span class="eyebrow">${esc(UI.part)}</span><span>${copy(s.part)}</span></p>` : ''}${s.note ? `<p class="a-note">${ICON.info}<span>${copy(s.note)}</span></p>` : ''}</div>
         <div class="niche" style="--nard:${s.nar || 1.6};--narp:${s.narp || s.nar || 1.6}"><div class="fit"></div></div></div></li>`);
       $('.fit', li).append(w); list.append(li);
       let loading = null, ready = false, hinted = false; w.inert = true;
@@ -510,6 +512,15 @@ function makeDig() {
       return eye.top-landing<head?Math.max(landing,Math.ceil(Math.max(eye.bottom,doc(r.mark).bottom))):landing;
     };
     read();layers.forEach(position);read();
+    // A note beside a piece: the bottom of its last line sits on the bottom edge of the piece's frame. Stacked, it follows the words.
+    layers.forEach(r=>{const note=$('.a-note',r.el);if(!note)return;note.style.marginTop='';if(isCompact())return;
+      const f=$('.w-clip-frame, .w-tile, .w-pic, .w-wipe',$('.niche',r.el));if(!f)return;
+      // the piece may still sit small inside its chest: measure it where it lands
+      const w=$('.fit',r.el).firstElementChild,was=w.style.transform;w.style.transition='none';w.style.transform='none';
+      const gap=f.getBoundingClientRect().bottom-note.getBoundingClientRect().bottom;
+      w.style.transform=was;void w.offsetWidth;w.style.transition='';
+      if(gap>0)note.style.marginTop=(parseFloat(getComputedStyle(note).marginTop)+gap)+'px';});
+    read();
     // The usual line for a section's label: where it stands when the section's top is at the head line.
     const reference=head+parseFloat(getComputedStyle(sc).getPropertyValue('--rt'));
     // Measure the existing surface boxes without adding space inside the side column.

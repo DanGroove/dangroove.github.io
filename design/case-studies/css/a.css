@@ -51,6 +51,11 @@
 .a-row .lede { max-width: 26em; }
 /* what was his to do on this layer */
 .a-part { display: grid; gap: 7px; max-width: 30em; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--mid); font-size: 16px; line-height: 1.4; color: var(--paper); }
+.a-out { margin: 16px 0 0; } .a-out .up { display: inline; font-size: 16px; } .a-out .up svg { display: inline-block; margin-left: 2px; } .a-nw { white-space: nowrap; }
+/* A small note on what is shown (an info sign, then the words); beside a piece, its last line sits on the piece's bottom edge. */
+.a-note { display: flex; align-items: flex-start; gap: 8px; max-width: 30em; margin: 22px 0 0; font-size: 12px; line-height: 1.4; color: var(--dim); }
+.a-note svg { flex: none; width: 13px; height: 13px; margin-top: calc((1.4em - 13px) / 2); fill: none; stroke: currentColor; stroke-width: 1.1; }
+.a-note svg .f { fill: currentColor; stroke: none; }
 .a-wave { position: absolute; left: 0; top: -1px; width: 100%; height: 26px; pointer-events: none; }
 .a-wave .f { fill: var(--pbg); } .a-wave .s { fill: none; stroke: var(--paper); stroke-opacity: .5; stroke-width: .9; vector-effect: non-scaling-stroke; }
 .a-strat { position: absolute; right: var(--gr); top: 40px; font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }

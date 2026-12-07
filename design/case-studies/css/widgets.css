@@ -99,6 +99,7 @@ img[data-im].in { opacity: 1; }
 /* ---- a clip ---- */
 .w-clips { --bar: 72px; --gap: 48px; width: min(100cqw, calc((100cqh - var(--bar)) * var(--far) * var(--n) + (var(--n) - 1) * var(--gap))); }
 .w-clips.multi { --gap: 96px; }
+.w-clips.many { --gap: 48px; --bar: 64px; } .w-clips.many .w-clip-home { display: none; }
 .w-clips-row { display: flex; justify-content: center; gap: var(--gap); }
 .w-clip { flex: 1 1 0; min-width: 0; margin: 0; }
 .w-clip-frame { position: relative; display: block; width: 100%; cursor: pointer; }

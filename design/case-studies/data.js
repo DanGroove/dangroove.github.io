@@ -64,6 +64,12 @@ const DATA = {
     "tone-1": "#fff",
     "app-hubspot": "#FF7A59",
     "app-drupal": "#009CDE",
+    "app-figma": "#000",
+    "figma-1": "#FF3737",
+    "figma-2": "#FF7237",
+    "figma-3": "#874FFF",
+    "figma-4": "#00B6FF",
+    "figma-5": "#24CB71",
     "tone-2": "#001E36",
     "tone-3": "#31A8FF",
     "tone-4": "#330000",
@@ -749,12 +755,12 @@ const DATA = {
             "draft": true
           },
           "text": {
-            "text": "Here are two moments from the series: how week 1 opens, and the stat card from week 4.",
+            "text": "Here are three moments from the series: how week 1 opens, the stat card from week 4, and the question card from week 7.",
             "draft": true
           },
           "kind": "clip",
-          "nar": 1.02,
-          "narp": 1.05,
+          "nar": 1.42,
+          "narp": 1.1,
           "clips": [
             {
               "src": "nbs-w1",
@@ -773,8 +779,21 @@ const DATA = {
               "cap": "Week 4, the stat card",
               "sound": 1,
               "phone": 1
+            },
+            {
+              "src": "nbs-w7",
+              "poster": "nbs-w7",
+              "ar": 0.5625,
+              "len": 18,
+              "cap": "Week 7, the question card",
+              "sound": 1,
+              "phone": 1
             }
-          ]
+          ],
+          "link": {
+            "text": "Watch the full series on Ethan\u2019s LinkedIn",
+            "draft": true
+          }
         },
         {
           "id": "graphics",
@@ -840,8 +859,7 @@ const DATA = {
             "draft": true
           },
           "text": {
-            "text": "A ten-second intro I cut in April, months before the first weekly episode went out.",
-            "draft": true
+            "text": "A ten-second intro I cut in April, months before the first weekly episode went out, to show the creative direction I was taking the series towards."
           },
           "kind": "clip",
           "nar": 1.02,
@@ -1050,7 +1068,7 @@ const DATA = {
             "draft": true
           },
           "text": {
-            "text": "Every month, the latest deals go up on the office screens. I\u2019ve swapped every name, tenant and address here for a placeholder.",
+            "text": "Every month, the latest deals go up on the office screens.",
             "draft": true
           },
           "kind": "clip",
@@ -1064,7 +1082,11 @@ const DATA = {
               "len": 73,
               "cap": "The October board, with placeholder names"
             }
-          ]
+          ],
+          "note": {
+            "text": "I\u2019ve swapped every name, tenant and address here for a placeholder.",
+            "draft": true
+          }
         },
         {
           "id": "show",
@@ -1149,7 +1171,7 @@ const DATA = {
         "text": "Designer",
         "draft": true
       },
-      "tools": "Adobe XD",
+      "tools": "Figma",
       "brief": "Give hmcconnections.com a fresh look and a clearer structure, from the site map to every page design.",
       "took": "Plan the structure before you design a single page.",
       "formats": "Site map, style guide, full page designs",
@@ -1173,8 +1195,8 @@ const DATA = {
         {
           "id": "pages",
           "name": "The page designs",
-          "app": "xd",
-          "tool": "Adobe XD",
+          "app": "fg",
+          "tool": "Figma",
           "when": "December 2021 to March 2022",
           "title": {
             "text": "The page designs.",
@@ -1216,8 +1238,8 @@ const DATA = {
         {
           "id": "styles",
           "name": "The style guide",
-          "app": "xd",
-          "tool": "Adobe XD",
+          "app": "fg",
+          "tool": "Figma",
           "when": "December 2021 to March 2022",
           "title": {
             "text": "The style guide.",
@@ -1241,8 +1263,8 @@ const DATA = {
         {
           "id": "map",
           "name": "The site map",
-          "app": "xd",
-          "tool": "Adobe XD",
+          "app": "fg",
+          "tool": "Figma",
           "when": "December 2021 to March 2022",
           "title": {
             "text": "The site map.",
@@ -1443,67 +1465,6 @@ const DATA = {
       },
       "layers": [
         {
-          "id": "rounds",
-          "name": "The rounds",
-          "app": "ai",
-          "tool": "Illustrator",
-          "when": "July to August 2020",
-          "title": {
-            "text": "The rounds.",
-            "draft": true
-          },
-          "part": {
-            "text": "I designed every round",
-            "draft": true
-          },
-          "text": {
-            "text": "Eight rounds of ideas: the 1B in red and in green, a stacked ONE, a tree and hands, and a few other takes on the B.",
-            "draft": true
-          },
-          "kind": "set",
-          "tar": 1,
-          "cols": 4,
-          "colsP": 4,
-          "noun": "rounds",
-          "paper": 1,
-          "nar": 1.6,
-          "narp": 1.45,
-          "tiles": [
-            {
-              "img": "obu-r1",
-              "cap": "Round 1"
-            },
-            {
-              "img": "obu-r2",
-              "cap": "Round 2"
-            },
-            {
-              "img": "obu-r3",
-              "cap": "Round 3"
-            },
-            {
-              "img": "obu-r4",
-              "cap": "Round 4"
-            },
-            {
-              "img": "obu-r5",
-              "cap": "Round 5"
-            },
-            {
-              "img": "obu-r6",
-              "cap": "Round 6"
-            },
-            {
-              "img": "obu-r7",
-              "cap": "Round 7"
-            },
-            {
-              "img": "obu-r8",
-              "cap": "Round 8"
-            }
-          ]
-        },
-        {
           "id": "anim",
           "name": "From old to new",
           "app": "ae",
@@ -1564,6 +1525,67 @@ const DATA = {
           "altB": "The new logo: the 1B in a ring over ONE BURLINGTON",
           "nar": 1.6,
           "narp": 1.5
+        },
+        {
+          "id": "rounds",
+          "name": "The rounds",
+          "app": "ai",
+          "tool": "Illustrator",
+          "when": "July to August 2020",
+          "title": {
+            "text": "The rounds.",
+            "draft": true
+          },
+          "part": {
+            "text": "I designed every round",
+            "draft": true
+          },
+          "text": {
+            "text": "Eight rounds of ideas: the 1B in red and in green, a stacked ONE, a tree and hands, and a few other takes on the B.",
+            "draft": true
+          },
+          "kind": "set",
+          "tar": 1,
+          "cols": 4,
+          "colsP": 4,
+          "noun": "rounds",
+          "paper": 1,
+          "nar": 1.6,
+          "narp": 1.45,
+          "tiles": [
+            {
+              "img": "obu-r1",
+              "cap": "Round 1"
+            },
+            {
+              "img": "obu-r2",
+              "cap": "Round 2"
+            },
+            {
+              "img": "obu-r3",
+              "cap": "Round 3"
+            },
+            {
+              "img": "obu-r4",
+              "cap": "Round 4"
+            },
+            {
+              "img": "obu-r5",
+              "cap": "Round 5"
+            },
+            {
+              "img": "obu-r6",
+              "cap": "Round 6"
+            },
+            {
+              "img": "obu-r7",
+              "cap": "Round 7"
+            },
+            {
+              "img": "obu-r8",
+              "cap": "Round 8"
+            }
+          ]
         },
         {
           "id": "drafts",

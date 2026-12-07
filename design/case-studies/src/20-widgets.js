@@ -520,7 +520,7 @@ function makeClip(c) {
 }
 function wClips(L) {
   const list = L.clips, n = list.length, far = list[0].phone ? 632 / 1332 : list[0].ar, tiles = !!L.tiles && n > 1;
-  const root = html(`<div class="w-clips${n > 1 ? ' multi' : ''}${tiles ? ' tiles' : ''}" style="--n:${n};--m:${n - 1};--far:${far}"><div class="w-clips-row"></div></div>`);
+  const root = html(`<div class="w-clips${n > 1 ? ' multi' : ''}${n > 2 ? ' many' : ''}${tiles ? ' tiles' : ''}" style="--n:${n};--m:${n - 1};--far:${far}"><div class="w-clips-row"></div></div>`);
   const players = list.map(makeClip); players.forEach(p => root.firstElementChild.append(p.fig));
   // Several clips are tiles where the page hides their bars (a phone, a small pit, or a layer set as tiles): a tile plays once it has grown.
   const small = () => n > 1 && getComputedStyle(players[0].home).display === 'none';
@@ -532,7 +532,7 @@ function wClips(L) {
     const quiet = list.every(c => !c.sound);
     players.forEach(p => { $('figcaption', p.fig).textContent = p.c.cap; });
     root.append(html(`<p class="w-note w-clips-note">${n}${UI.clipsWord}${quiet ? UI.noSoundComma : ''}${UI.pressPlay}</p>`));
-  }
+  } else if (n > 2) root.append(html(`<p class="w-note w-clips-note">${n}${UI.clipsWord}${list.every(c => !c.sound) ? UI.noSoundComma : ''}${UI.pressPlay}</p>`));   // three or more side by side: tiles that play larger
   const z = zoomable(root, players.map(p => ({ el: p.frame, cap: p.c.cap, clip: p })), { onShow: i => players.forEach((p, k) => { if (k !== i) p.pause(); }), onClose: i => { if (small()) players[i].pause(); } });
   players.forEach((p, i) => {
     p.onFrame = () => { if (small() && z.at !== i) { z.open(i); p.play(); } else p.toggle(); };

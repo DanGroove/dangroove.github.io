@@ -38,6 +38,8 @@ const ICON = {
   snd: '<svg class="i-snd" viewBox="0 0 14 12" aria-hidden="true"><path class="f" d="M1 4.3h2.2L6.4 1.6v8.8L3.2 7.7H1z"/><path class="on" d="M8.6 3.9a3 3 0 010 4.2M10.4 2.2a5.4 5.4 0 010 7.6"/><path class="off" d="M8.9 4.1l3.6 3.8M12.5 4.1L8.9 7.9"/></svg>',
   grow: '<svg class="i-grow" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.2 1.5h3.3v3.3M10.5 1.5L6.9 5.1M4.8 10.5H1.5V7.2M1.5 10.5l3.6-3.6"/></svg>',
   x: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>',
+  info: '<svg class="i-info" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.2"/><path d="M8 7v5"/><circle class="f" cx="8" cy="4.6" r=".95"/></svg>',
+  fg: '<svg viewBox="0 0 38 57" aria-hidden="true"><path class="f1" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path class="f2" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/><path class="f3" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/><path class="f4" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path class="f5" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/></svg>',
 };
 
 const fmtT = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + UI.timeSeparator + String(s % 60).padStart(2, "0"); };
