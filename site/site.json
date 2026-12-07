@@ -1,10 +1,10 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
+    "From your three comments on 39 Spadina Road (case studies part 2s): the web listing sits beside its words like the flyer, so about twice as much of the page fits in its window; every clip’s line is now a scrubber you can press or drag (arrow keys too), and a clip that stalls picks itself back up; and The brief is only as tall as its words, with Similar work right after it. The HMC anti-racism website’s page designs take the same side-by-side layout.",
     "Case studies part 2r: the HubSpot and Drupal badges in their brand colours (HubSpot orange and Drupal blue with white letters, from your comment) are now in the page’s own code, so no staging patch is left anywhere.",
     "Case studies part 2q: the brief and took lines you signed off for the other six, with your own words in the HMC Annual Report’s brief and Make the Move’s took line (“Give each reason its own moment.”), now in the page’s own code, so no staging patch is left anywhere.",
-    "Case studies part 2p: 39 Spadina Road’s four signed-off lines are final and the bottom-up button is gone from every case study, now in the page’s own code.",
-    "The map took in the card words you signed off, the Lennard card in your own words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”), so no staging patch is left on the journey."
+    "Case studies part 2p: 39 Spadina Road’s four signed-off lines are final and the bottom-up button is gone from every case study, now in the page’s own code."
   ],
   "pick": {
     "talk": "a",
@@ -29,11 +29,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch eec3006: part 2r, with every brief and took line you signed off on all seven case studies, 39 Spadina Road’s four lines final, no bottom-up button, and the HubSpot and Drupal badges in their brand colours, all in its own code",
+      "label": "Case studies branch 0bca58d: part 2s, with your three notes on 39 Spadina Road (the web listing beside its words like the flyer, a clip you can scrub, less space under The brief), on top of every line you signed off and the HubSpot and Drupal badges in their brand colours, all in its own code",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "eec30064a85939ff33963a6cf321ef882f73bc9a",
+        "commit": "0bca58d40fb620bfd0913f84739b0b43419a2557",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
