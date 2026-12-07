@@ -74,7 +74,7 @@ function mount(root) {
  let frameClock=performance.now(),frameClockRaf=0,frameInterval=1000/60,hasFrameClock=false;const clockFrame=now=>{if(hasFrameClock)frameInterval=clamp(now-frameClock,4,34);frameClock=now;hasFrameClock=true;if(!dead)frameClockRaf=requestAnimationFrame(clockFrame);};frameClockRaf=requestAnimationFrame(clockFrame);
  const restFades=new Map();
  const plans=new Map(),planned=new Set();
- let state={th:0,s:1,ox:0,oy:0,f:-1,t:0,vx:0,vy:0},crossPlan=[],crossSigns=[],morePlan=[],roadSizes=[],crossSizes=[],gaps=[],firsts=[],crossCentre={x:0,y:0},fixedBoxes=[],clipBase='',freeTop=0,freeBottom=0,crossDiam=144,roadDiam=107.52,roadBase=0,progressBox=null,rawRoadDiameter=Infinity,phoneSet='small',keyless=false,keyRoom=0;
+ let state={th:0,s:1,ox:0,oy:0,f:-1,t:0,vx:0,vy:0},crossPlan=[],crossSigns=[],morePlan=[],roadSizes=[],crossSizes=[],gaps=[],firsts=[],crossCentre={x:0,y:0},fixedBoxes=[],clipBase='',freeTop=0,freeBottom=0,crossDiam=144,roadDiam=107.52,roadBase=0,progressBox=null,rawRoadDiameter=Infinity,phoneSet='small',keyless=false,keyRoom=0,cardShrink=false;
  const keyTop=()=>key.hidden?rect(step.el.querySelector('.wk-next')).y:rect(key).y;
  let frameBounds=null;
  const rect=el=>{const r=el.getBoundingClientRect(),f=frameBounds||frame.getBoundingClientRect(),scale=el.matches?.('.wk-next')?(parseFloat(getComputedStyle(el).scale)||1):1,w=r.width/scale,h=r.height/scale;return{x:r.x-(w-r.width)/2-f.x-1,y:r.y-(h-r.height)/2-f.y-1,w,h};};
@@ -694,6 +694,8 @@ function mount(root) {
   crossPlan=best.plan;morePlan=best.marks;mores.forEach((m,r)=>m.classList.toggle('w-more-compact',best!==row&&!best.rowForm&&r%2===1));
   if(phone&&!nodes.some((n,id)=>n.r===2&&crossPlan[id]?.shown))morePlan[2].x=cx-18-morePlan[2].w;
   if(phone&&innerWidth<360){for(const r of[1,3]){const m=morePlan[r],z=nodes.filter(n=>n.r===r).map(n=>crossPlan[n.id]);if(!z.some(p=>p.shown)||z.some(p=>p.shown&&hit(box(p.px,p.py,9,9),wb[r],8.5))||[...fixedBoxes,...crossSigns.map(s=>s.ink)].some(o=>hit(m,o,8.5))){z.forEach(p=>p.shown=false);m.x=r===1?fw-15.5-m.w:15.5;m.y=r===1?cy+15.5:cy-15.5-m.h;}}}
+  // From 360 px wide every road shows a card at the crossroads: when no phone set fits at full size, a second pass shrinks the compass until one does.
+  if(phone&&cardShrink&&diam>96&&best.counts.some(c=>!c))return yield* planCrossSteps(Math.max(96,diam-2));
   if(phone){const head=rect(heading),drawn=ink(heading);head.h=Math.max(head.h,drawn.y+drawn.h-head.y);const bs=[head,...fixedBoxes.slice(1),cb,...wb,...crossSigns.map(s=>s.ink),...morePlan];let invalid=bs.some(b=>!inside(b,fw,fh,6));for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++)if(hit(bs[i],bs[j],8.0))invalid=true;
    if(invalid){if(diam>96)return yield* planCrossSteps(Math.max(96,diam-2));short=true;phone=false;roadDiam=64;root.classList.add('w-short');words();dimensions();fixed();return planShortCross();}
   }
@@ -774,12 +776,12 @@ function mount(root) {
   invalidatePlans();crossMemo=null;
   inkMeasures=new Map();textMeasures=new Map();markMeasures=new Map();pointMeasures=new Map();
   if(nodes.some(n=>!n.obj.querySelector('.wk-object').offsetWidth)){resizeRaf=requestAnimationFrame(resizeNow);return;}
-  frameBounds=frame.getBoundingClientRect();roadFade=null;finishTurn();const saved={view,road,focus};fw=frame.clientWidth;fh=frame.clientHeight;short=fh<320;keyless=false;phone=innerWidth<720&&!short;roadDiam=short?64:phone?84.48:107.52;root.classList.toggle('w-short',short);
+  frameBounds=frame.getBoundingClientRect();roadFade=null;finishTurn();const saved={view,road,focus};fw=frame.clientWidth;fh=frame.clientHeight;short=fh<320;keyless=false;cardShrink=false;phone=innerWidth<720&&!short;roadDiam=short?64:phone?84.48:107.52;root.classList.toggle('w-short',short);
   let prepared=false;
-  if(innerWidth<720&&!short){for(const choice of innerWidth<360?['small','bare']:['large','small','bare']){
+  if(innerWidth<720&&!short){for(const shrink of innerWidth<360?[false]:[false,true]){cardShrink=shrink;for(const choice of innerWidth<360?['small','bare']:['large','small','bare']){
    phoneSet=choice==='bare'?'small':choice;keyless=choice==='bare';short=false;phone=true;roadDiam=84.48;root.classList.remove('w-short');view='road';road=0;focus=-1;root.dataset.view='road';words();dimensions();if(rawRoadDiameter<64)continue;
    view='cross';root.dataset.view='cross';words();dimensions();fixed();planCross();const counts=C.map((c,r)=>nodes.filter((n,id)=>n.r===r&&crossPlan[id]?.shown).length);if(!short&&(innerWidth<360||counts.every(n=>n>0))){prepared=true;break;}
-  }if(!prepared){keyless=false;short=true;phone=false;roadDiam=64;root.classList.add('w-short');}}
+  }if(prepared)break;}if(!prepared){cardShrink=false;keyless=false;short=true;phone=false;roadDiam=64;root.classList.add('w-short');}}
   if(!prepared){view='cross';focus=-1;root.dataset.view='cross';words();dimensions();fixed();if(!short&&!phone&&Math.max(...roadSizes.map(z=>Math.max(z.w,z.h)))<61.75){short=true;roadDiam=64;root.classList.add('w-short');words();dimensions();fixed();}planCross();}
   rememberCross();const lacksRoom=!lowRoom();
   root.dataset.phoneSet=short?'short':phone?phoneSet+(keyless?'-no-key':''):'desktop';
@@ -791,12 +793,12 @@ function mount(root) {
  function* prepareResize(saved){
   inkMeasures=new Map();textMeasures=new Map();markMeasures=new Map();pointMeasures=new Map();
   crossMemo=null;setLow(false);
-  frameBounds=frame.getBoundingClientRect();roadFade=null;finishTurn();fw=frame.clientWidth;fh=frame.clientHeight;short=fh<320;keyless=false;phone=innerWidth<720&&!short;roadDiam=short?64:phone?84.48:107.52;root.classList.toggle('w-short',short);
+  frameBounds=frame.getBoundingClientRect();roadFade=null;finishTurn();fw=frame.clientWidth;fh=frame.clientHeight;short=fh<320;keyless=false;cardShrink=false;phone=innerWidth<720&&!short;roadDiam=short?64:phone?84.48:107.52;root.classList.toggle('w-short',short);
   let prepared=false;
-  if(innerWidth<720&&!short){for(const choice of innerWidth<360?['small','bare']:['large','small','bare']){
+  if(innerWidth<720&&!short){for(const shrink of innerWidth<360?[false]:[false,true]){cardShrink=shrink;for(const choice of innerWidth<360?['small','bare']:['large','small','bare']){
    phoneSet=choice==='bare'?'small':choice;keyless=choice==='bare';short=false;phone=true;roadDiam=84.48;root.classList.remove('w-short');view='road';road=0;focus=-1;root.dataset.view='road';words();yield* dimensionSteps();if(rawRoadDiameter<64)continue;
    view='cross';root.dataset.view='cross';words();yield* dimensionSteps();fixed();yield* planCrossSteps();yield 'cross-plan';const counts=C.map((c,r)=>nodes.filter((n,id)=>n.r===r&&crossPlan[id]?.shown).length);if(!short&&(innerWidth<360||counts.every(n=>n>0))){prepared=true;break;}
-  }if(!prepared){keyless=false;short=true;phone=false;roadDiam=64;root.classList.add('w-short');}}
+  }if(prepared)break;}if(!prepared){cardShrink=false;keyless=false;short=true;phone=false;roadDiam=64;root.classList.add('w-short');}}
   if(!prepared){view='cross';focus=-1;root.dataset.view='cross';words();yield* dimensionSteps();fixed();if(!short&&!phone&&Math.max(...roadSizes.map(z=>Math.max(z.w,z.h)))<61.75){short=true;roadDiam=64;root.classList.add('w-short');words();yield* dimensionSteps();fixed();}yield* planCrossSteps();yield 'cross-plan';}
   rememberCross();const lacksRoom=!lowRoom();
   root.dataset.phoneSet=short?'short':phone?phoneSet+(keyless?'-no-key':''):'desktop';
