@@ -211,8 +211,6 @@
 @media (max-width: 959px) { .a-similar-emails { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 
 /* Complete stops keep the previous section above the viewport and the controls clear of the fade. */
-.a-case .a-bed { min-height: var(--vh); }
-.a-case .a-bed:has(+ .a-similar) { min-height: 0; }
 .a-similar:has(.a-similar-emails) { padding-bottom: calc(var(--vh) - min(600px, calc(var(--vh) - 280px)) + 16px); }
 
 /* Opening view: the work stands on the ground, above the stepper's fade. */

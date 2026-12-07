@@ -449,6 +449,7 @@ function makeDig() {
     bedSection.style.paddingBottom=''; bedSection.style.removeProperty('--bed-height');
     v.related?.measure?.();
     sc.style.setProperty('--opening-ground',room+'px');sc.style.setProperty('--surface-padding',(H-room+8)+'px');
+    if(v.similar)v.similar.style.paddingBottom='';
     if(v.similarEmails){v.similarEmails.style.marginTop='';$('.a-similar-email-box',v.similarEmails).style.height='';}
     const origin=()=>sc.getBoundingClientRect().top-sc.scrollTop,doc=e=>{const q=e.getBoundingClientRect(),o=origin();return{top:q.top-o,bottom:q.bottom-o,height:q.height};};
     sc.style.removeProperty('--head-drop');
@@ -474,9 +475,8 @@ function makeDig() {
     };
     read();layers.forEach(position);read();
     const bed=$('.a-bed',sc),bedEye=$('.a-bed-in > .eyebrow',bed),reference=doc(bedEye).top-Math.ceil(doc(bed).top-head);
-    // Treat fact rows, crafts and each contents entry as indivisible boxes.
+    // Measure the existing surface boxes without adding space inside the side column.
     const surfaceBoxes = $$('.a-facts > div,.crafts,.a-toc > .eyebrow,.a-toc li', surface.el);
-    surfaceBoxes.forEach(e => e.style.marginTop = '');
     const groups = [];
     surfaceBoxes.forEach(e => {
       const q = doc(e), previous = groups.at(-1);
@@ -484,7 +484,6 @@ function makeDig() {
       else groups.push([e]);
     });
     const bounds = g => ({top: Math.min(...g.map(e => doc(e).top)), bottom: Math.max(...g.map(e => doc(e).bottom))});
-    const push = (g, gap) => g.forEach(e => e.style.marginTop = (parseFloat(getComputedStyle(e).marginTop) + Math.ceil(gap)) + 'px');
     const eye = $('.a-txt .eyebrow', surface.el), text = $('.a-txt', surface.el);
     let surfaceY = Math.ceil(doc(eye).top - reference), surfaceMore = null;
     if (!isCompact()) {
@@ -494,13 +493,9 @@ function makeDig() {
       surfaceY = Math.ceil(Math.max(surfaceY, doc(text).bottom - room));
       const first = groups.find(g => bounds(g).bottom - surfaceY > fade + .5);
       if (first) {
-        if (bounds(first).top - surfaceY < fade) push(first, fade - (bounds(first).top - surfaceY));
-        surfaceMore = Math.floor(bounds(first).top - head);
-        // Keep the first stop and the continuation free of partial boxes at the fade.
-        for (const g of groups) {
-          const q = bounds(g);
-          if (q.top - surfaceMore < fade && q.bottom - surfaceMore > fade) push(g, fade - (q.top - surfaceMore));
-        }
+        const factsTop = doc($('.a-facts', surface.el)).top;
+        const sideBottom = Math.max(...groups.map(g => bounds(g).bottom));
+        surfaceMore = Math.floor((sideBottom - factsTop <= fade - head ? factsTop : bounds(first).top) - head);
       }
     }
     v.surfaceStops = surfaceMore === null ? 1 : 2; sc.dataset.surfaceStops = v.surfaceStops;
@@ -516,14 +511,21 @@ function makeDig() {
     });
     read();
     const bedWords=$('.a-bed-in',bed), last=layers.at(-1);
-    let lastY=position(last), bedY;
+    let lastY=position(last), bedY, similarY=null;
     if (v.similar) {
-      // Pull Similar work up before adding any space. Its old bottom space is the ceiling.
       bed.style.paddingBottom='72px';
-      const base=parseFloat(getComputedStyle(bed).paddingBottom);
       bedY=Math.ceil(Math.max(doc(bed).top-head,doc(bedWords).bottom-room,last.low+1));
-      const heading=$(':scope > h2',v.similar),q=doc(heading);
-      if(q.top-bedY<H&&q.bottom-bedY>fade)bed.style.paddingBottom=Math.max(72,base-Math.ceil(q.bottom-bedY-fade))+'px';
+      const label=$(':scope > .eyebrow',v.similar), pieces=$('.a-similar-pieces',v.similar);
+      const low=doc(pieces).bottom, sharedY=Math.ceil(Math.max(bedY,low-fade));
+      const sharedSimilar=doc(bedEye).top-sharedY>=head && doc($('.a-nextc',bed)).top-sharedY>=head;
+      if(sharedSimilar) {
+        similarY=sharedY; bedY=null;
+      } else {
+        // The separate stop keeps the usual label line.
+        similarY=Math.ceil(doc(label).top-reference);
+      }
+      // Supply exactly the page end needed to reach the chosen stop.
+      v.similar.style.paddingBottom=Math.max(0,Math.ceil(H+similarY-doc(pieces).bottom))+'px';
     } else {
       const endAt=()=>sc.scrollHeight-H;
       // A shared end must preserve the last layer's complete stop and reveal Bedrock.
@@ -541,11 +543,10 @@ function makeDig() {
     v.stops=[0,surfaceY,...(surfaceMore===null?[]:[surfaceMore]),...layers.map(r=>clamp(r===last?lastY:position(r),0,v.max))];
     v.names=['',raw(UI.surfaceStrat),...(surfaceMore===null?[]:[UI.under]),...layers.map(r=>r.name)];
     if(bedY!==null){v.stops.push(clamp(bedY,0,v.max));v.names.push(UI.bedrock);}
-    const bedLow=doc(bedWords).bottom;
     v.lazyStops=[null,...Array(v.surfaceStops).fill(null),...v.mediaRows,...(bedY===null?[]:[null])];
     if(v.similarLazy)v.lazyStops.push(v.similarLazy);
     if(v.emailLazy)v.lazyStops.push(v.emailLazy);
-    if(v.similar){const y=clamp(Math.ceil(Math.max(doc(v.similar).top-head,bedLow+1)),bedY,v.max);v.stops.push(y);v.names.push(UI.similar);
+    if(v.similar){const y=clamp(similarY,0,v.max);v.stops.push(y);v.names.push(UI.similar);
       if(v.similarEmails){
         const section=v.similarEmails,box=$('.a-similar-email-box',section),heading=$('h3',section),covers=$('.a-similar-pieces',v.similar),ref=doc($(':scope > .eyebrow',v.similar)).top-y;
         const needed=ref+1-(doc(heading).top-doc(covers).bottom);if(needed>0)section.style.marginTop=(parseFloat(getComputedStyle(section).marginTop)+Math.ceil(needed))+'px';

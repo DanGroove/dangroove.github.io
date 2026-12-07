@@ -1425,3 +1425,15 @@ Mon Dec  7 04:54:01 UTC 2026
 Shared Look closer measures all complete captions once per open in the loaded page font, fixes the caption width/height and reserves clip controls; it remeasures while remaining open on resize. The brief and took blocks now follow Final cut in the surface words column, with unchanged data/copy flags. Compact surfaces expose two stops with aligned lazy/TOC indices; Bedrock retains only its line, spine end, label and chest button, with a minimal separate end stop at all measured sizes. Spadina has 72 px below the button and a clear Similar work heading at Bedrock.
 
 Proof: RUN/2t/summary.md, arrows.md, surface-and-stops.md and raw JSON/screenshots. All 10 viewer walks have 0 box drift; all 35 case-size walks have 0 top-cut text or fade straddles. All layer dimensions, other widget code, index code, brief/took data and 87 media hashes match before. Both check.mjs runs have 0 errors; 174 script syntax checks pass. TOC and resize/public-mode input checks pass. Four stop pairs are under 120 px. One strict phone pager viewport-y comparison remains open: +71.5 px at the new flyer landing, with identical local pager boxes and unchanged flip-book code/styles. No change was made to chase this correct-layout mismatch.
+
+## Part 2t-b
+
+Mon Dec  7 05:09:40 UTC 2026
+
+Removed the extra margins inside the phone facts, crafts and contents list. The first surface landing is unchanged; the continuation starts at the facts when the full side column fits, otherwise at the first incomplete box. Only whole-row bottom padding separates the following layer.
+
+Spadina shares Bedrock and Similar work at 1440x900, 1920x1000 and 390x844. At 1366x768 they remain separate, 285 px apart, with the Similar work label on the usual line and its complete pieces/captions above the fade. All four retain exactly 72 px below Next chest. Removed the two overridden Bedrock min-height rules.
+
+Before was packed to RUN/2tb/before before source changes; final pack is in dist. Tools are tools/part2tb-{proof,spacing,check}.mjs with OUT=RUN/2tb. Proof is indexed in RUN/2tb/summary.md, with all stop labels, scroll positions, distances, top/fade observations, phone surface screenshots and Spadina end screenshots. All seven phone box offsets/gaps match 0bca58d exactly. All 28 case-size walks have no stop pair below 120 px. The gallery viewer walks at 1440 and 390 each cover 37 frames with 0 px box drift from the before pack. Brief/took words, other widget code, layer dimensions, the other six end layouts and all 87 media hashes are unchanged.
+
+177 Node syntax checks and both check.mjs runs pass with 0 errors; final proof has 0 failed assertions. The first checker misclassified the shared end from a Next label; the checker was corrected without changing the page. Recorded observations: the existing final artwork boxes cross the top at all six other desktop Bedrock ends; both Similar work picture tiles cross the fade at Spadina's 1366 Bedrock stop, whose heading clears the fade. The next stop shows them whole. No page changes were made to chase these observations. No client media was added to source.
