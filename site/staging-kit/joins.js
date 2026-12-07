@@ -33,17 +33,29 @@
   // #<road>/<part id> (Work's address.js). A join to a piece opens it straight away.
   // Arrived from a page of the staging site (a header link, the mark, the menu, a hand-off or Back, or the page itself
   // started over from its own header), rather than a first visit, a reload or the preview's front page handing over.
-  // The Navigation API says where from; elsewhere the referrer does.
+  // Each site page marks the tab as it starts (SEEN, in sessionStorage) and the preview's front page clears the mark
+  // as it hands over, so the mark alone says "came from the site" in the artifact viewer, which serves every page with
+  // no-referrer: there the referrer is empty and the Navigation API's from.url reads null (Dan, 12-07: "the journey
+  // still replays the intro"). Elsewhere the Navigation API says where from, or the referrer does.
+  const SEEN = 'stg-site';
   const ACT = (() => { try { return (window.navigation && navigation.activation) || null; } catch (_) { return null; } })();
+  const seen = (() => { try { return sessionStorage.getItem(SEEN) === '1'; } catch (_) { return null; } })();
   const FROM_SITE = (() => {
     try {
-      if (ACT) return !!(ACT.from && ACT.from.url && /\/site\//.test(new URL(ACT.from.url).pathname)) && ACT.navigationType !== 'reload';
       const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-      if (nav && nav.type === 'reload') return false;
+      if (ACT ? ACT.navigationType === 'reload' : nav && nav.type === 'reload') return false;
+      if (seen) return true;
+      if (ACT && ACT.from) {
+        if (ACT.from.url) return /\/site\//.test(new URL(ACT.from.url).pathname);
+        // An address hidden by no-referrer and no storage to ask: a push or Back from a page of this origin is the
+        // site's own (the front page hands over with a replace).
+        return seen === null && (ACT.navigationType === 'push' || ACT.navigationType === 'traverse');
+      }
       const r = document.referrer ? new URL(document.referrer) : null;
       return !!r && r.origin === location.origin && /\/site\//.test(r.pathname);
     } catch (_) { return false; }
   })();
+  try { sessionStorage.setItem(SEEN, '1'); } catch (_) { /* no storage: the Navigation API or the referrer decides */ }
 
   // Back on the journey from another page: no loader and no entrance (Dan, 12-03). From the first paint the hero's own
   // skip-loader class hides the loader and the header shows at once, so the mark holds still through the fade. The

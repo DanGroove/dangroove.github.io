@@ -11,6 +11,8 @@ const { chromium } = require('playwright');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const SITE = path.resolve(__dirname, '..'), DIST = path.join(SITE, 'dist'), PUB = path.join(DIST, 'publish'), COVER = path.join(DIST, 'cover'), OUT = path.join(DIST, arg('out', 'check'));
 const PORT = +arg('port', 8802), BASE = `http://127.0.0.1:${PORT}/`;
+// The same site served as the artifact viewer serves it, with no-referrer (serve.cjs --no-referrer), on the next port.
+const VIEWER = `http://127.0.0.1:${PORT + 1}/`;
 const build = JSON.parse(fs.readFileSync(path.join(DIST, 'build.json'), 'utf8'));
 const cfg = JSON.parse(fs.readFileSync(path.join(SITE, 'site.json'), 'utf8'));
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
@@ -151,7 +153,7 @@ function checkFiles() {
 
 // ---------- Browser helpers ----------
 let browser;
-async function open(url, { w = 1440, h = 900, motion = 'no-preference', ctxOpts = {}, init } = {}) {
+async function open(url, { w = 1440, h = 900, motion = 'no-preference', ctxOpts = {}, init, base = BASE } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: motion, ...ctxOpts });
   if (init) await ctx.addInitScript(init);
   const errors = [], nav = { on: false, urls: [], full: [] }, popups = [], outward = [];
@@ -171,7 +173,7 @@ async function open(url, { w = 1440, h = 900, motion = 'no-preference', ctxOpts 
     if (nav.on && q.isNavigationRequest() && q.frame() === page.mainFrame()) { nav.urls.push(q.url()); return r.fulfill({ status: 204 }); }
     return r.continue();
   });
-  await page.goto(BASE + url, { waitUntil: 'load' });
+  await page.goto(base + url, { waitUntil: 'load' });
   return { ctx, page, errors, nav, popups, outward };
 }
 const center = async (page, h) => { const b = await h.boundingBox(); return b && [b.x + b.width / 2, b.y + b.height / 2]; };
@@ -676,6 +678,45 @@ async function checkBack() {
     ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
     await s.ctx.close();
   }
+  await checkBackViewer();
+}
+// The same ways back, served as the artifact viewer serves the preview: with no-referrer, a page sees neither the
+// referrer nor the Navigation API's from.url (Dan, 12-07: "the journey still replays the intro"). Opening the preview
+// through its front page still plays the loader, the first time and again in the same tab.
+async function checkBackViewer() {
+  const area = 'back viewer';
+  const s = await open('', { w: 1440, h: 900, init: FRAMES, base: VIEWER });
+  const landed = await s.page.waitForURL(u => new URL(u).pathname === '/site/', { timeout: 20000 }).then(() => true, () => false);
+  await s.page.waitForFunction(() => window.__ready === true, null, { timeout: 30000 }).catch(() => {});
+  const first = await s.page.evaluate(() => window.__frames || []);
+  ok(area, 'opening the preview plays the loading animation', landed && first.some(x => x.loader && x.loading === true) && !(await s.page.evaluate(() => window.__staging.back)), `${first.filter(x => x.loader).length} of ${first.length} frames`);
+  await heroReady(s.page);
+  const header = async word => { const el = await visible(s.page, '[data-stg-head] [data-stg-links] > a', { text: word }); return el && clickHandle(s.page, el); };
+  const leave = async (word, path) => { await header(word); await s.page.waitForURL(u => new URL(u).pathname === path, { timeout: 20000 }).catch(() => {}); await s.page.waitForTimeout(2500); };
+  const mark = async () => clickHandle(s.page, await visible(s.page, '[data-stg-head] [data-stg-mark]'));
+  await leave('Case studies', '/site/case-studies/');
+  await journeyBack(s, area, 'Header Journey', () => header('Journey'));
+  const hidden = await s.page.evaluate(() => [document.referrer, navigation.activation && navigation.activation.from ? navigation.activation.from.url : 'none']);
+  ok(area, 'the journey cannot see where it came from, as in the viewer', hidden[0] === '' && hidden[1] === null, `referrer "${hidden[0]}", from.url ${hidden[1]}`);
+  await heroReady(s.page);
+  await leave('Work', '/site/work/');
+  await journeyBack(s, area, 'The mark', mark);
+  await heroReady(s.page);
+  await leave('Case studies', '/site/case-studies/');
+  await journeyBack(s, area, 'Back', () => s.page.goBack({ waitUntil: 'commit' }));
+  await heroReady(s.page);
+  await journeyBack(s, area, 'The mark, on the journey', mark, true);
+  await s.page.reload({ waitUntil: 'commit' });
+  await s.page.waitForFunction(() => window.__ready === true, null, { timeout: 30000 }).catch(() => {});
+  const again = await s.page.evaluate(() => window.__frames || []);
+  ok(area, 'a reload plays the loading animation again', again.some(x => x.loader && x.loading === true) && !(await s.page.evaluate(() => window.__staging.back)), `${again.filter(x => x.loader).length} of ${again.length} frames`);
+  await s.page.goto(VIEWER, { waitUntil: 'load' });
+  await s.page.waitForURL(u => new URL(u).pathname === '/site/', { timeout: 20000 }).catch(() => {});
+  await s.page.waitForFunction(() => window.__ready === true, null, { timeout: 30000 }).catch(() => {});
+  const reopened = await s.page.evaluate(() => window.__frames || []);
+  ok(area, 'opening the preview again in the same tab plays the loading animation again', reopened.some(x => x.loader && x.loading === true) && !(await s.page.evaluate(() => window.__staging.back)), `${reopened.filter(x => x.loader).length} of ${reopened.length} frames`);
+  ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
+  await s.ctx.close();
 }
 
 // ---------- Journey: the map's hand-offs ----------
@@ -1191,6 +1232,7 @@ async function checkTakes() {
 
 (async () => {
   const server = spawn(process.execPath, [path.join(__dirname, 'serve.cjs'), String(PORT)], { stdio: 'ignore' });
+  const viewer = want('back') ? spawn(process.execPath, [path.join(__dirname, 'serve.cjs'), String(PORT + 1), '--no-referrer'], { stdio: 'ignore' }) : null;
   await sleep(500);
   try {
     if (want('files')) checkFiles();
@@ -1206,7 +1248,7 @@ async function checkTakes() {
     if (want('map')) await checkMap();
     if (want('mini')) await checkMini();
   } catch (e) { ok('run', 'checks ran to the end', false, e.stack.split('\n').slice(0, 3).join(' ')); }
-  finally { if (browser) await browser.close(); server.kill(); }
+  finally { if (browser) await browser.close(); server.kill(); if (viewer) viewer.kill(); }
   const failed = results.filter(r => !r.pass);
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ build: build.build, at: new Date().toISOString(), passed: results.length - failed.length, failed: failed.length, results }, null, 2) + '\n');
   console.log(`\n${results.length - failed.length} of ${results.length} checks passed`);

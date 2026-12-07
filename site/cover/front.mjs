@@ -32,7 +32,8 @@ export function routes(pages) {
 
 // The page itself: Ink, then the site. It waits for its own load (the viewer's part of the page is set up by then),
 // leaves no entry of its own in the history (Back never lands here), and shows a way on if nothing has happened
-// after two seconds.
+// after two seconds. It first clears the site's mark on the tab (the kit's SEEN), so opening the preview, or opening
+// it again in the same tab, plays the journey's loader as a first visit does.
 export function renderFront(table) {
   for (const k of Object.keys(table)) if (!/^[a-z0-9-]*$/.test(k)) throw new Error(`front page: #${k} is not a plain name`);
   return `<title>Site Preview</title>
@@ -47,6 +48,7 @@ html,body{margin:0;min-height:100%;background:#151314}
 </style>
 <p class="late">Opening the site. If it does not open, <a href="${table['']}">open it here</a>.</p>
 <script>{
+try { sessionStorage.removeItem('stg-site'); } catch (_) {}
 const to = ${JSON.stringify(table)};
 const go = () => { const k = location.hash.slice(1); location.replace(Object.prototype.hasOwnProperty.call(to, k) ? to[k] : to['']); };
 if (document.readyState === 'complete') setTimeout(go); else addEventListener('load', () => setTimeout(go), { once: true });

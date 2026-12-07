@@ -1,10 +1,10 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
+    "Coming back to the journey from another page skips its intro in the preview too (your note): the preview hides which page you came from, so each page now marks the tab instead, and opening the preview clears the mark, so a first visit still plays the intro.",
     "From your three comments on 39 Spadina Road (case studies part 2s): the web listing sits beside its words like the flyer, so about twice as much of the page fits in its window; every clip’s line is now a scrubber you can press or drag (arrow keys too), and a clip that stalls picks itself back up; and The brief is only as tall as its words, with Similar work right after it. The HMC anti-racism website’s page designs take the same side-by-side layout.",
     "Case studies part 2r: the HubSpot and Drupal badges in their brand colours (HubSpot orange and Drupal blue with white letters, from your comment) are now in the page’s own code, so no staging patch is left anywhere.",
-    "Case studies part 2q: the brief and took lines you signed off for the other six, with your own words in the HMC Annual Report’s brief and Make the Move’s took line (“Give each reason its own moment.”), now in the page’s own code, so no staging patch is left anywhere.",
-    "Case studies part 2p: 39 Spadina Road’s four signed-off lines are final and the bottom-up button is gone from every case study, now in the page’s own code."
+    "Case studies part 2q: the brief and took lines you signed off for the other six, with your own words in the HMC Annual Report’s brief and Make the Move’s took line (“Give each reason its own moment.”), now in the page’s own code, so no staging patch is left anywhere."
   ],
   "pick": {
     "talk": "a",
