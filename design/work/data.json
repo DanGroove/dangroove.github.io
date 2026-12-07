@@ -2876,7 +2876,8 @@
     "demoLink": "On the real page this opens {name}.",
     "demoMail": "On the real page this opens your email app.",
     "soundOn": "Sound is on. Turn it off",
-    "soundOff": "Sound is off. Turn it on"
+    "soundOff": "Sound is off. Turn it on",
+    "roadStart": "Back to the start of {craft}"
   },
   "drafts": {
     "allSentences": true,
@@ -2932,7 +2933,8 @@
       "demoLink": true,
       "demoMail": true,
       "soundOn": true,
-      "soundOff": true
+      "soundOff": true,
+      "roadStart": true
     },
     "jobs": {
       "324dundas": {
