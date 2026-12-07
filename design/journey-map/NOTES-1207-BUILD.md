@@ -116,3 +116,19 @@ All browser probes and test jobs ran sequentially with timeouts of at least 900 
 Evidence: [N1/N2 frozen](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/notes-before.json), [corrected frozen drags](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/notes-before-drag.json), [N1/N2 build](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/notes-build.json), [S2 frozen](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/before-final.json), [S2 build](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/build-final.json), [paired normal comparisons](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/normal-recompare.json), [baseline standing results](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/baseline-standing/summary.txt), [build standing results](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/build-standing/summary.txt), [check.mjs output](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/build-standing/check.out), [scope audit](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/audit.json).
 
 Pictures: [review picture folder](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/pics).
+
+## N3: Muninn's reel (follow-up by hand, 2026-12-07)
+
+`o.sheetResize` (findcreatures.mjs) now opens the reel beside the birds on any window wider than a phone that has room for it there: 12 px right of the tree and both birds, its middle level with Muninn's, clamped inside the window and clear of the step buttons. A narrower window opens it above the birds when it clears them by 12 px (was 62 px), otherwise it keeps the old clamp. The phone branch is unchanged. Real presses from the overview (marker, then the ravens), the switch shown, measured on the reel's `.player`:
+
+| Window | 33dd852 | Build |
+| --- | --- | --- |
+| 1024x768, 1280x720, 1366x768, 1440x900, 1536x864, 1920x950 | right of Muninn, middle 75 to 107 px below his | right of Muninn, middle level with his (within 1 px) |
+| 1920x1080, 2560x1440 | above the tree, centred on the screen | right of Muninn, level with him |
+| 844x390, 915x412, 740x360 | right of Muninn, middle 24 to 32 px below his | right of Muninn, level with him |
+| 700x900, 800x1000 | over Muninn (old clamp) | above the birds |
+| 768x1024, 820x1180 | not measured | above the birds |
+| 900x700, 700x600 | not measured | over Muninn (old clamp; fits neither beside nor above) |
+| 390x844, 412x915 | above the tree | unchanged |
+
+The reel box does not move through four seconds of playing at any size. tools/notes1207-reel-test.mjs checks the same 19 sizes (the phones and the two in-between sizes against a frozen copy of 33dd852). The 12 standing tests pass; sizes 257.61/370.07/617.74 KB.
