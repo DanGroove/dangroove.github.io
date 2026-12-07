@@ -17,12 +17,48 @@ const DIG = (() => {
   };
   const bury = (k, css) => `<svg class="bury" viewBox="0 0 64 64" style="${css}" aria-hidden="true">${GLY[k]}</svg>`;
   const spine = () => `<div class="a-spine"><svg class="a-dots" aria-hidden="true"><line x1="2" y1="14" x2="2" y2="100%"/></svg><div class="a-trav"><svg viewBox="-14 -14 28 28" aria-hidden="true"><path d="${starD(0, 0, 12)}"/></svg></div></div>`;
-  return { BANDS, soil, chest, burst, wave, bury, spine };
+  // The rock at the bottom of a case study, and what was left in it: line drawings like the ground above, one red stone,
+  // and a few slow glints. Decoration only.
+  const strata = (() => { const r = rng(29), P = DATA.tokens.paper; let s = '';
+    for (let i = 0; i < 9; i++) { const y = 20 + i * 38 + r() * 14; let d = `M-10 ${y.toFixed(0)}`; for (let x = 0; x <= 660; x += 60) d += `Q${x + 30} ${(y + (r() - .5) * 16).toFixed(0)} ${x + 60} ${(y + (r() - .5) * 8).toFixed(0)}`; s += `<path d='${d}' fill='none' stroke='${P}' stroke-opacity='${(.035 + r() * .04).toFixed(3)}'/>`; }
+    for (let i = 0; i < 7; i++) { let x = r() * 640, y = r() * 360, d = `M${x.toFixed(0)} ${y.toFixed(0)}`; for (let k = 0; k < 3; k++) { x += 6 + r() * 14; y += (r() - .3) * 12; d += `L${x.toFixed(0)} ${y.toFixed(0)}`; } s += `<path d='${d}' fill='none' stroke='${P}' stroke-opacity='.08' stroke-linecap='round'/>`; }
+    for (let i = 0; i < 40; i++) s += `<circle cx='${(r() * 640).toFixed(0)}' cy='${(r() * 360).toFixed(0)}' r='${(.5 + r() * .8).toFixed(1)}' fill='${P}' fill-opacity='${(.04 + r() * .08).toFixed(2)}'/>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360'>${s}</svg>`)}")`; })();
+  const fish = (() => { let ribs = ''; [14, 19, 24, 29, 34, 39, 44].forEach((x, i) => { const h = 5 + Math.sin((i + 1) / 8 * Math.PI) * 6; ribs += `M${x} 33c1-3 3-${(h * .7).toFixed(1)} 5-${h.toFixed(1)}M${x} 33c1 3 3 ${(h * .7).toFixed(1)} 5 ${h.toFixed(1)}`; });
+    return `<path d="M9 33H48"/><path d="M48 33c3-6 8-8 12-5 2 2 2 8 0 10-4 3-9 1-12-5Z"/><circle cx="55" cy="31.4" r="1.1"/><path d="M9 33 3 26M9 33l-6 7" stroke-opacity=".7"/><path d="${ribs}" stroke-opacity=".6"/>`; })();
+  const trilobite = (() => { let seg = ''; for (let y = 25; y <= 49; y += 4) { const w = 17 - (y - 25) * .38; seg += `M${(32 - w).toFixed(1)} ${y}q${w.toFixed(1)} 3 ${(2 * w).toFixed(1)} 0`; }
+    return `<path d="M32 7c10 0 17 6 18 15 1 13-6 30-18 35-12-5-19-22-18-35 1-9 8-15 18-15Z"/><path d="M15 21c6-4 11-5 17-5s11 1 17 5"/><path d="M27 17c-2 12-1 27 5 39M37 17c2 12 1 27-5 39" stroke-opacity=".6"/><path d="${seg}" stroke-opacity=".45"/><path d="M24 13c1-2 3-2 4 0M36 13c1-2 3-2 4 0" stroke-opacity=".7"/>`; })();
+  const fern = (() => { const s = [12, 58], u = [.62, -.78], n = [.78, .62]; let d = 'M12 58C22 44 34 28 52 8';
+    for (let i = 1; i <= 7; i++) { const p = [s[0] + u[0] * i * 8, s[1] + u[1] * i * 8], L = 13 - i * 1.2;
+      [1, -1].forEach(k => { const t = [p[0] + n[0] * L * k + u[0] * 3, p[1] + n[1] * L * k + u[1] * 3], c1 = [p[0] + n[0] * L * .55 * k + u[0] * 5, p[1] + n[1] * L * .55 * k + u[1] * 5], c2 = [p[0] + n[0] * L * .55 * k - u[0] * 1, p[1] + n[1] * L * .55 * k - u[1] * 1];
+        d += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${t[0].toFixed(1)} ${t[1].toFixed(1)}Q${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`; }); }
+    return `<path d="${d}"/>`; })();
+  const FIND = {
+    ammonite: spiral,
+    fish, trilobite, fern,
+    crystals: '<path d="M27 58 23 24l8-14 8 14-4 34M14 58l-3-18 6-8 6 8-2 18M41 58l1-22 6-7 6 7-4 22"/><path d="m23 24 8 6 8-6M31 30v28M11 40l6 4 6-4M17 44v14M42 36l6 4 6-4M48 40v18" stroke-opacity=".5"/><path d="M5 58.5h54" stroke-opacity=".45"/>',
+    gem: '<path class="a-gem" d="M20 26l8-9h8l8 9-12 26Z"/><path d="M20 26h24M28 17l-2 9 6 26 6-26-2-9" stroke-opacity=".55"/>',
+    shell: '<path d="M32 50 12 31c2-12 10-18 20-18s18 6 20 18Z"/><path d="M32 50 18 21M32 50l-7-35M32 50V13M32 50l7-35M32 50l14-29" stroke-opacity=".5"/><path d="M27 50h10"/>',
+    key: '<circle cx="15" cy="32" r="8"/><circle cx="15" cy="32" r="3.5" stroke-opacity=".6"/><path d="M23 32h33M50 32v7M45 32v5M56 32v4"/>',
+    coin: `<circle cx="32" cy="32" r="13"/><circle cx="32" cy="32" r="10" stroke-opacity=".45"/><path d="${starD(32, 32, 5.5)}" stroke-opacity=".7"/>`,
+    roots: GLY.roots, pebbles: GLY.pebbles,
+  };
+  // [find, left %, top px, size px, turn deg, 1 = not on phones, glint [x %, y % of the find, delay s] or 0, on phones [left %, top px]]
+  const FINDS = [
+    ['roots', 9, -2, 64, 0, 0, 0, 8, -2], ['roots', 61, -2, 56, 0, 1, 0], ['ammonite', 17, 64, 88, -14, 0, 0, 14, 64],
+    ['fish', 41, 46, 118, 5, 0, 0, 52, 30], ['crystals', 73, 30, 98, 0, 0, [48.4, 15.6, 0], 78, 108], ['gem', 82, 128, 34, 12, 0, [44, 27, 2.7], 26, 196],
+    ['trilobite', 30, 150, 66, 18, 1, 0], ['fern', 91, 140, 84, -8, 1, 0], ['shell', 56, 168, 56, -10, 0, 0, 56, 190],
+    ['key', 5, 196, 62, -22, 1, 0], ['coin', 64, 122, 34, 0, 1, [66, 30, 5.1]], ['pebbles', 38, 236, 60, 0, 1, 0], ['pebbles', 87, 262, 52, 0, 0, 0, 88, 262],
+    ['ammonite', 24, 330, 46, 30, 1, 0], ['crystals', 49, 300, 58, 0, 1, [48.4, 15.6, 3.8]], ['trilobite', 76, 340, 48, -20, 1, 0],
+  ];
+  const rockTop = '<svg class="a-rock-top" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M0 -2V14L46 9 96 15 150 7 214 13 262 10 330 17 392 9 458 12 520 6 590 14 660 9 716 15 790 8 858 13 920 9 984 16 1050 10 1110 14 1160 8 1200 12V-2Z"/><path class="s" d="M0 14L46 9 96 15 150 7 214 13 262 10 330 17 392 9 458 12 520 6 590 14 660 9 716 15 790 8 858 13 920 9 984 16 1050 10 1110 14 1160 8 1200 12"/></svg>';
+  const rock = () => `<div class="a-rock" aria-hidden="true">${rockTop}${FINDS.map(([k, x, y, s, a, far, g, xp = x, yp = y]) => `<span class="a-find${far ? ' far' : ''}${k === 'gem' ? ' red' : ''}" style="--x:${x}%;--y:${y}px;--xp:${xp}%;--yp:${yp}px;--s:${s}px;--a:${a}deg"><svg viewBox="0 0 64 64">${FIND[k]}</svg>${g ? `<i class="a-glint" style="left:${g[0]}%;top:${g[1]}%;--d:${g[2]}s"></i>` : ''}</span>`).join('')}</div>`;
+  return { BANDS, soil, strata, chest, burst, wave, bury, spine, rock };
 })();
 
 function makeDig() {
   const N = rowCases.length;
-  const { BANDS, soil, chest, burst, wave, bury, spine } = DIG;
+  const { BANDS, soil, strata, chest, burst, wave, bury, spine, rock } = DIG;
   const QUART = t => 1 - Math.pow(1 - t, 4);
   const PAST = 48;
   let root, go, goT, goBack, idx, cas, cur = null, raf = 0, stick = 378, dragEnd = 0, pointerReady = 0, digRun = 0, rowSeen = false, flight = null, focusRestoring = false;
@@ -387,7 +423,7 @@ function makeDig() {
     const wasDeferred = DEFER_MEDIA; DEFER_MEDIA = true;
     const L = c.layers, opening = rowCases.filter(c => c.open !== false), pos = opening.findIndex(x => x.id === c.id), nextc = pos < 0 ? null : opening[(pos + 1) % opening.length];
     const facts = [[UI.role, c.role], [UI.tools, c.tools], [UI.formats, c.formats]].filter(([,t]) => raw(t)).map(([k, t]) => `<div><dt>${k}</dt><dd>${k===UI.role?copy(t):esc(t)}</dd></div>`).join('') + (c.withWhom ? `<div class="full"><dt>${esc(UI.withLabel)}</dt><dd>${copy(c.withWhom)}</dd></div>` : '');
-    const el = html(`<div class="a-scroll a-case opening" data-surface-stop="1" data-surface-stops="1" data-case="${esc(c.id)}" tabindex="-1" hidden>
+    const el = html(`<div class="a-scroll a-case opening${c.similar ? ' has-similar' : ''}" data-surface-stop="1" data-surface-stops="1" data-case="${esc(c.id)}" tabindex="-1" hidden>
       ${hdr()}
       <section class="a-sky a-csky">${starField(120, 19)}
         <div class="a-chead a-fade"><button type="button" class="txtbtn a-back">${ARRB} ${esc(UI.all)}</button><p class="a-meta">${chip(c)}<span class="eyebrow">${c.when}</span></p><h1 class="t800">${title(c)}</h1><p class="lede">${d(c.line)}</p></div>
@@ -400,10 +436,10 @@ function makeDig() {
             <section class="a-took a-surface-note"><h3 class="eyebrow">${esc(UI.took)}</h3><p>${c.took ? copy(c.took) : d(UI.tookBlank)}</p></section></div>
           <div class="a-side"><dl class="a-facts">${facts}</dl>${craftList(c.crafts)}
             ${L.length ? `<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${L.map(s => `<li><button type="button" data-to="${s.id}">${appTile(s.app)}<span>${s.name}</span><span>${s.tool}</span>${ARR}</button></li>`).join('')}</ol></nav>` : ''}</div>
-        </div></li></ol></div>
-        <div class="a-bed a-fade"><div class="a-bed-in"><i class="a-end"></i><p class="eyebrow">${esc(UI.bedrock)}</p>
-          <div class="a-acts"><button type="button" class="pill ghost a-nextc">${pillTail(nextc ? UI.nextChest + nick(nextc) : UI.all)}</button></div></div></div>
+        </div></li></ol><i class="a-end"></i></div>
         ${c.similar ? `<section class="a-similar a-fade" data-stage="similar"><p class="eyebrow">${esc(UI.similar)}</p><h2 class="t800">${copy(c.similar.title)}</h2><p class="lede">${d(c.similar.text)}</p><div class="a-similar-pieces"></div>${c.similar.emails ? `<section class="a-similar-emails" data-stage="similar-emails"><div class="a-similar-email-words"><h3 class="t800">${copy(c.similar.emails.title)}</h3><p class="lede">${d(c.similar.emails.text)}</p></div><div class="a-similar-email-box fit"></div></section>` : ''}</section>` : ''}
+        <div class="a-bed a-fade${c.similar ? '' : ' soil'}" style="--bg:${c.similar ? 'var(--deep)' : BANDS[Math.min(L.length, BANDS.length - 1)]}"><div class="a-bed-in">
+          <div class="a-acts"><button type="button" class="pill ghost a-nextc">${pillTail(nextc ? UI.nextChest + nick(nextc) : UI.all)}</button></div></div>${rock()}</div>
       </section></div>`);
     let related, relatedEmails;
     if (c.similar) { related = wSimilar(c.similar); $('.a-similar-pieces', el).append(related); }
@@ -426,9 +462,10 @@ function makeDig() {
     const other = (box, w) => { if (!box || !w) return null; let loading; w.inert = true; return {el:box, load:()=>loading || (loading=Promise.resolve(loadPiece(w)).then(()=>{box.classList.add('piece-ready');w.inert=false;}))}; };
     const mediaRows = v.rows.filter(r=>!r.always);
     v.mediaRows = mediaRows;
-    v.lazyStops = [null, null, ...mediaRows, null];
+    v.lazyStops = [null, null, ...mediaRows];
     if (v.similar) v.lazyStops.push(v.similarLazy = other($('.a-similar-pieces',el),related));
     if (v.similarEmails) v.lazyStops.push(v.emailLazy = other($('.a-similar-email-box',el),relatedEmails));
+    v.lazyStops.push(null); v.rock = $('.a-rock', el);
     v.started = false;
     v.loadInitial = () => v.initial || (v.initial = fin.load().then(()=>mediaRows[0]?.load()));
     v.loadAt = k => { for(let j=Math.max(1,k);j<=Math.min(v.lazyStops.length-1,k+2);j++)v.lazyStops[j]?.load?.(); };
@@ -445,8 +482,7 @@ function makeDig() {
   }
   function cMeasure(v) {
     const sc=v.el,H=sc.clientHeight,head=8,fade=H-(isPhone()?104:132),room=fade-8;
-    const bedSection=$('.a-bed',sc);
-    bedSection.style.paddingBottom=''; bedSection.style.removeProperty('--bed-height');
+    v.rock.style.height='';
     v.related?.measure?.();
     sc.style.setProperty('--opening-ground',room+'px');sc.style.setProperty('--surface-padding',(H-room+8)+'px');
     if(v.similar)v.similar.style.paddingBottom='';
@@ -474,7 +510,8 @@ function makeDig() {
       return eye.top-landing<head?Math.max(landing,Math.ceil(Math.max(eye.bottom,doc(r.mark).bottom))):landing;
     };
     read();layers.forEach(position);read();
-    const bed=$('.a-bed',sc),bedEye=$('.a-bed-in > .eyebrow',bed),reference=doc(bedEye).top-Math.ceil(doc(bed).top-head);
+    // The usual line for a section's label: where it stands when the section's top is at the head line.
+    const reference=head+parseFloat(getComputedStyle(sc).getPropertyValue('--rt'));
     // Measure the existing surface boxes without adding space inside the side column.
     const surfaceBoxes = $$('.a-facts > div,.crafts,.a-toc > .eyebrow,.a-toc li', surface.el);
     const groups = [];
@@ -501,63 +538,56 @@ function makeDig() {
     v.surfaceStops = surfaceMore === null ? 1 : 2; sc.dataset.surfaceStops = v.surfaceStops;
     const addGap=(r,y,h)=>{if(!h)return;const q=doc(h),top=q.top-y,bottom=q.bottom-y;if(top<H&&bottom>fade)r.el.style.paddingBottom=Math.ceil(H+8-top)+'px';};
     addGap(surface,surfaceMore ?? surfaceY,layers[0]&&$('.a-txt',layers[0].el));
-    layers.forEach((r,i)=>{
-      read(); const y=position(r);
-      if(layers[i+1])addGap(r,y,$('h2',layers[i+1].el));
-      else {
-        const label=doc(bedEye),button=doc($('.a-nextc',bed));
-        if(label.top-y<H && button.bottom-y>fade)r.el.style.paddingBottom=Math.ceil(H+8-(label.top-y))+'px';
-      }
-    });
+    const after=v.similar&&$(':scope > h2',v.similar);
+    layers.forEach((r,i)=>{ read(); const y=position(r); addGap(r,y,layers[i+1]?$('h2',layers[i+1].el):after); });
     read();
-    const bedWords=$('.a-bed-in',bed), last=layers.at(-1);
-    let lastY=position(last), bedY, similarY=null;
-    if (v.similar) {
-      bed.style.paddingBottom='72px';
-      bedY=Math.ceil(Math.max(doc(bed).top-head,doc(bedWords).bottom-room,last.low+1));
-      const label=$(':scope > .eyebrow',v.similar), pieces=$('.a-similar-pieces',v.similar);
-      const low=doc(pieces).bottom, sharedY=Math.ceil(Math.max(bedY,low-fade));
-      const sharedSimilar=doc(bedEye).top-sharedY>=head && doc($('.a-nextc',bed)).top-sharedY>=head;
-      if(sharedSimilar) {
-        similarY=sharedY; bedY=null;
-      } else {
-        // The separate stop keeps the usual label line.
-        similarY=Math.ceil(doc(label).top-reference);
-      }
-      // Supply exactly the page end needed to reach the chosen stop.
-      v.similar.style.paddingBottom=Math.max(0,Math.ceil(H+similarY-doc(pieces).bottom))+'px';
-    } else {
-      const endAt=()=>sc.scrollHeight-H;
-      // A shared end must preserve the last layer's complete stop and reveal Bedrock.
-      const end=endAt(), words=doc($('.a-txt',last.el)), picture=doc($('.niche',last.el)), label=doc(bedEye), button=doc($('.a-nextc',bed));
-      const shared=Math.min(words.top,picture.top)-end>=head && Math.max(words.bottom,picture.bottom)<=end+room && label.top-end>=head && button.bottom-end<=fade;
-      if(shared) { lastY=end; bedY=null; }
-      else {
-        // End exactly after all last-layer words have cleared the top, with the usual foot space.
-        const target=Math.max(words.bottom+1,doc(bedWords).bottom-room,end);
-        bed.style.setProperty('--bed-height',Math.ceil(doc(bed).height+target-end)+'px');
-        bedY=sc.scrollHeight-H;
-      }
-    }
-    v.max=sc.scrollHeight-H;
-    v.stops=[0,surfaceY,...(surfaceMore===null?[]:[surfaceMore]),...layers.map(r=>clamp(r===last?lastY:position(r),0,v.max))];
-    v.names=['',raw(UI.surfaceStrat),...(surfaceMore===null?[]:[UI.under]),...layers.map(r=>r.name)];
-    if(bedY!==null){v.stops.push(clamp(bedY,0,v.max));v.names.push(UI.bedrock);}
-    v.lazyStops=[null,...Array(v.surfaceStops).fill(null),...v.mediaRows,...(bedY===null?[]:[null])];
-    if(v.similarLazy)v.lazyStops.push(v.similarLazy);
-    if(v.emailLazy)v.lazyStops.push(v.emailLazy);
-    if(v.similar){const y=clamp(similarY,0,v.max);v.stops.push(y);v.names.push(UI.similar);
+    const last=layers.at(-1);
+    let lastY=position(last), similarY=null, emailY=null;
+    if(v.similar){
+      similarY=Math.ceil(doc($(':scope > .eyebrow',v.similar)).top-reference);
       if(v.similarEmails){
-        const section=v.similarEmails,box=$('.a-similar-email-box',section),heading=$('h3',section),covers=$('.a-similar-pieces',v.similar),ref=doc($(':scope > .eyebrow',v.similar)).top-y;
+        const section=v.similarEmails,box=$('.a-similar-email-box',section),heading=$('h3',section),covers=$('.a-similar-pieces',v.similar),ref=doc($(':scope > .eyebrow',v.similar)).top-similarY;
         const needed=ref+1-(doc(heading).top-doc(covers).bottom);if(needed>0)section.style.marginTop=(parseFloat(getComputedStyle(section).marginTop)+Math.ceil(needed))+'px';
-        const atSimilar=doc(heading),top=atSimilar.top-y;
-        if(top<H&&atSimilar.bottom-y>fade+1)section.style.marginTop=(parseFloat(getComputedStyle(section).marginTop)+Math.ceil(H+8-top))+'px';
+        const atSimilar=doc(heading),top=atSimilar.top-similarY;
+        if(top<H&&atSimilar.bottom-similarY>fade+1)section.style.marginTop=(parseFloat(getComputedStyle(section).marginTop)+Math.ceil(H+8-top))+'px';
         const h=doc(heading).top,offset=doc(box).top-h,targetBottom=fade-48;
         box.style.height=Math.max(240,targetBottom-ref-offset)+'px';
-        // A clear run below the last section permits its heading to keep the shared margin.
-        v.similar.style.paddingBottom=Math.max(150,H-(ref+offset+doc(box).height)+16)+'px';v.max=sc.scrollHeight-H;
-        const emailY=clamp(Math.round(doc(heading).top-ref),y,v.max);v.stops.push(emailY);v.names.push(UI.similarEmails);
+        emailY=Math.round(doc(heading).top-ref);
       }
+    }
+    // The end of the dig: the Next chest button right under the last section, then the rock. The last stop is the page's
+    // end, with the button and some of the rock above the fade; every line of the last section is whole there, or above the window.
+    const button=doc($('.a-nextc',sc)), rockTop=doc(v.rock).top, rockMin=isPhone()?150:220;
+    const before=emailY??similarY??lastY;
+    // A line's ink, not its box: a big heading's descenders hang below its box.
+    const ink=e=>{const b=doc(e),r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();if(!q.height)return b;const o=origin();return{top:Math.min(b.top,q.top-o),bottom:Math.max(b.bottom,q.bottom-o)};};
+    const texts=(v.similarEmails?$$('h3, .lede',v.similarEmails):v.similar?$$(':scope > .eyebrow, :scope > h2, :scope > .lede, .a-similar-pieces figcaption',v.similar):[...$$('.a-txt p, .a-txt h2, .a-txt h3',last.el),$('.a-strat',last.el)]).map(ink);
+    const top=v.similarEmails?doc($('h3',v.similarEmails)).top:v.similar?doc($(':scope > .eyebrow',v.similar)).top:Math.min(last.high,doc($('.a-strat',last.el)).top);
+    // Move a stop down until no line is cut at the window's top and the first line below has some air above it.
+    const clear=y=>{for(let pass=0;pass<24;pass++){const t=texts.find(q=>q.top<y+20&&q.bottom>y+.5);if(!t)break;y=Math.ceil(t.bottom+1);}return y;};
+    const want=Math.ceil(rockTop+rockMin-fade);
+    let endY, shared=false;
+    if(want<=before){endY=before;shared=true;}
+    else if(want-before<120&&top-want>=head){endY=want;shared=true;}
+    else endY=clear(Math.max(want,before+120));
+    // The rock ends the page exactly at the last stop.
+    v.rock.style.height=Math.ceil(endY+H-rockTop)+'px';
+    v.max=sc.scrollHeight-H;
+    if(v.max>endY){v.rock.style.height=(parseFloat(v.rock.style.height)-(v.max-endY))+'px';v.max=sc.scrollHeight-H;}
+    if(shared){if(v.similarEmails)emailY=v.max;else if(v.similar)similarY=v.max;else lastY=v.max;}
+    v.stops=[0,surfaceY,...(surfaceMore===null?[]:[surfaceMore]),...layers.map(r=>clamp(r===last?lastY:position(r),0,v.max))];
+    v.names=['',raw(UI.surfaceStrat),...(surfaceMore===null?[]:[UI.under]),...layers.map(r=>r.name)];
+    v.lazyStops=[null,...Array(v.surfaceStops).fill(null),...v.mediaRows];
+    if(v.similar){v.stops.push(clamp(similarY,0,v.max));v.names.push(UI.similar);v.lazyStops.push(v.similarLazy);}
+    if(v.similarEmails){v.stops.push(clamp(emailY,0,v.max));v.names.push(UI.similarEmails);v.lazyStops.push(v.emailLazy);}
+    if(!shared){
+      // At the stop before the end, the button stands whole above the fade or starts at the fade line, never across it.
+      const j=v.stops.length-1,y=v.stops[j];
+      if(button.top<y+fade-.5&&button.bottom>y+fade+.5){
+        const down=Math.ceil(button.bottom+8-fade),up=Math.floor(button.top-fade);
+        if(top-down>=head&&endY-down>=120)v.stops[j]=down;else if(up-v.stops[j-1]>=120)v.stops[j]=up;
+      }
+      v.stops.push(v.max);v.names.push(UI.bottom);v.lazyStops.push(null);
     }
   }
   const scrollerHeight = v => v.el.clientHeight;
@@ -565,7 +595,7 @@ function makeDig() {
     const v = cur; if (!v.stops) return; const st = v.el.scrollTop, line = st + stick + 2;v.el.classList.toggle('opening',st<8);
     v.rows.forEach(r => { if (!r.on && r.y <= line) { r.on = true; r.el.classList.add('on'); if (r.hit) r.hit(); } });
     const k = v.stops.reduce((a, s, i) => s <= st + 8 ? i : a, 0), end = k >= v.stops.length - 1 || st >= v.max - 4;
-    v.k = k; v.end = end;
+    v.k = k; v.end = end; v.rock.classList.toggle('on', st > v.max - v.el.clientHeight);
     if (v.started) {
       v.loadAt(k);
       v.lazyStops.forEach(r=>{if(!r)return;const b=r.el.getBoundingClientRect();if(b.bottom>0&&b.top<scrollerHeight(v)*2.5)r.load?.();});
@@ -689,7 +719,7 @@ function makeDig() {
 
   return {
     init(r) {
-      root=r;root.addEventListener('load', e => { if(e.target.matches?.('img[data-im]'))e.target.classList.add('in'); },true);root.style.setProperty('--soil',soil);idx=buildIndex();
+      root=r;root.addEventListener('load', e => { if(e.target.matches?.('img[data-im]'))e.target.classList.add('in'); },true);root.style.setProperty('--soil',soil);root.style.setProperty('--strata',strata);idx=buildIndex();
       go=html(`<div class="go a-go" data-n="down" data-b="up"><button type="button" class="go-back" aria-label="${esc(UI.back)}">${ARR}</button><button type="button" class="go-next"><span class="go-t">${esc(UI.dig)}</span>${ARR}</button></div>`);
       root.append(idx.el,html('<div class="a-scrim"></div>'),idx.rail,go);goT=$('.go-t',go);goBack=$('.go-back',go);
       goBack.addEventListener('click',()=>{cur===idx?hStep(-1):cStep(-1);});

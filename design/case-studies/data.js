@@ -169,6 +169,7 @@ const DATA = {
     "see": "See the case study",
     "seeAria": "See the case study: ",
     "bedrock": "Bedrock",
+    "bottom": "The bottom",
     "bedTitle": {
       "text": "That\u2019s everything I\u2019ve buried here, for now.",
       "draft": true

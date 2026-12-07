@@ -228,4 +228,31 @@
 /* Side-by-side openings end at the same right margin as the header. */
 @media (min-width: 960px) { .a-cfinal .w-final { margin-left: auto; } }
 
-.a-case .a-bed { min-height: var(--bed-height, 0px); }
+/* The end of a case study: the Next chest button right under the last section, with no line between them, then the rock
+   and what was left in it. The script sets the rock's height so that the page ends at its last stop. */
+.a-case .a-bed { min-height: 0; padding: 0; background-color: var(--bg, var(--deep)); }
+.a-case .a-bed.soil { background-image: var(--soil); background-size: 420px 420px; }
+.a-case .a-bed::before { content: none; }
+.a-case .a-bed-in { max-width: none; padding: 48px var(--gr) 64px var(--cl); }
+.a-case .a-acts { margin-top: 0; }
+.a-case:not(.has-similar) .a-rows > .a-layer:last-child > .a-in { padding-bottom: 0; }
+.a-case .a-similar { padding-bottom: 0; }
+.a-dig > .a-end { left: calc(var(--sx) - 7px); top: auto; bottom: -7px; z-index: 2; }
+.a-rock { position: relative; height: 420px; overflow: hidden; background: var(--deep) var(--strata); background-size: 640px 360px; }
+.a-rock-top { position: absolute; left: 0; top: -1px; width: 100%; height: 30px; }
+.a-rock-top .f { fill: var(--bg, var(--deep)); }
+.a-rock-top .s { fill: none; stroke: var(--paper); stroke-opacity: .5; stroke-width: .9; vector-effect: non-scaling-stroke; }
+.a-find { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2); transform: rotate(var(--a)); pointer-events: none; }
+.a-find svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--paper); stroke-opacity: .34; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.a-find svg * { vector-effect: non-scaling-stroke; }
+.a-find.red svg { stroke: var(--red); stroke-opacity: .85; }
+.a-find .a-gem { fill: var(--red); fill-opacity: .28; }
+.a-glint { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--paper); clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); opacity: 0; transform: scale(.3); }
+.a-rock.on .a-glint { animation: a-glint 7.4s ease-in-out var(--d, 0s) infinite; }
+@keyframes a-glint { 0%, 74%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 83% { opacity: .95; transform: scale(1) rotate(30deg); } 91% { opacity: 0; transform: scale(.5) rotate(60deg); } }
+@media (prefers-reduced-motion: reduce) { .a-rock.on .a-glint { animation: none; } }
+@media (max-width: 719px) {
+  .a-case .a-bed-in { padding-top: 36px; padding-bottom: 52px; }
+  .a-find { left: var(--xp); top: var(--yp); width: calc(var(--s) * .74); height: calc(var(--s) * .74); margin-left: calc(var(--s) * -.37); }
+  .a-find.far { display: none; }
+}
