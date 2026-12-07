@@ -1180,12 +1180,17 @@ async function checkDig() {
       }
       if (id === 'lennietv') {
         const nb = await stop(/Deal Board/, li => {
-          const note = [...li.querySelectorAll('*')].find(e => /placeholder/i.test(e.textContent) && ![...e.children].some(k => /placeholder/i.test(k.textContent)));
-          if (!note) return { err: 'no placeholder note' };
+          // The words sit in the innermost element; the note is the block around them (p.a-note), which also holds the icon.
+          const inner = [...li.querySelectorAll('*')].find(e => /placeholder/i.test(e.textContent) && !e.closest('figcaption') && ![...e.children].some(k => /placeholder/i.test(k.textContent)));
+          if (!inner) return { err: 'no placeholder note' };
+          const note = inner.closest('p, .a-note') || inner;
           const para = [...li.querySelectorAll('p')].find(p => p !== note && !p.contains(note) && p.textContent.trim().length > 40);
-          const frame = [...li.querySelectorAll('video, img, .w-clip, figure')].map(e => e.getBoundingClientRect()).filter(r => r.width > 200).sort((a, b) => b.width * b.height - a.width * a.height)[0];
-          const r = note.getBoundingClientRect(), icon = note.querySelector('svg, [class*="icon" i], [class*="info" i]') || note.previousElementSibling;
-          return { own: !/Every month/i.test(note.textContent) && (!para || !/placeholder/i.test(para.textContent)), small: para ? parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(para).fontSize) : null, icon: !!icon && icon.getBoundingClientRect().right <= r.left + 24, bottom: frame ? Math.round(r.bottom - frame.bottom) : null, side: frame ? frame.left > r.right - 2 : null };
+          // "the rectangle on the right" is the clip's picture itself (video or poster), not the figure that also holds its caption
+          const frame = [...li.querySelectorAll('video, img, canvas')].map(e => e.getBoundingClientRect()).filter(r => r.width > 200).sort((a, b) => b.width * b.height - a.width * a.height)[0];
+          const r = note.getBoundingClientRect(), t = inner.getBoundingClientRect();
+          const icon = note.querySelector('svg, [class*="icon" i], [class*="info" i]') || note.previousElementSibling;
+          const ib = icon && icon.getBoundingClientRect();
+          return { own: !/Every month/i.test(note.textContent) && (!para || !/placeholder/i.test(para.textContent)), small: para ? parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(para).fontSize) : null, icon: !!icon && !!icon.querySelector && !!icon.querySelector('circle') && ib.width > 0 && ib.right <= t.left + 1 && ib.left >= r.left - 1, bottom: frame ? Math.round(r.bottom - frame.bottom) : null, side: frame ? frame.left > r.right - 2 : null };
         });
         ok(area, 'LennieTV: the placeholder line is its own small note with an i in a circle on its left (b4c9a1e5)', !nb.err && nb.own && nb.small && nb.icon, nb.err || JSON.stringify(nb));
         if (w >= 720) ok(area, 'LennieTV: that note’s bottom lines up with the clip’s bottom (b4c9a1e5)', !nb.err && nb.side && Math.abs(nb.bottom) <= 2, nb.err || `${nb.bottom}px`);
@@ -1195,7 +1200,8 @@ async function checkDig() {
         ok(area, 'HMC website: Figma everywhere, no Adobe XD (43ef3cc2)', !/Adobe XD|\bXd\b/.test(t) && /Figma/.test(t), (t.match(/Adobe XD|\bXd\b/g) || []).length + ' XD left');
       }
       if (id === 'hmc-report') {
-        const rp = await stop(/The report/, li => { const t = li.innerText, m = t.match(/of (\d+)/); return { of: m ? +m[1] : 0, three: /three of the program spreads/i.test(t) }; });
+        // The pager reads "Cover · 1 of 15" (one view per spread); innerText upper-cases it, so read textContent, case-blind.
+        const rp = await stop(/The report/, li => { const t = li.textContent, cap = li.querySelector('.w-cap, .w-pager'), m = (cap ? cap.textContent : t).match(/\bof (\d+)/i), all = t.match(/all (\d+) pages/i); return { of: m ? +m[1] : 0, pages: all ? +all[1] : 0, three: /three of the program spreads/i.test(t) }; });
         ok(area, 'HMC report: the whole report, not 6 pages (61110422)', !rp.err && !rp.three && rp.of > 6, rp.err || JSON.stringify(rp));
       }
       if (id === 'oneburlington') {

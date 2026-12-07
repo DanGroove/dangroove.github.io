@@ -1,6 +1,7 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
+    "From ten of your December 7 notes on the case studies: the dig ends without the word Bedrock, with the Next chest right under the last section on all seven; the Notable Building Series thumbnails fade in and out without a colour pop; week 1 runs until Ethan finishes his sentence; a third episode (week 7) and a line pointing to the full series (its link waits for Ethan’s address); the intro’s line is your own; LennieTV’s placeholder line is a small note with an i in a circle, its bottom on the clip’s; the HMC website is all Figma; the HMC report shows every page; and OneBurlington goes From old to new, The new mark, The rounds, First drafts.",
     "From your three journey comments: the back arrow and Set out now rise in as they appear (the arrow first, Set out just after), at the map and at the end; the red star on the timeline rests inside each stop’s own bar and never runs backward (HMC Connections was the one off); and Muninn’s memory reel opens just to his right at every laptop and desktop size, and stays there while it plays.",
     "From your two comments on 39 Spadina Road (case studies part 2t): in Look closer the arrows and the caption keep one place for every piece in a set, so you can keep clicking in the same spot (a long caption wraps inside its box); and The brief and What I took with me now sit in The surface on all seven case studies, under Final cut. and its line, with the dig ending on the Next chest button.",
     "Coming back to the journey from another page skips its intro in the preview too (your note): the preview hides which page you came from, so each page now marks the tab instead, and opening the preview clears the mark, so a first visit still plays the intro.",
@@ -29,11 +30,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch d9c41e7: part 2t, with your two notes on 39 Spadina Road (Look closer’s arrows stay in one place, The brief and What I took with me inside The surface on all seven), on top of part 2s and every line you signed off, all in its own code",
+      "label": "Case studies branch 4a40392: ten of your fourteen December 7 notes in the page’s own code: the dig ends without the word Bedrock, the Next chest right under the last section; the thumbnails fade without a colour pop; week 1 runs until Ethan finishes; a third episode (week 7) and a line for the full series (its link waits for Ethan’s address); the intro line in your words; LennieTV’s small note with an i; Figma on the HMC website; all 28 pages of the HMC report; and OneBurlington in your order",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "d9c41e73b0d81ace89ca10bdc48a768be9594909",
+        "commit": "4a40392b799cbf636b51cb9ff6f8f6d42d78294b",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
