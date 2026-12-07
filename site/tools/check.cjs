@@ -1,4 +1,4 @@
-// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,review,takes,map,mini,timeline,zoom]
+// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,review,takes,map,mini,timeline,zoom,ash]
 // timeline: the journey's red star at every stop and on the way (Dan 12-07). zoom: Look closer's arrows stay put (Dan 12-07).
 // mini: the journey's minimap box, every frame through the stops at 1920x890 (2x) and 1440x900.
 // cover: the site preview's front page (each #name it knows opens its site address) and the staging cover, an
@@ -1056,6 +1056,65 @@ async function checkZoom() {
   }
 }
 
+// ---------- The ash's leaves: each popup above its own leaf ----------
+// Dan 12-07: "the pop-up should be above the respective leaf, also put interkom's between lennard's and hmc's so they
+// are next to each other". Yggdrasil is shaken six times from the map overview. After each leaf lands, the popup's tail
+// must point at that leaf (the tail's middle within the leaf's width) and the popup must sit above it; once all six
+// have landed, Interkom's leaf lies between Lennard's and HMC Connections' and no two leaves overlap.
+async function checkAsh() {
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const area = `ash ${w}`;
+    const s = await open('site/', { w, h }), { page } = s;
+    await page.waitForFunction(() => window.__ready === true && window.__hero && !window.__hero.loading, null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const settle = async () => {
+      await page.waitForFunction(() => document.documentElement.classList.contains('jm-moving') || !!document.querySelector('.jm-moving'), null, { timeout: 3000 }).catch(() => {});
+      await page.waitForFunction(() => !document.documentElement.classList.contains('jm-moving') && !document.querySelector('.jm-moving'), null, { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(900);
+    };
+    let start = null; for (let i = 0; i < 40 && !start; i++) { start = await visible(page, 'button.jm-start'); if (!start) await page.waitForTimeout(500); }
+    if (!start || !(await clickHandle(page, start))) { ok(area, 'Start the journey is pressable', false); await s.ctx.close(); continue; }
+    await settle();
+    const read = () => page.evaluate(() => {
+      const r = e => { if (!e) return null; const q = e.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom }; };
+      const pop = document.querySelector('.pop.on');
+      return {
+        leaves: [...document.querySelectorAll('.ash-leaf')].map(l => ({ stop: l.dataset.stop, on: l.getAttribute('opacity') !== '0', box: r(l) })),
+        pop: pop ? { box: r(pop.querySelector('.pop-in') || pop), tail: r(pop.querySelector('.pop-tail')), text: (pop.querySelector('.pop-k') || pop).textContent.trim() } : null,
+      };
+    });
+    const f = n => Math.round(n);
+    let last = '', all = null;
+    for (let n = 0; n < 6; n++) {
+      const p = await page.evaluate(() => window.__jm && window.__jm.finds && window.__jm.finds.press('ash'));
+      if (!p) { ok(area, 'the ash can be pressed', false, 'no press point from the page'); break; }
+      await page.mouse.click(p[0], p[1]);
+      if (!n) await settle();
+      // The leaf takes up to 1.8 s to fall; its popup opens when it lands.
+      let m = null; for (let i = 0; i < 40; i++) { await page.waitForTimeout(150); m = await read(); if (m.pop && m.pop.text && m.pop.text !== last) break; }
+      await page.waitForTimeout(500); m = await read(); all = m;
+      const leaf = m.leaves[n];
+      if (!m.pop || !leaf || !leaf.on) { ok(area, `leaf ${n + 1}: it falls and its popup opens`, false, JSON.stringify({ pop: !!m.pop, leaf })); continue; }
+      last = m.pop.text;
+      const L = leaf.box, P = m.pop.box, T = m.pop.tail || P, mid = (T.l + T.r) / 2;
+      ok(area, `leaf ${n + 1} (${leaf.stop}): its popup sits above it, pointing at it`, mid >= L.l - 1 && mid <= L.r + 1 && P.b <= L.t + 1,
+        `popup x ${f(P.l)} to ${f(P.r)}, y ${f(P.t)} to ${f(P.b)}, tail at x ${f(mid)}; leaf x ${f(L.l)} to ${f(L.r)}, y ${f(L.t)} to ${f(L.b)}`);
+      ok(area, `leaf ${n + 1} (${leaf.stop}): its popup is inside the window`, P.l >= 0 && P.r <= w && P.t >= 0 && P.b <= h, `x ${f(P.l)} to ${f(P.r)}, y ${f(P.t)} to ${f(P.b)}`);
+    }
+    if (all) {
+      const by = Object.fromEntries(all.leaves.map(l => [l.stop, l.box])), c = b => b && (b.l + b.r) / 2;
+      const [len, ik, hmc] = [by.lennard, by.interkom, by.hmc1];
+      ok(area, "Interkom's leaf lies between Lennard's and HMC Connections'", !!(len && ik && hmc) && c(len) < c(ik) && c(ik) < c(hmc),
+        len && ik && hmc ? `centres: Lennard ${f(c(len))}, Interkom ${f(c(ik))}, HMC Connections ${f(c(hmc))}` : 'a leaf is missing');
+      const boxes = all.leaves.filter(l => l.on), hit = [];
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i].box, b = boxes[j].box; if (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) hit.push(`${boxes[i].stop}/${boxes[j].stop}`); }
+      ok(area, 'no two leaves overlap', !hit.length, hit.join(', '));
+    }
+    ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
+    await s.ctx.close();
+  }
+}
+
 // ---------- Work ----------
 async function checkWork() {
   for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -1365,6 +1424,7 @@ async function checkTakes() {
     if (want('mini')) await checkMini();
     if (want('timeline')) await checkTimeline();
     if (want('zoom')) await checkZoom();
+    if (want('ash')) await checkAsh();
   } catch (e) { ok('run', 'checks ran to the end', false, e.stack.split('\n').slice(0, 3).join(' ')); }
   finally { if (browser) await browser.close(); server.kill(); if (viewer) viewer.kill(); }
   const failed = results.filter(r => !r.pass);

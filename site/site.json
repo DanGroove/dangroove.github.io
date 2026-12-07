@@ -1,10 +1,10 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
+    "From your three journey comments: the back arrow and Set out now rise in as they appear (the arrow first, Set out just after), at the map and at the end; the red star on the timeline rests inside each stop’s own bar and never runs backward (HMC Connections was the one off); and Muninn’s memory reel opens just to his right at every laptop and desktop size, and stays there while it plays.",
+    "From your two comments on 39 Spadina Road (case studies part 2t): in Look closer the arrows and the caption keep one place for every piece in a set, so you can keep clicking in the same spot (a long caption wraps inside its box); and The brief and What I took with me now sit in The surface on all seven case studies, under Final cut. and its line, with the dig ending on the Next chest button.",
     "Coming back to the journey from another page skips its intro in the preview too (your note): the preview hides which page you came from, so each page now marks the tab instead, and opening the preview clears the mark, so a first visit still plays the intro.",
-    "From your three comments on 39 Spadina Road (case studies part 2s): the web listing sits beside its words like the flyer, so about twice as much of the page fits in its window; every clip’s line is now a scrubber you can press or drag (arrow keys too), and a clip that stalls picks itself back up; and The brief is only as tall as its words, with Similar work right after it. The HMC anti-racism website’s page designs take the same side-by-side layout.",
-    "Case studies part 2r: the HubSpot and Drupal badges in their brand colours (HubSpot orange and Drupal blue with white letters, from your comment) are now in the page’s own code, so no staging patch is left anywhere.",
-    "Case studies part 2q: the brief and took lines you signed off for the other six, with your own words in the HMC Annual Report’s brief and Make the Move’s took line (“Give each reason its own moment.”), now in the page’s own code, so no staging patch is left anywhere."
+    "From your three comments on 39 Spadina Road (case studies part 2s): the web listing sits beside its words like the flyer, so about twice as much of the page fits in its window; every clip’s line is now a scrubber you can press or drag (arrow keys too), and a clip that stalls picks itself back up; and The brief is only as tall as its words, with Similar work right after it. The HMC anti-racism website’s page designs take the same side-by-side layout."
   ],
   "pick": {
     "talk": "a",
@@ -16,11 +16,11 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch 1c50e5a: Preview 38 with your 13 notes from the staging preview, the new card and chest pieces, and the card words you signed off (the Lennard card in your own words), all in the map’s own code",
+      "label": "Map branch 1d7a842: Preview 38 with your staging notes in the map’s own code: the buttons under the map rise in, the red star rests on each stop’s own bar, and Muninn’s reel opens to his right, on top of the card words you signed off",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
-        "commit": "1c50e5aa83d7c773a124aa3eab65713a767c2b1f",
+        "commit": "1d7a842ed0f881b234ce5f61b682dc859b0c926c",
         "path": "design/journey-map/dist/journey-joined.html",
         "mediaPath": "design/journey-map/dist/media"
       }
@@ -29,11 +29,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch 0bca58d: part 2s, with your three notes on 39 Spadina Road (the web listing beside its words like the flyer, a clip you can scrub, less space under The brief), on top of every line you signed off and the HubSpot and Drupal badges in their brand colours, all in its own code",
+      "label": "Case studies branch d9c41e7: part 2t, with your two notes on 39 Spadina Road (Look closer’s arrows stay in one place, The brief and What I took with me inside The surface on all seven), on top of part 2s and every line you signed off, all in its own code",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "0bca58d40fb620bfd0913f84739b0b43419a2557",
+        "commit": "d9c41e73b0d81ace89ca10bdc48a768be9594909",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
