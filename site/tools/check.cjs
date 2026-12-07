@@ -1,4 +1,5 @@
-// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,review,takes,map,mini]
+// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,review,takes,map,mini,timeline,zoom]
+// timeline: the journey's red star at every stop and on the way (Dan 12-07). zoom: Look closer's arrows stay put (Dan 12-07).
 // mini: the journey's minimap box, every frame through the stops at 1920x890 (2x) and 1440x900.
 // cover: the site preview's front page (each #name it knows opens its site address) and the staging cover, an
 // artifact of its own (site/dist/cover, served at /__cover/).
@@ -940,6 +941,121 @@ async function checkCases() {
   }
 }
 
+// ---------- The journey's timeline ----------
+// Dan 12-07: "where the red star is isnt accurate at times". Pressing Next from the map, the red star rests inside one of
+// that stop's own bars at every stop, and on the way it never moves back in time. Its date is read off the year ticks in
+// the same frame, so the bar sliding under it on a phone does not count as a move.
+async function checkTimeline() {
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const area = `timeline ${w}`;
+    const s = await open('site/', { w, h }), { page } = s;
+    await page.waitForFunction(() => window.__ready === true && window.__hero && !window.__hero.loading, null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => {
+      const tl = document.getElementById('tl');
+      const now = () => {
+        const r = tl.querySelector('.tl-head').getBoundingClientRect(), x = r.left + r.width / 2;
+        const t = [...tl.querySelectorAll('.tl-tick')].map(e => { const q = e.getBoundingClientRect(); return [2000 + +e.textContent.replace(/\D/g, ''), q.left + q.width / 2]; });
+        let k = t.findIndex((q, j) => j < t.length - 1 && x >= q[1] && x <= t[j + 1][1]); if (k < 0) k = x < t[0][1] ? 0 : t.length - 2;
+        const bars = [...tl.querySelectorAll('.tl-blk')].map(e => { const q = e.getBoundingClientRect(); return [+e.dataset.i, q.left, q.right]; });
+        return { date: t[k][0] + (x - t[k][1]) / (t[k + 1][1] - t[k][1]), x, bars };
+      };
+      window.__tl = { now, on: false, log: [] };
+      const tick = () => { if (window.__tl.on) window.__tl.log.push(now().date); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+    const moving = () => page.evaluate(() => document.documentElement.classList.contains('jm-moving') || !!document.querySelector('.jm-moving'));
+    const settle = async () => {
+      await page.waitForFunction(() => document.documentElement.classList.contains('jm-moving') || !!document.querySelector('.jm-moving'), null, { timeout: 3000 }).catch(() => {});
+      await page.waitForFunction(() => !document.documentElement.classList.contains('jm-moving') && !document.querySelector('.jm-moving'), null, { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(900);
+    };
+    let start = null; for (let i = 0; i < 40 && !start; i++) { start = await visible(page, 'button.jm-start'); if (!start) await page.waitForTimeout(500); }
+    if (!start || !(await clickHandle(page, start))) { ok(area, 'Start the journey is pressable', false); await s.ctx.close(); continue; }
+    await settle();
+    const stops = await page.evaluate(() => new Set([...document.querySelectorAll('#tl .tl-blk')].map(e => e.dataset.i)).size);
+    for (let k = 0; k < stops; k++) {
+      await page.evaluate(() => { window.__tl.log = []; window.__tl.on = true; });
+      let next = null; for (let i = 0; i < 20 && !next; i++) { next = await visible(page, '#go .go-next'); if (!next) await page.waitForTimeout(300); }
+      if (!next || !(await clickHandle(page, next))) { ok(area, `Next reaches stop ${k + 1}`, false, 'Next not pressable'); break; }
+      await settle();
+      const { at, log, name } = await page.evaluate(() => { window.__tl.on = false; return { at: window.__tl.now(), log: window.__tl.log, name: document.getElementById('tl').getAttribute('aria-valuetext') }; });
+      const own = at.bars.filter(b => b[0] === k), inside = own.some(b => at.x >= b[1] - .5 && at.x <= b[2] + .5);
+      ok(area, `stop ${k + 1} (${name}): the star rests inside one of its own bars`, inside, `rests at ${at.date.toFixed(2)}, x ${at.x.toFixed(1)}; its bars ${own.map(b => `${b[1].toFixed(0)} to ${b[2].toFixed(0)}`).join(', ')}`);
+      // How far it ever falls back from the latest date it reached (a pixel of rounding is about 0.03 years on a phone).
+      let top = -Infinity, drop = 0, from = 0; for (const d of log) { if (d > top) top = d; if (top - d > drop) { drop = top - d; from = top; } }
+      const span = log.length ? `${log[0].toFixed(2)} to ${log[log.length - 1].toFixed(2)} in ${log.length} frames` : 'no frames';
+      ok(area, `on the way to stop ${k + 1} the star never moves back in time`, log.length > 5 && drop < 0.05, drop >= 0.01 ? `falls back ${drop.toFixed(2)} years from ${from.toFixed(2)} (${span})` : span);
+    }
+    ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
+    await s.ctx.close();
+  }
+}
+
+// ---------- Look closer: the arrows stay put ----------
+// Dan 12-07: "the forward and backward buttons keep moving depending on how long the text is. can we keep the buttons
+// in the same position so they can be easily clicked through?" On every case study, each Look closer view with more
+// than one piece is opened at its first piece and clicked through by pressing the very spot where Next first was: each
+// press must go on to the next piece, and Previous and Next must keep their boxes.
+async function checkZoom() {
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const area = `zoom ${w}`;
+    // The case studies are only built when opened, so their ids come from the page's own data.
+    const src = fs.readFileSync(path.join(PUB, 'site/case-studies/index.html'), 'utf8'), ids = [], re = /\{\s*"id":\s*"([a-z0-9-]+)",\s*"title"/g;
+    re.lastIndex = src.indexOf('"CASES"'); for (let m; (m = re.exec(src));) ids.push(m[1]);
+    ok(area, 'the case studies found in the page', ids.length >= 7, ids.join(' '));
+    for (const id of ids) {
+      const s = await open(`site/case-studies/#${id}`, { w, h }), { page } = s;
+      await page.waitForTimeout(3500);
+      const roots = await page.$$('.a-case:not([hidden]) .zm-root');
+      let multi = 0, opened = 0;
+      for (const [r, root] of roots.entries()) {
+        const n = await root.evaluate(e => e.querySelectorAll('.zm-it').length);
+        if (n < 2) continue;
+        multi++;
+        // A layer's pieces load when the dig gets there: go by its row in Under the surface, as a reader would.
+        const stage = await root.evaluate(e => (e.closest('[data-stage]') || {}).dataset?.stage || '');
+        const name = `${id} ${stage || 'set ' + (r + 1)} (${n} pieces)`;
+        const toc = stage && await page.$(`.a-case:not([hidden]) .a-toc button[data-to="${stage}"]`);
+        if (toc) { await toc.evaluate(b => b.click()); await page.waitForTimeout(2600); }
+        else {
+          // Similar work and the like have no row there: the dig is scrolled to them, as the stepper would.
+          await root.evaluate(e => { const sc = e.closest('.a-scroll'); if (!sc) return; const y = e.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 120; sc.scrollTo({ top: Math.max(0, y), behavior: 'instant' }); });
+          await page.waitForTimeout(1800);
+        }
+        // Its own Look closer control where it has one (a clip's bar, the flip book), else its first piece.
+        const it = (await root.evaluateHandle(e => [...e.querySelectorAll('.w-grow, .w-clip-grow')].find(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden') || e.querySelector('.zm-it'))).asElement();
+        await it.click({ timeout: 5000 }).catch(() => it.evaluate(b => b.click()));
+        await page.waitForFunction(e => !!e.querySelector('.zm.on'), root, { timeout: 8000 }).catch(() => {});
+        await page.waitForTimeout(1000);
+        const read = () => root.evaluate(e => { const z = e.querySelector('.zm'), box = s => { const q = z.querySelector(s).getBoundingClientRect(); return [q.left, q.top, q.width, q.height].map(v => Math.round(v * 2) / 2).join(','); }; return { open: z.classList.contains('on'), cap: z.querySelector('.zm-cap').textContent, prev: box('.zm-prev'), next: box('.zm-next') }; });
+        const start = await read();
+        if (!start.open) { ok(area, `${name}: Look closer opens from its first piece`, false); continue; }
+        opened++;
+        const spot = await root.evaluate(e => { const q = e.querySelector('.zm .zm-next').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+        const moved = [], trouble = [];
+        let last = start;
+        for (let j = 1; j < Math.min(n, 13); j++) {
+          await page.mouse.click(spot[0], spot[1]);
+          // the caption changes once the next piece is in place (a heavy one can take a moment)
+          await page.waitForFunction(([e, cap]) => { const z = e.querySelector('.zm'); return !z.classList.contains('on') || z.querySelector('.zm-cap').textContent !== cap; }, [root, last.cap], { timeout: 8000 }).catch(() => {});
+          await page.waitForTimeout(400);
+          const now = await read();
+          if (!now.open) { trouble.push(`the press for piece ${j + 1} closed the view`); break; }
+          if (now.cap === last.cap) { trouble.push(`the press for piece ${j + 1} missed Next`); break; }
+          if (now.prev !== start.prev || now.next !== start.next) moved.push(`${now.cap}: prev ${now.prev}, next ${now.next}`);
+          last = now;
+        }
+        ok(area, `${name}: pressing where Next was goes through every piece, and the arrows never move`, !moved.length && !trouble.length, [moved.length ? `first: prev ${start.prev}, next ${start.next} (${start.cap}); then ${moved.slice(0, 2).join(' | ')}` : '', trouble.join(', '), !moved.length && !trouble.length ? `prev ${start.prev}, next ${start.next}` : ''].filter(Boolean).join('; '));
+        if (await root.evaluate(e => !!e.querySelector('.zm.on'))) { await page.keyboard.press('Escape'); await page.waitForTimeout(800); }
+      }
+      ok(area, `${id}: every Look closer view with more than one piece opens`, opened === multi, multi ? `${opened} of ${multi}` : 'none with more than one piece');
+      ok(area, `${id}: no console errors`, !s.errors.length, s.errors.slice(0, 3).join(' | '));
+      await s.ctx.close();
+    }
+  }
+}
+
 // ---------- Work ----------
 async function checkWork() {
   for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -1247,6 +1363,8 @@ async function checkTakes() {
     if (want('takes')) await checkTakes();
     if (want('map')) await checkMap();
     if (want('mini')) await checkMini();
+    if (want('timeline')) await checkTimeline();
+    if (want('zoom')) await checkZoom();
   } catch (e) { ok('run', 'checks ran to the end', false, e.stack.split('\n').slice(0, 3).join(' ')); }
   finally { if (browser) await browser.close(); server.kill(); if (viewer) viewer.kill(); }
   const failed = results.filter(r => !r.pass);
