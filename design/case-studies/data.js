@@ -979,11 +979,66 @@ const DATA = {
           "narp": 1,
           "clips": [
             {
-              "src": "mtm-anim",
+              "cards": [
+                {
+                  "lottie": "mtm-l1",
+                  "box": [
+                    39,
+                    40,
+                    625,
+                    395
+                  ],
+                  "label": "Our commission splits are the best in the business. Lennard agents take home an average of 40% more."
+                },
+                {
+                  "lottie": "mtm-l2",
+                  "box": [
+                    696,
+                    140,
+                    625,
+                    295
+                  ],
+                  "label": "Lennard\u2019s incredible culture leads to a greater happiness rating. Other brokerages 6.5, Lennard Commercial 9.8."
+                },
+                {
+                  "lottie": "mtm-l3",
+                  "box": [
+                    39,
+                    467,
+                    1282,
+                    295
+                  ],
+                  "label": "Lennard\u2019s support team rocks! Sales support satisfaction: other brokerages 68%, Lennard Commercial 95%. Administrative support satisfaction: other brokerages 74%, Lennard Commercial 96%. Research support satisfaction: other brokerages 72%, Lennard Commercial 95%."
+                },
+                {
+                  "lottie": "mtm-l4",
+                  "box": [
+                    39,
+                    774,
+                    625,
+                    340
+                  ],
+                  "label": "Lennard\u2019s agent growth has exploded exponentially in the last fifteen years. More than 185 agents."
+                },
+                {
+                  "lottie": "mtm-l5",
+                  "box": [
+                    696,
+                    794,
+                    625,
+                    295
+                  ],
+                  "label": "Lennard agents have more opportunity to collaborate. Lennard Commercial: a connected network of agents. Other brokerages: a few separate pairs."
+                }
+              ],
+              "stage": [
+                1360,
+                1220
+              ],
               "poster": "mtm-final",
               "ar": 1.1147540983606556,
-              "len": 15,
-              "cap": "Desktop layout, 15 seconds",
+              "len": 13,
+              "cap": "Desktop layout, 13 seconds",
               "paper": 1
             }
           ]
@@ -1019,7 +1074,7 @@ const DATA = {
         "clips": [
           {
             "at": 0,
-            "src": "mtm-anim"
+            "layer": "anim"
           }
         ]
       }

@@ -541,10 +541,102 @@ function makeClip(c) {
   CLIPS.add(p); state('idle'); p.mark();
   return p;
 }
+// ---------- Lottie cards, played in turn ----------
+// Dan's own Lottie files, drawn by lottie-web's SVG player. One clock drives every card: after a short lead-in each plays once, in
+// reading order, a quarter of a second after the one before, and keeps its last frame; before its turn a card shows its first.
+// Seeking that clock is scrubbing. Card boxes are the canvases' places on a stage, in the stage's own pixels.
+const LOTTIE_LEAD = .5, LOTTIE_GAP = .25;
+function lottieSeq(stage, cards, size) {
+  const [sw, sh] = size, pct = (v, of) => (v / of * 100).toFixed(4) + '%';
+  stage.innerHTML = cards.map(c => `<div class="lt-card" role="img" aria-label="${esc(c.label)}" style="left:${pct(c.box[0], sw)};top:${pct(c.box[1], sh)};width:${pct(c.box[2], sw)};height:${pct(c.box[3], sh)}"></div>`).join('');
+  const boxes = [...stage.children], anims = [], spans = [];
+  let total = 0, job = null;
+  const frameAt = (a, [s, len], t) => t <= s ? 0 : t >= s + len ? a.totalFrames - 1 : (t - s) / len * (a.totalFrames - 1);
+  const seek = t => anims.forEach((a, i) => { const f = frameAt(a, spans[i], t); if (a.ltFrame !== f) { a.ltFrame = f; a.goToAndStop(f, true); } });
+  const one = (c, i) => fetch(`media/${c.lottie}.json`).then(r => { if (!r.ok) throw Error(c.lottie); return r.json(); }).then(data => new Promise((done, fail) => {
+    const a = lottie.loadAnimation({ container: boxes[i], renderer: 'svg', loop: false, autoplay: false, animationData: data, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
+    anims[i] = a; a.addEventListener('data_failed', fail); if (a.isLoaded) done(); else a.addEventListener('DOMLoaded', done);
+  }));
+  const load = () => job || (job = (typeof lottie === 'undefined' ? Promise.reject(Error('lottie')) : Promise.all(cards.map(one))).then(() => {
+    let t = LOTTIE_LEAD; anims.forEach((a, i) => { const len = (a.totalFrames - 1) / a.frameRate; spans[i] = [t, len]; t += len + LOTTIE_GAP; });
+    total = t - LOTTIE_GAP; seek(total);
+  }));
+  return { load, seek, get total() { return total; } };
+}
+
+// A clip made of Lottie cards: the same frame, bar and Look closer as a video clip. At rest the cards show their finished state.
+function makeLottie(c) {
+  const label = c.cap;
+  const fig = html(`<figure class="w-clip lt-clip">
+    <div class="w-clip-frame zm-it bare" style="--car:${c.ar}"><div class="w-clip-scr${c.paper ? ' paper' : ''}">${img(c.poster, '', 'w-clip-poster')}<div class="lt-stage" role="group" aria-label="${esc(label)}"></div><span class="w-clip-big" aria-hidden="true">${ICON.play}</span></div></div>
+    <div class="w-clip-home"><div class="w-clip-bar"><button type="button" class="w-rb w-clip-play">${ICON.play}${ICON.pause}</button><span class="w-clip-line" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${c.len}" aria-valuenow="0" aria-valuetext="${fmtT(0)}${UI.of}${fmtT(c.len)}" aria-label="${esc(UI.position + label)}"><i></i><b></b></span><span class="w-clip-time">${fmtT(c.len)}</span><button type="button" class="w-rb ghost w-clip-grow" aria-label="${UI.look}${esc(label)}">${ICON.grow}</button></div></div>
+    <figcaption class="w-note">${label}</figcaption></figure>`);
+  const frame = $('.w-clip-frame', fig), scr = $('.w-clip-scr', fig), bar = $('.w-clip-bar', fig), btn = $('.w-clip-play', fig), slider = $('.w-clip-line', fig), line = $('i', slider), time = $('.w-clip-time', fig);
+  const seq = lottieSeq($('.lt-stage', fig), c.cards, c.stage);
+  let s = 'idle', wanted = false, t = 0, raf = 0, last = 0, drag = null, downX = 0, waitSince = 0, waitTimer = 0;
+  const total = () => seq.total || c.len;
+  const look = () => {
+    fig.dataset.running = bar.dataset.running = wanted ? '1' : '0';
+    bar.dataset.busy = s === 'wait' && performance.now() - waitSince >= 250 ? '1' : '0';
+    btn.setAttribute('aria-label', (wanted ? UI.pause : UI.play) + label);
+  };
+  const state = x => { if (x === 'wait' && s !== 'wait') { waitSince = performance.now(); clearTimeout(waitTimer); waitTimer = setTimeout(look, 260); } s = x; fig.dataset.s = bar.dataset.s = x; look(); };
+  const paint = () => {
+    const d = total(), f = clamp(t / d, 0, 1);
+    line.style.transform = `scaleX(${f.toFixed(4)})`; slider.style.setProperty('--at', (f * 100).toFixed(4) + '%');
+    slider.setAttribute('aria-valuemax', Math.round(d * 100) / 100); slider.setAttribute('aria-valuenow', Math.round(t * 100) / 100); slider.setAttribute('aria-valuetext', `${fmtT(t)}${UI.of}${fmtT(d)}`);
+    if (s !== 'err') time.textContent = s === 'idle' ? fmtT(d) : `${fmtT(t)}${UI.timeSlash}${fmtT(d)}`;
+  };
+  const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+  const loop = now => {
+    t = Math.min(total(), t + Math.min(.1, (now - last) / 1000)); last = now; seq.seek(t); paint();
+    if (t >= total()) { wanted = false; halt(); state('end'); paint(); return; }
+    raf = requestAnimationFrame(loop);
+  };
+  const run = () => { halt(); seq.seek(t); state('play'); paint(); last = performance.now(); raf = requestAnimationFrame(loop); };
+  const ready = () => seq.load().then(() => { scr.dataset.lottie = '1'; }, e => { wanted = false; halt(); state('err'); time.textContent = UI.couldNotLoad; throw e; });
+  const p = { c, fig, frame, bar, home: $('.w-clip-home', fig), grow: $('.w-clip-grow', fig), onFrame: null, mark() {}, load: () => ready().catch(() => {}) };
+  p.play = () => {
+    if (s === 'err') return;
+    CLIPS.forEach(o => { if (o !== p) o.pause(); }); wanted = true;
+    if (s === 'idle' || s === 'end' || t >= total()) t = 0;
+    if (seq.total) { if (!drag) run(); return; }
+    state('wait'); paint(); ready().then(() => { if (wanted && !drag) run(); }, () => {});
+  };
+  p.pause = () => { wanted = false; halt(); if (s === 'play' || s === 'wait') state(t > 0 ? 'pause' : 'idle'); look(); };
+  p.toggle = () => wanted ? p.pause() : p.play();
+  p.reset = () => { p.pause(); t = 0; if (seq.total) seq.seek(seq.total); if (s !== 'err') state('idle'); paint(); };
+  // scrubbing: the cards follow the bar; playing goes on from where it is let go
+  const jump = to => { t = clamp(to, 0, total()); if (s === 'idle' || s === 'end') state('pause'); if (seq.total) seq.seek(t); else ready().then(() => seq.seek(t), () => {}); paint(); };
+  const point = e => { const r = slider.getBoundingClientRect(); jump((e.clientX - r.left) / r.width * total()); };
+  slider.addEventListener('pointerdown', e => {
+    if (e.button || s === 'err') return; e.preventDefault(); e.stopPropagation(); slider.focus({ preventScroll: true });
+    drag = e.pointerId; downX = e.clientX; slider.classList.add('drag'); slider.setPointerCapture(e.pointerId); halt(); point(e);
+  });
+  slider.addEventListener('pointermove', e => { if (drag !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); if (Math.abs(e.clientX - downX) > 3) fig.dataset.drag = '1'; point(e); });
+  const drop = e => {
+    if (drag !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); drag = null; delete fig.dataset.drag; slider.classList.remove('drag');
+    if (wanted && seq.total) { if (t >= total()) t = 0; run(); } else if (!wanted && s === 'play') state('pause');
+  };
+  slider.addEventListener('pointerup', drop); slider.addEventListener('pointercancel', drop);
+  slider.addEventListener('click', e => { e.stopPropagation(); });
+  slider.addEventListener('keydown', e => {
+    const to = { ArrowLeft: t - 1, ArrowRight: t + 1, Home: 0, End: total() }[e.key];
+    if (to === undefined || s === 'err') return; e.preventDefault(); e.stopPropagation(); jump(to); if (wanted && seq.total) run();
+  });
+  btn.addEventListener('click', () => p.toggle());
+  frame.addEventListener('click', () => p.onFrame ? p.onFrame() : p.toggle());
+  new IntersectionObserver(es => es.forEach(e => { if (e.intersectionRatio < .2) p.pause(); }), { threshold: .2 }).observe(frame);
+  CLIPS.add(p); state('idle'); paint();
+  return p;
+}
+
 function wClips(L) {
   const list = L.clips, n = list.length, far = list[0].phone ? 632 / 1332 : list[0].ar, tiles = !!L.tiles && n > 1;
   const root = html(`<div class="w-clips${n > 1 ? ' multi' : ''}${n > 2 ? ' many' : ''}${tiles ? ' tiles' : ''}" style="--n:${n};--m:${n - 1};--far:${far}"><div class="w-clips-row"></div></div>`);
-  const players = list.map(makeClip); players.forEach(p => root.firstElementChild.append(p.fig));
+  const players = list.map(c => c.cards ? makeLottie(c) : makeClip(c)); players.forEach(p => root.firstElementChild.append(p.fig));
+  // Lottie cards start loading with the piece; the piece is ready once its pictures are (the poster stands in until the cards draw).
+  if (players.some(p => p.load)) root.load = () => { players.forEach(p => p.load && p.load()); return Promise.all($$('img', root).map(imageReady)); };
   // Several clips are tiles where the page hides their bars (a phone, a small pit, or a layer set as tiles): a tile plays once it has grown.
   const small = () => n > 1 && getComputedStyle(players[0].home).display === 'none';
   if (n > 1) players.forEach(p => {                                 // a tile may have no bar of its own, so the clip itself is a button

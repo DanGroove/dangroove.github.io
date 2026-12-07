@@ -122,6 +122,10 @@ img[data-im].in { opacity: 1; }
 .w-clip-scr > video, .w-clip-scr > img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
 .w-clip-scr.dev-scr > video, .w-clip-scr.dev-scr > img { height: auto; aspect-ratio: 9 / 16; }
 .w-clip-poster { transition: opacity .25s; }
+.lt-stage { grid-area: 1 / 1; position: relative; width: 100%; height: 100%; }
+.lt-card { position: absolute; pointer-events: none; }
+.lt-card svg { display: block; }
+.a-case .w-clip-scr[data-lottie="1"] > img.w-clip-poster { opacity: 0; }
 .a-case .w-clip:is([data-s="play"], [data-s="pause"], [data-s="end"], [data-frame="1"]) .w-clip-scr > img.w-clip-poster { opacity: 0; }
 .w-clip-big { grid-area: 1 / 1; z-index: 1; width: min(64px, 30cqw); height: min(64px, 30cqw); display: grid; place-items: center; border-radius: 50%; background: var(--piece-tone-4); color: var(--paper); box-shadow: 0 0 0 1px var(--piece-tone-5); transition: opacity .2s, transform .2s var(--ease); pointer-events: none; }
 .w-clip-big svg { width: 32%; height: 32%; margin-left: 5%; fill: currentColor; }

@@ -13,7 +13,8 @@
     function media(i) {
       var clip = (options.clips || []).find(function (c) { return c.at === i; });
       var page = kind === 'monitor' && options.page ? ' data-sc-page="'+attr(JSON.stringify(options.page))+'"' : '';
-      return '<div class="sc-media"'+page+'>'+images[i]+(clip?'<video data-sc-clip data-src="'+attr(clip.src)+'" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>':'')+'</div>';
+      var moving = !clip ? '' : clip.lottie ? '<div class="sc-lottie" style="aspect-ratio:'+clip.lottie.stage[0]+' / '+clip.lottie.stage[1]+'" data-sc-lottie="'+attr(JSON.stringify({cards:clip.lottie.cards,stage:clip.lottie.stage}))+'" aria-hidden="true"></div>' : '<video data-sc-clip data-src="'+attr(clip.src)+'" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>';
+      return '<div class="sc-media"'+page+'>'+images[i]+moving+'</div>';
     }
     function phone(i, post) {
       var inside = post ? '<div class="sc-post"><div class="sc-post-head" aria-hidden="true"><i></i><b></b><b></b></div><div class="sc-post-image">'+media(i)+'</div><div class="sc-post-marks" aria-hidden="true"><i></i><i></i><i></i></div></div>' : media(i);
@@ -56,6 +57,24 @@
       var playing = v.play();
       if (playing) playing.then(function () { if(!active || generation !== turn){v.pause();return;} if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(ready);else if(v.readyState>=2)ready();else v.addEventListener('loadeddata',ready,{once:true}); }).catch(function () {});
     }
+    // Lottie cards (the page's lottieSeq) play in turn on a loop, with a hold on the finished cards, while the scene is active.
+    var lots = Array.from(root.querySelectorAll('[data-sc-lottie]')).map(function (el) { return {el:el, spec:JSON.parse(el.dataset.scLottie), seq:null, raf:0}; });
+    function startLottie(L, turn) {
+      if (typeof lottieSeq !== 'function') return;
+      if (!L.seq) L.seq = lottieSeq(L.el, L.spec.cards, L.spec.stage);
+      L.seq.load().then(function () {
+        if (!active || generation !== turn) return;
+        var t0 = performance.now(), hold = 1.6;
+        L.seq.seek(0); L.el.classList.add('sc-ready');
+        var step = function (now) {
+          if (!active || generation !== turn) return;
+          var t = (now - t0) / 1000; if (t >= L.seq.total + hold) { t0 = now; t = 0; }
+          L.seq.seek(Math.min(t, L.seq.total)); L.raf = requestAnimationFrame(step);
+        };
+        L.raf = requestAnimationFrame(step);
+      }, function () {});
+    }
+    function restLottie(L) { cancelAnimationFrame(L.raf); L.el.classList.remove('sc-ready'); }
     function rollPage() {
       var holder = root.querySelector('[data-sc-page]');if (!holder) return;
       if (!pageImage) {
@@ -69,11 +88,12 @@
     }
     function start() {
       if(active || !fine.matches || reduce.matches || options.canStart && !options.canStart()) return;
-      active=true;generation++;root.classList.add('sc-active');clips.forEach(function(v){startClip(v,generation);});rollPage();
+      active=true;generation++;root.classList.add('sc-active');clips.forEach(function(v){startClip(v,generation);});lots.forEach(function(L){startLottie(L,generation);});rollPage();
     }
     function rest(immediate) {
       active=false;generation++;if(immediate)root.classList.add('sc-rest');root.classList.remove('sc-active');
       clips.forEach(function(v){clearTimeout(v.scReset);v.classList.remove('sc-ready');v.pause();var reset=function(){try{v.currentTime=0;}catch(_){}};if(immediate)reset();else v.scReset=setTimeout(reset,200);});
+      lots.forEach(restLottie);
       if(pageImage){pageImage.style.transition=immediate?'none':'transform .6s var(--ease), opacity .2s';pageImage.style.transform='translateY(0px)';}
       if(immediate){void root.offsetWidth;root.classList.remove('sc-rest');}
     }
