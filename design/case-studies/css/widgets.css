@@ -71,6 +71,15 @@ img[data-im].in { opacity: 1; }
 .w-turn-back { transform: rotateY(180deg); }
 .w-turn-tone { position: absolute; inset: 0; background: var(--tone-8); opacity: 0; }
 .w-turn-cast { position: absolute; left: 50%; top: 0; height: 100%; background: linear-gradient(90deg, transparent, var(--tone-8), transparent); opacity: 0; }
+/* ---- still loading: three dots on a dark pill over the piece, lit in turn, from a quarter of a second until the pixels arrive ---- */
+.w-load { position: absolute; left: 50%; top: 50%; z-index: 8; display: flex; gap: 6px; padding: 9px 11px; border-radius: 999px; background: var(--piece-tone-8); transform: translate(-50%, -50%); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; pointer-events: none; }
+.w-load i { width: 6px; height: 6px; border-radius: 50%; background: var(--paper); opacity: .3; animation: none 1.05s ease-in-out infinite; }
+.w-load i:nth-child(2) { animation-delay: .15s; }
+.w-load i:nth-child(3) { animation-delay: .3s; }
+.w-flip[data-busy="1"] > .w-flip-view > .w-load, .w-load[data-busy="1"] { opacity: 1; visibility: visible; transition: opacity .2s; }
+.w-flip[data-busy="1"] > .w-flip-view > .w-load i, .w-load[data-busy="1"] i { animation-name: w-load; }
+@keyframes w-load { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+.zm-wait { z-index: 7; }
 .w-pager { display: flex; align-items: center; gap: 10px; height: 34px; }
 .w-pager .w-rb { width: 34px; height: 34px; }
 .w-cap { flex: 1; min-width: 0; padding-left: 4px; font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--note); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

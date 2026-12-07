@@ -1310,7 +1310,7 @@ const DATA = {
         0
       ],
       "line": {
-        "text": "A 26-page annual report I designed and laid out, infographics and all.",
+        "text": "A 28-page annual report I designed and laid out, infographics and all.",
         "draft": true
       },
       "cover": "hmc-cover",
@@ -1322,10 +1322,10 @@ const DATA = {
       "tools": "InDesign, Illustrator",
       "brief": "Tell the story of HMC\u2019s year in one report, with each program\u2019s results easy to take in at a glance. Work with multiple people to gather all the required information for the project.",
       "took": "Pull out the big numbers and let them do the talking.",
-      "formats": "26-page annual report (PDF)",
+      "formats": "28-page annual report (PDF)",
       "final": {
         "text": {
-          "text": "A whole year of HMC\u2019s work, told in 26 pages.",
+          "text": "A whole year of HMC\u2019s work, told in 28 pages.",
           "draft": true
         },
         "items": [
@@ -1362,7 +1362,7 @@ const DATA = {
             "draft": true
           },
           "text": {
-            "text": "Flip through the cover, the contents and three of the program spreads, each with its big numbers pulled out.",
+            "text": "Flip through all 28 pages, cover to cover: the contents, the board\u2019s page and a spread for each of HMC\u2019s eleven programs and services, with their big numbers pulled out.",
             "draft": true
           },
           "kind": "flip",
@@ -1382,8 +1382,23 @@ const DATA = {
               1.545595054095827
             ],
             [
+              "Board of directors",
+              "hmc-p03",
+              1.545595054095827
+            ],
+            [
               "Community settlement",
               "hmc-r2-whole",
+              1.545595054095827
+            ],
+            [
+              "Youth settlement",
+              "hmc-p05",
+              1.545595054095827
+            ],
+            [
+              "Youth community connections",
+              "hmc-p06",
               1.545595054095827
             ],
             [
@@ -1394,6 +1409,36 @@ const DATA = {
             [
               "Employment support",
               "hmc-r4-whole",
+              1.545595054095827
+            ],
+            [
+              "Community connections",
+              "hmc-p09",
+              1.545595054095827
+            ],
+            [
+              "Transitional housing services",
+              "hmc-p10",
+              1.545595054095827
+            ],
+            [
+              "Job coaching and active language acquisition",
+              "hmc-p11",
+              1.545595054095827
+            ],
+            [
+              "Interpretation and translation",
+              "hmc-p12",
+              1.545595054095827
+            ],
+            [
+              "Social innovation",
+              "hmc-p13",
+              1.545595054095827
+            ],
+            [
+              "Administrative services",
+              "hmc-p14",
               1.545595054095827
             ],
             [

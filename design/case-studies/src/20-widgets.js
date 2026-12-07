@@ -3,6 +3,16 @@
 //   stop()  called when the case study is left
 //   play() / rest() / pause() / hold  retained optional animation hooks
 
+// ---------- Still loading ----------
+// Anything that waits for its pixels says so: after a quarter of a second, three dots pulse over it until they arrive.
+const LOADING = '<span class="w-load" aria-hidden="true"><i></i><i></i><i></i></span>';
+function busy(el, wait) {
+  if (!el.busyCount) el.busyTimer = setTimeout(() => { el.dataset.busy = '1'; }, 250);
+  el.busyCount = (el.busyCount || 0) + 1;
+  const end = () => { if (--el.busyCount) return; clearTimeout(el.busyTimer); delete el.dataset.busy; };
+  wait.then(end, end); return wait;
+}
+
 // ---------- Look closer ----------
 // The piece you press grows to fill the page, over a veil. It is the same element: only its transform changes, so nothing is
 // swapped or loaded. items: [{ el, cap, lift, max, clip }]. el grows; lift (default el) is what gets raised above the veil;
@@ -13,7 +23,8 @@ function zoomable(root, items, opts = {}) {
   const ui = html(`<div class="zm" hidden><div class="zm-veil"></div>
     <button type="button" class="w-rb ghost zm-x" aria-label="${esc(UI.close)}">${ICON.x}</button>
     <div class="zm-foot"><div class="zm-ctl"></div><div class="zm-row"><button type="button" class="w-rb ghost zm-prev" aria-label="${esc(UI.previous)}">${ARRB}</button><span class="zm-cap" aria-live="polite"></span><button type="button" class="w-rb ghost zm-next" aria-label="${esc(UI.nextPiece)}">${ARR}</button></div></div></div>`);
-  root.classList.add('zm-root'); root.append(ui);
+  const wait = html(LOADING); wait.classList.add('zm-wait');
+  root.classList.add('zm-root'); root.append(ui, wait);
   const veil = $('.zm-veil', ui), cap = $('.zm-cap', ui), prev = $('.zm-prev', ui), next = $('.zm-next', ui), ctl = $('.zm-ctl', ui);
   if (n < 2) prev.hidden = next.hidden = true;
   const caption = i => n > 1 ? `${items[i].cap}${UI.pageSeparator}${i + 1}${UI.of}${n}` : items[i].cap;
@@ -43,7 +54,17 @@ function zoomable(root, items, opts = {}) {
     ui.style.cssText = `left:${(P.left - R.left).toFixed(1)}px;top:${(P.top - R.top).toFixed(1)}px;width:${P.width}px;height:${P.height}px`;
   }
 
-  let cur = -1, opener = null, swipe = null, swipedAt = 0, timers = [], pending = -1, readyToken = 0;
+  let cur = -1, opener = null, swipe = null, swipedAt = 0, timers = [], pending = -1, readyToken = 0, waitTimer = 0;
+  // The piece that is up waits for the next one's pixels: after a quarter of a second, the dots sit over its middle.
+  const pend = i => {
+    pending = i; if (cur < 0 || waitTimer || wait.dataset.busy) return;
+    waitTimer = setTimeout(() => {
+      waitTimer = 0; if (pending < 0 || cur < 0) return;
+      const r = items[cur].el.getBoundingClientRect(), R = root.getBoundingClientRect();
+      wait.style.left = (r.left + r.width / 2 - R.left).toFixed(1) + 'px'; wait.style.top = (r.top + r.height / 2 - R.top).toFixed(1) + 'px'; wait.dataset.busy = '1';
+    }, 250);
+  };
+  const unpend = () => { pending = -1; clearTimeout(waitTimer); waitTimer = 0; delete wait.dataset.busy; };
   const cx = () => root.closest('.cx'), pit = () => root.closest('.niche'), sc = () => root.closest('.a-scroll'), lift = it => it.lift || it.el;
   // A piece that rises above the veil, or sinks back under it, wears the veil's own shade on the way, so its colour never jumps.
   const shadeOf = el => $(':scope > .zm-shade', el) || el.appendChild(html('<i class="zm-shade" aria-hidden="true"></i>'));
@@ -91,10 +112,10 @@ function zoomable(root, items, opts = {}) {
     get at() { return cur; },
     open(i) {
       if(i<0||i>=n||getComputedStyle(root).transform!=='none')return;
-      if(cur===i){pending=-1;readyToken++;return;}
-      if(document.fonts.status !== 'loaded') { pending=i; const token=++readyToken; document.fonts.ready.then(()=>{if(token===readyToken){pending=-1;api.open(i);}}); return; }
-      if(opts.ready && !opts.readyNow(i)){pending=i;const token=++readyToken;opts.ready(i).then(()=>{if(token!==readyToken)return;pending=-1;api.open(i);});return;}
-      pending=-1;readyToken++;
+      if(cur===i){unpend();readyToken++;return;}
+      if(document.fonts.status !== 'loaded') { pend(i); const token=++readyToken; document.fonts.ready.then(()=>{if(token===readyToken){unpend();api.open(i);}}); return; }
+      if(opts.ready && !opts.readyNow(i)){pend(i);const token=++readyToken;opts.ready(i).then(()=>{if(token!==readyToken)return;unpend();api.open(i);});return;}
+      unpend();readyToken++;
       opts.settle && opts.settle();
       const previous = cur, first = cur < 0, barHadFocus = cur >= 0 && !!items[cur].clip && items[cur].clip.bar.contains(document.activeElement);
       if (first) {
@@ -132,7 +153,7 @@ function zoomable(root, items, opts = {}) {
       requestAnimationFrame(() => { if (cur >= 0) sc()?.addEventListener('scroll', onScroll, {passive:true}); });
     },
     close(now) {
-      pending=-1;readyToken++;
+      unpend();readyToken++;
       if (cur < 0) return; opts.settle && opts.settle(); const i = cur, inUi = ui.contains(document.activeElement); cur = -1; back(i, now);
       items.forEach(it => { const v = shadeNow(it.el); if (v > 0) { if (now || RM) unshade(it.el); else shadeTo(it.el, v, 0, 'opacity .35s'); } });
       ui.classList.remove('on'); $('#app').classList.remove('zooming');
@@ -200,7 +221,7 @@ function wWipe(L) {
 function wFlip(L) {
   const P = L.pages, n = P.length;
   const root = html(`<div class="w-flip" style="--ar:${L.ar}">
-    <div class="w-flip-view">${P.map(([cap, k, par], i) => `<div class="w-pg${i && !(L.backCover && i === n - 1) ? ' spread' : ''}${i ? '' : ' cur'}"><button type="button" class="w-sheet zm-it" style="--par:${par};--sw:${(Math.min(1, par / L.ar) * 100).toFixed(3)}%" tabindex="-1" aria-label="${UI.look}${esc(L.what)}${UI.commaSeparator}${esc(cap)}" aria-expanded="false">${img(k, `${L.what}${UI.captionSeparator}${cap}`)}</button></div>`).join('')}</div>
+    <div class="w-flip-view">${P.map(([cap, k, par], i) => `<div class="w-pg${i && !(L.backCover && i === n - 1) ? ' spread' : ''}${i ? '' : ' cur'}"><button type="button" class="w-sheet zm-it" style="--par:${par};--sw:${(Math.min(1, par / L.ar) * 100).toFixed(3)}%" tabindex="-1" aria-label="${UI.look}${esc(L.what)}${UI.commaSeparator}${esc(cap)}" aria-expanded="false">${img(k, `${L.what}${UI.captionSeparator}${cap}`)}</button></div>`).join('')}${LOADING}</div>
     <div class="w-pager"><button type="button" class="w-rb ghost w-prev" aria-label="${esc(UI.prevPage)}">${ARRB}</button><span class="w-cap" role="status" aria-live="polite" aria-atomic="true"><span class="sr"></span><span class="w-cap-visible" aria-hidden="true"></span></span><span class="w-dots" aria-hidden="true">${P.map(() => '<i></i>').join('')}</span><button type="button" class="w-rb ghost w-grow" aria-label="${esc(UI.growPage)}">${ICON.grow}</button><button type="button" class="w-rb ghost w-next" aria-label="${esc(UI.nextPage)}">${ARR}</button></div></div>`);
   const view = $('.w-flip-view', root), pgs = $$('.w-pg', root), sheets = $$('.w-sheet', root), cap = $('.w-cap', root), dots = $$('.w-dots i', root), prev = $('.w-prev', root), next = $('.w-next', root);
   const pictures = sheets.map(s => $('img', s)), decoded = new WeakMap();
@@ -209,12 +230,13 @@ function wFlip(L) {
   const ahead = k => { if (enabled) for (let j = Math.max(0, k - 1); j <= Math.min(n - 1, k + 1); j++) loaded(j); };
   root.load = () => { enabled = true; return Promise.all([loaded(shown), loaded(Math.min(n - 1, shown + 1))]); };
   let captionPage = 0;
+  // Too long for its room: where the dots show the place in the book, the page's name alone; otherwise the place alone.
   const caption = () => {
-    const full = `${P[captionPage][0]}${UI.pageSeparator}${captionPage + 1}${UI.of}${n}`;
-    const spoken = $('.sr', cap), visible = $('.w-cap-visible', cap);
+    const name = P[captionPage][0], where = `${captionPage + 1}${UI.of}${n}`, full = `${name}${UI.pageSeparator}${where}`;
+    const spoken = $('.sr', cap), visible = $('.w-cap-visible', cap), over = () => visible.scrollWidth > visible.clientWidth;
     if (spoken.textContent !== full) spoken.textContent = full;
     visible.textContent = full;
-    if (visible.scrollWidth > visible.clientWidth) visible.textContent = `${captionPage + 1}${UI.of}${n}`;
+    if (over()) { visible.textContent = getComputedStyle($('.w-dots', root)).display === 'none' ? where : name; if (over()) visible.textContent = where; }
   };
   new ResizeObserver(caption).observe(cap);
   const paint = k => { pgs.forEach((p, j) => p.classList.toggle('cur', j === k)); captionPage = k; caption(); dots.forEach((x, j) => x.classList.toggle('on', j === k)); ends(prev, next, k, n); root.dataset.page = k; ahead(k); };
@@ -350,7 +372,7 @@ function wFlip(L) {
   async function drain() {
     if (waiting || active || !queue.length) return;
     const entry = queue.shift(); waiting = entry;
-    await Promise.all([loaded(shown), loaded(entry.to)]);
+    await busy(root, Promise.all([loaded(shown), loaded(entry.to)]));
     if (waiting !== entry) return; waiting = null;
     const done = () => { entry.resolve(); drain(); };
     if (RM || Math.abs(entry.to - shown) !== 1 || queue.length) { shown = entry.to; paint(shown); done(); }
@@ -375,7 +397,7 @@ function wFlip(L) {
     }
   });
   const step = dir => { replay++; go(i + dir); };
-  const grow = () => { const token=++replay;loaded(i).then(()=>{if(token!==replay)return;jump(i);z.open(i);}); };
+  const grow = () => { const token=++replay;busy(root, loaded(i)).then(()=>{if(token!==replay)return;jump(i);z.open(i);}); };
   prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
   $('.w-grow', root).addEventListener('click', grow);
   sheets.forEach((s, j) => s.addEventListener('click', () => { if (z.at >= 0) z.toggle(j); else grow(); }));
