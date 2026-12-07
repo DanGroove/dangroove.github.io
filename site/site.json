@@ -1,7 +1,7 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
-    "From your comment: the HubSpot and Drupal badges use their own brand colours, HubSpot orange and Drupal blue with white letters, the way the Adobe badges use theirs.",
+    "Case studies part 2r: the HubSpot and Drupal badges in their brand colours (HubSpot orange and Drupal blue with white letters, from your comment) are now in the page’s own code, so no staging patch is left anywhere.",
     "Case studies part 2q: the brief and took lines you signed off for the other six, with your own words in the HMC Annual Report’s brief and Make the Move’s took line (“Give each reason its own moment.”), now in the page’s own code, so no staging patch is left anywhere.",
     "Case studies part 2p: 39 Spadina Road’s four signed-off lines are final and the bottom-up button is gone from every case study, now in the page’s own code.",
     "The map took in the card words you signed off, the Lennard card in your own words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”), so no staging patch is left on the journey."
@@ -29,11 +29,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch 427a1a1: part 2q, with every brief and took line you signed off on all seven case studies, 39 Spadina Road’s four lines final and no bottom-up button, all in its own code. A staging patch shows the HubSpot and Drupal badges in their brand colours until the case studies thread takes them in",
+      "label": "Case studies branch eec3006: part 2r, with every brief and took line you signed off on all seven case studies, 39 Spadina Road’s four lines final, no bottom-up button, and the HubSpot and Drupal badges in their brand colours, all in its own code",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "427a1a1a2411716df5e7db6d72eca03ec701d0eb",
+        "commit": "eec30064a85939ff33963a6cf321ef882f73bc9a",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
@@ -50,10 +50,7 @@
         "mediaDir": "media",
         "media": "/home/user/stage/media-src/cases"
       },
-      "drafts": true,
-      "patches": [
-        "patches/cases-app-brand-colours.json"
-      ]
+      "drafts": true
     },
     {
       "key": "work",
