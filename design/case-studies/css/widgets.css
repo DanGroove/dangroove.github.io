@@ -99,6 +99,33 @@ img[data-im].in { opacity: 1; }
 .w-set.board .w-tile img { position: relative; }
 @media (max-width: 959px) { .w-set { --c: var(--cp); --r: var(--rp); } }
 @media (max-width: 719px) { .w-set { --g: 10px; } }
+/* frames with a line each: a numbered strip, and its lines as a numbered list beside it */
+.w-set.lines { --gap: 32px; --sg: 14px; --list: clamp(240px, 28cqw, 380px);
+  --tw: max(24px, min(calc((100cqh - var(--bar)) * var(--tar)), calc((100cqw - var(--list) - var(--gap) - (var(--c) - 1) * var(--g)) / var(--c))));
+  width: calc(var(--tw) * var(--c) + (var(--c) - 1) * var(--g) + var(--gap) + var(--list));
+  grid-template-columns: auto var(--list); grid-template-areas: "strip lines" "note lines"; column-gap: var(--gap); align-items: center; }
+.w-set.lines .w-set-grid { grid-area: strip; display: grid; grid-template-columns: repeat(var(--c), var(--tw)); }
+.w-set.lines .w-tile { width: var(--tw); }
+.w-set.lines > .w-note { grid-area: note; }
+.w-set-lines { grid-area: lines; display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: set-line; }
+.w-set-lines li { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; align-items: start; font-size: 15px; line-height: 1.35; color: var(--note); text-wrap: pretty; counter-increment: set-line; }
+.w-set-lines li::before, .w-set-n { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; line-height: 1; font-variant-numeric: tabular-nums; }
+.w-set-lines li::before { content: counter(set-line); box-shadow: inset 0 0 0 1px var(--mid); color: var(--paper); }
+.w-set-n { position: absolute; top: 6px; left: 6px; background: var(--ink); color: var(--paper); pointer-events: none; transition: opacity .2s; }
+.w-tile.zm-on .w-set-n { opacity: 0; }
+/* in a pit taller than 2:1, or a narrow one, the lines go under the strip */
+@container (max-aspect-ratio: 2 / 1) or (max-width: 559px) {
+  .w-set.lines { --list: 100cqw; width: 100cqw; row-gap: var(--sg); grid-template-columns: minmax(0, 1fr); grid-template-areas: "strip" "lines" "note";
+    --tw: max(24px, min(calc((100cqw - (var(--c) - 1) * var(--g)) / var(--c)), calc((100cqh - var(--lh, 120px) - 2 * var(--sg) - 16px) * var(--tar)))); }
+  .w-set.lines .w-set-grid { justify-content: center; }
+}
+@media (max-width: 719px) {
+  .w-set.lines { --g: 8px; }
+  .w-set-lines { gap: 8px; }
+  .w-set-lines li { grid-template-columns: 16px minmax(0, 1fr); column-gap: 8px; font-size: 13px; line-height: 1.3; }
+  .w-set-lines li::before, .w-set-n { width: 16px; height: 16px; font-size: 10px; }
+  .w-set-n { top: 4px; left: 4px; }
+}
 
 /* ---- devices: one phone model everywhere. The screen is 9:19.5; a 9:16 picture or clip sits in it with its own bars. ---- */
 .dev { position: relative; background: var(--tone-19); box-shadow: inset 0 0 0 1px var(--mid), 0 18px 46px var(--tone-17); }

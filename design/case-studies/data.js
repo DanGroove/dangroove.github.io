@@ -888,6 +888,67 @@ const DATA = {
               "phone": 1
             }
           ]
+        },
+        {
+          "id": "frames",
+          "name": "The intro, frame by frame",
+          "app": "pr",
+          "tool": "Premiere Pro",
+          "when": "April 2026",
+          "title": {
+            "text": "The intro, frame by frame.",
+            "draft": true
+          },
+          "part": {
+            "text": "I timed every cut and flash",
+            "draft": true
+          },
+          "text": {
+            "text": "Four frames from the ten seconds, and what each one does.",
+            "draft": true
+          },
+          "kind": "set",
+          "wide": 1,
+          "tar": 0.5625,
+          "cols": 4,
+          "colsP": 4,
+          "noun": "frames",
+          "nar": 2.6,
+          "narp": 1.2,
+          "tiles": [
+            {
+              "img": "nbs-k1",
+              "cap": "Ethan on the steps",
+              "line": {
+                "text": "Ethan talks to camera as he climbs the steps.",
+                "draft": true
+              }
+            },
+            {
+              "img": "nbs-k2",
+              "cap": "The white flash",
+              "line": {
+                "text": "A white flash brings in each tower.",
+                "draft": true
+              }
+            },
+            {
+              "img": "nbs-k3",
+              "cap": "Scotia Plaza",
+              "line": {
+                "text": "Five series buildings, a third of a second each.",
+                "draft": true
+              }
+            },
+            {
+              "img": "nbs-k4",
+              "cap": "Back on Ethan",
+              "line": {
+                "text": "Back on Ethan at the top of the steps.",
+                "draft": true
+              }
+            }
+          ]
         }
       ],
       "scene": {

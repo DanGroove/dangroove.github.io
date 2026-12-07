@@ -666,11 +666,15 @@ function wClips(L) {
 // Graphics made to sit over video stand on a board: the see-through checkerboard, 18 squares across a 9:16 frame, white at the top left.
 // Their loops play small in the set; looking closer puts in the full-size loop once its pixels are in. With reduced motion, the still.
 const BOARD = (() => { let d = ''; for (let y = 0; y < 32; y++) for (let x = (y + 1) % 2; x < 18; x += 2) d += `M${x} ${y}h1v1h-1z`; return `<svg class="w-board" viewBox="0 0 18 32" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`; })();
+let setSequence = 0;
 function wSet(L) {
-  const T = L.tiles, n = T.length, c = L.cols || n, cp = L.colsP || c;
+  const T = L.tiles, n = T.length, c = L.cols || n, cp = L.colsP || c, lines = T.some(t => t.line), seq = ++setSequence;
   const shown = t => RM && t.still && PICTURES[t.still] ? t.still : t.img, bigOf = i => !RM && T[i].big && PICTURES[T[i].big] ? PICTURES[T[i].big].src : '';
-  const root = html(`<div class="w-set${L.paper ? ' paper' : ''}${L.board ? ' board' : ''}" style="--cd:${c};--rd:${Math.ceil(n / c)};--cp:${cp};--rp:${Math.ceil(n / cp)};--tar:${L.tar}">
-    <div class="w-set-grid" role="group" aria-label="${L.name}">${T.map((t, i) => `<button type="button" class="w-tile zm-it" tabindex="${i ? -1 : 0}" aria-label="${UI.look}${esc(t.cap)}" aria-expanded="false">${L.board ? BOARD : ''}${img(shown(t), t.cap)}</button>`).join('')}</div>
+  // tiles that carry a short line are numbered, and their lines follow as a numbered list
+  const line = i => `w-line-${seq}-${i}`;
+  const root = html(`<div class="w-set${L.paper ? ' paper' : ''}${L.board ? ' board' : ''}${lines ? ' lines' : ''}" style="--cd:${c};--rd:${Math.ceil(n / c)};--cp:${cp};--rp:${Math.ceil(n / cp)};--tar:${L.tar}">
+    <div class="w-set-grid" role="group" aria-label="${L.name}">${T.map((t, i) => `<button type="button" class="w-tile zm-it" tabindex="${i ? -1 : 0}" aria-label="${UI.look}${esc(t.cap)}"${lines ? ` aria-describedby="${line(i)}"` : ''} aria-expanded="false">${L.board ? BOARD : ''}${img(shown(t), t.cap)}${lines ? `<span class="w-set-n" aria-hidden="true">${i + 1}</span>` : ''}</button>`).join('')}</div>
+    ${lines ? `<ol class="w-set-lines">${T.map((t, i) => `<li id="${line(i)}">${copy(t.line)}</li>`).join('')}</ol>` : ''}
     <p class="w-note">${n} ${L.noun}${UI.pressLook}</p></div>`);
   const tiles = $$('.w-tile', root);
   const rove = to => tiles.forEach((b, j) => { b.tabIndex = j === to ? 0 : -1; });
@@ -693,6 +697,20 @@ function wSet(L) {
     const tileHeight = (inner - (columns - 1) * gap) / columns / L.tar;
     const height = rows * tileHeight + (rows - 1) * gap + bar + parseFloat(ps.paddingTop) + parseFloat(ps.paddingBottom);
     pit.style.aspectRatio = String(width / height);
+  };
+  // In one column the lines go under the strip: the pit grows to the strip at full width plus the list. A shorter pit shrinks the
+  // strip, never the lines, and a pit squeezed past 2:1 puts the lines beside the strip again.
+  if (lines) root.measure = pit => {
+    const ps = getComputedStyle(pit), width = pit.getBoundingClientRect().width, inner = width - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+    // the list as it stands under the strip, at the pit's full width (offsetHeight: the piece may still be scaled down before it lands)
+    const probe = $('.w-set-lines', root).cloneNode(true); $$('[id]', probe).forEach(e => e.removeAttribute('id'));
+    probe.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${inner}px`; root.append(probe);
+    const listHeight = probe.offsetHeight; probe.remove();
+    root.style.setProperty('--lh', listHeight + 'px');
+    if (!isCompact()) { pit.style.aspectRatio = ''; return; }
+    const cs = getComputedStyle(root), columns = Number(cs.getPropertyValue('--c')), gap = parseFloat(cs.getPropertyValue('--g')), rowGap = parseFloat(cs.getPropertyValue('--sg'));
+    const tileHeight = (inner - (columns - 1) * gap) / columns / L.tar, note = $('.w-note', root).offsetHeight;
+    pit.style.aspectRatio = String(width / (tileHeight + listHeight + note + 2 * rowGap + parseFloat(ps.paddingTop) + parseFloat(ps.paddingBottom) + 1));
   };
   root.stop = () => z.close(true);
   return root;
