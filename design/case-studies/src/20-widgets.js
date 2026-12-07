@@ -360,10 +360,23 @@ function makeClip(c) {
     <figcaption class="w-note">${label}${c.sound ? '' : UI.noSound}</figcaption></figure>`);
   const v = $('video', fig), frame = $('.w-clip-frame', fig), bar = $('.w-clip-bar', fig), btn = $('.w-clip-play', fig), slider = $('.w-clip-line', fig), line = $('i', slider), time = $('.w-clip-time', fig), snd = $('.w-clip-snd', fig);
   let raf = 0, tried = false, s = 'idle', wanted = false, drag = null, pending = null, seeking = false, target = 0, seekSince = 0, touched = false, visible = false, fetching = false;
-  let movedAt = performance.now(), lastTime = 0;
+  let movedAt = performance.now(), lastTime = 0, watchdog = 0, waitSince = 0, downX = 0;
+  // Play intent survives a paused seek and the temporary pause while dragging.
+  const look = () => {
+    fig.dataset.running = bar.dataset.running = wanted ? '1' : '0';
+    bar.dataset.busy = s === 'wait' && !drag && performance.now() - waitSince >= 250 ? '1' : '0';
+    btn.setAttribute('aria-label', (wanted ? UI.pause : UI.play) + label);
+  };
+  // Paused seeks need recovery too; resting clips need no standing timer.
+  const watch = (reset = false) => {
+    if (reset && watchdog) { clearInterval(watchdog); watchdog = 0; }
+    const active = s !== 'err' && (wanted || seeking || pending !== null);
+    if (active && !watchdog) watchdog = setInterval(tick, 250);
+    else if (!active && watchdog) { clearInterval(watchdog); watchdog = 0; }
+  };
   const duration = () => Number.isFinite(v.duration) && v.duration > 0 ? v.duration : c.len;
   const p = { c, fig, frame, bar, home: $('.w-clip-home', fig), grow: $('.w-clip-grow', fig), onFrame: null };
-  const state = x => { s = x; fig.dataset.s = bar.dataset.s = x; btn.setAttribute('aria-label', (x === 'play' || x === 'wait' ? UI.pause : UI.play) + label); };
+  const state = x => { const waiting = x === 'wait' && s !== 'wait'; if (waiting) waitSince = performance.now(); s = x; fig.dataset.s = bar.dataset.s = x; look(); watch(waiting); };
   const paint = () => {
     const t = pending !== null ? pending : seeking ? target : v.currentTime || 0, dur = duration(), f = clamp(t / dur, 0, 1);
     line.style.transform = `scaleX(${f.toFixed(4)})`; slider.style.setProperty('--at', (f * 100).toFixed(4) + '%');
@@ -373,7 +386,7 @@ function makeClip(c) {
   const loop = () => { paint(); if (s === 'play') raf = requestAnimationFrame(loop); };
   const fail = () => { wanted = false; fetching = false; state('err'); time.textContent = UI.couldNotLoad; };
   const start = () => { const pr = v.play(); if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'NotAllowedError' && !v.muted && wanted) { v.muted = true; const q = v.play(); q && q.catch && q.catch(() => {}); } }); };
-  const loaded = () => { if (!fetching && !v.getAttribute('src')) { v.src = url; v.load(); } };
+  const loaded = () => { if (!fetching && !v.getAttribute('src')) { v.preload = 'auto'; v.src = url; v.load(); } };
   // Only one seek is assigned at a time. Later pointer positions replace the queued position.
   const seek = () => {
     if (pending === null || seeking || fetching || v.readyState < v.HAVE_METADATA) return;
@@ -409,7 +422,7 @@ function makeClip(c) {
     if (s !== 'play') state('wait');
     if (!seeking && pending === null && !fetching && !drag) start();
   };
-  p.pause = () => { wanted = false; if (!v.paused) v.pause(); else if (s === 'wait' || s === 'play') state(touched || v.currentTime > 0 ? 'pause' : 'idle'); };
+  p.pause = () => { wanted = false; if (!v.paused) v.pause(); else if (s === 'wait' || s === 'play') state(touched || v.currentTime > 0 ? 'pause' : 'idle'); look(); watch(); };
   p.toggle = () => wanted ? p.pause() : p.play();
   p.reset = () => { p.pause(); touched = false; pending = null; if (v.getAttribute('src')) { try { v.currentTime = 0; } catch (_) {} } delete fig.dataset.frame; state('idle'); paint(); };
   v.addEventListener('loadedmetadata', () => { paint(); seek(); if (wanted && pending === null && !seeking && !drag) start(); });
@@ -427,20 +440,21 @@ function makeClip(c) {
     paint();
   });
   v.addEventListener('error', () => { if (tried) { if (!fetching) fail(); } else whole(); });
-  setInterval(() => {
+  const tick = () => {
+    look();
     const now = performance.now();
-    if (document.hidden || !visible || drag || fetching || !wanted) { movedAt = now; seekSince = now; return; }
+    if (document.hidden || !visible || drag || fetching) { movedAt = now; seekSince = now; return; }
     if (wanted && !v.seeking && Math.abs(v.currentTime - lastTime) > .01) { lastTime = v.currentTime; movedAt = now; }
     if (!tried && ((seeking || pending !== null) ? now - seekSince >= 3000 : wanted && now - movedAt >= 3000)) whole();
-  }, 250);
+  };
   const point = e => { const r = slider.getBoundingClientRect(); jump((e.clientX - r.left) / r.width * duration()); };
   slider.addEventListener('pointerdown', e => {
     if (e.button) return; e.preventDefault(); e.stopPropagation(); slider.focus({ preventScroll: true });
-    drag = e.pointerId; slider.classList.add('drag'); slider.setPointerCapture(e.pointerId); v.pause(); point(e);
+    drag = e.pointerId; downX = e.clientX; slider.classList.add('drag'); slider.setPointerCapture(e.pointerId); v.pause(); point(e);
   });
-  slider.addEventListener('pointermove', e => { if (drag !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); point(e); });
+  slider.addEventListener('pointermove', e => { if (drag !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); if (Math.abs(e.clientX - downX) > 3) fig.dataset.drag = '1'; point(e); });
   const drop = e => {
-    if (drag !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); drag = null; slider.classList.remove('drag'); movedAt = seekSince = performance.now();
+    if (drag !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); drag = null; delete fig.dataset.drag; slider.classList.remove('drag'); movedAt = seekSince = waitSince = performance.now(); look(); watch(true);
     seek(); if (wanted && !seeking && pending === null) start();
   };
   slider.addEventListener('pointerup', drop); slider.addEventListener('pointercancel', drop);
