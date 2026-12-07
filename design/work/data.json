@@ -93,8 +93,9 @@
     "Ai": "Illustrator",
     "Ae": "After Effects",
     "Pr": "Premiere Pro",
-    "Xd": "Adobe XD",
-    "Fg": "Figma"
+    "Fg": "Figma",
+    "Sq": "Squarespace",
+    "Pp": "PowerPoint"
   },
   "jobs": [
     {
@@ -1347,9 +1348,9 @@
       "id": "530richmond",
       "title": "530 Richmond Street W",
       "client": "lennard",
-      "date": "2024-04",
-      "year": "2024",
-      "era": "2024",
+      "date": "2023-11",
+      "year": "2023",
+      "era": "2023",
       "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
       "parts": [
         {
@@ -1368,14 +1369,9 @@
             "f-530richmond-p08",
             "f-530richmond-p09",
             "f-530richmond-p10",
-            "f-530richmond-p11",
-            "f-530richmond-p12",
-            "f-530richmond-p13",
-            "f-530richmond-p14",
-            "f-530richmond-p15",
-            "f-530richmond-p16"
+            "f-530richmond-p11"
           ],
-          "pages": 16,
+          "pages": 20,
           "orientation": "portrait",
           "apps": [
             "Id",
@@ -1395,56 +1391,61 @@
               },
               {
                 "pics": [
-                  "f-530richmond-p02",
+                  "f-530richmond-p02"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
                   "f-530richmond-p03"
                 ],
                 "span": 2
               },
               {
                 "pics": [
-                  "f-530richmond-p04",
+                  "f-530richmond-p04"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
                   "f-530richmond-p05"
                 ],
                 "span": 2
               },
               {
                 "pics": [
-                  "f-530richmond-p06",
+                  "f-530richmond-p06"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
                   "f-530richmond-p07"
                 ],
                 "span": 2
               },
               {
                 "pics": [
-                  "f-530richmond-p08",
+                  "f-530richmond-p08"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
                   "f-530richmond-p09"
                 ],
                 "span": 2
               },
               {
                 "pics": [
-                  "f-530richmond-p10",
+                  "f-530richmond-p10"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
                   "f-530richmond-p11"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-530richmond-p12",
-                  "f-530richmond-p13"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-530richmond-p14",
-                  "f-530richmond-p15"
-                ],
-                "span": 2
-              },
-              {
-                "pics": [
-                  "f-530richmond-p16"
                 ],
                 "span": 1
               }
@@ -1596,17 +1597,22 @@
       "parts": [
         {
           "craft": "Print",
-          "kind": "picture",
+          "kind": "set",
           "object": "board",
           "label": "The report",
           "pics": [
-            "q-cover"
+            "q-cover",
+            "q-office"
           ],
           "apps": [
             "Id",
             "Ps"
           ],
-          "id": "q-market-1"
+          "id": "q-market-1",
+          "picNames": [
+            "The industrial edition",
+            "The office edition"
+          ]
         }
       ],
       "rank": 7,
@@ -1662,7 +1668,9 @@
             "sdu-2",
             "sdu-3"
           ],
-          "apps": [],
+          "apps": [
+            "Sq"
+          ],
           "id": "sdu-1"
         }
       ],
@@ -1813,7 +1821,9 @@
             "nm-web-tablet",
             "nm-web-phone"
           ],
-          "apps": [],
+          "apps": [
+            "Fg"
+          ],
           "id": "nelson-murdock-2",
           "picNames": [
             "Desktop",
@@ -1843,7 +1853,9 @@
           "pics": [
             "nm-email"
           ],
-          "apps": [],
+          "apps": [
+            "Fg"
+          ],
           "id": "nelson-murdock-4"
         }
       ],
@@ -1911,15 +1923,34 @@
           "object": "board",
           "label": "The presentation",
           "pics": [
-            "magdalena-mockups",
+            "magdalena-intro",
+            "magdalena-story",
+            "magdalena-inspiration",
+            "magdalena-sketches",
+            "magdalena-details",
             "magdalena-logos",
-            "magdalena-intro"
+            "magdalena-guidelines",
+            "magdalena-mockups",
+            "magdalena-end"
           ],
           "apps": [
             "Ai",
-            "Id"
+            "Id",
+            "Pp"
           ],
-          "id": "magdalena-1"
+          "id": "magdalena-1",
+          "picNames": [
+            "The cover",
+            "The story and the brand",
+            "Inspiration",
+            "Sketches",
+            "The details",
+            "The logo",
+            "The guidelines",
+            "The mockups",
+            "The pattern and the animation"
+          ],
+          "cover": 7
         },
         {
           "craft": "Motion",
@@ -1990,7 +2021,7 @@
       "date": "2020",
       "year": "2020",
       "era": "2020",
-      "words": "An app prototype I built in Figma for a UX/UI class. The logo isn’t mine.",
+      "words": "An app prototype I built in Figma for a UX/UI class.",
       "parts": [
         {
           "craft": "Screen",
@@ -2116,13 +2147,28 @@
           "label": "The thumbnails",
           "pics": [
             "cs-nbs-t1",
+            "cs-nbs-t2",
+            "cs-nbs-t3",
             "cs-nbs-t4",
-            "cs-nbs-t7"
+            "cs-nbs-t5",
+            "cs-nbs-t6",
+            "cs-nbs-t7",
+            "cs-nbs-t8"
           ],
           "apps": [
             "Ps"
           ],
-          "id": "cs-buildings-3"
+          "id": "cs-buildings-3",
+          "picNames": [
+            "Week 1",
+            "Week 2",
+            "Week 3",
+            "Week 4",
+            "Week 5",
+            "Week 6",
+            "Week 7",
+            "Week 8"
+          ]
         }
       ],
       "caseStudy": "buildings",
@@ -2248,7 +2294,7 @@
             "cs-hmc-home"
           ],
           "apps": [
-            "Xd"
+            "Fg"
           ],
           "id": "cs-hmc-website-1"
         }
@@ -2300,16 +2346,23 @@
       "parts": [
         {
           "craft": "Print",
-          "kind": "picture",
+          "kind": "set",
           "object": "mark",
           "label": "The mark",
           "pics": [
-            "cs-obu-mark"
+            "cs-obu-old",
+            "cs-obu-new"
           ],
           "apps": [
             "Ai"
           ],
-          "id": "cs-oneburlington-1"
+          "id": "cs-oneburlington-1",
+          "picNames": [
+            "Before",
+            "After"
+          ],
+          "tags": true,
+          "cover": 1
         },
         {
           "craft": "Motion",
@@ -2439,7 +2492,9 @@
             "hmc-ar-framework",
             "hmc-ar-glossary"
           ],
-          "apps": []
+          "apps": [
+            "Sq"
+          ]
         }
       ],
       "crafts": [
@@ -2938,11 +2993,6 @@
       "h": 1080,
       "kb": 31
     },
-    "cs-obu-mark": {
-      "w": 1600,
-      "h": 1600,
-      "kb": 36
-    },
     "cs-spa-anim": {
       "w": 1080,
       "h": 1080,
@@ -3276,47 +3326,47 @@
     "f-530richmond-p01": {
       "w": 990,
       "h": 1280,
-      "kb": 200
+      "kb": 196
     },
     "f-530richmond-p02": {
-      "w": 990,
-      "h": 1280,
-      "kb": 80
+      "w": 1280,
+      "h": 829,
+      "kb": 78
     },
     "f-530richmond-p03": {
-      "w": 990,
-      "h": 1280,
-      "kb": 42
+      "w": 1280,
+      "h": 829,
+      "kb": 76
     },
     "f-530richmond-p04": {
-      "w": 990,
-      "h": 1280,
-      "kb": 44
+      "w": 1280,
+      "h": 829,
+      "kb": 132
     },
     "f-530richmond-p05": {
-      "w": 990,
-      "h": 1280,
-      "kb": 44
+      "w": 1280,
+      "h": 829,
+      "kb": 121
     },
     "f-530richmond-p06": {
-      "w": 990,
-      "h": 1280,
-      "kb": 155
+      "w": 1280,
+      "h": 829,
+      "kb": 150
     },
     "f-530richmond-p07": {
-      "w": 990,
-      "h": 1280,
-      "kb": 33
+      "w": 1280,
+      "h": 829,
+      "kb": 84
     },
     "f-530richmond-p08": {
-      "w": 990,
-      "h": 1280,
-      "kb": 120
+      "w": 1280,
+      "h": 829,
+      "kb": 26
     },
     "f-530richmond-p09": {
-      "w": 990,
-      "h": 1280,
-      "kb": 132
+      "w": 1280,
+      "h": 829,
+      "kb": 201
     },
     "f-crossargus-p01": {
       "w": 1280,
@@ -3451,7 +3501,7 @@
     "mel-p03": {
       "w": 960,
       "h": 1280,
-      "kb": 81
+      "kb": 80
     },
     "mel-p04": {
       "w": 960,
@@ -3485,8 +3535,8 @@
     },
     "nm-email": {
       "w": 1200,
-      "h": 3790,
-      "kb": 242
+      "h": 3798,
+      "kb": 243
     },
     "nm-final": {
       "w": 1498,
@@ -3739,36 +3789,11 @@
       "kb": 65
     },
     "f-530richmond-p10": {
-      "w": 990,
-      "h": 1280,
-      "kb": 94
+      "w": 1280,
+      "h": 829,
+      "kb": 258
     },
     "f-530richmond-p11": {
-      "w": 990,
-      "h": 1280,
-      "kb": 145
-    },
-    "f-530richmond-p12": {
-      "w": 990,
-      "h": 1280,
-      "kb": 170
-    },
-    "f-530richmond-p13": {
-      "w": 990,
-      "h": 1280,
-      "kb": 206
-    },
-    "f-530richmond-p14": {
-      "w": 990,
-      "h": 1280,
-      "kb": 321
-    },
-    "f-530richmond-p15": {
-      "w": 990,
-      "h": 1280,
-      "kb": 234
-    },
-    "f-530richmond-p16": {
       "w": 990,
       "h": 1280,
       "kb": 11
@@ -3887,6 +3912,76 @@
       "w": 1600,
       "h": 1000,
       "kb": 45
+    },
+    "cs-nbs-t2": {
+      "w": 1080,
+      "h": 1920,
+      "kb": 206
+    },
+    "cs-nbs-t3": {
+      "w": 1080,
+      "h": 1920,
+      "kb": 270
+    },
+    "cs-nbs-t5": {
+      "w": 1080,
+      "h": 1920,
+      "kb": 333
+    },
+    "cs-nbs-t6": {
+      "w": 1080,
+      "h": 1920,
+      "kb": 227
+    },
+    "cs-nbs-t8": {
+      "w": 1080,
+      "h": 1920,
+      "kb": 192
+    },
+    "magdalena-story": {
+      "w": 1600,
+      "h": 900,
+      "kb": 38
+    },
+    "magdalena-inspiration": {
+      "w": 1600,
+      "h": 900,
+      "kb": 45
+    },
+    "magdalena-sketches": {
+      "w": 1600,
+      "h": 900,
+      "kb": 26
+    },
+    "magdalena-details": {
+      "w": 1600,
+      "h": 900,
+      "kb": 42
+    },
+    "magdalena-guidelines": {
+      "w": 1600,
+      "h": 900,
+      "kb": 58
+    },
+    "magdalena-end": {
+      "w": 1600,
+      "h": 900,
+      "kb": 43
+    },
+    "cs-obu-old": {
+      "w": 1600,
+      "h": 900,
+      "kb": 38
+    },
+    "cs-obu-new": {
+      "w": 1600,
+      "h": 900,
+      "kb": 25
+    },
+    "q-office": {
+      "w": 1600,
+      "h": 1067,
+      "kb": 96
     },
     "holding-desktop": {
       "w": 1440,

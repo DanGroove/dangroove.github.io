@@ -10,7 +10,7 @@ export function pack(args=process.argv.slice(2)){
  for(let i=0;i<args.length;i++){if(args[i]==='--out')out=path.resolve(args[++i]);else if(args[i]==='--media')media=path.resolve(args[++i]);else if(args[i]==='--cards')cards=path.resolve(args[++i]);else if(args[i]==='--make-cards')makeCards=true;else if(args[i]==='--review')review=true;else throw Error('Unknown argument: '+args[i]);}
  if(!media)throw Error('--media needs a folder');if(cards&&makeCards)throw Error('Choose --cards or --make-cards');
  const data=JSON.parse(read(path.join(ROOT,'data.json'))),sizes=data.pictureSizes,files=new Set();
- for(const j of data.jobs)for(const p of j.parts){for(const n of p.pics)files.add(n+'.webp');for(const v of p.book?.views||[])for(const n of v.pics)files.add(n+'.webp');if(p.clip)files.add(p.clip);for(const clip of p.clips||[])if(clip)files.add(clip);}
+ for(const j of data.jobs)for(const p of j.parts){for(const n of p.pics)files.add(n+'.webp');for(const v of p.book?.views||[])for(const n of v.pics)files.add(n+'.webp');if(p.clip)files.add(p.clip);for(const clip of p.clips||[])if(clip)files.add(clip);for(const motion of p.lotties||[])if(motion)files.add(motion);}
  const missing=[...files].filter(n=>!fs.existsSync(path.join(media,n))||n.endsWith('.webp')&&!sizes[n.slice(0,-5)]);if(missing.length)throw Error('Missing media: '+missing.join(', '));
  const pictures=[...files].filter(n=>n.endsWith('.webp')),cardNames=[];
  // Long pages in device/email faces are cropped at the top. Keep enough pixels
