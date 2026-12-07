@@ -45,6 +45,11 @@ function zoomable(root, items, opts = {}) {
 
   let cur = -1, opener = null, swipe = null, swipedAt = 0, timers = [], pending = -1, readyToken = 0;
   const cx = () => root.closest('.cx'), pit = () => root.closest('.niche'), sc = () => root.closest('.a-scroll'), lift = it => it.lift || it.el;
+  // A piece that rises above the veil, or sinks back under it, wears the veil's own shade on the way, so its colour never jumps.
+  const shadeOf = el => $(':scope > .zm-shade', el) || el.appendChild(html('<i class="zm-shade" aria-hidden="true"></i>'));
+  const shadeNow = el => { const s = $(':scope > .zm-shade', el); return s ? +getComputedStyle(s).opacity : 0; };
+  const shadeTo = (el, from, to, how = '') => { const s = shadeOf(el); s.style.transition = 'none'; s.style.opacity = from; void s.offsetWidth; s.style.transition = how; s.style.opacity = to; };
+  const unshade = el => { const s = $(':scope > .zm-shade', el); if (s) { s.style.transition = 'none'; s.style.opacity = 0; } };
   // where the piece goes: the middle of the page, as large as leaves room for the bar under it
   function fit(i) {
     const it = items[i], el = it.el, P = cx().getBoundingClientRect();
@@ -76,11 +81,11 @@ function zoomable(root, items, opts = {}) {
     const it = items[i], el = it.el, L = lift(it);
     if (it.clip) carry(it.clip.bar, it.clip.home);
     el.classList.remove('zm-on'); if (el.matches('button')) el.setAttribute('aria-expanded', 'false');
-    const drop = c => { if (c < 0 || lift(items[c]) !== L) L.classList.remove('zm-up'); };
+    const drop = c => { if (c < 0 || lift(items[c]) !== L) { L.classList.remove('zm-up'); unshade(el); } };
     const snap = c => { el.style.transition = 'none'; el.style.transform = ''; void el.offsetWidth; el.style.transition = ''; drop(c); };
     if (now || RM) snap(to);
     else if (hold) timers.push(setTimeout(() => { if (cur !== i) snap(cur); }, 380));
-    else { el.style.transform = ''; timers.push(setTimeout(() => drop(cur), 540)); }
+    else { if (to >= 0 && !RM) shadeTo(el, shadeNow(el), 1); el.style.transform = ''; timers.push(setTimeout(() => drop(cur), 540)); }
   }
   const api = {
     get at() { return cur; },
@@ -96,13 +101,15 @@ function zoomable(root, items, opts = {}) {
         if (ZOOM && ZOOM !== api) ZOOM.close(true);
         ZOOM = api; opener = document.activeElement;
         placeViewer();
-        timers.forEach(clearTimeout); timers = []; items.forEach((it, j) => { if (j !== i) { lift(it).classList.remove('zm-up'); if (it.el.style.transform && !it.el.classList.contains('zm-on')) it.el.style.transform = ''; } });
+        timers.forEach(clearTimeout); timers = []; items.forEach((it, j) => { unshade(it.el); if (j !== i) { lift(it).classList.remove('zm-up'); if (it.el.style.transform && !it.el.classList.contains('zm-on')) it.el.style.transform = ''; } });
         ui.hidden = false; measureCaption(); void ui.offsetWidth; ui.classList.add('on'); root.classList.add('zm-open'); pit() && pit().classList.add('zoomed'); $('#app').classList.add('zooming');
         document.addEventListener('keydown', onKey, true); sc() && sc().addEventListener('scroll', onScroll, { passive: true });
       } else if (!opts.turn) back(cur, false, opts.fade, i);
       const from = first ? null : items[cur]; cur = i; const it = items[i];
       if (first || !opts.turn) opts.onShow && opts.onShow(i);
+      const risen = lift(it).classList.contains('zm-up');
       lift(it).classList.add('zm-up'); it.el.classList.add('zm-on');
+      if (!first && !opts.turn && !opts.fade && !RM) shadeTo(it.el, risen ? shadeNow(it.el) : 1, 0);
       const T = fit(i);
       if (!first && (opts.fade || opts.turn)) { it.el.style.transition = 'none'; it.el.style.transform = T; void it.el.offsetWidth; it.el.style.transition = ''; } else it.el.style.transform = T;
       if (it.el.matches('button')) it.el.setAttribute('aria-expanded', 'true');
@@ -127,6 +134,7 @@ function zoomable(root, items, opts = {}) {
     close(now) {
       pending=-1;readyToken++;
       if (cur < 0) return; opts.settle && opts.settle(); const i = cur, inUi = ui.contains(document.activeElement); cur = -1; back(i, now);
+      items.forEach(it => { const v = shadeNow(it.el); if (v > 0) { if (now || RM) unshade(it.el); else shadeTo(it.el, v, 0, 'opacity .35s'); } });
       ui.classList.remove('on'); $('#app').classList.remove('zooming');
       document.removeEventListener('keydown', onKey, true); sc() && sc().removeEventListener('scroll', onScroll);
       const done = () => { if (cur >= 0) return; ui.hidden = true; root.classList.remove('zm-open'); pit() && pit().classList.remove('zoomed'); };

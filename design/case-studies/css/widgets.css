@@ -205,6 +205,7 @@ img[data-im].in { opacity: 1; }
 .zm-cap { flex: none; overflow-wrap: anywhere; min-width: 0; font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--note); text-align: center; }
 .zm-it { transition: transform .5s var(--ease); }
 .zm-up { z-index: 6; }
+.zm-shade { position: absolute; inset: 0; z-index: 9; border-radius: inherit; background: var(--piece-tone-8); opacity: 0; transition: opacity .5s var(--ease); pointer-events: none; }
 .zm-on { cursor: zoom-out; }
 .zm-on:focus-visible { outline-width: calc(2px / var(--zs, 1)); outline-offset: calc(3px / var(--zs, 1)); }
 .w-clip-frame.zm-on { cursor: pointer; }
