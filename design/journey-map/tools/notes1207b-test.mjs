@@ -176,6 +176,11 @@ if (want('N8')) { const t = await open(1440, 900, { rm: true }), { p, adv, press
 if (want('cards')) for (const [w, h] of SIZES) for (const stop of ['laurier', 'hmc1', 'mohawk', 'hmc2', 'interkom', 'lennard']) {
   const shots = [];
   for (const which of ['frozen', 'build']) { const t = await open(w, h, { which }); try { await t.p.evaluate(s => __jm.go(s, { instant: true }), stop); await t.adv(4000);
+    // 2026-12-07: the one card change since v37n4 is HMC, again's took line, 26 to 28 pages (Dan's pick on staging's card). v37n4's card
+    // gets that same text before its picture, so every other pixel must still match; the build must read 28 once and 26 nowhere.
+    if (stop === 'hmc2') { const n = await t.p.evaluate(swap => { let a = 0, b = 0; const k = document.querySelector('#stop-hmc2 .c-card'), tw = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
+      while (tw.nextNode()) { const d = tw.currentNode; if (swap && d.data.includes('26-page')) d.data = d.data.replace('26-page', '28-page'); a += d.data.split('28-page').length - 1; b += d.data.split('26-page').length - 1; } return [a, b]; }, which === 'frozen');
+      check(n[0] === 1 && n[1] === 0, `cards ${w}x${h} ${which} hmc2 took line reads 28 ${n[0]}x, 26 ${n[1]}x`); await t.adv(100); }
     const box = await t.p.evaluate(() => { const c = [...document.querySelectorAll('.c-card')].find(e => getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().width > 0); if (!c) return null; const r = c.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
     shots.push({ box, png: box ? await t.p.screenshot({ clip: { x: box[0], y: box[1], width: box[2], height: box[3] } }) : null }); } finally { await t.browser.close(); } }
   const [a, b] = shots; check(a.box && b.box && a.box.every((v, i) => Math.abs(v - b.box[i]) < .01), `cards ${w}x${h} ${stop} box ${JSON.stringify(a.box)} -> ${JSON.stringify(b.box)}`);
