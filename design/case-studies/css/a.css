@@ -94,8 +94,12 @@
 .a-bed h2 { font-size: clamp(30px, 3.5vw, 52px); }
 .a-end { position: absolute; left: calc(var(--sx) - var(--cl) - 7px); top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--deep); border: 1.1px solid var(--paper); }
 .a-links { display: flex; flex-wrap: wrap; gap: 14px 36px; margin-top: 18px; align-items: center; }
-.a-took { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--mid); display: grid; gap: 10px; width: 100%; }
-.a-took p:last-child { font-size: clamp(22px, 2.3vw, 32px); font-weight: 800; letter-spacing: -.02em; line-height: 1.12; text-wrap: balance; }
+.a-surface-note { display: grid; gap: 7px; max-width: 30em; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--mid); font-size: 16px; line-height: 1.4; color: var(--paper); }
+.a-took p { font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.12; text-wrap: balance; }
+@media (max-width: 719px) {
+  .a-surface-note { margin-top: 18px; padding-top: 12px; font-size: 15px; }
+  .a-took p { font-size: 18px; }
+}
 .a-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 
 /* the stepper, as on the map */
@@ -225,3 +229,5 @@
 
 /* Side-by-side openings end at the same right margin as the header. */
 @media (min-width: 960px) { .a-cfinal .w-final { margin-left: auto; } }
+
+.a-case .a-bed { min-height: var(--bed-height, 0px); }

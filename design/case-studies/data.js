@@ -200,7 +200,7 @@ const DATA = {
     "formats": "Formats",
     "jump": "Jump to a layer",
     "under": "Under the surface",
-    "brief": "The brief.",
+    "brief": "The brief",
     "took": "What I took with me",
     "back": "Back one step",
     "prevPages": "Previous pages",

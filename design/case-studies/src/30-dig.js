@@ -387,7 +387,7 @@ function makeDig() {
     const wasDeferred = DEFER_MEDIA; DEFER_MEDIA = true;
     const L = c.layers, opening = rowCases.filter(c => c.open !== false), pos = opening.findIndex(x => x.id === c.id), nextc = pos < 0 ? null : opening[(pos + 1) % opening.length];
     const facts = [[UI.role, c.role], [UI.tools, c.tools], [UI.formats, c.formats]].filter(([,t]) => raw(t)).map(([k, t]) => `<div><dt>${k}</dt><dd>${k===UI.role?copy(t):esc(t)}</dd></div>`).join('') + (c.withWhom ? `<div class="full"><dt>${esc(UI.withLabel)}</dt><dd>${copy(c.withWhom)}</dd></div>` : '');
-    const el = html(`<div class="a-scroll a-case opening" data-surface-stop="1" data-case="${esc(c.id)}" tabindex="-1" hidden>
+    const el = html(`<div class="a-scroll a-case opening" data-surface-stop="1" data-surface-stops="1" data-case="${esc(c.id)}" tabindex="-1" hidden>
       ${hdr()}
       <section class="a-sky a-csky">${starField(120, 19)}
         <div class="a-chead a-fade"><button type="button" class="txtbtn a-back">${ARRB} ${esc(UI.all)}</button><p class="a-meta">${chip(c)}<span class="eyebrow">${c.when}</span></p><h1 class="t800">${title(c)}</h1><p class="lede">${d(c.line)}</p></div>
@@ -395,12 +395,13 @@ function makeDig() {
       </section>
       <section class="a-ground"><div class="a-dig a-fade">${spine()}<ol class="a-rows">
         <li class="a-row a-layer on" data-stage="final" data-always="1" style="--bg:${BANDS[0]}">${bury('roots', 'right:5%;top:0')}<div class="a-in"><div class="a-chest">${chest()}</div>
-          <div class="a-txt"><p class="a-meta"><span class="eyebrow">${d(UI.surfaceStrat)}</span></p><h2 class="t800">${copy(UI.finalTitle)}</h2><p class="lede">${d(c.final.text)}</p></div>
+          <div class="a-txt"><p class="a-meta"><span class="eyebrow">${d(UI.surfaceStrat)}</span></p><h2 class="t800">${copy(UI.finalTitle)}</h2><p class="lede">${d(c.final.text)}</p>
+            <section class="a-brief a-surface-note"><h3 class="eyebrow">${esc(UI.brief)}</h3><p>${c.brief ? copy(c.brief) : d(UI.briefBlank)}</p></section>
+            <section class="a-took a-surface-note"><h3 class="eyebrow">${esc(UI.took)}</h3><p>${c.took ? copy(c.took) : d(UI.tookBlank)}</p></section></div>
           <div class="a-side"><dl class="a-facts">${facts}</dl>${craftList(c.crafts)}
             ${L.length ? `<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${L.map(s => `<li><button type="button" data-to="${s.id}">${appTile(s.app)}<span>${s.name}</span><span>${s.tool}</span>${ARR}</button></li>`).join('')}</ol></nav>` : ''}</div>
         </div></li></ol></div>
-        <div class="a-bed a-fade"><div class="a-bed-in"><i class="a-end"></i><p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${esc(UI.brief)}</h2><p class="lede">${c.brief ? copy(c.brief) : d(UI.briefBlank)}</p>
-          <div class="a-took"><p class="eyebrow">${esc(UI.took)}</p><p>${c.took ? copy(c.took) : d(UI.tookBlank)}</p></div>
+        <div class="a-bed a-fade"><div class="a-bed-in"><i class="a-end"></i><p class="eyebrow">${esc(UI.bedrock)}</p>
           <div class="a-acts"><button type="button" class="pill ghost a-nextc">${pillTail(nextc ? UI.nextChest + nick(nextc) : UI.all)}</button></div></div></div>
         ${c.similar ? `<section class="a-similar a-fade" data-stage="similar"><p class="eyebrow">${esc(UI.similar)}</p><h2 class="t800">${copy(c.similar.title)}</h2><p class="lede">${d(c.similar.text)}</p><div class="a-similar-pieces"></div>${c.similar.emails ? `<section class="a-similar-emails" data-stage="similar-emails"><div class="a-similar-email-words"><h3 class="t800">${copy(c.similar.emails.title)}</h3><p class="lede">${d(c.similar.emails.text)}</p></div><div class="a-similar-email-box fit"></div></section>` : ''}</section>` : ''}
       </section></div>`);
@@ -424,9 +425,10 @@ function makeDig() {
     const v = { el, id: c.id, similar: $('.a-similar', el), similarEmails: $('.a-similar-emails', el), related, relatedEmails, final:fin, top: 0, first: UI.down, rows: $$('.a-row', el).map(r => ({ el: r, mark: $('.a-chest, .a-mark', r), fit: $('.fit', r), always: !!r.dataset.always, on: !!r.dataset.always, name: (L.find(s => s.id === r.dataset.stage) || {}).name || '', ...(hooks[r.dataset.stage] || {}) })) };
     const other = (box, w) => { if (!box || !w) return null; let loading; w.inert = true; return {el:box, load:()=>loading || (loading=Promise.resolve(loadPiece(w)).then(()=>{box.classList.add('piece-ready');w.inert=false;}))}; };
     const mediaRows = v.rows.filter(r=>!r.always);
+    v.mediaRows = mediaRows;
     v.lazyStops = [null, null, ...mediaRows, null];
-    if (v.similar) v.lazyStops.push(other($('.a-similar-pieces',el),related));
-    if (v.similarEmails) v.lazyStops.push(other($('.a-similar-email-box',el),relatedEmails));
+    if (v.similar) v.lazyStops.push(v.similarLazy = other($('.a-similar-pieces',el),related));
+    if (v.similarEmails) v.lazyStops.push(v.emailLazy = other($('.a-similar-email-box',el),relatedEmails));
     v.started = false;
     v.loadInitial = () => v.initial || (v.initial = fin.load().then(()=>mediaRows[0]?.load()));
     v.loadAt = k => { for(let j=Math.max(1,k);j<=Math.min(v.lazyStops.length-1,k+2);j++)v.lazyStops[j]?.load?.(); };
@@ -437,14 +439,14 @@ function makeDig() {
     el.addEventListener('pointermove',e=>{if(e.buttons)v.startLoading();},{passive:true});
     el.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))v.startLoading();});
     $('.a-back', el).addEventListener('click', () => goTo(''));
-    $$('.a-toc button', el).forEach(b => b.addEventListener('click', () => { const j=L.findIndex(s => s.id === b.dataset.to)+2; v.startLoading();v.loadAt(j);scrollTo(el,v.stops[j]); }));
+    $$('.a-toc button', el).forEach(b => b.addEventListener('click', () => { const j=L.findIndex(s => s.id === b.dataset.to)+1+v.surfaceStops; v.startLoading();v.loadAt(j);scrollTo(el,v.stops[j]); }));
     $('.a-nextc', el).addEventListener('click', () => goTo(nextc?.id));
     DEFER_MEDIA = wasDeferred; return v;
   }
   function cMeasure(v) {
     const sc=v.el,H=sc.clientHeight,head=8,fade=H-(isPhone()?104:132),room=fade-8;
     const bedSection=$('.a-bed',sc);
-    if(v.similar)bedSection.style.paddingBottom='';
+    bedSection.style.paddingBottom=''; bedSection.style.removeProperty('--bed-height');
     v.related?.measure?.();
     sc.style.setProperty('--opening-ground',room+'px');sc.style.setProperty('--surface-padding',(H-room+8)+'px');
     if(v.similarEmails){v.similarEmails.style.marginTop='';$('.a-similar-email-box',v.similarEmails).style.height='';}
@@ -472,41 +474,77 @@ function makeDig() {
     };
     read();layers.forEach(position);read();
     const bed=$('.a-bed',sc),bedEye=$('.a-bed-in > .eyebrow',bed),reference=doc(bedEye).top-Math.ceil(doc(bed).top-head);
-    const surfacePosition=()=>{
-      const eye=$('.a-txt .eyebrow',surface.el),core=$$('.a-txt,.a-facts,.crafts',surface.el),high=Math.min(...core.map(e=>doc(e).top)),low=Math.max(...core.map(e=>doc(e).bottom)),ground=doc($('.a-csky',sc)).bottom;
-      let lo=Math.max(ground,low-room),hi=high-head;const rows=$$('.a-toc li',surface.el),toc=$('.a-toc > .eyebrow',surface.el);
-      if(!isPhone()&&rows.length)lo=Math.max(lo,doc(rows.at(-1)).bottom-room);
-      const ideal=doc(eye).top-reference,valid=y=>{if(!isPhone()||!toc)return true;const q=doc(toc),first=rows[0]&&doc(rows[0]);if(q.top-y<fade-.5&&(!first||first.bottom-y>fade+.5||q.bottom-y>fade+.5))return false;return rows.every(e=>{const r=doc(e);return r.bottom-y<=fade+.5||r.top-y>=fade-.5;});};
-      let best=null;for(let y=Math.ceil(lo);y<=Math.floor(hi);y++)if(valid(y)&&(best===null||Math.abs(y-ideal)<Math.abs(best-ideal)))best=y;
-      const landing=best===null?Math.ceil(Math.max(lo,Math.min(ideal,hi))):best;
-      const boxes=$$('.a-txt .eyebrow,.a-txt h2,.a-txt .lede,dt,dd,.crafts',surface.el).filter(e=>e.getBoundingClientRect().height>0);
-      if(isCompact()&&boxes.some(e=>doc(e).top-landing<head)){
-        let y=Math.floor(ideal);
-        const clear=()=>{const first=rows[0]&&doc(rows[0]),q=toc&&doc(toc);return rows.every(e=>{const r=doc(e);return r.bottom-y<=fade+.5||r.top-y>=fade-.5;})&&(!q||q.top-y>=fade-.5||first&&first.bottom-y<=fade+.5);};
-        while(!clear())y--;
-        return y;
+    // Treat fact rows, crafts and each contents entry as indivisible boxes.
+    const surfaceBoxes = $$('.a-facts > div,.crafts,.a-toc > .eyebrow,.a-toc li', surface.el);
+    surfaceBoxes.forEach(e => e.style.marginTop = '');
+    const groups = [];
+    surfaceBoxes.forEach(e => {
+      const q = doc(e), previous = groups.at(-1);
+      if (e.parentElement.matches('.a-facts') && previous?.[0].parentElement === e.parentElement && Math.abs(doc(previous[0]).top - q.top) < 1) previous.push(e);
+      else groups.push([e]);
+    });
+    const bounds = g => ({top: Math.min(...g.map(e => doc(e).top)), bottom: Math.max(...g.map(e => doc(e).bottom))});
+    const push = (g, gap) => g.forEach(e => e.style.marginTop = (parseFloat(getComputedStyle(e).marginTop) + Math.ceil(gap)) + 'px');
+    const eye = $('.a-txt .eyebrow', surface.el), text = $('.a-txt', surface.el);
+    let surfaceY = Math.ceil(doc(eye).top - reference), surfaceMore = null;
+    if (!isCompact()) {
+      const high = Math.min(doc(text).top, ...groups.map(g => bounds(g).top)), low = Math.max(doc(text).bottom, ...groups.map(g => bounds(g).bottom));
+      surfaceY = Math.ceil(Math.max(doc($('.a-csky', sc)).bottom, Math.min(high - head, Math.max(surfaceY, low - room))));
+    } else {
+      surfaceY = Math.ceil(Math.max(surfaceY, doc(text).bottom - room));
+      const first = groups.find(g => bounds(g).bottom - surfaceY > fade + .5);
+      if (first) {
+        if (bounds(first).top - surfaceY < fade) push(first, fade - (bounds(first).top - surfaceY));
+        surfaceMore = Math.floor(bounds(first).top - head);
+        // Keep the first stop and the continuation free of partial boxes at the fade.
+        for (const g of groups) {
+          const q = bounds(g);
+          if (q.top - surfaceMore < fade && q.bottom - surfaceMore > fade) push(g, fade - (q.top - surfaceMore));
+        }
       }
-      return landing;
-    };
-    const surfaceY=surfacePosition();
+    }
+    v.surfaceStops = surfaceMore === null ? 1 : 2; sc.dataset.surfaceStops = v.surfaceStops;
     const addGap=(r,y,h)=>{if(!h)return;const q=doc(h),top=q.top-y,bottom=q.bottom-y;if(top<H&&bottom>fade)r.el.style.paddingBottom=Math.ceil(H+8-top)+'px';};
-    addGap(surface,surfaceY,layers[0]&&$('h2',layers[0].el));
-    layers.forEach((r,i)=>{read();addGap(r,position(r),layers[i+1]?$('h2',layers[i+1].el):$('.a-bed h2',sc));});
+    addGap(surface,surfaceMore ?? surfaceY,layers[0]&&$('.a-txt',layers[0].el));
+    layers.forEach((r,i)=>{
+      read(); const y=position(r);
+      if(layers[i+1])addGap(r,y,$('h2',layers[i+1].el));
+      else {
+        const label=doc(bedEye),button=doc($('.a-nextc',bed));
+        if(label.top-y<H && button.bottom-y>fade)r.el.style.paddingBottom=Math.ceil(H+8-(label.top-y))+'px';
+      }
+    });
     read();
-    if(v.similar){
-      // Start with the CSS space on each measurement, then clear the next heading at the brief's stop.
-      const words=$('.a-bed-in',bed),base=parseFloat(getComputedStyle(bed).paddingBottom),bedY=Math.ceil(Math.max(doc(bed).top-head,doc(words).bottom-room,v.rows.at(-1).low+1));
-      const heading=$(':scope > h2',v.similar),q=doc(heading),top=q.top-bedY,bottom=q.bottom-bedY;
-      if(top<H&&bottom>fade){
-        const pull=Math.ceil(bottom-fade);
-        if(base-pull>=72)bed.style.paddingBottom=(base-pull)+'px';
-        else bed.style.paddingBottom=Math.min(Math.max(base,H-doc(words).height),base+Math.ceil(H+8-top))+'px';
+    const bedWords=$('.a-bed-in',bed), last=layers.at(-1);
+    let lastY=position(last), bedY;
+    if (v.similar) {
+      // Pull Similar work up before adding any space. Its old bottom space is the ceiling.
+      bed.style.paddingBottom='72px';
+      const base=parseFloat(getComputedStyle(bed).paddingBottom);
+      bedY=Math.ceil(Math.max(doc(bed).top-head,doc(bedWords).bottom-room,last.low+1));
+      const heading=$(':scope > h2',v.similar),q=doc(heading);
+      if(q.top-bedY<H&&q.bottom-bedY>fade)bed.style.paddingBottom=Math.max(72,base-Math.ceil(q.bottom-bedY-fade))+'px';
+    } else {
+      const endAt=()=>sc.scrollHeight-H;
+      // A shared end must preserve the last layer's complete stop and reveal Bedrock.
+      const end=endAt(), words=doc($('.a-txt',last.el)), picture=doc($('.niche',last.el)), label=doc(bedEye), button=doc($('.a-nextc',bed));
+      const shared=Math.min(words.top,picture.top)-end>=head && Math.max(words.bottom,picture.bottom)<=end+room && label.top-end>=head && button.bottom-end<=fade;
+      if(shared) { lastY=end; bedY=null; }
+      else {
+        // End exactly after all last-layer words have cleared the top, with the usual foot space.
+        const target=Math.max(words.bottom+1,doc(bedWords).bottom-room,end);
+        bed.style.setProperty('--bed-height',Math.ceil(doc(bed).height+target-end)+'px');
+        bedY=sc.scrollHeight-H;
       }
     }
     v.max=sc.scrollHeight-H;
-    v.stops=[0,surfaceY,...layers.map(r=>clamp(position(r),0,v.max))];v.names=['',raw(UI.surfaceStrat),...layers.map(r=>r.name)];
-    const bedWords=$('.a-bed-in',bed),bedTop=doc(bed).top,bedLow=doc(bedWords).bottom;
-    const bedY=clamp(Math.ceil(Math.max(bedTop-head,bedLow-room,v.rows.at(-1).low+1)),0,v.max);v.stops.push(bedY);v.names.push(UI.bedrock);
+    v.stops=[0,surfaceY,...(surfaceMore===null?[]:[surfaceMore]),...layers.map(r=>clamp(r===last?lastY:position(r),0,v.max))];
+    v.names=['',raw(UI.surfaceStrat),...(surfaceMore===null?[]:[UI.under]),...layers.map(r=>r.name)];
+    if(bedY!==null){v.stops.push(clamp(bedY,0,v.max));v.names.push(UI.bedrock);}
+    const bedLow=doc(bedWords).bottom;
+    v.lazyStops=[null,...Array(v.surfaceStops).fill(null),...v.mediaRows,...(bedY===null?[]:[null])];
+    if(v.similarLazy)v.lazyStops.push(v.similarLazy);
+    if(v.emailLazy)v.lazyStops.push(v.emailLazy);
     if(v.similar){const y=clamp(Math.ceil(Math.max(doc(v.similar).top-head,bedLow+1)),bedY,v.max);v.stops.push(y);v.names.push(UI.similar);
       if(v.similarEmails){
         const section=v.similarEmails,box=$('.a-similar-email-box',section),heading=$('h3',section),covers=$('.a-similar-pieces',v.similar),ref=doc($(':scope > .eyebrow',v.similar)).top-y;
@@ -667,13 +705,13 @@ function makeDig() {
       if(!cur)return;
       if(flight)flight.stop();
       restScenes(idx,true);
-      if(ZOOM)ZOOM.close(true);
-      const v=cur,at=v.at,part=v.part,k=v.k,on=v.on,end=v.end,frac=v.frac;
+      const zoom=ZOOM; zoom?.beforeResize();
+      const v=cur,at=v.at,part=v.part,k=v.k,on=v.on,end=v.end,frac=v.frac,surfaceStops=v.surfaceStops;
       setVh();measure(v);
       if(v===idx)v.verticalProgram();
       if(v===idx)v.el.scrollTop=at===3?v.max:at===2?v.lowY||v.digY:at===1?v.digY:Math.round(part*v.digY);
-      else { const j=Math.min(k||0,v.stops.length-1), s0=v.stops[j],s1=v.stops[Math.min(j+1,v.stops.length-1)];v.el.scrollTop=end?v.stops[v.stops.length-1]:on?s0:Math.round(lerp(s0,s1,frac||0)); }
-      update();
+      else { const mapped=k>surfaceStops?k+v.surfaceStops-surfaceStops:Math.min(k||0,v.surfaceStops),j=Math.min(mapped,v.stops.length-1), s0=v.stops[j],s1=v.stops[Math.min(j+1,v.stops.length-1)];v.el.scrollTop=end?v.stops[v.stops.length-1]:on?s0:Math.round(lerp(s0,s1,frac||0)); }
+      update(); zoom?.resize();
     },
     key(e) {
       if(cur===idx){

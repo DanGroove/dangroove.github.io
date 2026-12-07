@@ -16,6 +16,33 @@ function zoomable(root, items, opts = {}) {
   root.classList.add('zm-root'); root.append(ui);
   const veil = $('.zm-veil', ui), cap = $('.zm-cap', ui), prev = $('.zm-prev', ui), next = $('.zm-next', ui), ctl = $('.zm-ctl', ui);
   if (n < 2) prev.hidden = next.hidden = true;
+  const caption = i => n > 1 ? `${items[i].cap}${UI.pageSeparator}${i + 1}${UI.of}${n}` : items[i].cap;
+  // Measure the whole set in the loaded page font, without changing the live caption.
+  function measureCaption() {
+    const row = $('.zm-row', ui), probe = cap.cloneNode(false);
+    probe.removeAttribute('aria-live'); probe.style.cssText = 'position:absolute;visibility:hidden;flex:none;width:max-content;height:auto;max-width:none';
+    row.append(probe);
+    let width = 0;
+    items.forEach((it, i) => { probe.textContent = caption(i); width = Math.max(width, probe.getBoundingClientRect().width); });
+    const gap = parseFloat(getComputedStyle(row).gap), room = $('.zm-foot', ui).clientWidth - 32 - (n > 1 ? prev.getBoundingClientRect().width + next.getBoundingClientRect().width + gap * 2 : 0);
+    width = Math.min(Math.ceil(width), Math.max(1, room)); probe.style.width = width + 'px';
+    let height = 0;
+    items.forEach((it, i) => { probe.textContent = caption(i); height = Math.max(height, probe.getBoundingClientRect().height); });
+    cap.style.width = width + 'px'; cap.style.height = Math.ceil(height) + 'px'; probe.remove();
+    if (items.some(it => it.clip)) {
+      ctl.classList.add('reserved'); let height = 0;
+      items.filter(it => it.clip).forEach(it => {
+        const bar = it.clip.bar.cloneNode(true); bar.style.cssText = 'position:absolute;visibility:hidden'; ctl.append(bar);
+        height = Math.max(height, bar.getBoundingClientRect().height); bar.remove();
+      });
+      ctl.style.minHeight = height + 'px';
+    }
+  }
+  function placeViewer() {
+    const P = cx().getBoundingClientRect(), R = root.getBoundingClientRect();
+    ui.style.cssText = `left:${(P.left - R.left).toFixed(1)}px;top:${(P.top - R.top).toFixed(1)}px;width:${P.width}px;height:${P.height}px`;
+  }
+
   let cur = -1, opener = null, swipe = null, swipedAt = 0, timers = [], pending = -1, readyToken = 0;
   const cx = () => root.closest('.cx'), pit = () => root.closest('.niche'), sc = () => root.closest('.a-scroll'), lift = it => it.lift || it.el;
   // where the piece goes: the middle of the page, as large as leaves room for the bar under it
@@ -23,7 +50,7 @@ function zoomable(root, items, opts = {}) {
     const it = items[i], el = it.el, P = cx().getBoundingClientRect();
     const was = el.style.transform; el.style.transition = 'none'; el.style.transform = 'none';
     const r = el.getBoundingClientRect(); el.style.transform = was; void el.offsetWidth; el.style.transition = '';
-    const ph = isPhone(), side = ph ? 12 : 40, top = ph ? 58 : 76, bot = (ph ? 76 : 96) + (it.clip ? 52 : 0), aw = P.width - 2 * side, ah = P.height - top - bot;
+    const ph = isPhone(), side = ph ? 12 : 40, top = ph ? 58 : 76, bot = Math.max((ph ? 76 : 96) + (it.clip ? 52 : 0), $('.zm-foot', ui).getBoundingClientRect().height + 16), aw = P.width - 2 * side, ah = P.height - top - bot;
     let s = Math.min(aw / r.width, ah / r.height); if (it.max) s = Math.min(s, Math.max(1, it.max / r.width));
     const dx = P.left + P.width / 2 - (r.left + r.width / 2), dy = P.top + top + ah / 2 - (r.top + r.height / 2);
     el.style.setProperty('--zs', s.toFixed(3));                       // so the keyboard's ring keeps its own width on a piece that grew
@@ -60,6 +87,7 @@ function zoomable(root, items, opts = {}) {
     open(i) {
       if(i<0||i>=n||getComputedStyle(root).transform!=='none')return;
       if(cur===i){pending=-1;readyToken++;return;}
+      if(document.fonts.status !== 'loaded') { pending=i; const token=++readyToken; document.fonts.ready.then(()=>{if(token===readyToken){pending=-1;api.open(i);}}); return; }
       if(opts.ready && !opts.readyNow(i)){pending=i;const token=++readyToken;opts.ready(i).then(()=>{if(token!==readyToken)return;pending=-1;api.open(i);});return;}
       pending=-1;readyToken++;
       opts.settle && opts.settle();
@@ -67,10 +95,9 @@ function zoomable(root, items, opts = {}) {
       if (first) {
         if (ZOOM && ZOOM !== api) ZOOM.close(true);
         ZOOM = api; opener = document.activeElement;
-        const P = cx().getBoundingClientRect(), R = root.getBoundingClientRect();
-        ui.style.cssText = `left:${(P.left - R.left).toFixed(1)}px;top:${(P.top - R.top).toFixed(1)}px;width:${P.width}px;height:${P.height}px`;
+        placeViewer();
         timers.forEach(clearTimeout); timers = []; items.forEach((it, j) => { if (j !== i) { lift(it).classList.remove('zm-up'); if (it.el.style.transform && !it.el.classList.contains('zm-on')) it.el.style.transform = ''; } });
-        ui.hidden = false; void ui.offsetWidth; ui.classList.add('on'); root.classList.add('zm-open'); pit() && pit().classList.add('zoomed'); $('#app').classList.add('zooming');
+        ui.hidden = false; measureCaption(); void ui.offsetWidth; ui.classList.add('on'); root.classList.add('zm-open'); pit() && pit().classList.add('zoomed'); $('#app').classList.add('zooming');
         document.addEventListener('keydown', onKey, true); sc() && sc().addEventListener('scroll', onScroll, { passive: true });
       } else if (!opts.turn) back(cur, false, opts.fade, i);
       const from = first ? null : items[cur]; cur = i; const it = items[i];
@@ -79,11 +106,23 @@ function zoomable(root, items, opts = {}) {
       const T = fit(i);
       if (!first && (opts.fade || opts.turn)) { it.el.style.transition = 'none'; it.el.style.transform = T; void it.el.offsetWidth; it.el.style.transition = ''; } else it.el.style.transform = T;
       if (it.el.matches('button')) it.el.setAttribute('aria-expanded', 'true');
-      cap.textContent = n > 1 ? `${it.cap}${UI.pageSeparator}${i + 1}${UI.of}${n}` : it.cap; ends(prev, next, i, n);
+      cap.textContent = caption(i); ends(prev, next, i, n);
       ctl.replaceChildren(); if (it.clip) carry(it.clip.bar, ctl);
       // the keyboard was on the bar of the clip that just went home: it comes along to this one
       if (barHadFocus) { const to = it.clip ? $('.w-clip-play', it.clip.bar) : it.el; to.focus({ preventScroll: true }); }
       if (!first && opts.turn) opts.turn(previous, i, () => back(previous, true, false, i));
+    },
+    beforeResize() {
+      sc()?.removeEventListener('scroll', onScroll); opts.settle?.();
+      if (cur >= 0) back(cur, true);
+    },
+    resize() {
+      if (cur < 0) return;
+      placeViewer(); measureCaption();
+      const it = items[cur]; lift(it).classList.add('zm-up'); it.el.classList.add('zm-on');
+      if (it.el.matches('button')) it.el.setAttribute('aria-expanded', 'true');
+      it.el.style.transform = fit(cur); if (it.clip) carry(it.clip.bar, ctl);
+      requestAnimationFrame(() => { if (cur >= 0) sc()?.addEventListener('scroll', onScroll, {passive:true}); });
     },
     close(now) {
       pending=-1;readyToken++;
