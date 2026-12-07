@@ -2207,14 +2207,6 @@
             "Ai"
           ],
           "id": "cs-move-1",
-          "clips": [
-            null,
-            "cs-mtm-1.mp4",
-            "cs-mtm-2.mp4",
-            "cs-mtm-3.mp4",
-            "cs-mtm-4.mp4",
-            "cs-mtm-5.mp4"
-          ],
           "picNames": [
             "All five",
             "Commission splits",
@@ -2223,7 +2215,48 @@
             "Agent growth",
             "Collaborate"
           ],
-          "play": false
+          "play": false,
+          "lotties": [
+            null,
+            "cs-mtm-1.json",
+            "cs-mtm-2.json",
+            "cs-mtm-3.json",
+            "cs-mtm-4.json",
+            "cs-mtm-5.json"
+          ],
+          "lottieBoxes": [
+            null,
+            [
+              0.053571,
+              0.146429,
+              0.892857,
+              0.564286
+            ],
+            [
+              0.053571,
+              0.289286,
+              0.892857,
+              0.421429
+            ],
+            [
+              0.053571,
+              0.057143,
+              0.892857,
+              0.885714
+            ],
+            [
+              0.053571,
+              0.260714,
+              0.892857,
+              0.485714
+            ],
+            [
+              0.053571,
+              0.289286,
+              0.892857,
+              0.421429
+            ]
+          ]
         }
       ],
       "caseStudy": "move",
