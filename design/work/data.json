@@ -2719,7 +2719,10 @@
     "tryLive": "Try it",
     "tryLiveName": "Try it live",
     "liveFrame": "The under construction page, live",
-    "videoLength": "{length}"
+    "videoLength": "{length}",
+    "loading": "Loading",
+    "demoLink": "On the real page this opens {name}.",
+    "demoMail": "On the real page this opens your email app."
   },
   "drafts": {
     "allSentences": true,
@@ -2770,7 +2773,10 @@
       "tryLive": true,
       "tryLiveName": true,
       "liveFrame": true,
-      "videoLength": true
+      "videoLength": true,
+      "loading": true,
+      "demoLink": true,
+      "demoMail": true
     },
     "jobs": {
       "324dundas": {
