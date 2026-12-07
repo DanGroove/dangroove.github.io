@@ -29,9 +29,11 @@ function zoomable(root, items, opts = {}) {
     el.style.setProperty('--zs', s.toFixed(3));                       // so the keyboard's ring keeps its own width on a piece that grew
     return `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${s.toFixed(4)})`;
   }
-  const focusables = () => [items[cur].el, ...$$('button', ui)].filter(b => b.matches('button') && !b.disabled && !b.hidden && b.offsetParent !== null);
+  const focusables = () => [items[cur].el, ...$$('button, [role="slider"]', ui)].filter(b => b.matches('button, [role="slider"]') && !b.disabled && !b.hidden && b.offsetParent !== null);
   function onKey(e) {
-    if (cur < 0) return; const k = e.key, inBtn = e.target.closest && e.target.closest('button');
+    if (cur < 0) return;
+    if (e.target.closest?.('.w-clip-line') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    const k = e.key, inBtn = e.target.closest && e.target.closest('button');
     if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); api.close(); }
     else if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); const j = (pending >= 0 ? pending : cur) + (k === 'ArrowRight' ? 1 : -1); if (j >= 0 && j < n) { const had = document.activeElement === items[cur].el; api.open(j); if (had && items[j].el.focus) items[j].el.focus({ preventScroll: true }); } }
     else if (k === 'Tab') { e.preventDefault(); e.stopPropagation(); const f = focusables(), at = f.indexOf(document.activeElement); f[(at + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus({ preventScroll: true }); }
@@ -354,39 +356,104 @@ function makeClip(c) {
   const url = `media/${c.src}.mp4`, label = c.cap;
   const fig = html(`<figure class="w-clip">
     <div class="w-clip-frame zm-it ${c.phone ? 'dev dev-phone' : 'bare'}" style="--car:${c.ar}"><div class="w-clip-scr${c.phone ? ' dev-scr' : ''}${c.paper ? ' paper' : ''}"><video playsinline preload="none" tabindex="-1" aria-label="${label}"></video>${img(c.poster, '', 'w-clip-poster')}<span class="w-clip-big" aria-hidden="true">${ICON.play}</span></div></div>
-    <div class="w-clip-home"><div class="w-clip-bar"><button type="button" class="w-rb w-clip-play">${ICON.play}${ICON.pause}</button><span class="w-clip-line" aria-hidden="true"><i></i></span><span class="w-clip-time">${fmtT(c.len)}</span>${c.sound ? `<button type="button" class="w-rb ghost w-clip-snd">${ICON.snd}</button>` : ''}<button type="button" class="w-rb ghost w-clip-grow" aria-label="${UI.look}${esc(label)}">${ICON.grow}</button></div></div>
+    <div class="w-clip-home"><div class="w-clip-bar"><button type="button" class="w-rb w-clip-play">${ICON.play}${ICON.pause}</button><span class="w-clip-line" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${c.len}" aria-valuenow="0" aria-valuetext="${fmtT(0)}${UI.of}${fmtT(c.len)}" aria-label="${esc(UI.position + label)}"><i></i><b></b></span><span class="w-clip-time">${fmtT(c.len)}</span>${c.sound ? `<button type="button" class="w-rb ghost w-clip-snd">${ICON.snd}</button>` : ''}<button type="button" class="w-rb ghost w-clip-grow" aria-label="${UI.look}${esc(label)}">${ICON.grow}</button></div></div>
     <figcaption class="w-note">${label}${c.sound ? '' : UI.noSound}</figcaption></figure>`);
-  const v = $('video', fig), frame = $('.w-clip-frame', fig), bar = $('.w-clip-bar', fig), btn = $('.w-clip-play', fig), line = $('.w-clip-line i', fig), time = $('.w-clip-time', fig), snd = $('.w-clip-snd', fig);
-  let raf = 0, tried = false, s = 'idle';
+  const v = $('video', fig), frame = $('.w-clip-frame', fig), bar = $('.w-clip-bar', fig), btn = $('.w-clip-play', fig), slider = $('.w-clip-line', fig), line = $('i', slider), time = $('.w-clip-time', fig), snd = $('.w-clip-snd', fig);
+  let raf = 0, tried = false, s = 'idle', wanted = false, drag = null, pending = null, seeking = false, target = 0, seekSince = 0, touched = false, visible = false, fetching = false;
+  let movedAt = performance.now(), lastTime = 0;
+  const duration = () => Number.isFinite(v.duration) && v.duration > 0 ? v.duration : c.len;
   const p = { c, fig, frame, bar, home: $('.w-clip-home', fig), grow: $('.w-clip-grow', fig), onFrame: null };
   const state = x => { s = x; fig.dataset.s = bar.dataset.s = x; btn.setAttribute('aria-label', (x === 'play' || x === 'wait' ? UI.pause : UI.play) + label); };
-  const paint = () => { const t = v.currentTime || 0, dur = v.duration || c.len; line.style.transform = `scaleX(${clamp(t / dur, 0, 1).toFixed(4)})`; if (s !== 'err') time.textContent = s === 'idle' ? fmtT(c.len) : `${fmtT(t)}${UI.timeSlash}${fmtT(dur)}`; };
+  const paint = () => {
+    const t = pending !== null ? pending : seeking ? target : v.currentTime || 0, dur = duration(), f = clamp(t / dur, 0, 1);
+    line.style.transform = `scaleX(${f.toFixed(4)})`; slider.style.setProperty('--at', (f * 100).toFixed(4) + '%');
+    slider.setAttribute('aria-valuemax', dur); slider.setAttribute('aria-valuenow', Math.round(t * 100) / 100); slider.setAttribute('aria-valuetext', `${fmtT(t)}${UI.of}${fmtT(dur)}`);
+    if (s !== 'err') time.textContent = s === 'idle' ? fmtT(c.len) : `${fmtT(t)}${UI.timeSlash}${fmtT(dur)}`;
+  };
   const loop = () => { paint(); if (s === 'play') raf = requestAnimationFrame(loop); };
-  const fail = () => { state('err'); time.textContent = UI.couldNotLoad; };
-  const start = () => { const pr = v.play(); if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'NotAllowedError' && !v.muted) { v.muted = true; const q = v.play(); q && q.catch && q.catch(() => {}); } }); };
+  const fail = () => { wanted = false; fetching = false; state('err'); time.textContent = UI.couldNotLoad; };
+  const start = () => { const pr = v.play(); if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'NotAllowedError' && !v.muted && wanted) { v.muted = true; const q = v.play(); q && q.catch && q.catch(() => {}); } }); };
+  const loaded = () => { if (!fetching && !v.getAttribute('src')) { v.src = url; v.load(); } };
+  // Only one seek is assigned at a time. Later pointer positions replace the queued position.
+  const seek = () => {
+    if (pending === null || seeking || fetching || v.readyState < v.HAVE_METADATA) return;
+    target = pending; pending = null;
+    if (Math.abs(v.currentTime - target) < .01 && v.readyState >= v.HAVE_CURRENT_DATA) { settled(); return; }
+    seeking = true; seekSince = performance.now();
+    try { v.currentTime = target; } catch (_) { seeking = false; pending = target; }
+  };
+  const settled = () => {
+    seeking = false; fig.dataset.frame = '1';
+    if (pending !== null) { seek(); return; }
+    if (v.currentTime >= duration() - .01) { wanted = false; v.pause(); state('end'); paint(); return; }
+    if (wanted && !drag) { state('wait'); start(); }
+    else { state('pause'); paint(); }
+  };
+  const jump = t => { touched = true; if (pending === null && !seeking) seekSince = performance.now(); pending = clamp(t, 0, duration()); state('wait'); loaded(); paint(); seek(); };
+  // The same single whole-file road serves a network stall and the existing error retry.
+  const whole = () => {
+    if (tried) return; tried = true; fetching = true;
+    const at = pending !== null ? pending : seeking ? target : v.currentTime || 0;
+    pending = at; seeking = false; state('wait'); paint();
+    // Release the hung media request before fetch, which can otherwise wait behind its cache lock.
+    v.removeAttribute('src'); v.load();
+    fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => {
+      fetching = false; v.src = URL.createObjectURL(b); v.load(); movedAt = performance.now();
+    }).catch(fail);
+  };
   p.mark = () => { if (!snd) return; snd.setAttribute('aria-pressed', String(SOUND)); snd.setAttribute('aria-label', SOUND ? UI.soundOn : UI.soundOff); };
   p.play = quiet => {
-    CLIPS.forEach(o => { if (o !== p) o.pause(); });
-    v.muted = !!quiet || !c.sound || !SOUND;
-    if (!v.getAttribute('src')) v.src = url;
-    if (v.ended) { try { v.currentTime = 0; } catch (_) {} }
+    CLIPS.forEach(o => { if (o !== p) o.pause(); }); wanted = true; movedAt = performance.now(); lastTime = v.currentTime;
+    v.muted = !!quiet || !c.sound || !SOUND; loaded();
+    if (v.ended) jump(0);
     if (s !== 'play') state('wait');
-    start();
+    if (!seeking && pending === null && !fetching && !drag) start();
   };
-  p.pause = () => { if (!v.paused) v.pause(); else if (s === 'wait') state(v.currentTime > 0 ? 'pause' : 'idle'); };
-  p.toggle = () => (s === 'play' || s === 'wait') ? p.pause() : p.play();
-  p.reset = () => { p.pause(); if (v.getAttribute('src')) { try { v.currentTime = 0; } catch (_) {} } state('idle'); paint(); };
-  v.addEventListener('playing', () => { state('play'); cancelAnimationFrame(raf); loop(); });
-  v.addEventListener('pause', () => { cancelAnimationFrame(raf); if (s === 'err') return; state(v.ended ? 'end' : v.currentTime > 0 ? 'pause' : 'idle'); paint(); });
-  v.addEventListener('ended', () => { cancelAnimationFrame(raf); state('end'); paint(); });
-  v.addEventListener('error', () => {                                // one more try by another road before saying so
-    if (tried) return fail(); tried = true;
-    fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { v.src = URL.createObjectURL(b); start(); }).catch(fail);
+  p.pause = () => { wanted = false; if (!v.paused) v.pause(); else if (s === 'wait' || s === 'play') state(touched || v.currentTime > 0 ? 'pause' : 'idle'); };
+  p.toggle = () => wanted ? p.pause() : p.play();
+  p.reset = () => { p.pause(); touched = false; pending = null; if (v.getAttribute('src')) { try { v.currentTime = 0; } catch (_) {} } delete fig.dataset.frame; state('idle'); paint(); };
+  v.addEventListener('loadedmetadata', () => { paint(); seek(); if (wanted && pending === null && !seeking && !drag) start(); });
+  v.addEventListener('seeked', () => { if (seeking) settled(); });
+  v.addEventListener('playing', () => { if (!wanted || drag) return v.pause(); fig.dataset.frame = '1'; movedAt = performance.now(); lastTime = v.currentTime; state('play'); cancelAnimationFrame(raf); loop(); });
+  v.addEventListener('pause', () => { cancelAnimationFrame(raf); if (s === 'err' || fetching || seeking || drag) return; state(v.ended ? 'end' : touched || v.currentTime > 0 ? 'pause' : 'idle'); paint(); });
+  v.addEventListener('ended', () => { wanted = false; cancelAnimationFrame(raf); state('end'); paint(); });
+  v.addEventListener('waiting', () => { if (wanted) state('wait'); });
+  v.addEventListener('stalled', () => { if (wanted && v.readyState < v.HAVE_FUTURE_DATA) state('wait'); });
+  v.addEventListener('timeupdate', () => {
+    if (Math.abs(v.currentTime - lastTime) > .01) {
+      lastTime = v.currentTime; movedAt = performance.now();
+      if (wanted && !drag && !v.seeking && !v.paused && s === 'wait') { state('play'); cancelAnimationFrame(raf); loop(); }
+    }
+    paint();
+  });
+  v.addEventListener('error', () => { if (tried) { if (!fetching) fail(); } else whole(); });
+  setInterval(() => {
+    const now = performance.now();
+    if (document.hidden || !visible || drag || fetching || !wanted) { movedAt = now; seekSince = now; return; }
+    if (wanted && !v.seeking && Math.abs(v.currentTime - lastTime) > .01) { lastTime = v.currentTime; movedAt = now; }
+    if (!tried && ((seeking || pending !== null) ? now - seekSince >= 3000 : wanted && now - movedAt >= 3000)) whole();
+  }, 250);
+  const point = e => { const r = slider.getBoundingClientRect(); jump((e.clientX - r.left) / r.width * duration()); };
+  slider.addEventListener('pointerdown', e => {
+    if (e.button) return; e.preventDefault(); e.stopPropagation(); slider.focus({ preventScroll: true });
+    drag = e.pointerId; slider.classList.add('drag'); slider.setPointerCapture(e.pointerId); v.pause(); point(e);
+  });
+  slider.addEventListener('pointermove', e => { if (drag !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); point(e); });
+  const drop = e => {
+    if (drag !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); drag = null; slider.classList.remove('drag'); movedAt = seekSince = performance.now();
+    seek(); if (wanted && !seeking && pending === null) start();
+  };
+  slider.addEventListener('pointerup', drop); slider.addEventListener('pointercancel', drop);
+  slider.addEventListener('click', e => { e.stopPropagation(); });
+  slider.addEventListener('keydown', e => {
+    const t = pending !== null ? pending : seeking ? target : v.currentTime || 0;
+    const to = { ArrowLeft: t - 1, ArrowRight: t + 1, Home: 0, End: duration() }[e.key];
+    if (to === undefined) return; e.preventDefault(); e.stopPropagation(); jump(to);
   });
   btn.addEventListener('click', () => p.toggle());
   frame.addEventListener('click', () => p.onFrame ? p.onFrame() : p.toggle());
   if (snd) snd.addEventListener('click', () => { SOUND = !SOUND; CLIPS.forEach(o => o.mark()); v.muted = !SOUND; });
-  new IntersectionObserver(es => es.forEach(e => { if (e.intersectionRatio < .2) p.pause(); }), { threshold: .2 }).observe(frame);
+  new IntersectionObserver(es => es.forEach(e => { visible = e.intersectionRatio >= .2; if (!visible) p.pause(); }), { threshold: .2 }).observe(frame);
   CLIPS.add(p); state('idle'); p.mark();
   return p;
 }

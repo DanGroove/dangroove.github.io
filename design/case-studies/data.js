@@ -234,6 +234,7 @@ const DATA = {
     "noSound": " \u00b7 no sound",
     "pause": "Pause: ",
     "play": "Play: ",
+    "position": "Position: ",
     "couldNotLoad": "Couldn\u2019t load",
     "soundOn": "Sound is on. Turn it off",
     "soundOff": "Sound is off. Turn it on",
@@ -499,10 +500,8 @@ const DATA = {
             "draft": true
           },
           "kind": "long",
-          "wide": "tall",
           "what": "Web listing",
-          "nar": 1.85,
-          "nart": 1.3,
+          "nar": 1.3,
           "narp": 0.8,
           "pages": [
             {
@@ -1189,10 +1188,8 @@ const DATA = {
             "draft": true
           },
           "kind": "long",
-          "wide": "tall",
           "what": "Page design",
-          "nar": 1.85,
-          "nart": 1.3,
+          "nar": 1.3,
           "narp": 0.8,
           "pages": [
             {

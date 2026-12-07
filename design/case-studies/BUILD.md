@@ -1395,3 +1395,15 @@ The untouched source was packed to RUN/2r/before first. tools/part2r-proof.mjs u
 In both lists and visible round layer marks, HubSpot computes to rgb(255, 122, 89), Drupal to rgb(0, 156, 222), both with rgb(255, 255, 255) letters and box-shadow none. All 76 other rendered badge instances across seven cases and both sizes retain their computed background, colour and box-shadow. No live .app-all element exists in any loaded page, so real-input-only checks cannot measure that unused badge; its exact rule and all three referenced tokens are verified unchanged.
 
 Both packed HTML files differ only in the specified rules and tokens; all 87 referenced media files match the before pack byte for byte. Final pack: 307643/307468 full/body bytes, 76 pictures, 11 clips and 74259449 referenced media bytes. Final checks: 157 Node source/packed-script syntax checks and both check.mjs runs, 0 errors; browser checks and comparisons, 0 failures. No client media was added to source. All test browsers are closed.
+
+## Part 2s
+
+Mon Dec  7 01:58:11 UTC 2026
+
+Changed only data.js, src/{20-widgets,30-dig}.js and css/{a,widgets}.css for the two web-page layouts, shared clip scrubber/recovery and Similar-work Bedrock spacing. Added tools/part2s-*.mjs. Before source changes, packed to RUN/2s/before; the final pack is in dist. No client media was added to source.
+
+Spadina mock windows: 1112x362 to 652x486 at 1440x900, 1200x460 to 996x532 at 1920x1000; phone My part margin 22 to 18 px. The existing 62vh pit ceiling remains. Preplay scrub lands at 14 s paused; mouse, keyboard, touch, clip zoom and the four other clip studies pass. Range stalls show wait and fetch the whole file in about 3.1 s, resume within 0.2 s of the stopped frame / 21 s target and reach 28 s; 404, paused/drag guards, one-player, sound and offscreen pause pass.
+
+At 1440x900, 1920x1000 and 390x844, space under Next chest is 82, 150 and 114 px. Similar work heading tops/bottoms are 717.77/767.16, 787.56/838.52 and 680.73/739.52; fade tops are 768, 868 and 740. The other six Bedrock heights and inner layouts are unchanged. HMC document stops shift -126/-4 px with its requested pages layout; the desktop surface stop rounds +1 px. All labels match.
+
+Evidence and exact before/after numbers: RUN/2s/summary.{md,json}, raw JSON and four requested screenshots. Long-page Look closer and a Similar work emails stop do not exist in the supplied build/data; left out under the scope rule. Similar work retains its existing max-scroll alignment, with its eyebrow about 316/362/257 px down rather than at the viewport top. 164 Node syntax checks and both check.mjs runs report 0 errors; behavior suites report 0 failures. All 87 media hashes match the before pack. All browser contexts are closed.

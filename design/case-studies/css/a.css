@@ -135,13 +135,6 @@
 .a-layer.wide .a-in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "p"; row-gap: 36px; }
 .a-layer.wide .a-txt { display: grid; grid-template-columns: minmax(0, 34em) minmax(0, 1fr); column-gap: var(--gap); align-items: end; }
 .a-layer.wide .a-part { margin-top: 0; }
-/* a long web page is wide only where the window is tall enough for it: in a short window it sits beside its words, in a pit of its own shape (--nart) */
-@media (min-height: 760px) {
-  .a-layer.widet .a-in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "p"; row-gap: 36px; }
-  .a-layer.widet .a-txt { display: grid; grid-template-columns: minmax(0, 34em) minmax(0, 1fr); column-gap: var(--gap); align-items: end; }
-  .a-layer.widet .a-part { margin-top: 0; }
-}
-@media (max-height: 759px) and (min-width: 960px) { .a-layer.widet .niche { --nar: var(--nart, var(--nard, 1.6)); } }
 /* arriving: the page fades in around the picture that flew over from the row */
 .a-case.arrive .a-fade { animation: a-in .55s backwards; }
 
@@ -151,8 +144,8 @@
 
 @media (max-width: 959px) {
   .a-in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "p"; row-gap: 24px; }
-  .a-layer:is(.wide, .widet) .a-in { row-gap: 24px; }
-  .a-layer:is(.wide, .widet) .a-txt { display: block; } .a-layer:is(.wide, .widet) .a-part { margin-top: 22px; }
+  .a-layer.wide .a-in { row-gap: 24px; }
+  .a-layer.wide .a-txt { display: block; } .a-layer.wide .a-part { margin-top: 22px; }
   .a-csky { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding-top: 104px; }
   .a-chead { padding-bottom: 28px; }
   .a-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -207,7 +200,6 @@
   .a-row[data-stage="final"] .a-in { align-items: first baseline; }
   .a-layer.wide .a-part { max-width: none; width: 100%; }
 }
-@media (min-width: 960px) and (min-height: 760px) { .a-layer.widet .a-part { max-width: none; width: 100%; } }
 /* Related email words use the same side-by-side arrangement as the layers. */
 .a-similar-emails { display: grid; grid-template-columns: minmax(0, var(--txt)) minmax(0, 1fr); column-gap: var(--gap); align-items: start; }
 .a-similar-email-words .lede { max-width: 38em; }
@@ -216,6 +208,7 @@
 
 /* Complete stops keep the previous section above the viewport and the controls clear of the fade. */
 .a-case .a-bed { min-height: var(--vh); }
+.a-case .a-bed:has(+ .a-similar) { min-height: 0; }
 .a-similar:has(.a-similar-emails) { padding-bottom: calc(var(--vh) - min(600px, calc(var(--vh) - 280px)) + 16px); }
 
 /* Opening view: the work stands on the ground, above the stepper's fade. */

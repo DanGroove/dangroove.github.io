@@ -109,7 +109,7 @@ img[data-im].in { opacity: 1; }
 .w-clip-scr > video, .w-clip-scr > img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
 .w-clip-scr.dev-scr > video, .w-clip-scr.dev-scr > img { height: auto; aspect-ratio: 9 / 16; }
 .w-clip-poster { transition: opacity .25s; }
-.w-clip:is([data-s="play"], [data-s="pause"], [data-s="end"]) .w-clip-poster { opacity: 0; }
+.a-case .w-clip:is([data-s="play"], [data-s="pause"], [data-s="end"], [data-frame="1"]) .w-clip-scr > img.w-clip-poster { opacity: 0; }
 .w-clip-big { grid-area: 1 / 1; z-index: 1; width: min(64px, 30cqw); height: min(64px, 30cqw); display: grid; place-items: center; border-radius: 50%; background: var(--piece-tone-4); color: var(--paper); box-shadow: 0 0 0 1px var(--piece-tone-5); transition: opacity .2s, transform .2s var(--ease); pointer-events: none; }
 .w-clip-big svg { width: 32%; height: 32%; margin-left: 5%; fill: currentColor; }
 .w-clip-frame.bare .w-clip-big { width: min(64px, 24cqw); height: min(64px, 24cqw); }
@@ -119,9 +119,13 @@ img[data-im].in { opacity: 1; }
 .w-clip-bar { flex: none; display: flex; align-items: center; gap: 10px; width: max(100%, 280px); height: 36px; }
 .w-clip-bar:is([data-s="play"], [data-s="wait"]) .i-play, .w-clip-bar:not([data-s="play"], [data-s="wait"]) .i-pause { display: none; }
 .w-clip-bar .i-play { margin-left: 1px; }
-.w-clip-line { flex: 1; min-width: 0; height: 3px; border-radius: 2px; background: var(--mid); overflow: hidden; }
-.w-clip-line i { display: block; height: 100%; background: var(--paper); transform-origin: 0 50%; transform: scaleX(0); }
-.w-clip-bar[data-s="wait"] .w-clip-line { animation: w-wait 1s ease-in-out infinite alternate; }
+/* The track stays 3 px; its transparent input target is 27 px tall. */
+.w-clip-line { position: relative; flex: 1; min-width: 0; height: 27px; cursor: pointer; touch-action: none; --at: 0%; }
+.w-clip-line::before, .w-clip-line i { content: ""; position: absolute; top: 12px; left: 0; width: 100%; height: 3px; border-radius: 2px; background: var(--mid); }
+.w-clip-line i { background: var(--paper); transform-origin: 0 50%; transform: scaleX(0); }
+.w-clip-line b { position: absolute; left: var(--at); top: 8px; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); transform: translateX(-50%); opacity: 0; }
+.w-clip-line:is(:hover, .drag, :focus-visible) b { opacity: 1; }
+.w-clip-bar[data-s="wait"] .w-clip-line::before { animation: w-wait 1s ease-in-out infinite alternate; }
 @keyframes w-wait { to { background: var(--dim); } }
 .w-clip-time { flex: none; min-width: 68px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--note); text-align: right; white-space: nowrap; }
 .w-clip-bar[data-s="err"] .w-clip-time { color: var(--red); }

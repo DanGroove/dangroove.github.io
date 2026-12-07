@@ -412,9 +412,9 @@ function makeDig() {
     const list = $('.a-rows', el), hooks = {};
     L.forEach((s, i) => {
       const w = evidence(s);
-      const li = html(`<li class="a-row a-layer${s.wide === 'tall' ? ' widet' : s.wide ? ' wide' : ''}" data-stage="${s.id}" style="--bg:${BANDS[i + 1]};--pbg:${BANDS[i]}">${wave(i)}<span class="a-strat">${s.when}</span>${i % 2 ? bury(['pebbles', 'spiral', 'stone'][(i >> 1) % 3], `left:${12 + i * 5}%;bottom:26px`) : ''}<div class="a-in"><div class="a-mark">${appTile(s.app)}</div>
+      const li = html(`<li class="a-row a-layer${s.wide ? ' wide' : ''}" data-stage="${s.id}" style="--bg:${BANDS[i + 1]};--pbg:${BANDS[i]}">${wave(i)}<span class="a-strat">${s.when}</span>${i % 2 ? bury(['pebbles', 'spiral', 'stone'][(i >> 1) % 3], `left:${12 + i * 5}%;bottom:26px`) : ''}<div class="a-in"><div class="a-mark">${appTile(s.app)}</div>
         <div class="a-txt"><div class="a-words"><p class="a-meta"><span class="eyebrow">${s.tool}</span></p><h2 class="t800">${copy(s.title)}</h2><p class="lede">${d(s.text)}</p></div>${s.part ? `<p class="a-part"><span class="eyebrow">${esc(UI.part)}</span><span>${copy(s.part)}</span></p>` : ''}</div>
-        <div class="niche" style="--nard:${s.nar || 1.6};--narp:${s.narp || s.nar || 1.6}${s.nart ? `;--nart:${s.nart}` : ''}"><div class="fit"></div></div></div></li>`);
+        <div class="niche" style="--nard:${s.nar || 1.6};--narp:${s.narp || s.nar || 1.6}"><div class="fit"></div></div></div></li>`);
       $('.fit', li).append(w); list.append(li);
       let loading = null, ready = false, hinted = false; w.inert = true;
       const hit = () => { if (ready && !hinted && w.hint) { hinted = true; setTimeout(w.hint, RM ? 0 : 700); } };
@@ -443,6 +443,8 @@ function makeDig() {
   }
   function cMeasure(v) {
     const sc=v.el,H=sc.clientHeight,head=8,fade=H-(isPhone()?104:132),room=fade-8;
+    const bedSection=$('.a-bed',sc);
+    if(v.similar)bedSection.style.paddingBottom='';
     v.related?.measure?.();
     sc.style.setProperty('--opening-ground',room+'px');sc.style.setProperty('--surface-padding',(H-room+8)+'px');
     if(v.similarEmails){v.similarEmails.style.marginTop='';$('.a-similar-email-box',v.similarEmails).style.height='';}
@@ -490,7 +492,18 @@ function makeDig() {
     const addGap=(r,y,h)=>{if(!h)return;const q=doc(h),top=q.top-y,bottom=q.bottom-y;if(top<H&&bottom>fade)r.el.style.paddingBottom=Math.ceil(H+8-top)+'px';};
     addGap(surface,surfaceY,layers[0]&&$('h2',layers[0].el));
     layers.forEach((r,i)=>{read();addGap(r,position(r),layers[i+1]?$('h2',layers[i+1].el):$('.a-bed h2',sc));});
-    read();v.max=sc.scrollHeight-H;
+    read();
+    if(v.similar){
+      // Start with the CSS space on each measurement, then clear the next heading at the brief's stop.
+      const words=$('.a-bed-in',bed),base=parseFloat(getComputedStyle(bed).paddingBottom),bedY=Math.ceil(Math.max(doc(bed).top-head,doc(words).bottom-room,v.rows.at(-1).low+1));
+      const heading=$(':scope > h2',v.similar),q=doc(heading),top=q.top-bedY,bottom=q.bottom-bedY;
+      if(top<H&&bottom>fade){
+        const pull=Math.ceil(bottom-fade);
+        if(base-pull>=72)bed.style.paddingBottom=(base-pull)+'px';
+        else bed.style.paddingBottom=Math.min(Math.max(base,H-doc(words).height),base+Math.ceil(H+8-top))+'px';
+      }
+    }
+    v.max=sc.scrollHeight-H;
     v.stops=[0,surfaceY,...layers.map(r=>clamp(position(r),0,v.max))];v.names=['',raw(UI.surfaceStrat),...layers.map(r=>r.name)];
     const bedWords=$('.a-bed-in',bed),bedTop=doc(bed).top,bedLow=doc(bedWords).bottom;
     const bedY=clamp(Math.ceil(Math.max(bedTop-head,bedLow-room,v.rows.at(-1).low+1)),0,v.max);v.stops.push(bedY);v.names.push(UI.bedrock);
