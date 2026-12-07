@@ -4,7 +4,7 @@ import {tBrowser,save,begin,end} from './comb-t-fixture.mjs';
 import {FIND_PLAY,STOPS,FINDS} from '../data.mjs';
 const b=await tBrowser(),rows=[],fail=[],check=(v,m)=>{if(!v)fail.push(m);};
 try{for(const[w,h]of[[1920,950],[412,915]]){const touch=w<641;await b.size(w,h,touch,1);await b.page(false,'map');
- check(FINDS.length===11,'eleven finds');check(!!await b.box('#mk-ash'),'marker seven exists');
+ check(FINDS.length===12,'twelve finds');/* 2026-12-07, NOTES-1207B N7: twelve with Toronto (was eleven). */check(!!await b.box('#mk-ash'),'marker seven exists');
  await b.click('#mk-ash',touch);await b.until('__g.FD.st.focusK===1');await b.advance(2200);
  for(let i=0;i<6;i++){
   if(i){if(i===2||i===3){await b.tabTo('#f-ash');await b.key(i===2?'Enter':' ');}else await b.click('#f-ash .ash-hit',touch);await b.advance(2400);}

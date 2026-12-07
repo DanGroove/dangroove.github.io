@@ -46,6 +46,12 @@ button { font-family: inherit; }
 .done, #trail-pieces { opacity: 0; }
 .find { cursor: pointer; outline: none; }
 .find-focus-ring { stroke: none; }
+/* 2026-12-07, NOTES-1207B N8: inverted knots; wider bands and a paper boss under the dot, so both read on a phone. */
+.chart-knot > * { transition: stroke .4s, fill .4s, stroke-width .4s, r .4s; } .rm .chart-knot > * { transition: none; }
+.knot-inv > path:not(.l) { stroke: var(--paper); stroke-width: 4.4; } .knot-inv > .l { stroke: var(--ink); }
+.knot-inv > .pf { r: 2px; fill: var(--ink); stroke: var(--paper); stroke-width: 2.2; vector-effect: none; }
+/* 2026-12-07, NOTES-1207B N4: a leaf's popup sits over the tree, so presses pass through it; 3b: a shrunk reel's label tracking. */
+.pop-thru .pop-in { pointer-events: none; } .reel .reel-k { letter-spacing: var(--reel-k-ls, .14em); }
 .find:focus-visible > .find-focus-ring { stroke: var(--paper); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .hit { fill: transparent; stroke: none; pointer-events: all; }
 .touch-hit { fill: none; stroke: transparent; stroke-width: 44px; vector-effect: non-scaling-stroke; pointer-events: stroke; }

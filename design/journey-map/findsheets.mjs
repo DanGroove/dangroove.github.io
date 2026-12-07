@@ -8,7 +8,8 @@ import { findPointer, FD, FIND_BY, D, ease, out3, fEsc, attr, toMap, found, open
 export function findBeacon(svg) {
   const f=FIND_BY.beacon,el=svg.querySelector('#f-beacon'),beam=el.querySelector('.bc-beam'),flame=el.querySelector('.bc-flame'),glow=el.querySelector('.bc-glow');
   // 2026-12-06, NOTES-1206 N2: a fixed local clip also bounds non-scaling stroke ink at the widest zoom.
-  const widthClip=findSvg('clipPath',{id:'beacon-flame-width',clipPathUnits:'userSpaceOnUse'});widthClip.appendChild(findSvg('rect',{x:-5,y:-512,width:10,height:1024}));svg.querySelector('defs')?.appendChild(widthClip);const flameClip=findSvg('g',{'clip-path':'url(#beacon-flame-width)'});flame.parentElement.appendChild(flameClip);flameClip.appendChild(flame);attr(flame,'vector-effect','non-scaling-stroke');
+  // 2026-12-07, NOTES-1207B N5: wider (flameClip), so it never cuts the flame.
+  const clipHalf=FIND_PLAY.beacon.flameClip,widthClip=findSvg('clipPath',{id:'beacon-flame-width',clipPathUnits:'userSpaceOnUse'});widthClip.appendChild(findSvg('rect',{x:-clipHalf,y:-512,width:2*clipHalf,height:1024}));svg.querySelector('defs')?.appendChild(widthClip);const flameClip=findSvg('g',{'clip-path':'url(#beacon-flame-width)'});flame.parentElement.appendChild(flameClip);flameClip.appendChild(flame);attr(flame,'vector-effect','non-scaling-stroke');
   const notes=[...svg.querySelectorAll('.bc-note')].map((g,i)=>({g,inner:g.querySelector('.bc-note-in'),en:g.querySelector('.bc-en'),copy:g.querySelector('.bc-note-copy'),d:{...FIND_COPY.beaconNotes[i],x:COMB.readings[i][0],y:COMB.readings[i][1]},time:0,read:false,v:0,ev:0,flash:-Infinity}));
   notes.forEach(n=>{attr(n.g,'transform','translate('+n.d.x+' '+n.d.y+')');n.g.classList.add('reading-halo');});
   const o={id:f.id,el,stage:'idle',head:FIND_PLAY.beacon.baseAngle,manualTs:-Infinity,fire:0,level:0,read:notes.map(()=>false),kept:false,drag:false,ember:0,litTs:-Infinity,hearTs:-Infinity,embers:[],beamTurns:0,finalDone:false,stepTs:-Infinity};
@@ -28,7 +29,8 @@ export function findBeacon(svg) {
     const x=Math.max(0,23*c.s+c.tx),y=Math.max(0,23*c.s+c.ty),right=Math.min(VIEW.w,577*c.s+c.tx),bottom=Math.min(VIEW.h,877*c.s+c.ty);
     findStyle(spinClip,'left',x+'px');findStyle(spinClip,'top',y+'px');findStyle(spinClip,'width',Math.max(0,right-x)+'px');findStyle(spinClip,'height',Math.max(0,bottom-y)+'px');
     findStyle(spinClip,'opacity',1-(o.cover||0));findStyle(spinPosition,'transform','translate('+(p[0]-x)+'px,'+(p[1]-y)+'px) scale('+(B.scale*c.s*B.finaleReach)+')');
-    if(advance&&!FD.st.gliding&&!FD.st.exploreMoving){o.spinTime=(o.spinTime||0)+FD.dt;const q=Math.min(1,o.spinTime),v0=360/B.finaleTurn,v1=360/B.spin;o.head=o.spinFrom+v0*q+(v1-v0)*(q*q*q-.5*q*q*q*q)+v1*Math.max(0,o.spinTime-1);}findStyle(spinTurn,'transform','rotate('+(o.head-180)+'deg)');
+    // 2026-12-07, NOTES-1207B N6: the endless turn keeps going in a move.
+    if(advance){o.spinTime=(o.spinTime||0)+FD.dt;const q=Math.min(1,o.spinTime),v0=360/B.finaleTurn,v1=360/B.spin;o.head=o.spinFrom+v0*q+(v1-v0)*(q*q*q-.5*q*q*q*q)+v1*Math.max(0,o.spinTime-1);}findStyle(spinTurn,'transform','rotate('+(o.head-180)+'deg)');
   };
   const firePyre=()=>{
     o.flareTs=FD.now;o.playing=true;found(o.id);opened(o);if(FD.rm)return;
@@ -66,6 +68,9 @@ export function findBeacon(svg) {
   el.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key))return;e.preventDefault();if(o.fire===notes.length)return;o.head+=FIND_PLAY.beacon.arrow*(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);o.snap=null;o.manualTs=FD.now;found(o.id);opened(o);});
   o.reduce=()=>{const B=FIND_PLAY.beacon;if(o.snap){o.head=o.snap.to;o.snap=null;}const O=origin();if(o.drag||FD.now-o.manualTs<B.manual)notes.forEach((n,i)=>{const angle=Math.atan2(n.d.y-O[1],n.d.x-O[0])*180/Math.PI;if(Math.abs(findAngleDelta(o.head,angle))<FIND_TIMING.beamCone/2)read(n,i);});o.level=o.fire;o.embers.forEach(e=>{e.done=true;attr(e.el,'opacity',0);});if(o.fire===notes.length){o.finalDone=true;o.beamTurns=1;o.head=B.baseAngle;}attr(ring,'opacity',0);};
   o.undo=()=>{o.manualTs=-Infinity;o.drag=false;};o.hear=()=>o.hearTs=FD.now;
+  const flameAt=idle=>{const B=FIND_PLAY.beacon,F=B.flicker,foot=B.flameFoot,wide=o.flameWide,size=o.flameSize,sx=FD.rm?wide:wide*(1+F[0]*Math.sin(F[1]*idle)+F[2]*Math.sin(F[3]*idle)),sy=FD.rm?size:size*(1+F[4]*Math.sin(F[5]*idle));attr(flame,'transform','translate('+foot.join(' ')+') scale('+sx+' '+(sy*o.flameHear)+') translate('+(-foot[0])+' '+(-foot[1])+')');};
+  // 2026-12-07, NOTES-1207B N6: a move draws the flame's flicker and the unlit beam's sweep only.
+  o.live=t=>{const B=FIND_PLAY.beacon;if(o.flameSize!==undefined)flameAt(findIdleTime(flame));if(o.fire<notes.length&&!FD.rm&&!o.drag&&!o.snap&&t-o.manualTs>=B.manual){o.head=B.baseAngle+B.sweep*Math.sin(findIdleTime(beam)*FIND_TIMING.beamSweep);attr(beam,'transform','translate('+B.origin.join(' ')+') rotate('+(o.head-180)+') scale(1)');}};
   o.tick=(t,dt)=>{
     const B=FIND_PLAY.beacon,O=origin(),idleBeam=findIdleTime(beam),idleFlame=findIdleTime(flame);wrap();
     o.embers.forEach(e=>{if(e.done)return;const q=clamp01((t-e.ts)/B.emberTime);attr(e.el,'transform','translate('+lerp(e.from[0],O[0],q)+' '+(lerp(e.from[1],O[1],q)-B.emberArc*Math.sin(Math.PI*q))+')');if(q===1){e.done=true;attr(e.el,'opacity',0);arrived(e.level,t);}});
@@ -91,7 +96,9 @@ export function findBeacon(svg) {
     // 2026-12-06, NOTES-1206 N2: heat grows upward; a non-scaling stroke keeps the painted width inside the bowl.
     findStyle(flame,'fill',flare>1?C.white:'');
     // Keep the level-zero idle sway; heat never multiplies its horizontal scale.
-    const sx=FD.rm?1:1+F[0]*Math.sin(F[1]*idleFlame)+F[2]*Math.sin(F[3]*idleFlame),sy=FD.rm?size:size*(1+F[4]*Math.sin(F[5]*idleFlame));attr(flame,'transform','translate('+foot.join(' ')+') scale('+(sx*hear)+' '+(sy*hear)+') translate('+(-foot[0])+' '+(-foot[1])+')');attr(glow,'opacity',glowAlpha);attr(glow,'r',B.glowR*radius);
+    // 2026-12-07, NOTES-1207B N5: heat widens it too, its foot inside the mouth.
+    const W=B.flameWide,H=B.flame,k=size<=H[1]?0:size<=H[2]?1:2,wideBy=W[k]+(size-H[k])*(W[k+1]-W[k])/(H[k+1]-H[k]),sway=F[0]+F[2];
+    o.flameWide=Math.max(.5,Math.min(B.flameWideMax/(1+sway),wideBy*hear));o.flameHear=hear;flameAt(idleFlame);attr(glow,'opacity',glowAlpha);attr(glow,'r',B.glowR*radius);
     const ringQ=FD.rm?1:clamp01(finalAge/B.finaleRing[1]);attr(ring,'cx',O[0]);attr(ring,'cy',O[1]);attr(ring,'r',B.finaleRing[0]*out3(ringQ));attr(ring,'opacity',finale&&ringQ<1?.8*(1-ringQ):0);
     if(o.onScreen&&!FD.rm&&o.playing){o.ember+=o.fire*B.embers*dt;const n=Math.floor(o.ember);o.ember-=n;if(n)findBits('spark',...O,n,FIND_PLAY.bits.sparks);}
     o.playing=flareAge<(FD.rm?.4:B.flare[1]+B.flare[2])||!FD.rm&&(!!o.snap||o.embers.some(e=>!e.done)||t-o.stepTs<B.swellTime||lit&&!o.finalDone||manual&&notes.some(n=>!n.read&&n.time>0));

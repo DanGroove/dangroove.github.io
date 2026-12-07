@@ -79,7 +79,8 @@ export function findAsh(svg) {
   const pose=(leaf,p,angle)=>attr(leaf.el,'transform','translate('+(p[0]-MAP.ygg[0])+' '+(p[1]-MAP.ygg[1])+') rotate('+angle+')');
   const land=(leaf,i)=>{if(leaf.landed)return;leaf.landed=true;o.fallen=(o.fallen||0)+1;pose(leaf,leaf.d.at,leaf.d.angle);o.kept=true;
     if(i===5&&!FD.rm)ring(FIND_PLAY.well.rings);
-    const label=STOPS[i].label,pop=()=>showPop(o,leaf.d.at,'<p class="pop-k">'+fEsc(label.t)+'</p><p class="pop-t">'+fEsc(label.sub)+'</p>');if(FD.rm)pop();else queueMicrotask(pop);o.popUntil=FD.now+6;
+    // 2026-12-07, NOTES-1207B N4: the popup opens just above this leaf.
+    const label=STOPS[i].label,pop=()=>showPop(o,leaf.d.at,'<p class="pop-k">'+fEsc(label.t)+'</p><p class="pop-t">'+fEsc(label.sub)+'</p>','pop-thru','auto',leaf.el);if(FD.rm)pop();else queueMicrotask(pop);o.popUntil=FD.now+6;
     if(i===5&&FD.focusId===o.id&&FD.hint)FD.hint.textContent=FIND_PLAY.ash.doneHint;
   };
   press(el,()=>{if(!FD.rm&&crown.parentElement!==crownSurface)crownSurface.appendChild(crown);opened(o);found(o.id);closePop();o.shakeTs=FD.now;o.playing=!FD.rm;
@@ -141,6 +142,9 @@ export function findShip(svg) {
     showPop(o, () => { const here = findPlace(o.id); return [here[0] + FIND_PLAY.ship.anchor[0], here[1] + FIND_PLAY.ship.anchor[1]]; }, `<p class="pop-k">${fEsc(FIND_COPY.shipLog)}</p>${findSlot(FIND_COPY.longship)}`);
   });
   o.hear = () => { if (!FD.rm) { o.hearTs = FD.now; o.hearing = true; } };
+  // 2026-12-07, NOTES-1207B N6: the lamp's own clock keeps it twinkling in a move (o.live); the ship holds still.
+  o.lampTime = 0; const lampAt = () => { const S = FIND_PLAY.ship; o.lampTime += FD.dt; attr(lamp, 'opacity', o.lamp ? FD.rm ? 1 : lerp(S.twinkle[0], S.twinkle[1], (1 + Math.sin(S.twinkle[2] * o.lampTime)) / 2) : 0); };
+  o.live = lampAt;
   o.tick = t => {
     const idle=findIdleTime(rock);
     const S = FIND_PLAY.ship, total = S.pull[2] + S.pull[3], hearing = !FD.rm && t - o.hearTs < S.hear[3]; o.hearing = hearing;
@@ -156,7 +160,7 @@ export function findShip(svg) {
     attr(sail, 'transform', `translate(${S.sailPivot[0]} ${S.sailPivot[1]}) scale(${fill * (FD.rm ? 1 : 1 + S.breathe[0] * Math.sin(S.breathe[1] * idle))} 1) translate(${-S.sailPivot[0]} ${-S.sailPivot[1]})`);
     shields.forEach((s, i) => { const lit = !!FD.st.visited[i]; if (lit !== o.shieldMask[i]) { o.shieldMask[i] = lit; queueMicrotask(() => s.style.fill = lit ? C.paper : C.ink); } });
     if (beaconLit()) o.lamp = o.kept = true;
-    attr(lamp, 'opacity', o.lamp ? FD.rm ? 1 : lerp(S.twinkle[0], S.twinkle[1], (1 + Math.sin(S.twinkle[2] * idle)) / 2) : 0);
+    lampAt();
     attr(pennant, 'opacity', o.pennant ? 1 : 0); attr(pennant, 'transform', `scale(${o.pennant ? FD.rm ? 1 : out3((t - o.pennantTs) / S.pennantTime) : 0} 1) skewY(${o.pennant && !FD.rm ? S.ripple[0] * Math.sin(Math.PI * 2 * S.ripple[1] * idle) : 0})`);
     o.playing = o.stage === 'pull' || hearing || o.pennant && t - o.pennantTs < S.pennantTime;
   };

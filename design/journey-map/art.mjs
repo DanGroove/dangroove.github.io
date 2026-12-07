@@ -102,6 +102,22 @@ const campus = () => `<rect class="g" x="-22" y="-14" width="28" height="14"/><r
 const dock = () => `<rect class="g" x="0" y="-3" width="44" height="5"/><path class="l" d="M6 2v6M18 2v6M30 2v6M42 2v6M10 -3V-17M24 -3V-17M38 -3V-17"/><path class="pf" d="M10 -17l8 2.5l-8 2.5zM24 -17l8 2.5l-8 2.5zM38 -17l8 2.5l-8 2.5z"/>`;
 const boat = () => `<path class="g" d="M-9 -1q9 8 18 0z"/><path class="l" d="M0 -1V-18"/><path class="o" d="M1.5 -17L10 -4H1.5Z"/>`;
 export const toronto = () => MAP.toronto.drawing;
+// 2026-12-07, NOTES-1207B N7: Toronto's lights, off until pressed: windows by tower, a warm glow; never red.
+export const cityLights = () => {
+  const T = FIND_PLAY.toronto, r = rnd(T.seed), [ww, wh] = T.window, f = n => +n.toFixed(2), G = T.glow, M = T.mast, S = T.scatter;
+  const towers = T.towers.map(([cols, y0, step, rows, diag]) => {
+    let g = '';
+    for (let j = 0; j < rows; j++) for (const x of cols) {
+      const y = y0 + step * j;
+      if (diag && [0, 7, 14].some(k => Math.abs(y + 2 + k + (x - 89.4) * .9375) < .75) || r() > T.keep) continue;
+      g += `<rect class="tc-w" x="${f(x - ww / 2)}" y="${f(y - wh / 2)}" width="${ww}" height="${wh}" fill="${r() < T.warm ? C.warm : C.paper}" opacity="0" data-on="${f(S[0] + (S[1] - S[0]) * r())}"${r() < T.flicker.share ? ' data-flicker=""' : ''}/>`;
+    }
+    return `<g class="tc-tower" data-x="${cols[0]}">${g}</g>`;
+  });
+  return `<g class="tc-lights" pointer-events="none"><defs><radialGradient id="tc-glow">${[[0, G.alpha[0]], [.55, G.alpha[1]], [1, 0]].map(([o, a]) => `<stop offset="${o}" stop-color="${C.warm}" stop-opacity="${a}"/>`).join('')}</radialGradient></defs>`
+    + `<ellipse class="tc-glow" cx="${G.at[0]}" cy="${G.at[1]}" rx="${G.r[0]}" ry="${G.r[1]}" fill="url(#tc-glow)" opacity="0"/>${towers.join('')}<g class="tc-tower" data-x="26">`
+    + T.cn.pods.map(([x, y, w, h]) => `<rect class="tc-pod" x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.warm}" opacity="0"/>`).join('') + `</g><circle class="tc-mast" cx="${M[0]}" cy="${M[1]}" r="${M[2]}" fill="${C.paper}" opacity="0"/></g>`;
+};
 const shore = function* (P, seed) {
   const r=rnd(seed),n=P.length,batches=[];let ar2=0;
   for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];ar2+=a[0]*b[1]-b[0]*a[1];}
@@ -311,6 +327,8 @@ export function * bigMapSteps() {
   fd += at('hammer', HAMMER.map.scale, hammerMapArt()) + findWrap('mist', F.mist.label, mist(), F.mist.x, F.mist.y) + at('horn', FIND_PLAY.horn.scale, horn()) + '<g id="well-water" transform="translate('+MAP.well.join(' ')+')">'+well()+'</g>' + findWrap('ash', F.ash.label, '<g transform="translate('+MAP.ygg.join(' ')+')"><path class="hit ash-hit" d="'+YGG.canopy+'"/><path class="hit ash-trunk-hit" style="fill:none;stroke:transparent" fill="none" stroke="transparent" stroke-width="20" pointer-events="stroke" d="M'+YGG.trunkLine.map(p=>p.join(' ')).join('L')+'"/></g>',F.ash.x,F.ash.y);
   fd += `<g id="bc-notes">` + FIND_COPY.beaconNotes.map(n => { const B = FIND_PLAY.beacon; return `<g class="bc-note" opacity="0" transform="translate(${n.x} ${n.y})"><g class="bc-note-in">${runeSvg(n.rune, B.runeSize, 0, B.runeY, 'middle', 'rn rn-note')}<g class="bc-en" opacity="0">${n.t.todo ? svgText(0, B.todoY, COPY.todo, { s: B.todoFont, c: C.dim, a: 'middle', cls: 'bc-note-todo' }).replace('<text','<text text-rendering="geometricPrecision"') : ''}${svgText(0, B.lineY, typeof n.t === 'object' ? n.t.t : n.t, { s: B.noteFont, c: C.paper, a: 'middle', i: 1, cls: 'bc-note-copy' }).replace('<text','<text text-rendering="geometricPrecision"')}</g></g></g>`; }).join('') + `</g>`;
   fd += findWrap('longship', F.longship.label, `<g class="ls-ship" transform="translate(${F.longship.x} ${F.longship.y}) scale(${FIND_PLAY.ship.scale})">${longship()}</g>`, F.longship.x, F.longship.y);
+  // 2026-12-07, NOTES-1207B N7: Toronto, last in the tab order.
+  { const h = FIND_PLAY.toronto.hit; fd += findWrap('toronto', F.toronto.label, grp(...MAP.toronto.at, 1, `<rect class="hit tc-hit" x="${h[0]}" y="${h[1]}" width="${h[2]}" height="${h[3]}"/>` + cityLights()), F.toronto.x, F.toronto.y); }
 
   return { sea, fill, coast, detail: s, finds: fd };
 }

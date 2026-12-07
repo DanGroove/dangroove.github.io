@@ -150,6 +150,8 @@ export const FINDS = [
   { id: 'horn', n: 0, x: 144, y: 520, view: [144, 502, 42], viewCap: 12, label: 'Two tankards on the shore. Press to raise them, press again to clink them.' },
   { id: 'ash', n: 7, x: 304, y: 374, view: [306, 350, 72], mark: [374, 292], label: 'Yggdrasil, the world ash. Press to shake it, and each stop on the trail drops a leaf.' },
   { id: 'longship', n: 0, x: 452, y: 622, label: 'The longship. Pull three times to fly its pennant.' },
+  // 2026-12-07, NOTES-1207B N7: the twelfth find; still: it keeps the camera. PLACEHOLDER label.
+  { id: 'toronto', n: 0, x: 415, y: 724, still: true, label: 'Toronto. Press to light it up.' },
 ];
 
 // All hammer tuning, geometry and paths. Foe rows: columns, rows, weights, speed, shot interval, cap, gaps, elites.
@@ -276,7 +278,9 @@ export const FIND_COPY = {
   hints: { wayfinder: 'Pick a craft to light the stops that used it.', hoards: 'Dig three times, then open it.', ravens: 'Press to send a raven out.',
     serpent: 'J\u00f6rmungandr, the revision loop. Poke him.', beacon: 'Press the tower for the next note, or drag to aim the beam.', runestone: 'Rub the stone to lift its carving.',
     hammer: 'Press it to hold the bridge.', mist: 'Press or wipe to clear it.', horn: 'Press to raise them, press again to clink them.',
-    ash: 'Shake the ash. Every place drops a leaf.', longship: 'Pull three times to fly its pennant.' },
+    ash: 'Shake the ash. Every place drops a leaf.', longship: 'Pull three times to fly its pennant.',
+    // 2026-12-07, NOTES-1207B N7: PLACEHOLDER, as its label.
+    toronto: 'Toronto. Press to light it up.' },
   shipLog: 'The crossing of uncertainty', longship: "2023: A long year of job hunting. Lots of rowing, not much wind.",
 };
 
@@ -539,7 +543,8 @@ export const FIND_PLAY = {
   },
   serpent: {"near":34,"scale":1,"bounds":[-70,-34,34,38],"head":[-17.6,-8.2],"attend":140,"headLimit":4,"headEase":5,"bob":[2.5,0.5,3.4],"jaw":20,"jawPivot":[8,8],"swell":[2.4,2.4,2.4],"restAngle":0,"breathe":[0.6,4.8],"hear":[8,0.8,4],"popup":[-65,-34],"hit":[-50,-30,62,42],"bite":0.4,"lap":2.4,"spit":0.28,"type":0.48,"open":0.6,"wake":0.6,"fileAt":[-66,-11],"returnAt":[-69,-11],"shipAt":[-70,-19],"enterAt":[-80,-5],"filePhone":13,"nameDy":-11.5,"nameSize":5,"namePhone":0.85,"shipName":[2,-1,4.6],"shippedJaw":15,"queueRest":0.4,"files":["pdf","mp4","aep","fig"],"lapStops":[0,0.3,0.7,1],"lapPlaces":[0,0.09,0.91,1],"lapSlopes":[0.14,0.65,0.65,0.14]},
   // 2c: wrap first.
-  beacon: { spin: 8, flare: [3.4,.15,.55], rad: 200, read: 1.2, flame: [1, 1.35, 1.75, 2.2], leap: [3, 0.3], embers: 1.5, turn: 0, reach: 1, idle: 0.7, snap: 0.4,
+  // 2026-12-07, NOTES-1207B N5: flameWide per step, capped so the foot stays in the mouth; flameClip, the clip's half width.
+  beacon: { spin: 8, flare: [3.4,.15,.55], rad: 200, read: 1.2, flame: [1, 1.35, 1.75, 2.2], flameWide: [1, 1.2, 1.4, 1.6], flameWideMax: 2.4, flameClip: 8, leap: [3, 0.3], embers: 1.5, turn: 0, reach: 1, idle: 0.7, snap: 0.4,
     scale: 0.6, origin: [0, -34], flameFoot: [0, -31], glowR: 8, glowAlpha: 0.15, flicker: [0.08, 11, 0.05, 17.3, 0.12, 13.1], baseAngle: 196, sweep: 0.5, baseReach: 230, manual: 6, arrow: 6, slop: 6, notePhone: 1.7, noteWidths: [71,80,73], noteGuard: .2, noteGap: 4, seaPhoneFlash: 1.1, noteLine: 1.1, emberTime: .6, emberArc: 22, swellTime: .25, overshoot: .15, glowLevels: [0,.3,.55,.85], glowRadii: [1,1.3,1.65,2.1], finaleFlame: [2.2,3.4,2.4], finaleTime: .9, finaleFlash: .2, finaleRing: [150,1.4], finaleTurn: 1.8, finaleReach: 1.25, litHint: "The beacon is lit. Press it for fire and sparks.", soft: 4, wedgeSteps: 32, rest: 0.55, sparkN: 6, burstN: 14, noteScale: 1.12, flash: 0.3, hear: [0.6, 0.3, 1.3, 0.3], englishEase: 5, noteEase: 6, noteFont: 4.6, todoFont: 3.4, runeY: -7, lineY: 7, todoY: 1, runeSize: 4.2,
   },
   // 2026-12-06, NOTES-1206 N5: shorter paper retains the original rubbing coordinates.
@@ -582,8 +587,16 @@ export const FIND_PLAY = {
       { from:[350,322], at:[350,377], angle:-12, body:'#0D7247', rib:'#FFFFFF', time:1.5 },
       { from:[248,334], at:[232,383], angle:-18, body:'#991030', rib:'#FB9632', time:1.6 }, // Mohawk: red with an orange stem, so it is not taken for Laurier's (Dan, 2026-11-28)
       { from:[368,330], at:[374,383], angle:20, body:'#0D7247', rib:'#FFFFFF', time:1.7 },
-      { from:[340,336], at:[352,398], angle:-26, body:'#F7F3E2', rib:'#E85155', time:1.8 }, // Interkom: its reddish pink stem (Dan, 2026-11-28)
+      // 2026-12-07, NOTES-1207B N4: Interkom's leaf between Lennard's and HMC's, out of the water.
+      { from:[340,336], at:[326,382.5], angle:-26, body:'#F7F3E2', rib:'#E85155', time:1.8 }, // Interkom: its reddish pink stem (Dan, 2026-11-28)
       { from:[306,338], at:[300,390], angle:8, body:'#FF4C00', rib:'#D8D1CA', time:1.6 } ] },
+  // 2026-12-07, NOTES-1207B N7: skyline units. towers: [columns], first row, step, rows, 1 skips CIBC's diagonals; hit: x y w h.
+  toronto: { rad: 64, near: 72, hit: [-6, -76, 127, 80], seed: 1207, keep: 0.52, warm: 0.15, window: [0.6, 0.8], scatter: [0.05, 0.95], fade: 0.12,
+    glow: { at: [57, -16], r: [70, 30], alpha: [0.34, 0.12], rise: 8, time: 1.2 }, cn: { at: 0.35, fade: 0.25, pods: [[22.4, -37.45, 7.2, 0.8], [22.4, -35.95, 7.2, 0.6], [24.7, -47.5, 2.6, 1]] }, mast: [26, -58.1, 0.8, 2.6, 0.45],
+    flicker: { share: 0.03, low: 0.3, period: [4, 7.5], steps: 8 }, ripple: { time: 0.5, spread: 0.45, low: 0.15 },
+    towers: [[[2.6, 5.6, 8.6, 11.4, 14.4, 17.4], -2.6, -1, 1], [[36.8, 38.4, 40, 41.6], -2.2, -2, 8], [[45.4, 46.6, 47.8], -1.2, -2.4, 8], [[51.5, 52.9, 54.3, 55.7, 57.1], -0.9, -1.8, 13],
+      [[60.5, 61.7, 62.9, 64.1], -2, -2, 14], [[67.35, 68.85, 70.35, 71.85], -2, -2, 10], [[74.6, 75.4, 77, 77.8, 79.4, 80.2], -2, -2, 11], [[84, 85.2, 86.4], -1.1, -2.2, 9],
+      [[90.4, 91.6, 92.8, 94, 95], -2, -2, 11, 1], [[98.3, 99.9], -0.8, -1.6, 7], [[103.6, 104.7, 105.8], -0.8, -1.6, 9], [[109.6, 110.7, 111.8], -0.8, -1.6, 6]] },
   ship: { near: 34, rad: 38, scale: 0.55, anchor: [0, -34], rock: [2.2, 1.3, 0.8, 1.9], breathe: [0.04, 1.7],
     pull: [-18, 14, 0.35, 0.5], rail: [0, -5], surge: 3, pulls: 3, window: 4, pennantTime: 0.4, ripple: [6, 2.5],
     hear: [1.12, 0.6, 2, 1], sailPivot: [0, -25], lamp: [0, -42, 1.5, 7], twinkle: [0.65, 1, 4.1], drops: 4, water: [0, 8],
@@ -592,7 +605,8 @@ export const FIND_PLAY = {
       oars: 'M-18 -5L-25 8M-11 -5L-18 8M-4 -5L-11 8M3 -5L-4 8M10 -5L3 8M17 -5L10 8', pennant: 'M0 -39.5L24 -38L18 -36.5L24 -35L0 -33.5Z' },
   },
   // Clear the bar.
-  all: { view: [300,518,1000,0], frame: [18, 18, 564, 864], length: 100, width: 4, dash: [6, 94], time: 2.6, fade: 0.4, wait: 0.6, knotTime: 0.8, markerTime: 0.4, markerScale: 1.25, frameAlpha: 0.5,
+  // 2026-12-07, NOTES-1207B N8: knotStep spaces the knots when the last chest follows the comet.
+  all: { view: [300,518,1000,0], frame: [18, 18, 564, 864], length: 100, width: 4, dash: [6, 94], time: 2.6, fade: 0.4, wait: 0.6, knotTime: 0.8, knotStep: 0.2, markerTime: 0.4, markerScale: 1.25, frameAlpha: 0.5,
     knots: [[36, 36], [564, 36], [36, 864], [564, 864]], corners: [0, 564, 2286, 1428] },
 };
 

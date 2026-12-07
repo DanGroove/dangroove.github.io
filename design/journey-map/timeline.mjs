@@ -1,5 +1,5 @@
 // The timeline bar: a quiet instrument pinned to the bottom; in the footer it becomes the rule under the name.
-import { STOPS, PALETTES, COPY, FIND_PLAY, C } from './data.mjs';
+import { STOPS, PALETTES, COPY, FIND_PLAY, C, FINDS } from './data.mjs';
 import { yearOf, DATE_NOW, progressForStop, progressForDate, holdStart, VIEW, smooth, lerp, easeIO } from './trip.mjs';
 
 export const TL = { el: null, track: null, head: null, rows: null, fades: [], blocks: [], tip: null, count: null, trackW: 1, viewW: 1, sx: 1, dx: 0, dy: 0, ox: 0, oy: 0, val: '', drag: null, off: 0, rm: false };
@@ -90,7 +90,8 @@ export function tlSetCount(n, t, chests = TL.chests || 0) {
   TL.count.innerHTML = `<span class="tl-count-group"><svg viewBox="-8 -8 16 16"><path d="M0 -7Q0 0 7 0Q0 0 0 7Q0 0 -7 0Q0 0 0 -7Z"/></svg><span class="${n === t ? 'complete' : ''}">${n}/${t}</span></span><span class="tl-count-group"><svg viewBox="0 0 16 14"><path d="M1 6V4Q1 1 4 1H12Q15 1 15 4V6ZM1 6H15V13H1ZM5 1V13M11 1V13M7 6V9H9V6"/></svg><span class="${chests === 5 ? 'complete' : ''}">${chests}/5</span></span>`;
   if (TL.say) TL.say.textContent = fmt(n === t ? COPY.countAllSpoken : COPY.countSpoken, {n,t}) + ' ' + fmt(chests === 5 ? COPY.chestCountAll : COPY.chestCount, {n:chests,t:5});
 }
-export const tlSetChests = n => tlSetCount(TL.found || 0, TL.total || 11, n);
+// 2026-12-07, NOTES-1207B N7: before the first count, the total is the finds' own (twelve).
+export const tlSetChests = n => tlSetCount(TL.found || 0, TL.total || FINDS.length, n);
 export const tlSetCraft = mask => TL.blocks.forEach(b => { b.el.classList.toggle('craft-lit', !!mask?.[b.i]); b.el.style.opacity = mask && !mask[b.i] ? FIND_PLAY.way.timelineDim : 1; });
 
 // CRIT37-R1 A2: show all dates.

@@ -51,7 +51,8 @@ export function findIdleFrame(st,advance=true) {
     if(q.emptyTest===undefined)q.emptyTest=idleEmptyTest(q.node);
     const empty=!!q.emptyTest&&q.emptyTest(),emptied=empty!==!!q.empty;q.empty=empty;
     if(q.placed&&!st.smallMoved&&!q.waiting&&!emptied){
-      if(advance){const run=q.visible&&!moving;q.dt=q.loop&&run&&q.running?FD.dt:0;q.time+=q.dt;q.running=run;continue;}
+      // 2026-12-07, NOTES-1207B N6: live layers (flame, beam, lamp, city lights) keep their clock in a move.
+      if(advance){const run=q.visible&&(!moving||q.live);q.dt=q.loop&&run&&q.running?FD.dt:0;q.time+=q.dt;q.running=run;continue;}
       if(!q.loop&&!active||!q.visible&&!active)continue;
     }
     q.placed=true;
@@ -81,7 +82,7 @@ export function findIdleFrame(st,advance=true) {
     // edge for a frame or more of a move (2026-11-27 review: beacon and flame afterimages up to 400 px off in Next to hmc1).
     const visible=raw[2]>0&&raw[0]<VIEW.w&&raw[3]>0&&raw[1]<VIEW.h&&rect[2]>rect[0]&&rect[3]>rect[1];
     q.visible=visible;
-    if(advance){const run=visible&&!moving;q.dt=run&&q.running?FD.dt:0;q.time+=q.dt;q.running=run;}
+    if(advance){const run=visible&&(!moving||q.live);q.dt=run&&q.running?FD.dt:0;q.time+=q.dt;q.running=run;}
     const shown=String(visible);if(q.shown!==shown){q.shown=shown;if(q.el.dataset.idleVisible!==shown)q.el.dataset.idleVisible=shown;}
     const drawn=visible&&!empty;idleStyle(q,'visibility',drawn?'inherit':'hidden');idleStyle(q,'opacity',drawn?(q.opacity??''):0);
     // An idle CSS stroke animation has the same visibility/movement clock.
@@ -251,20 +252,21 @@ export const press = (el, fn) => {
   el.addEventListener('click', e => { if (el._dragged) { el._dragged = false; return; } fn(e); });
   el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } });
 };
-export function showPop(owner, anchor, html, cls = '', side = 'auto') {
+export function showPop(owner, anchor, html, cls = '', side = 'auto', inkEl = null) {
   if (owner.overlayEpoch !== undefined && owner.overlayEpoch !== FD.overlayEpoch) return false;
   // CRIT37-R1 A10: keep one popup through pulls.
   if (owner.id === 'longship' && FD.popOwner === owner) return true;
-  closePop(); FD.popOwner = owner; FD.popAnchor = anchor; FD.popSide = side; FD.popP = FD.st.P; FD.popTs = FD.now;
+  closePop(); FD.popOwner = owner; FD.popAnchor = anchor; FD.popSide = side; FD.popP = FD.st.P; FD.popTs = FD.now; FD.popAimMiddle = !!inkEl;
   FD.pop.className = 'pop on ' + cls;
   FD.pop.innerHTML = `<div class="pop-in"><div class="pop-body">${html}</div><i class="pop-tail" aria-hidden="true"></i></div>`;
   FD.popInner = FD.pop.firstElementChild; FD.popTail = FD.pop.querySelector('.pop-tail'); FD.popBody = FD.pop.querySelector('.pop-body');
   const box = FD.popInner.getBoundingClientRect(); FD.popSize = [box.width, box.height];
   // Measure drawing ink once at open. Project its map-space box through the
   // existing camera each frame; never read layout during a pan or zoom.
+  // 2026-12-07, NOTES-1207B N4: inkEl, the ink to clear (a landed leaf), read in its idle layer.
   const inkSelector=owner.id==='longship'?'.ls-rock':'.hd-chest,.hn-horn,.jg-head,.rv-tree,.ls-rock';
-  const ink=owner.el?.querySelector(inkSelector)||[...document.querySelectorAll('[data-anim-source="'+owner.el?.id+'"]')].map(g=>g.querySelector(inkSelector)).find(Boolean)||owner.el;
-  const inkCam=owner.id==='longship'&&ink?.__jmIdle?.cam||ink?.closest?.('svg')?.querySelector('[id^="cam"]')||FD.svg.querySelector('#cam');
+  const ink=inkEl||owner.el?.querySelector(inkSelector)||[...document.querySelectorAll('[data-anim-source="'+owner.el?.id+'"]')].map(g=>g.querySelector(inkSelector)).find(Boolean)||owner.el;
+  const inkCam=(owner.id==='longship'||inkEl)&&findIdleLayer(ink)?.cam||ink?.closest?.('svg')?.querySelector('[id^="cam"]')||FD.svg.querySelector('#cam');
   FD.popBox = null;FD.popShape=null;
   if (ink?.getBBox && ink.getCTM?.()) {
     const b = ink.getBBox(), matrix = inkCam.getCTM().inverse().multiply(ink.getCTM());
@@ -338,7 +340,8 @@ export function placePop() {
   findStyle(FD.pop,'visibility',at?'visible':'hidden');
   if (!at) return;
   const [x,y,side] = at, below = side === 'below';
-  const aim = side === 'above' || below ? [Math.max(a[0],Math.min(b[0],x+w/2)),below?a[1]:b[1]] : [side==='right'?b[0]:a[0],Math.max(a[1],Math.min(b[1],y+h/2))];
+  // 2026-12-07, NOTES-1207B N4: a named ink takes the tail at its middle, even at the window's edge.
+  const aim = side === 'above' || below ? [Math.max(a[0],Math.min(b[0],FD.popAimMiddle?cx:x+w/2)),below?a[1]:b[1]] : [side==='right'?b[0]:a[0],Math.max(a[1],Math.min(b[1],y+h/2))];
   FD.popOrigin = [Math.max(0,Math.min(w,aim[0]-x)),Math.max(0,Math.min(h,aim[1]-y))];
   if(FD.pop.dataset.side!==side)FD.pop.dataset.side=side;
   findStyle(FD.pop, 'transform', `translate(${x}px,${y}px)`);
@@ -479,7 +482,9 @@ export function findKitFrame() {
   const ready = FD.readyAction;
   if (ready && findReady(ready.owner.id)) { FD.readyAction = null; if (ready.epoch === FD.overlayEpoch) queueMicrotask(ready.action); }
   if (FD.pendingPress && !JOURNEY.moving) { const el = FD.pendingPress; FD.pendingPress = null; queueMicrotask(() => { const dragged = el._dragged; el._dragged = false; el.dispatchEvent(new MouseEvent('click', { bubbles: true })); if (dragged) el._dragged = true; }); }
-  if (FD.allPending && !FD.popOwner && !FD.sheetOwner && !JOURNEY.focus && !JOURNEY.moving && (FD.rm || !Object.values(FD.list).some(o => o.playing))) { FD.allPending = false; FD.all?.start(); }
+  // 2026-12-07, NOTES-1207B N8: a last chest after the comet inverts the knots once the map is free and still.
+  const knots = !FD.allPending && FD.all?.done && !FD.all.knotAt && (FD.rm || FD.all.ts === null && !FD.st.gliding && !FD.st.exploreMoving) && FD.list.hoards?.items.every(h => h.open);
+  if ((FD.allPending || knots) && !FD.popOwner && !FD.sheetOwner && !JOURNEY.focus && !JOURNEY.moving && (FD.rm || !Object.values(FD.list).some(o => o.playing))) { if (knots) FD.all.invert(); else { FD.allPending = false; FD.all?.start(); } }
 }
 // The hint line keeps its words while it fades out, so it changes only when a find takes the camera.
 // F5: retain completion on refocus.
@@ -505,6 +510,8 @@ export function findCapture(e) {
   // 2026-12-06, NOTES-1206 N1: a travelling find press is discarded, never replayed after the stop.
   if (JOURNEY.moving) { FD.pendingPress = null; e.preventDefault(); e.stopImmediatePropagation(); return; }
 
+  // 2026-12-07, NOTES-1207B N7: a still find (Toronto) never takes the camera.
+  if (FIND_BY[key]?.still) return;
   if (FD.sheetOwner?.id === key && FD.sheetClosing) { if (!FD.rm && JOURNEY.focus !== key) stepsFocus(key,findView(key)); FD.sheetOwner.overlayEpoch = FD.overlayEpoch; if (findSheetReopen(FD.sheetOwner)) return; }
   if (JOURNEY.focus === key) return;
   if (!stepsFocus(key, findView(key))) { if (e.type === 'pointerdown') el._focusBlocked = true; e.preventDefault(); e.stopImmediatePropagation(); }

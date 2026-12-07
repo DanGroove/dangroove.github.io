@@ -11,7 +11,8 @@ const clock=readFileSync(new URL('./sideways-test.mjs',import.meta.url),'utf8').
 const clockSource=Function('return '+clock)();
 mkdirSync(O,{recursive:true});
 // beside: laptops, desktops and short sideways windows; above: narrower windows with room over the birds; same: phones, and the in-between windows that fit neither (old clamp).
-const cases=[['beside',[[1024,768],[1280,720],[1366,768],[1440,900],[1536,864],[1920,950],[1920,1080],[2560,1440],[844,390],[915,412],[740,360]]],['above',[[700,900],[768,1024],[800,1000],[820,1180]]],['same',[[390,844],[412,915],[900,700],[700,600]]]];
+// 2026-12-07, NOTES-1207B 3b: 900x700 and 700x600 (room neither beside nor above) now shrink the reel to fit at Muninn's right.
+const cases=[['beside',[[1024,768],[1280,720],[1366,768],[1440,900],[1536,864],[1920,950],[1920,1080],[2560,1440],[844,390],[915,412],[740,360]]],['above',[[700,900],[768,1024],[800,1000],[820,1180]]],['shrunk',[[900,700],[700,600]]],['same',[[390,844],[412,915]]]];
 const failures=[], errors=[], results=[];
 const check=(yes,message)=>{if(!yes)failures.push(message);};
 const overlap=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
@@ -55,6 +56,14 @@ for(const [kind,sizes] of cases) for(const [w,h] of sizes){
     check(p[0]-m[2]<=14,key+' reel sits next to Muninn');
     check(Math.abs((p[1]+p[3])/2-(m[1]+m[3])/2)<=2,key+' reel level with Muninn');
     check(!overlap(p,d.tl),key+' reel clear of the timeline');
+   }
+   // 2026-12-07, NOTES-1207B 3b: smaller, still 12 px right of Muninn and level with him unless the window's height holds it.
+   if(kind==='shrunk'){
+    check(p[0]>=Math.max(...birds.map(b=>b[2]))+8,key+' shrunk reel to the right of Muninn and the tree');
+    check(p[0]-m[2]<=14,key+' shrunk reel sits next to Muninn');
+    check(p[2]<=w-8+.5,key+' shrunk reel keeps 8 px from the right edge');
+    check(!overlap(p,d.tl),key+' shrunk reel clear of the timeline');
+    row.level=+Math.abs((p[1]+p[3])/2-(m[1]+m[3])/2).toFixed(1);
    }
    if(kind==='above'){
     check(p[3]<=Math.min(...birds.map(b=>b[1]))-12+.5,key+' reel above the birds with 12 px');

@@ -1,4 +1,4 @@
-// Eleven finds share the camera/life/overlay kit.
+// Twelve finds share the camera/life/overlay kit (the twelfth, Toronto, since 2026-12-07, NOTES-1207B N7).
 import { FIND_COPY, FIND_PLAY, COMB } from './data.mjs';
 import { toScreen } from './trip.mjs';
 import { JOURNEY } from './steps.mjs';
@@ -11,6 +11,7 @@ import { findHammer } from './findhammer.mjs';
 import { findMist, findAsh, findShip } from './findwater.mjs';
 import { findHorn } from './findhorn.mjs';
 import { findAll } from './findall.mjs';
+import { findCity } from './findcity.mjs';
 
 export function findsCloseAll() {
   FD.overlayEpoch++;
@@ -28,7 +29,7 @@ function findPlain(value, seen = new Set()) {
 export function findsBuild(...args) { for (const q of findsBuildSteps(...args)) {} }
 export function * findsBuildSteps(svg, pop, sheet, base, rm) {
   findKitBuild(svg, pop, sheet, base, rm);
-  const builders = { wayfinder: findWay, hoards: findHoards, ravens: findRavens, serpent: findSerpent, beacon: findBeacon, runestone: findRune, hammer: findHammer, mist: findMist, horn: findHorn, ash: findAsh, longship: findShip };
+  const builders = { wayfinder: findWay, hoards: findHoards, ravens: findRavens, serpent: findSerpent, beacon: findBeacon, runestone: findRune, hammer: findHammer, mist: findMist, horn: findHorn, ash: findAsh, longship: findShip, toronto: findCity };
   for (const [id, build] of Object.entries(builders)) { const o = build(svg); o.el ??= svg.querySelector('#f-' + id); o.stage ??= 'rest'; o.kept ??= false; FD.list[id] = o; yield; }
   for (const o of [...Object.values(FD.list), ...FD.list.hoards.items]) {
     if (o.id === 'hoards') continue; o.el.tabIndex=-1; attr(o.el,'aria-hidden',true);
@@ -88,6 +89,8 @@ export function findsFrame(time, st) {
     if(o.id==='serpent'&&['base','anim'].includes(st.rasterLayer))o.zoomFrame?.(st.rasterLayer==='base'?'body':'head');
     const ownLayers=(FD.idleLayers||[]).filter(q=>q.owner===o.id);
     const paused = !playing && FD.sheetOwner !== o && (quiet || ownLayers.length > 0 && !ownLayers.some(q=>q.visible));
+    // 2026-12-07, NOTES-1207B N6: in a move, a lit find draws only o.live (flame, beam, lamp, lights), in their own layers.
+    if (paused && quiet && o.live && ownLayers.some(q => q.visible)) { FD.idleOnly = true; FD.currentFind = o.id; o.live(time); FD.idleOnly = false; FD.currentFind = null; return; }
     if (paused && o.id !== 'hoards') { if (o.onScreen && st.rasterRebased) { if (o.id === 'wayfinder') o.compassFrame?.(); if(!st.rasterLayer)o.zoomFrame?.(); } return; } // Keep sky-side pieces, including the beacon beam, at their last state; zoom-led detail follows the map's redraws.
     findLife(o, ...p, o.id === 'horn' && ['sounding', 'echo'].includes(o.stage) ? FIND_PLAY.horn.soundRad : rad, near);
     FD.idleOnly=!playing; FD.currentFind=o.id;

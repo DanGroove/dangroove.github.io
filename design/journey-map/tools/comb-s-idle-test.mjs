@@ -8,7 +8,12 @@ const pose=`[...document.querySelectorAll('.rv-body,.rv-head,.jg-file,.jf-name,.
 // Camera-led label visibility/fill styles share two of these nodes; pose attributes
 // below are the idle loops. S3 and the native paint pass cover the label styles.
 async function sample(label,act,ms){await begin(b);await act();await b.advance(ms);const r=await end(b),loops=r.writes.filter(w=>w.loop&&w.attr!=='style'&&w.old!==w.value);
- for(const w of loops){if(!w.idle)fail.push(label+' idle wrote big layer '+w.layer+' '+w.cls);if(w.visible==='false')fail.push(label+' offscreen write '+w.cls);if(w.moving)fail.push(label+' repaint during camera move '+w.cls);}
+ // 2026-12-07, NOTES-1207B N6 (Dan: "moving the map or zooming pauses the flame and light animations"): the beacon's flame,
+ // glow, beam and light, the longship's lamp and Toronto's lights (LIVE) keep animating in their own idle layers through a
+ // move; every other loop still holds, and the flame must keep writing in the two moving samples.
+ const LIVE=/bc-beam|bc-flame|bc-glow|bc-light|ls-lamp|tc-/;
+ for(const w of loops){if(!w.idle)fail.push(label+' idle wrote big layer '+w.layer+' '+w.cls);if(w.visible==='false')fail.push(label+' offscreen write '+w.cls);if(w.moving&&!LIVE.test(w.cls||''))fail.push(label+' repaint during camera move '+w.cls);}
+ if(/focus camera|resume camera/.test(label)&&!loops.some(w=>w.moving&&/bc-flame/.test(w.cls||'')))fail.push(label+' flame paused during camera move');
  const boxes=await b.raw(`(__g.FD.idleLayers||[]).map(o=>{const r=o.el.getBoundingClientRect();return{id:o.el.id,box:[r.x,r.y,r.width,r.height],visible:o.visible,time:o.time}})`);
  for(const o of boxes)if(o.box[2]>await b.raw('innerWidth')+.01||o.box[3]>await b.raw('innerHeight')+.01)fail.push(label+' oversized idle '+o.id+' '+o.box);
  rows.push({label,boxes,loops,frames:r.frames});return r;}
