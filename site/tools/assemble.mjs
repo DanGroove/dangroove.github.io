@@ -31,7 +31,7 @@ const TMP = path.join(DIST, 'tmp');
 const HISTORY = path.join(SITE, 'builds.json');
 const MB = 2 ** 20;
 // The preview's limits: per version, and per publish call. Batches stay a little under the per-call limit.
-const LIMITS = { versionFiles: 511, versionBytes: 256 * MB, publishFiles: 255, publishBytes: 64 * MB };
+const LIMITS = { versionFiles: 511, versionBytes: 256 * MB, publishFiles: 255, publishBytes: 64 * MB, fileBytes: 15e6, textFileBytes: 16e6 };
 const BATCH = { files: 240, bytes: 60 * MB };
 // Files made from preview copies carry this label. The launch build refuses them; staging only counts them.
 const LABEL = Buffer.from('com.anthropic.claude.provided');
@@ -227,11 +227,23 @@ for (const page of cfg.pages) {
     if (carded) fs.rmSync(path.join(to, 'card'), { recursive: true, force: true });
     media = fs.readdirSync(to).length;
   }
+  // A clip over the preview's per-file limit gets a smaller copy, in this preview only (page option previewSmaller:
+  // {"<media file>": <video kbps>}): the same picture and sound at a lower video bitrate. The page's own file ships.
+  const smaller = [];
+  for (const [file, kbps] of Object.entries(page.previewSmaller || {})) {
+    const at = path.join(path.dirname(dest), 'media', file), tmp = at + '.smaller.mp4';
+    if (!fs.existsSync(at)) fail(`${page.key}: previewSmaller names ${file}, which the page's media does not have`);
+    const before = fs.readFileSync(at);
+    const r = spawnSync('ffmpeg', ['-nostdin', '-loglevel', 'error', '-y', '-i', at, '-map', '0:v:0', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-b:v', `${kbps}k`, '-maxrate', `${Math.round(kbps * 1.25)}k`, '-bufsize', `${kbps * 2}k`, '-threads', '1', '-c:a', 'copy', '-movflags', '+faststart', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:v', '+bitexact', tmp], { encoding: 'utf8' });
+    if (r.status !== 0) fail(`${page.key}: ffmpeg could not make the smaller copy of ${file}: ${r.stderr}`);
+    fs.renameSync(tmp, at);
+    smaller.push({ file, kbps, from: sha256(before), fromBytes: before.length, to: sha256(fs.readFileSync(at)), toBytes: fs.statSync(at).size });
+  }
   if (carded) fs.writeFileSync(path.join(path.dirname(dest), carded.cards.file), carded.js);
   // Other folders the page loads from beside it (Work's live pieces).
   for (const [name, from] of got.dirs || []) copyTree(from, path.join(path.dirname(dest), name));
-  pages.push({ key: page.key, name: page.name, out: page.out, hash: page.hash || '', drafts: !!page.drafts, label: page.label, pin: got.pin, bytes: got.html.length, sha256: sha256(got.html), injectedAt: at, line, font: { shared: font.shared, saved: font.saved }, media, ...(carded ? { cards: carded.cards } : {}), ...(patched ? { patches: patched.applied } : {}), ...(got.dirs ? { dirs: got.dirs.map(([n]) => n) } : {}), log: got.log || '' });
-  console.log(`${page.key}: ${got.html.length} bytes in, kit after byte ${at}, ${font.shared} Outfit cop${font.shared === 1 ? 'y' : 'ies'} now the shared file (${(font.saved / 1024).toFixed(0)} KB lighter), ${media} media files${carded ? `, ${carded.cards.names} card pictures in ${carded.cards.file} (${(carded.js.length / MB).toFixed(1)} MB)` : ''}${patched ? `, staging patches: ${patched.applied.map(a => a.file).join(', ')}` : ''}`);
+  pages.push({ key: page.key, name: page.name, out: page.out, hash: page.hash || '', drafts: !!page.drafts, label: page.label, pin: got.pin, bytes: got.html.length, sha256: sha256(got.html), injectedAt: at, line, font: { shared: font.shared, saved: font.saved }, media, ...(carded ? { cards: carded.cards } : {}), ...(smaller.length ? { smaller } : {}), ...(patched ? { patches: patched.applied } : {}), ...(got.dirs ? { dirs: got.dirs.map(([n]) => n) } : {}), log: got.log || '' });
+  console.log(`${page.key}: ${got.html.length} bytes in, kit after byte ${at}, ${font.shared} Outfit cop${font.shared === 1 ? 'y' : 'ies'} now the shared file (${(font.saved / 1024).toFixed(0)} KB lighter), ${media} media files${carded ? `, ${carded.cards.names} card pictures in ${carded.cards.file} (${(carded.js.length / MB).toFixed(1)} MB)` : ''}${patched ? `, staging patches: ${patched.applied.map(a => a.file).join(', ')}` : ''}${smaller.map(x => `, ${x.file} as a smaller preview copy (${(x.fromBytes / MB).toFixed(1)} to ${(x.toBytes / MB).toFixed(1)} MB)`).join('')}`);
 }
 
 // ---------- One list of the brand colours (site.json "colours") ----------
@@ -353,6 +365,10 @@ files = all.filter(f => f.path !== 'index.html');
 const totals = { files: all.length, bytes: all.reduce((n, f) => n + f.bytes, 0) };
 if (totals.files > LIMITS.versionFiles) fail(`${totals.files} files, over the preview's ${LIMITS.versionFiles}`);
 if (totals.bytes > LIMITS.versionBytes) fail(`${(totals.bytes / MB).toFixed(1)} MB, over the preview's ${LIMITS.versionBytes / MB} MB`);
+// And one file may be at most 15 MB (16 MB for text) in a publish.
+const TEXTY = /\.(html|css|js|mjs|json|md|txt|svg|csv)$/i;
+const tooBig = all.filter(f => f.bytes > (TEXTY.test(f.path) ? LIMITS.textFileBytes : LIMITS.fileBytes));
+if (tooBig.length) fail(`over the preview's per-file limit (15 MB, 16 MB for text): ${tooBig.map(f => `${f.path} ${(f.bytes / 1e6).toFixed(1)} MB`).join(', ')}; the page can name a smaller preview copy (page option previewSmaller)`);
 // The first batch carries the pages and the kit, so the site works as soon as it lands; pictures and clips follow.
 const first = files.filter(f => !isMedia(f));
 const rest = files.filter(isMedia).sort((a, b) => a.path.localeCompare(b.path));

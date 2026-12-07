@@ -1,4 +1,4 @@
-// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,review,takes,map,mini,timeline,zoom,ash]
+// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,wknotes,review,takes,map,mini,timeline,zoom,ash,finds,dig]
 // timeline: the journey's red star at every stop and on the way (Dan 12-07). zoom: Look closer's arrows stay put (Dan 12-07).
 // mini: the journey's minimap box, every frame through the stops at 1920x890 (2x) and 1440x900.
 // cover: the site preview's front page (each #name it knows opens its site address) and the staging cover, an
@@ -118,8 +118,11 @@ function checkFiles() {
   for (const [dir, src] of Object.entries(sources)) {
     const mine = build.files.filter(f => f.path.startsWith(dir));
     if (typeof src === 'string') {
-      const bad = mine.filter(f => sha(fs.readFileSync(path.join(src, f.path.slice(dir.length)))) !== f.sha256);
-      ok('files', `${dir} copies its sources byte for byte`, mine.length && !bad.length, `${mine.length} files${bad.length ? `, differ: ${bad.slice(0, 3).map(f => f.path).join(', ')}` : ''}`);
+      // A smaller preview copy (page option previewSmaller) is made from its source: the source must be the one it was
+      // made from, and the copy the one assemble recorded.
+      const small = new Map(build.pages.flatMap(p => (p.smaller || []).map(x => [path.posix.join(path.posix.dirname(p.out), 'media', x.file), x])));
+      const bad = mine.filter(f => { const x = small.get(f.path), s = sha(fs.readFileSync(path.join(src, f.path.slice(dir.length)))); return x ? s !== x.from || f.sha256 !== x.to : s !== f.sha256; });
+      ok('files', `${dir} copies its sources byte for byte${[...small.keys()].some(k => k.startsWith(dir)) ? ' (or, for a smaller preview copy, from the very source it was made from)' : ''}`, mine.length && !bad.length, `${mine.length} files${bad.length ? `, differ: ${bad.slice(0, 3).map(f => f.path).join(', ')}` : ''}`);
     } else {
       const theirs = gitOut('ls-tree', '-r', '--name-only', src.commit, '--', src.path).toString().trim().split('\n').filter(Boolean).map(n => n.slice(src.path.length + 1));
       const bad = mine.filter(f => sha(gitOut('show', `${src.commit}:${src.path}/${f.path.slice(dir.length)}`)) !== f.sha256);
@@ -1368,6 +1371,303 @@ async function checkWork() {
   }
 }
 
+// ---------- Work: Dan's December 7 notes (work-notes-12-07, items 1-34) ----------
+// One row per note, named with its comment thread(s), measured on the assembled page at 1440x900 as Dan looks at it.
+// Motion is read frame by frame (requestAnimationFrame): a change that lands in one frame is a jump, not a transition.
+async function wkOpen(page, at, wait = 2400) { await page.goto('about:blank'); await page.goto(BASE + 'site/work/#' + at); await page.waitForTimeout(wait); }
+async function framesStart(page, fn) {
+  await page.evaluate(src => {
+    const f = (new Function(`return (${src})`))(), t0 = performance.now();
+    window.__wkS = []; window.__wkOn = true;
+    const tick = () => { if (!window.__wkOn) return; let v; try { v = f(); } catch (e) { v = 'error: ' + e.message; } window.__wkS.push({ t: Math.round(performance.now() - t0), v }); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }, fn.toString());
+}
+const framesStop = page => page.evaluate(() => { window.__wkOn = false; return window.__wkS; });
+// Frames that are neither the first state nor the last: the in-between of a transition.
+const between = fs => { const a = JSON.stringify(fs[0]?.v), z = JSON.stringify(fs[fs.length - 1]?.v); return fs.filter(x => { const j = JSON.stringify(x.v); return j !== a && j !== z; }).length; };
+// What an opened piece looks like in one frame: every open layer's stage, object, words column and title, by box and opacity.
+const pieceState = () => [...document.querySelectorAll('.wk-open')].map(L => {
+  const box = e => { if (!e) return ''; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), (+getComputedStyle(e).opacity).toFixed(2)].join(','); };
+  return [box(L), box(L.querySelector('.wk-stage')), box(L.querySelector('.wk-thing, .wk-reading')), box(L.querySelector('.wk-object, .wk-reading-sheet')), box(L.querySelector('.wk-face img, .wk-face svg, .wk-reading-sheet img')), box(L.querySelector('.wk-column')), (L.querySelector('.wk-open-title') || {}).textContent || ''].join('|');
+}).join(' ; ');
+async function stageArrowWk(page, dir) { // the piece's own Next/Back under its picture (never Close, never the stepper)
+  const bs = await page.$$('.wk-open .wk-stage-controls button.wk-round');
+  const h = dir > 0 ? bs[bs.length - 1] : bs[0];
+  if (h) await clickHandle(page, h);
+  return !!h;
+}
+async function checkWkNotes() {
+  const area = 'wknotes 1440';
+  const s = await open('site/work/', { w: 1440, h: 900 }), { page } = s;
+  await page.waitForTimeout(1500);
+
+  // A1. Links inside the live demo stay inside it, with a note saying where they go (186eefde).
+  {
+    await wkOpen(page, 'screen/holding-1');
+    const tryIt = await visible(page, '.wk-open .wk-stage-controls .wk-pill', { text: 'Try it' });
+    if (tryIt) await clickHandle(page, tryIt);
+    const ready = await page.waitForFunction(() => { const f = document.querySelector('iframe.wk-live-frame'); return !!f && f.style.visibility === 'visible' && !f.hasAttribute('aria-hidden'); }, null, { timeout: 15000 }).then(() => true, () => false);
+    await page.waitForTimeout(800);
+    const fr = page.frames().find(f => /\/site\/work\/pieces\/holding\//.test(f.url()));
+    const out = { ready, tried: 0, how: [], left: [], notes: [] }, popupsBefore = s.popups.length, outwardBefore = s.outward.length;
+    if (ready && fr) {
+      const links = await fr.$$('a[href^="mailto:"], a[target="_blank"]');
+      for (const l of links) {
+        const href = (await l.getAttribute('href')) || '', before = [page.url(), fr.url()];
+        try { await l.click({ timeout: 2500 }); out.how.push('click'); } catch (e) { await l.evaluate(a => a.click()); out.how.push('script'); }
+        await page.waitForTimeout(450);
+        out.tried++;
+        if (page.url() !== before[0] || fr.isDetached() || fr.url() !== before[1]) out.left.push(href);
+        out.notes.push(await fr.evaluate(() => { const n = [...document.querySelectorAll('[role="status"]')].find(e => /real page/i.test(e.textContent)); return n && +getComputedStyle(n).opacity > 0.5 ? n.textContent.trim() : ''; }).catch(() => ''));
+      }
+    }
+    await page.waitForTimeout(500);
+    const opened = s.popups.slice(popupsBefore), outward = s.outward.slice(outwardBefore);
+    ok(area, 'Under construction page, Try it: Email, LinkedIn and YouTube stay inside the demo, each showing where it goes on the real page (186eefde)', ready && out.tried >= 3 && !out.left.length && !opened.length && !outward.length && out.notes.every(Boolean), JSON.stringify({ ...out, opened, outward }));
+  }
+
+  // A3. Try it shows a loader straight away, until the piece answers (f15fe871, a509842a).
+  for (const at of ['screen/lennard-office-map-1', 'screen/holding-1']) {
+    await wkOpen(page, at);
+    const tryIt = await visible(page, '.wk-open .wk-stage-controls .wk-pill', { text: 'Try it' });
+    await framesStart(page, () => { const l = document.querySelector('.wk-open .wk-loader'), f = document.querySelector('iframe.wk-live-frame'); return [l && l.classList.contains('wk-on') && l.checkVisibility({ opacityProperty: true }) ? 1 : 0, f && f.style.visibility === 'visible' ? 1 : 0]; });
+    if (tryIt) await clickHandle(page, tryIt);
+    await page.waitForFunction(() => { const f = document.querySelector('iframe.wk-live-frame'); return !!f && f.style.visibility === 'visible'; }, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(700);
+    const fs = await framesStop(page);
+    const on = fs.findIndex(x => x.v[0]), shown = fs.findIndex(x => x.v[1]), last = fs.map(x => x.v[0]).lastIndexOf(1), end = fs[fs.length - 1];
+    const d = { loaderAt: on >= 0 ? fs[on].t : null, pieceAt: shown >= 0 ? fs[shown].t : null, loaderUntil: last >= 0 ? fs[last].t : null, loaderAtEnd: end ? end.v[0] : null };
+    ok(area, `${at}: Try it shows a loader at once that stays until the piece answers (f15fe871, a509842a)`, !!tryIt && on >= 0 && d.loaderAt < 500 && shown >= 0 && last >= shown - 3 && !d.loaderAtEnd, JSON.stringify(d));
+  }
+  // ...and a clip that is slow to arrive shows the loader too ("same for anything else that needs to load").
+  {
+    const slow = async r => { await new Promise(res => setTimeout(res, 2500)); r.continue().catch(() => {}); };
+    await page.route(/cs-ltv-intro\.mp4/, slow);
+    await wkOpen(page, 'video/cs-lennietv-1', 300);
+    await framesStart(page, () => { const l = document.querySelector('.wk-open .wk-loader'); return l && l.classList.contains('wk-on') && l.checkVisibility({ opacityProperty: true }) ? 1 : 0; });
+    const play = await visible(page, '.wk-open .wk-stage-controls .wk-pill', { text: 'Play' });
+    if (play) await clickHandle(page, play);
+    await page.waitForTimeout(4200);
+    const fs = await framesStop(page);
+    await page.unroute(/cs-ltv-intro\.mp4/, slow);
+    const on = fs.findIndex(x => x.v), end = fs[fs.length - 1];
+    ok(area, 'LennieTV, The show: a clip that is slow to arrive shows the loader until it can play (a509842a)', on >= 0 && end && !end.v, JSON.stringify({ play: !!play, loaderAt: on >= 0 ? fs[on].t : null, loaderAtEnd: end ? end.v : null }));
+  }
+
+  // A4. Next under a piece glides to the next piece (0973fed4).
+  {
+    await wkOpen(page, 'screen/holding-1');
+    const nx = await visible(page, '.wk-stepper .wk-next');
+    await framesStart(page, pieceState);
+    if (nx) await clickHandle(page, nx);
+    await page.waitForTimeout(1800);
+    const fs = await framesStop(page);
+    const title = await page.evaluate(() => [...document.querySelectorAll('.wk-open .wk-open-title')].map(t => t.textContent.trim()).pop() || '');
+    ok(area, 'Next: Lennard office map moves to the next piece over several frames, not in one (0973fed4)', !!nx && /Lennard office map/.test(title) && between(fs) >= 8, `${between(fs)} frames in between; now "${title}"`);
+  }
+
+  // B5, B6, B2, F28, E23, G30: every thumbnail in its strip, each at its picture's own shape with no gap in its box.
+  for (const [at, n, ids] of [['screen/holding-1', 2, '9e706258'], ['screen/1270central-2', 5, '6e34ca39'], ['screen/cs-buildings-3', 8, 'e50f797b'], ['print/magdalena-1', 9, 'f30fafe8'], ['print/q-market-1', 2, '39f3a404'], ['print/cs-oneburlington-1', 2, 'ae45bd7f'], ['screen/nelson-murdock-2', 3, '9e706258'], ['screen/hmc-antiracism-1', 4, '9e706258'], ['motion/cs-buildings-2', 5, 'cfd825cc'], ['motion/cs-move-1', 6, 'bd081627']]) {
+    await wkOpen(page, at);
+    const th = await page.evaluate(async () => {
+      const bs = [...document.querySelectorAll('.wk-open .wk-thumbs .wk-thumb')];
+      // A thumbnail's picture can arrive after the strip is drawn: wait for it.
+      const real = i => i && i.complete && i.naturalWidth > 1; // in this preview a card picture may arrive as a data: address (stg-cards.js)
+      for (const b of bs) { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const i = b.querySelector('img'); for (let n = 0; n < 50 && i && !real(i); n++) await new Promise(r => setTimeout(r, 100)); }
+      // A long page's thumbnail shows its top at the device's shape (wk-thumb-top, --wk-thumb-ratio), cropped on purpose.
+      return bs.map(b => { const i = b.querySelector('img'), r = b.getBoundingClientRect(), q = i ? i.getBoundingClientRect() : null, k = (x, y) => Math.round((x - y) * 10) / 10;
+        const top = b.classList.contains('wk-thumb-top'), want = top ? parseFloat(getComputedStyle(b).getPropertyValue('--wk-thumb-ratio')) : (i && i.naturalWidth ? i.naturalWidth / i.naturalHeight : 0);
+        return { src: i ? (i.dataset.wkName || (i.currentSrc || i.src).split('/').pop().slice(0, 40)) : '', top, box: [Math.round(r.width), Math.round(r.height)], gaps: q ? [k(q.left, r.left), k(r.right, q.right), k(q.top, r.top), k(r.bottom, q.bottom)] : null, shape: q && want ? Math.round(Math.abs((q.width / q.height) / want - 1) * 1000) / 1000 : null, fit: i ? getComputedStyle(i).objectFit : '' }; });
+    });
+    const bad = th.filter(t => !t.gaps || t.shape == null || t.shape > 0.04 || Math.abs(t.gaps[0] - t.gaps[1]) > 1.5 || Math.abs(t.gaps[2] - t.gaps[3]) > 1.5 || Math.max(...t.gaps) > 5);
+    const extra = at === 'print/q-market-1' ? th.some(t => /q-office/.test(t.src)) : at === 'print/cs-oneburlington-1' ? th.some(t => /obu-old/.test(t.src)) && th.some(t => /obu-new/.test(t.src)) : true;
+    ok(area, `${at}: all ${n} thumbnails in its strip, each at its picture’s own shape with no gap in its box (${ids})`, th.length === n && !bad.length && extra, `${th.length} thumbnails${bad.length ? '; ' + JSON.stringify(bad[0]) : ''}${extra ? '' : '; ' + th.map(t => t.src).join(' ')}`);
+  }
+  // G30. OneBurlington's two marks are labelled Before and After.
+  {
+    // It opens on the new mark (After); the old one (Before) is a step back.
+    await wkOpen(page, 'print/cs-oneburlington-1');
+    const label = () => page.evaluate(() => { const L = document.querySelector('.wk-open .wk-stage'); const img = [...L.querySelectorAll('.wk-face img')].filter(i => i.getClientRects().length).pop(); return [(L.innerText.match(/\b(before|after)\b/i) || [''])[0].toLowerCase(), img ? (img.currentSrc || img.src).split('/').pop() : '']; });
+    const seen = [await label()];
+    for (const dir of [-1, 1, 1]) { await stageArrowWk(page, dir); await page.waitForTimeout(1300); seen.push(await label()); }
+    const pairs = new Set(seen.map(([l, s]) => `${l}:${/obu-old/.test(s) ? 'old' : /obu-new/.test(s) ? 'new' : s}`));
+    ok(area, 'OneBurlington, The mark: the old and new marks, labelled Before and After (ae45bd7f)', pairs.has('before:old') && pairs.has('after:new') && ![...pairs].some(p => /before:new|after:old/.test(p)), JSON.stringify(seen));
+  }
+
+  // B7. Sets slide or fade from piece to piece instead of switching in a frame (bd081627).
+  for (const at of ['screen/1270central-2', 'screen/cs-buildings-3']) {
+    await wkOpen(page, at);
+    await framesStart(page, pieceState);
+    const went = await stageArrowWk(page, 1);
+    await page.waitForTimeout(1400);
+    const fs = await framesStop(page);
+    ok(area, `${at}: the next picture in the set arrives over several frames, not in one (bd081627)`, went && between(fs) >= 6, `${between(fs)} frames in between`);
+  }
+
+  // B8, and the Lottie note (157b7ee5): Make the Move's five animations are Lottie, and each starts by itself 0.4 s after it shows.
+  {
+    await wkOpen(page, 'motion/cs-move-1');
+    await stageArrowWk(page, 1);
+    // The animation's drawing, hashed each frame: it changes once the animation runs.
+    await framesStart(page, () => { const g = document.querySelector('.wk-open .wk-lottie svg'); if (!g) return null; const t = g.innerHTML; let x = 0; for (let i = 0; i < t.length; i += 7) x = (x * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + x; });
+    await page.waitForTimeout(2600);
+    const fs = await framesStop(page);
+    const first = fs.findIndex(x => x.v != null), moved = first >= 0 ? fs.findIndex((x, i) => i > first && x.v != null && x.v !== fs[first].v) : -1;
+    const videos = await page.evaluate(() => document.querySelectorAll('.wk-open .wk-stage video').length);
+    const d = { lottieAt: first >= 0 ? fs[first].t : null, playsAt: moved >= 0 ? fs[moved].t : null, videos };
+    ok(area, 'Make the Move: the animations are your Lottie files, no video renders (157b7ee5, bd081627)', first >= 0 && videos === 0, JSON.stringify(d));
+    ok(area, 'Make the Move: each starts by itself, a moment (about 0.4 s) after it shows, not at once (4d2ec99a)', moved > 0 && fs[moved].t - fs[first].t >= 300 && fs[moved].t - fs[first].t <= 1400, JSON.stringify(d));
+  }
+
+  // C9. LennieTV's The show plays the show's intro (c275853a).
+  {
+    await wkOpen(page, 'video/cs-lennietv-1');
+    const play = await visible(page, '.wk-open .wk-stage-controls .wk-pill', { text: 'Play' });
+    if (play) { await clickHandle(page, play); await page.waitForTimeout(1500); }
+    const v = await page.evaluate(() => [...document.querySelectorAll('.wk-open video')].map(x => ({ src: (x.currentSrc || x.src || '').split('/').pop(), t: Math.round(x.currentTime * 10) / 10, paused: x.paused })));
+    ok(area, 'LennieTV, The show: plays the show’s intro (c275853a)', v.some(x => /ltv-intro/.test(x.src) && (x.t > 0 || !x.paused)), JSON.stringify(v));
+  }
+
+  // C10. The series' title graphics loop over the see-through checkerboard (cfd825cc).
+  {
+    await wkOpen(page, 'motion/cs-buildings-2', 3200);
+    const g = await page.evaluate(async () => {
+      const L = document.querySelector('.wk-open'), loop = L.querySelector('.wk-face img.wk-loop'), face = L.querySelector('.wk-face');
+      let anim = false;
+      if (loop) { try { const b = new Uint8Array(await (await fetch(loop.src)).arrayBuffer()); const h = String.fromCharCode(...b.slice(0, 256)); anim = h.startsWith('RIFF') && h.includes('WEBP') && h.includes('ANIM'); } catch (e) {} }
+      const board = !!L.querySelector('.wk-on-board') || /gradient|url\(/.test(getComputedStyle(face).backgroundImage) || /gradient|url\(/.test(getComputedStyle(face.parentElement).backgroundImage);
+      return { loop: !!loop, anim, looping: face.classList.contains('wk-looping'), board };
+    });
+    ok(area, 'Notable Building Series, The title graphics: they play on a loop over the checkerboard (cfd825cc)', g.loop && g.anim && g.board, JSON.stringify(g));
+  }
+
+  // C11. An episode is episode one, with a sound control and the line for the full series (13409864; the link waits for Ethan's address).
+  {
+    await wkOpen(page, 'video/cs-buildings-1');
+    const playEp = await visible(page, '.wk-open .wk-stage-controls .wk-pill', { text: 'Play' });
+    if (playEp) { await clickHandle(page, playEp); await page.waitForTimeout(1500); }
+    const e = await page.evaluate(() => { const L = document.querySelector('.wk-open'); const a = [...L.querySelectorAll('a')].find(x => /LinkedIn/.test(x.textContent)); return { title: [...L.querySelectorAll('.wk-parts .wk-pill, .wk-stage')].map(x => x.innerText).join(' ').slice(0, 80), video: [...L.querySelectorAll('video')].map(v => (v.currentSrc || v.src || '').split('/').pop()), poster: [...L.querySelectorAll('.wk-face img')].map(i => (i.currentSrc || i.src).split('/').pop()), sound: !!L.querySelector('.wk-sound'), line: /Watch the full series on Ethan[’']s LinkedIn/.test(L.innerText), link: a ? a.getAttribute('href') : null }; });
+    ok(area, 'Notable Building Series, An episode: episode one, with sound, and the line for the full series (13409864)', (e.video.some(v => /nbs-ep1/.test(v)) || e.poster.some(p => /nbs-ep1/.test(p))) && e.sound && e.line, JSON.stringify(e));
+  }
+
+  // C12. The Poyntz video asks YouTube with the referrer YouTube needs to play it (3a88228c).
+  {
+    await wkOpen(page, 'video/poyntz-1');
+    const play = await visible(page, '.wk-open .wk-stage-controls .wk-pill', { text: 'Play' });
+    if (play) { await clickHandle(page, play); await page.waitForTimeout(1200); }
+    const y = await page.evaluate(() => { const f = document.querySelector('.wk-open iframe.wk-youtube'); return f ? { policy: f.referrerPolicy, src: f.src.replace(/\?.*/, '') } : null; });
+    ok(area, '15-25 Poyntz Avenue: the YouTube player is asked with a referrer, so it can play from your domain (3a88228c)', !!y && /M8UT-LS7ILI/.test(y.src) && y.policy && y.policy !== 'no-referrer', JSON.stringify(y));
+  }
+
+  // D13-17, D29. Badges: the real Figma, Squarespace and PowerPoint marks where Dan asked; no Xd left.
+  for (const [at, want, ids] of [['screen/spill-the-beans-1', ['Fg'], '3fdc5878'], ['screen/cs-hmc-website-1', ['Fg'], 'b13600d4'], ['screen/nelson-murdock-2', ['Fg'], '2810e9fd'], ['screen/nelson-murdock-4', ['Fg'], '4f738724'], ['screen/hmc-antiracism-1', ['Sq'], '7be1c83b'], ['screen/sdu-1', ['Sq'], '25acb7e0'], ['print/magdalena-1', ['Ai', 'Id', 'Pp'], '4d0b4278']]) {
+    await wkOpen(page, at, 1600);
+    const got = await page.evaluate(() => [...document.querySelectorAll('.wk-open .wk-apps .wk-app')].filter(a => a.getClientRects().length).map(a => ({ code: ([...a.classList].find(c => /^wk-app-/.test(c) && c !== 'wk-app-mark') || '').slice(7), name: a.getAttribute('aria-label'), mark: !!a.querySelector('svg') && !a.textContent.trim() })));
+    const codes = got.map(g => g.code).sort().join(','), marks = got.filter(g => ['Fg', 'Sq', 'Pp'].includes(g.code)).every(g => g.mark);
+    ok(area, `${at}: badges ${want.join(', ')}, the new ones drawn with their real marks (${ids})`, codes === [...want].sort().join(',') && marks, JSON.stringify(got));
+  }
+  {
+    await wkOpen(page, 'screen/spill-the-beans-1', 1600);
+    const sb = await page.evaluate(() => ({ words: (document.querySelector('.wk-open .wk-words') || {}).textContent || '', note: /Logo not made by me/.test(document.querySelector('.wk-open').innerText) }));
+    ok(area, 'Spill the Beans: its line no longer mentions the logo; the note "Logo not made by me" stays (70e9029b)', !/logo/i.test(sb.words) && sb.note, JSON.stringify(sb));
+    await wkOpen(page, 'screen/cs-hmc-website-1', 1600);
+    const xd = await page.evaluate(() => (document.querySelector('.wk-open').innerText.match(/Adobe XD|\bXd\b/g) || []).length);
+    ok(area, 'HMC website redesign: no Adobe XD left (b13600d4)', xd === 0, `${xd}`);
+  }
+
+  // E19-22, G25. Flyer turns: a page is always under every point of the book (the white paper never drops out), the fold's
+  // shade never blinks on a spread-to-spread turn, and the cover glides to the first spread (no jump between frames).
+  // A turn draws its pages in layers clipped to their page (a spread's picture sits half outside its clip), so each
+  // picture counts only where it is drawn: its box cut by every clipping box around it. The turn's layers take no
+  // pointer events, so for reading what lies under a point they are made to (wk-probe-hit, while measuring only).
+  const turnState = () => {
+    const L = document.querySelector('.wk-open'), stage = L.querySelector('.wk-stage-main');
+    const vis = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && +getComputedStyle(e).opacity > 0.05;
+    const drawn = e => { const r = e.getBoundingClientRect(); let l = r.left, rt = r.right, t = r.top, b = r.bottom; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || cs.clipPath !== 'none') { const q = a.getBoundingClientRect(); l = Math.max(l, q.left); rt = Math.min(rt, q.right); t = Math.max(t, q.top); b = Math.min(b, q.bottom); } } return rt - l > 2 && b - t > 2 ? { l, r: rt, t, b } : null; };
+    const boxes = [...L.querySelectorAll('.wk-reading-sheet img, .wk-turn img')].filter(vis).map(drawn).filter(Boolean);
+    let l = 1e9, r = -1e9;
+    for (const q of boxes) { l = Math.min(l, q.l); r = Math.max(r, q.r); }
+    // Under each point: skip what is drawn over the pages (the turn's cast shadow, the fold's shade, the coil and its
+    // holes), then the first thing must be a page or its paper, not the stage behind the book.
+    const over = e => !!e.closest('.wk-turn-cast, .wk-coil, .wk-holes, .wk-fold, .wk-turn-coil, .wk-turn-tone, .wk-dress');
+    const pageLike = e => (e.tagName === 'IMG' && !!e.closest('.wk-turn, .wk-reading-sheet')) || !!e.closest('.wk-reading-sheet, .wk-turn-base, .wk-turn-under, .wk-turn-leaf, .wk-turn-pages');
+    const B = window.__wkBook; let holes = 0;
+    if (B) for (const fx of [0.08, 0.25, 0.42, 0.5, 0.58, 0.75, 0.92]) for (const fy of [0.2, 0.5, 0.8]) { const x = B.l + (B.r - B.l) * fx, y = B.t + (B.b - B.t) * fy; const top = document.elementsFromPoint(x, y).find(e => (stage.contains(e) || e.closest('.wk-turn')) && vis(e) && !over(e)); if (!top || !pageLike(top)) holes++; }
+    const folds = [...L.querySelectorAll('.wk-fold')].filter(vis).length;
+    return { c: boxes.length ? Math.round((l + r) / 2) : null, holes, folds, turning: !!L.querySelector('.wk-turn') };
+  };
+  const probeHits = () => page.addStyleTag({ content: '.wk-turn, .wk-turn *, .wk-reading-sheet, .wk-reading-sheet * { pointer-events: auto !important; }' }).catch(() => {});
+  const setBook = () => page.evaluate(() => { const L = document.querySelector('.wk-open'), e = [...L.querySelectorAll('.wk-reading-sheet img')].filter(i => i.getClientRects().length); let l = 1e9, r = -1e9, t = 1e9, b = -1e9; for (const i of e) { const q = i.getBoundingClientRect(); l = Math.min(l, q.left); r = Math.max(r, q.right); t = Math.min(t, q.top); b = Math.max(b, q.bottom); } window.__wkBook = e.length ? { l: l + 2, r: r - 2, t: t + 2, b: b - 2 } : null; return window.__wkBook; });
+  const pageNext = async () => { const h = await visible(page, '.wk-open .wk-page-next'); if (h) await clickHandle(page, h); return !!h; };
+  for (const [at, ids, mode] of [['print/324dundas-1', '0ed8a42c', 'fold'], ['print/1270central-1', '8ed93b1c', 'fold'], ['print/2186bevan-1', 'eb092f21', 'fold'], ['print/401logan-1', '042b6994', 'coil'], ['print/1york-1', '2a5eebd0', 'coil'], ['print/crossargus-1', '99c444d8', 'coil'], ['print/300geary-1', '2d633dbf', 'coil'], ['print/1king-1', '8f23a03f', 'coil']]) {
+    await wkOpen(page, at, 3000);
+    await probeHits();
+    const coil = await page.evaluate(() => !!document.querySelector('.wk-open .wk-coil') && !!document.querySelector('.wk-open .wk-holes'));
+    // Turn 1: the cover (or first sheet) to what follows; turn 2: one spread or sheet to the next, with the book standing still.
+    await framesStart(page, turnState);
+    const t1 = await pageNext(); await page.waitForTimeout(1900);
+    const f1 = await framesStop(page);
+    await setBook();
+    await framesStart(page, turnState);
+    const t2 = await pageNext(); await page.waitForTimeout(1900);
+    const f2 = await framesStop(page);
+    const steps = f1.map((x, i) => i && x.v.c != null && f1[i - 1].v.c != null ? Math.abs(x.v.c - f1[i - 1].v.c) : 0), jump = Math.max(0, ...steps);
+    const holes = f2.filter(x => x.v.holes).length, worst = Math.max(0, ...f2.map(x => x.v.holes));
+    const noFold = mode === 'fold' ? f2.filter(x => !x.v.folds).length : 0;
+    const name = at.split('/')[1];
+    ok(area, `${name}: from the cover the book glides to its new place, no jump between frames (${ids}${ids === '8ed93b1c' ? '' : ', 8ed93b1c'})`, t1 && f1.some(x => x.v.turning) && jump <= 40, `largest step ${jump}px over ${f1.length} frames`);
+    ok(area, `${name}: through a turn the pages and their white paper never drop out (${ids}${ids === '8ed93b1c' ? '' : ', 8ed93b1c'})`, t2 && f2.some(x => x.v.turning) && !holes, `${holes} of ${f2.length} frames show the background, at most ${worst} of 21 points`);
+    if (mode === 'fold') ok(area, `${name}: the fold’s shade stays through a spread-to-spread turn (${ids}${ids === '0ed8a42c' ? '' : ', 0ed8a42c'})`, t2 && !noFold, `${noFold} of ${f2.length} frames without it`);
+    else ok(area, `${name}: flips coil bound, with the coil and its holes showing (${ids})`, coil, '');
+  }
+  for (const at of ['print/2198third-1', 'print/1352tonolli-1', 'print/530richmond-1', 'print/324dundas-1']) {
+    await wkOpen(page, at, 2400);
+    const coil = await page.evaluate(() => !!document.querySelector('.wk-open .wk-coil'));
+    ok(area, `${at.split('/')[1]}: stays a folded booklet, no coil (042b6994: only the flyers you named turn coil bound)`, !coil, '');
+  }
+
+  // H32. Bevan's small note: an i in a circle on its left, smaller than the words, its bottom on the flyer's (b4c9a1e5).
+  {
+    await wkOpen(page, 'print/2186bevan-1', 3000);
+    const n = await page.evaluate(() => {
+      const L = document.querySelector('.wk-open'), note = [...L.querySelectorAll('.wk-column p, .wk-column div')].find(p => /placeholder/i.test(p.textContent) && p.children.length <= 3);
+      if (!note) return { err: 'no note' };
+      const words = L.querySelector('.wk-words'), icon = note.querySelector('svg'), text = [...note.childNodes].find(c => c.nodeType === 1 && c !== icon && /placeholder/i.test(c.textContent)) || note;
+      const sheet = [...L.querySelectorAll('.wk-reading-sheet img')].filter(i => i.getClientRects().length).map(i => i.getBoundingClientRect()).sort((a, b) => b.bottom - a.bottom)[0];
+      const r = note.getBoundingClientRect(), ib = icon ? icon.getBoundingClientRect() : null, tb = text.getBoundingClientRect();
+      return { text: note.textContent.trim(), icon: !!icon && !!icon.querySelector('circle') && ib.right <= tb.left + 1, small: parseFloat(getComputedStyle(text).fontSize) < parseFloat(getComputedStyle(words).fontSize), bottom: sheet ? Math.round(r.bottom - sheet.bottom) : null, wordsAlone: !/placeholder|confidential/i.test(words.textContent) };
+    });
+    ok(area, '2186 Bevan Avenue: the placeholder line is a small note with an i in a circle on its left, out of the words (b4c9a1e5)', !n.err && n.icon && n.small && n.wordsAlone, JSON.stringify(n));
+    ok(area, '2186 Bevan Avenue: that note’s bottom lines up with the flyer’s bottom (b4c9a1e5)', !n.err && n.bottom != null && Math.abs(n.bottom) <= 2, n.err || `${n.bottom}px`);
+  }
+  // H33. The HMC report piece holds the whole report: 28 pages.
+  {
+    await wkOpen(page, 'print/cs-hmc-report-1', 2400);
+    const p = await page.evaluate(() => { const l = document.querySelector('.wk-open .wk-page-label'); const m = l && l.textContent.match(/of (\d+)/); return m ? +m[1] : 0; });
+    ok(area, 'HMC 2020/21 Annual Report: the whole report, 28 pages (61110422)', p === 28, `${p} pages`);
+  }
+
+  // G31. The road heading: a back arrow, the road's name, a next arrow, each its own button, turning the winds both ways (c89a89bf).
+  {
+    await page.goto('about:blank'); await page.goto(BASE + 'site/work/'); await page.waitForTimeout(2600);
+    const sign = await visible(page, 'button.w-sign', { text: 'Print' });
+    if (sign) { await clickHandle(page, sign); await page.waitForTimeout(2600); }
+    const head = () => page.evaluate(() => { const v = e => e && !e.hidden && e.getClientRects().length && e.checkVisibility({ opacityProperty: true }); const a = [...document.querySelectorAll('.w-road-arrow')].filter(v), n = [...document.querySelectorAll('.w-road-name')].filter(v); return { arrows: a.length, names: n.length, labels: a.map(x => x.getAttribute('aria-label') || x.title || ''), title: ((document.querySelector('.w-road-title:not(.w-name-sizer)') || {}).textContent || '').trim(), hash: location.hash }; });
+    const h0 = await head();
+    const arrows = await page.$$('.w-road-arrow');
+    const vis = []; for (const a of arrows) if (await a.isVisible()) vis.push(a);
+    let h1 = null, h2 = null;
+    if (vis.length === 2) { await clickHandle(page, vis[1]); await page.waitForTimeout(2600); h1 = await head(); const again = []; for (const a of await page.$$('.w-road-arrow')) if (await a.isVisible()) again.push(a); if (again.length === 2) { await clickHandle(page, again[0]); await page.waitForTimeout(2600); h2 = await head(); } }
+    ok(area, 'Four winds: in a road the heading is three buttons, back arrow, the road’s name, next arrow (c89a89bf)', h0.arrows === 2 && h0.names === 1 && h0.labels.every(Boolean), JSON.stringify(h0));
+    ok(area, 'Four winds: the next arrow turns to the next road and the back arrow turns back (c89a89bf)', !!h1 && !!h2 && h1.title && h1.title !== h0.title && h2.title === h0.title, JSON.stringify([h0.title, h1 && h1.title, h2 && h2.title]));
+  }
+
+  await shot(page, 'wknotes-end');
+  ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
+  await s.ctx.close();
+}
+
 // ---------- The review flag ----------
 async function checkReview() {
   const s = await open('site/?review&t', { w: 1440, h: 900 });
@@ -1589,6 +1889,7 @@ async function checkTakes() {
     if (want('back')) await checkBack();
     if (want('cases')) await checkCases();
     if (want('work')) await checkWork();
+    if (want('wknotes')) await checkWkNotes();
     if (want('review')) await checkReview();
     if (want('takes')) await checkTakes();
     if (want('map')) await checkMap();

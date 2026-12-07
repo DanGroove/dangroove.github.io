@@ -1934,5 +1934,63 @@
       "files": 52,
       "of": 343
     }
+  },
+  {
+    "build": 36,
+    "time": "2026-12-07T09:51:13.015Z",
+    "et": "Dec 7, 4:51 AM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch dc7793b: Preview 38 with your staging notes in the map’s own code: each of Yggdrasil’s leaves shows its popup right above it (Interkom’s leaf now between Lennard’s and HMC Connections’), the beacon’s flame grows wider as well as taller, the flames and Toronto’s lights keep moving while you drag or zoom, Toronto lights up as the twelfth find, the corner knots invert once everything is found, Muninn’s reel shrinks to fit beside him in small windows, and the HMC, again card counts the report as 28 pages",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "dc7793b019642fdcc60c673f2de1d88ef4a8e17d",
+          "path": "design/journey-map/dist/journey-joined.html",
+          "media": "design/journey-map/dist/media"
+        },
+        "sha256": "15c41d7c7d028db0d56548a916fdd146e9e71d88737b32d345c78b0df2d522ca"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch dde6ee4: all fourteen of your December 7 notes in the page’s own code: the dig ends without the word Bedrock, the Next chest right under the last section; the thumbnails fade without a colour pop; week 1 runs until Ethan finishes; a third episode (week 7) and a line for the full series (its link waits for Ethan’s address); the intro line in your words; LennieTV’s small note with an i; Figma on the HMC website; all 28 pages of the HMC report; OneBurlington in your order; the series graphics looping on a see-through checkerboard; Make the Move playing your own Lottie files; and a new stop, The intro, frame by frame",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "dde6ee42fc2be560ae785d6ff46908d696b2ba69"
+        },
+        "sha256": "4ef9adfcb140acc0a07ba54368286ac1db1f9778a3930781f0e2f442b565c1ab"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "Work branch f5193c9: all of your December 7 notes on the Work page, in its own code: links inside the live demos stay in the demo; Try it and anything else that loads shows a loader; Back and Next glide to the next piece, and every set slides between its pieces; every thumbnail at its own shape, and every page in a set (the Central Parkway carousel, all 8 series thumbnails, the whole Magdalena presentation, all 28 HMC report pages, OneBurlington’s before and after, The Q’s office mockup); Make the Move from your Lottie files, 0.4 s after each shows; LennieTV’s intro; the series graphics looping on a see-through checkerboard; episode one; the real Figma, Squarespace and PowerPoint marks; flyers that turn without a blink, five of them coil bound; Bevan’s small i note; the road sign as back, name, next; and phones 360 px wide show the chart again",
+        "pin": {
+          "branch": "claude/project-thread-g0xp0p",
+          "commit": "f5193c9f02a503d99d134dbc9f87ed84ddd5321b",
+          "media": "092fa2bdaeac0cc5d270e8a8fd2226c9e3a1ad3a627d300be3b5302d0a783949"
+        },
+        "sha256": "b3cbad6837555155414ee1ee0667d0287813f79c5391815f765a50fa5b7f8dee"
+      }
+    ],
+    "kit": "c2aff0e4fba2d9d0b91e34d306c5d3602dc1c2c0089fb047abc81eaa1233e5ff",
+    "notes": [
+      "From your December 7 notes on the Work page: links inside the live demos stay in the demo; Try it, clips, YouTube frames and flyer pages show a loader until they’re ready; Back and Next glide to the next piece, and every set slides between its pieces; each thumbnail takes its picture’s own shape, with no gap; the Central Parkway carousel shows all five slides, the series all 8 thumbnails, Magdalena the whole presentation, the HMC report all 28 pages, OneBurlington its old and new marks, and The Q gets its office mockup; Make the Move plays your Lottie files, each starting 0.4 s after it shows; LennieTV’s The show plays the intro; the series graphics loop on a see-through checkerboard; An episode is episode one, with sound (its link to Ethan’s LinkedIn waits for his address); the real Figma mark on Spill the Beans, the HMC website and Nelson & Murdock, Squarespace on the anti-racism and Safety Drives Us websites, PowerPoint on Magdalena; Spill the Beans’ line no longer mentions the logo; the N&M email’s button matches Read More Success Stories; flyers turn with a steady fold and white paper and glide from the cover, and 401 Logan, 1 York, Cross Avenue and Argus Road, 300 Geary and 1 King flip coil bound; 530 Richmond’s pages in its real fonts; Melanoma without the PDF’s comment icons; Bevan’s small note with an i (a draft); and the Four winds road sign is three buttons: back, the road’s name, next.",
+      "From your last three December 7 notes on the case studies: the Notable Building Series graphics now loop on a see-through checkerboard, full size in Look closer; Make the Move plays your own Lottie files, in its stop and on the laptop (its caption now says 13 seconds, the real length); and a new stop after The series intro, The intro, frame by frame: four numbered frames from the ten seconds, each with a draft line waiting for your OK.",
+      "From your five newer map comments and the reel in small windows: each of Yggdrasil’s leaves shows its popup right above it, and Interkom’s leaf now rests between Lennard’s and HMC Connections’; the beacon’s flame grows wider as well as taller at each step; the beacon’s flame and light, the longship’s lamp and Toronto’s lights keep moving while you drag, zoom or glide; Toronto lights up when pressed, the twelfth find (its words are a placeholder until you OK them); the four corner knots invert once all twelve finds and all five chests are found; and in small windows like 900 x 700, Muninn’s reel shrinks to fit at his right instead of covering him. The HMC, again card now counts the annual report as 28 pages, your pick.",
+      "From ten of your December 7 notes on the case studies: the dig ends without the word Bedrock, with the Next chest right under the last section on all seven; the Notable Building Series thumbnails fade in and out without a colour pop; week 1 runs until Ethan finishes his sentence; a third episode (week 7) and a line pointing to the full series (its link waits for Ethan’s address); the intro’s line is your own; LennieTV’s placeholder line is a small note with an i in a circle, its bottom on the clip’s; the HMC website is all Figma; the HMC report shows every page; and OneBurlington goes From old to new, The new mark, The rounds, First drafts.",
+      "From your three journey comments: the back arrow and Set out now rise in as they appear (the arrow first, Set out just after), at the map and at the end; the red star on the timeline rests inside each stop’s own bar and never runs backward (HMC Connections was the one off); and Muninn’s memory reel opens just to his right at every laptop and desktop size, and stays there while it plays.",
+      "Colours: one list of 15 brand colours, and each page’s own copy matches it (Journey 11, Case studies 15, Work 15). One name means two colours: “red” is Mark red (Journey --red) but Red (Journey C.red, Case studies --red, Work --red). Nothing shows it today; the shared stylesheet at launch keeps one meaning.",
+      "Work: Work branch 8cde6ce: part 5 with the pieces you approved, the Lennard office map with your shorter wording, the HMC anti-racism movement website with the words you OK'd, and curly apostrophes throughout became Work branch f5193c9: all of your December 7 notes on the Work page, in its own code: links inside the live demos stay in the demo; Try it and anything else that loads shows a loader; Back and Next glide to the next piece, and every set slides between its pieces; every thumbnail at its own shape, and every page in a set (the Central Parkway carousel, all 8 series thumbnails, the whole Magdalena presentation, all 28 HMC report pages, OneBurlington’s before and after, The Q’s office mockup); Make the Move from your Lottie files, 0.4 s after each shows; LennieTV’s intro; the series graphics looping on a see-through checkerboard; episode one; the real Figma, Squarespace and PowerPoint marks; flyers that turn without a blink, five of them coil bound; Bevan’s small i note; the road sign as back, name, next; and phones 360 px wide show the chart again (8cde6ce to f5193c9)."
+    ],
+    "totals": {
+      "files": 407,
+      "bytes": 154959026
+    },
+    "labelled": {
+      "files": 52,
+      "of": 379
+    }
   }
 ]
