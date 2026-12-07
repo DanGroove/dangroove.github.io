@@ -32,3 +32,20 @@ In steps (not reduced motion), on short sideways windows, every open card ends a
 - At 1440x900 and 390x844: every card's box and a picture of each card match v37w1.
 - Then `bash S/p56/tests26.sh` once (12 standing tests, about 5 minutes) and `node tools/check.mjs`.
 - Pictures for review: each card at 844x331 (launch look), plus Lennard scrolled to its end, in S/codex/sideways1206/pics/.
+
+## Round 2 (hand review of round 1, 2026-12-07)
+
+Round 1 meets the gap everywhere, and the button moving up reads well (Laurier, Mohawk, Interkom, Lennard). Three things look broken in the pictures at 844x331:
+
+- A card only 1 to 3 px over its cap scrolls by 2 or 3 px, and the 14 px fade then hides its craft labels (Mohawk and Interkom at 844x331, HMC, again at 740x360, Lennard at 844x390 with the switch shown).
+- A card that scrolls with its button still in the bottom row shows the button half under the fade (HMC, again at 844x331: "See the case study" cut off).
+- The mask fades the whole panel, so its colour dissolves into the card's at the bottom, and scrolled words cut hard under the title band.
+
+Design calls:
+
+1. **No scroll for a small overflow.** A card at most 8 px taller than its cap keeps its full height (it may end 4 to 11 px above `.go`); only a card more than 8 px over scrolls.
+2. **In a card that scrolls, only its words and picture scroll.** Its button stays in the bottom row (no `c-up` for a scrolling card). The scroll box is `.c-body` (words, take and picture in today's short-sideways columns), and `.c-foot` (craft bars left, "See the case study" right) sits under it at the panel's full width, never scrolled or faded. The name row and title band stay put. The choice and the cap stay in cardsResizeSteps; `c.H` stays the capped height.
+3. **Fades on the scroll box only**, so the panel's own colour stays solid to its corners: 12 px at the bottom until the end, and 12 px at the top once it has scrolled.
+4. Everything else from round 1 stays (the button up for cards that fit, wheel and touch through stepsCardScroll, the reduced-motion release).
+
+Checks: tools/sideways-test.mjs asserts a gap of at least 12 for a card that scrolls and at least 4 for one that does not; for every card that scrolls, at the start and at the end of its scroll, the bottom row is wholly inside the panel's visible box and unfaded, and a press at the button's centre lands on the button; the swipe and wheel checks as before. Same windows and looks; 1440x900 and 390x844 still match v37w1; the standing tests once; check.mjs. Pictures at 844x331 in both looks: each card that scrolls at its start and its end, plus Mohawk and Interkom.

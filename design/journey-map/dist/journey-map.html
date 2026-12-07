@@ -771,6 +771,20 @@ html:not(.rm) .tl-ticks { transform: translateZ(0); }
 @media(max-width:640px){html:not(.rm) .c-compact .c-body:has(.c-side){grid-template-columns:minmax(0,1fr) 140px}html:not(.rm) .c-compact .c-piece :is(.media-frame,img){aspect-ratio:3/2}}
 @media(min-width:641px) and (min-height:441px){html:not(.rm) .c-compact .c-body:has(.c-side){grid-template-columns:minmax(0,1fr) 168px}html:not(.rm) .c-compact figcaption{white-space:nowrap}}
 @media(min-width:641px) and (max-height:440px){html:not(.rm) .c-compact .c-panel:has(.c-side){display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 120px;gap:0 8px;align-items:start}html:not(.rm) .c-compact .c-body:has(.c-side){display:contents}html:not(.rm) .c-compact .c-side{grid-row:1/3}html:not(.rm) .c-compact .c-body:has(.c-side)+.c-foot{grid-area:2/1/3/3}}
+/* SIDEWAYS-1206: share the existing grid with the button only when measurement saves height; keep its DOM and hit area. */
+@media(min-width:641px) and (max-height:440px){
+  html:not(.rm) .c-compact.c-up .c-panel{display:grid;gap:4px 8px;align-items:start}
+  .no-piece.c-up .c-panel{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  html:not(.rm) .c-compact.c-up .c-body,html:not(.rm) .c-compact.c-up .c-foot{display:contents}
+  html:not(.rm) .c-compact.c-up .c-main{grid-area:1/1/3/2}
+  html:not(.rm) .c-compact.c-up .c-take{grid-area:1/2;align-self:start}
+  html:not(.rm) .c-compact.c-up .c-side{grid-row:1/4}
+  .c-up .c-btn{grid-area:2/2;justify-self:start;align-self:start}
+  .c-up .c-crafts{grid-area:3/1/4/3;width:100%}
+  /* Only the white reading panel is capped; the fade disappears on its final scroll event. */
+  .c-scroll .c-panel{overflow-y:auto;flex-shrink:0}
+  .c-scroll:not(.c-end) .c-panel{mask-image:linear-gradient(var(--ink) calc(100% - 14px),transparent)}
+}
 
 /* 2026-12-06, NOTES-1206 N1: no press while moving: fill kept, arrow cursor. */
 :is(.jm-moving,.jm-flying) :is(.go button,.st-btn,.mm-stop,.tl,#nova-hit,.jm-start){cursor:default}
@@ -5139,10 +5153,13 @@ ${piece ? `<div class="c-side"><figure class="c-piece">${piece}${cp.caption ? `<
     // E0: load at the existing inert boundary, without frame polling.
     if(rm)findMediaLoad(a,true);else if(globalThis.MutationObserver)new MutationObserver(()=>{if(!a.querySelector('.face').inert)findMediaLoad(a);}).observe(a.querySelector('.face'),{attributes:true,attributeFilter:['inert']});
     a.querySelector('.c-close')?.addEventListener('click', () => cardsClose(i));
+    // SIDEWAYS-1206: only an unfinished panel needs the bottom fade; scroll events keep it out of the frame loop.
+    const panel = a.querySelector('.c-panel');
+    panel.addEventListener('scroll', () => a.classList.toggle('c-end', panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1));
     const travellerRing = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); travellerRing.setAttribute('class', 'st-traveller'); travellerRing.setAttribute('aria-hidden', 'true'); travellerRing.innerHTML='<circle/>'; a.appendChild(travellerRing);
     container.appendChild(a);
     const tail = a.querySelector('.c-tail');
-    CD.list.push({ el: a, travellerRing, card: a.querySelector('.c-card'), shadowBox: a.querySelector('.c-shadow'), tail, face: a.querySelector('.face'), shadow: a.querySelector('.c-sh'), inn: a.querySelector('.c-in'), btn: a.querySelector('.st-btn'), fill: a.querySelector('.st-fill'), boss: a.querySelector('.st-boss-paint'), glow: a.querySelector('.st-glow'), mini: document.getElementById('mini')?.querySelectorAll('.mm-stop')[i], stop: s, state: '', paint: 0, tilt: [0, 0, 0, 0] });
+    CD.list.push({ el: a, travellerRing, panel, card: a.querySelector('.c-card'), shadowBox: a.querySelector('.c-shadow'), tail, face: a.querySelector('.face'), shadow: a.querySelector('.c-sh'), inn: a.querySelector('.c-in'), btn: a.querySelector('.st-btn'), fill: a.querySelector('.st-fill'), boss: a.querySelector('.st-boss-paint'), glow: a.querySelector('.st-glow'), mini: document.getElementById('mini')?.querySelectorAll('.mm-stop')[i], stop: s, state: '', paint: 0, tilt: [0, 0, 0, 0] });
     yield;
   }
 }
@@ -5151,10 +5168,32 @@ function * cardsResizeSteps(steps = false) {
   CD.steps = steps;
   CD.W = tripCardPlace(0, steps).w;
   const review = document.querySelector('[data-review]'), reviewFloor = review && !review.hidden && getComputedStyle(review).display !== 'none' ? review.getBoundingClientRect().bottom + CARD_TAIL.reviewGap : WORLD.card.gap;
+  // SIDEWAYS-1206: measure the reading space once, including the nav's CSS box while it is hidden at the hero.
+  const sideways = steps && !CD.rm && VIEW.w > 640 && VIEW.h <= 440;
+  let cap = Infinity;
+  if (sideways) {
+    const go = document.querySelector('.go'), nav = getComputedStyle(go);
+    // The end's top row must not become the reading floor for cards measured there for the next Back press.
+    const top = go.classList.contains('go-end') ? VIEW.h - parseFloat(getComputedStyle(document.querySelector('.tl')).height) - parseFloat(nav.getPropertyValue('--go-h')) : go.getBoundingClientRect().top || VIEW.h - parseFloat(nav.bottom) - parseFloat(nav.height);
+    cap = Math.floor(top - 12 - reviewFloor);
+  }
   for (const [i, c] of CD.list.entries()) {
     c.W = CD.W; c.el.style.width = c.W + 'px'; c.el.style.height = '0px'; c.card.style.width = c.W + 'px'; c.card.style.height = 'auto'; c.face.style.position = 'relative'; c.inn.style.minHeight = '0';
     c.el.classList.toggle('c-compact', VIEW.phone || VIEW.h <= 720);
-    c.H = c.inn.scrollHeight; c.shadowBox.style.width = c.W + 'px'; c.shadowBox.style.height = c.H + 'px';
+    // Try the take-column button before capping; only the panel scrolls, leaving the name and title fixed.
+    c.el.classList.remove('c-up', 'c-scroll', 'c-end'); c.panel.style.maxHeight = '';
+    c.H = c.inn.scrollHeight;
+    if (sideways) {
+      c.el.classList.add('c-up'); const raised = c.inn.scrollHeight;
+      if (raised < c.H) c.H = raised; else c.el.classList.remove('c-up');
+      if (c.H > cap) {
+        c.el.classList.add('c-scroll'); c.panel.style.maxHeight = Math.max(0, c.panel.offsetHeight + cap - c.H) + 'px'; c.H = c.inn.scrollHeight;
+        // Integer scroll metrics can round up; keep the cap and enough overflow for the existing scroll handler's slop.
+        const trim = Math.max(c.H - cap, 2 - c.panel.scrollHeight + c.panel.clientHeight);
+        if (trim > 0) { c.panel.style.maxHeight = parseFloat(c.panel.style.maxHeight) - trim + 'px'; c.H = c.inn.scrollHeight; }
+      }
+    }
+    c.shadowBox.style.width = c.W + 'px'; c.shadowBox.style.height = c.H + 'px';
     c.place = tripCardPlace(c.H, steps, reviewFloor);
     VIEW.cards[i] = c.place; c.card.style.height = c.H + 'px'; cardsDepthConfig(c);
     // Layout is observed only at resize/fonts/image boundaries, never in the frame callback.
@@ -5347,7 +5386,11 @@ function cardsTailFrame(c,f) {
 }
 const cardsList = () => CD.list;
 
-function cardsReduced(on) { CD.rm = on; if(on)CD.list.forEach(c=>findMediaLoad(c.el,true)); }
+function cardsReduced(on) {
+  CD.rm = on;
+  // Reduced motion bypasses step-card measurement, so release its scroll cap before ordinary reading takes over.
+  if(on)CD.list.forEach(c=>{findMediaLoad(c.el,true);c.el.classList.remove('c-up','c-scroll','c-end');c.panel.style.maxHeight='';});
+}
 
 // ---- footname.mjs ----
 // The hero's name model, copied locally. Only measure reads layout; the shared frame paints it.
