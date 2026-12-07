@@ -1233,8 +1233,16 @@ async function checkDig() {
         const ep = await stop(/episodes/, li => ({ clips: Math.max(li.querySelectorAll('video').length, li.querySelectorAll('.w-clip-play').length), links: [...li.querySelectorAll('a')].map(a => [a.textContent.trim(), a.getAttribute('href') || '']) }));
         ok(area, 'Notable Building Series: three episodes (84df8bfe, f13a5433)', !ep.err && ep.clips >= 3, ep.err || `${ep.clips} clips`);
         ok(area, 'Notable Building Series: a link to the full series on Ethan’s LinkedIn (51f14b59)', !ep.err && ep.links.some(([t]) => /LinkedIn/i.test(t) && /series/i.test(t)), ep.err || JSON.stringify(ep.links));
-        const gr = await stop(/graphics/, li => { const v = [...li.querySelectorAll('video')]; let check = 0; for (const e of li.querySelectorAll('*')) if (/gradient|checker/i.test(getComputedStyle(e).backgroundImage)) check++; return { videos: v.length, looping: v.filter(x => x.loop && x.autoplay !== false && x.muted).length, playing: v.filter(x => !x.paused).length, check }; });
-        ok(area, 'Notable Building Series: the graphics play by themselves, on a loop, over a see-through checkerboard (247bf459)', !gr.err && gr.videos >= 5 && gr.looping === gr.videos && gr.playing >= 1 && gr.check >= 1, gr.err || JSON.stringify(gr));
+        // The graphics are animated WebP loops (hand-off B, dde6ee4), not clips: each tile's picture must be an animated file
+        // (its RIFF header carries an ANIM chunk) standing on the see-through board (svg.w-board, drawn under the picture).
+        const gr = await stop(/graphics/, async li => { const tiles = [...li.querySelectorAll('.w-tile')], v = [...li.querySelectorAll('video')];
+          const anim = await Promise.all(tiles.map(async t => { const i = t.querySelector('img'); if (!i) return false; try { const b = new Uint8Array(await (await fetch(i.currentSrc || i.src)).arrayBuffer()); const head = String.fromCharCode(...b.slice(0, 256)); return head.startsWith('RIFF') && head.includes('WEBP') && head.includes('ANIM'); } catch (e) { return false; } }));
+          return { tiles: tiles.length, loops: anim.filter(Boolean).length + v.filter(x => x.loop && x.muted && !x.paused).length, boards: tiles.filter(t => t.querySelector('svg.w-board')).length }; });
+        ok(area, 'Notable Building Series: the graphics play by themselves, on a loop, over a see-through checkerboard (247bf459)', !gr.err && gr.tiles >= 5 && gr.loops === gr.tiles && gr.boards === gr.tiles, gr.err || JSON.stringify(gr));
+        // Hand-off B's new stop for b9c10384 (the intro "more meat"): four numbered frames, each described by a line beside or under them.
+        const fr = await stop(/frame by frame/, li => { const r = li.getBoundingClientRect(), parts = [...li.querySelectorAll('.w-tile, .w-set-lines li')];
+          return { tiles: li.querySelectorAll('.w-tile').length, nums: li.querySelectorAll('.w-set-n').length, lines: [...li.querySelectorAll('.w-set-lines li')].map(l => l.textContent.trim()), inside: parts.length > 0 && parts.every(e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.left >= r.left - 1 && q.right <= r.right + 1; }) }; });
+        ok(area, 'Notable Building Series: the intro, frame by frame: four numbered frames, each with its line (b9c10384)', !fr.err && fr.tiles === 4 && fr.nums === 4 && fr.lines.length === 4 && fr.lines.every(Boolean) && fr.inside, fr.err || JSON.stringify(fr));
         const intro = await stop(/series intro/, li => li.innerText.replace(/[‘’]/g, "'"));
         ok(area, 'Notable Building Series: the intro’s line is Dan’s (f5223c82)', typeof intro === 'string' && intro.includes('to show the creative direction I was taking the series towards'), typeof intro === 'string' ? '' : intro.err);
       }
