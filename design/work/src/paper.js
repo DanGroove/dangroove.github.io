@@ -1,42 +1,109 @@
 (()=>{
 'use strict';const W=window.WK,el=W.el;
-W._paperTurn=async function(root,oldSheet,newSheet,part,from,to){
- if(!W._drawn(oldSheet)||!W._drawn(newSheet)){await W.idle();if(!W._drawn(oldSheet)||!W._drawn(newSheet))return;}
- const forward=to>from,low=Math.min(from,to),high=Math.max(from,to),views=part.book.views,closed=views[low].span===1,ending=views[high].span===1;
- const viewBox=root.getBoundingClientRect(),large=(views[from].span===2?oldSheet:newSheet).getBoundingClientRect();
- const height=large.height,pageWidth=height*part.book.page,width=pageWidth*2;
- const left=viewBox.width/2-pageWidth,top=(viewBox.height-height)/2;
- const overlay=el('div','wk-turn'),book=el('div','wk-turn-book'),leaf=el('div','wk-turn-leaf'),cast=el('div','wk-turn-cast'),shadow=el('div','wk-turn-shadow');
- Object.assign(overlay.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px',perspective:width*2.5+'px'});overlay.append(shadow,book);book.append(cast,leaf);
- const info=(view,side)=>{const v=views[view],single=v.span===1||v.pics.length===2,name=v.pics[v.pics.length===2&&side==='right'?1:0];return {name,src:W.pic(name).src,width:single?pageWidth:width,offset:single||side!=='right'?0:pageWidth};};
- const half=(view,side)=>{const node=el('div','wk-turn-under wk-turn-'+side),s=info(view,side),im=W.image(views[view].pics[views[view].pics.length===2&&side==='right'?1:0],part,{full:true,proxy:true});im.removeAttribute('data-wk-pic');W._unwait(im);Object.assign(im.style,{position:'absolute',left:-s.offset+'px',top:0,width:s.width+'px',height:height+'px',maxWidth:'none'});node.append(im);return node;};
- if(!closed)book.prepend(half(low,'left'));if(!ending)book.insertBefore(half(high,'right'),cast);
- const strips=[],tones=[],gutters=[],faces=[],count=12,step=pageWidth/count,bleed=1.2;let parent=leaf;
- const gutter=(node,x)=>{const g=el('span','wk-turn-gutter');g.style.width=width*.03+'px';g.style.left=x+'px';node.append(g);gutters.push(g);};
- for(const node of book.querySelectorAll('.wk-turn-under'))gutter(node,node.classList.contains('wk-turn-left')?pageWidth-width*.015:-width*.015);
+// Flip books. Every view of a book shares one page size, snapped to the screen's pixel grid, so the cover glides into the spreads without a jump.
+// A turn draws the pages exactly as the resting sheets do (pictures, fold shade or punched holes, paper, page edges), so nothing blinks when it starts or lands.
+const NS='http://www.w3.org/2000/svg',node=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const dpr=()=>window.devicePixelRatio||1,snap=x=>Math.round(x*dpr())/dpr(),clamp=x=>Math.max(0,Math.min(1,x)),n2=x=>Math.round(x*100)/100;
+W._coil=part=>part.binding==='coil';
+// A spread is bound in the middle, a cover or a loose sheet on its left, the back cover on its right.
+const bound=(part,i)=>part.book.views[i].span===2?'middle':part.book.mode==='booklet'&&i>0?'right':'left';
+// Coil binding to scale: four holes an inch along the bound edge (8.5 in for a landscape letter page, 7.5 in for a 16:9 page, 11 in for a portrait page), each 0.175 in from the edge.
+const coilSpec=(part,h)=>{const inches=part.book.page<1?11:part.book.page>1.5?7.5:8.5,pitch=h*.25/inches,count=Math.floor((inches-.45)/.25)+1;return {pitch,count,first:(h-(count-1)*pitch)/2,d:pitch*.7,hole:pitch*.29,wire:pitch*.24};};
+const overhang=part=>W._coil(part)&&part.book.mode==='sheets'?(c=>c.d+c.wire)(coilSpec(part,1)):0;
+// How many page heights wide the book gets at its widest.
+W._bookReach=part=>part.book.page*(part.book.mode==='booklet'?2:1)+overhang(part);
+W._pageHeight=(read,part)=>{const r=read.getBoundingClientRect();return Math.min(r.height*(part.book.mode==='booklet'&&!W.phone()?.86:1),r.width/W._bookReach(part));};
+// A view's box in the reading area: the page height, page width and position, all on whole screen pixels.
+W._viewBox=(read,part,i)=>{const r=read.getBoundingClientRect(),h=snap(W._pageHeight(read,part)),P=snap(h*part.book.page),width=P*part.book.views[i].span,over=overhang(part)*h,left=snap(r.left+(r.width-width-over)/2+over)-r.left,top=snap(r.top+(r.height-h)/2)-r.top;return {left,top,width,height:h,P,h};};
+
+// The coil: each loop's front half runs from its hole over the bound edge; past an edge with no page beside it the back half shows too.
+const wires=(part,h,{left=false,right=false}={})=>{
+ const c=coilSpec(part,h),X=c.d+c.wire*2,s=node('svg',{class:'wk-coil wk-dress',viewBox:`${n2(-X)} 0 ${n2(2*X)} ${n2(h)}`,'aria-hidden':'true'});Object.assign(s.style,{width:2*X+'px',height:h+'px',marginLeft:-X+'px'});
+ const curve=(y,a,b)=>{let d='';for(let k=0;k<=8;k++){const phi=a+(b-a)*k/8;d+=(k?'L':'M')+n2(c.d*Math.cos(phi))+' '+n2(y+c.pitch*phi/(2*Math.PI));}return d;};
+ let front='',backL='',backR='';for(let k=0;k<c.count;k++){const y=c.first+k*c.pitch;front+=curve(y,0,Math.PI);backL+=curve(y,Math.PI,1.5*Math.PI);backR+=curve(y,1.5*Math.PI,2*Math.PI);}
+ const path=(d,cls,width,dx=0,dy=0)=>{const p=node('path',{d,class:cls,'stroke-width':n2(width)});if(dx||dy)p.setAttribute('transform',`translate(${n2(dx)} ${n2(dy)})`);return p;};
+ const gl=node('g',{class:'wk-coil-under'}),gr=node('g',{class:'wk-coil-under'});gl.append(path(backL,'wk-coil-back',c.wire*.9));gr.append(path(backR,'wk-coil-back',c.wire*.9));gl.style.opacity=left?'1':'0';gr.style.opacity=right?'1':'0';
+ s.append(gl,gr,path(front,'wk-coil-shade',c.wire*1.1,c.pitch*.1,c.pitch*.16),path(front,'wk-coil-wire',c.wire),path(front,'wk-coil-shine',c.wire*.32,-c.wire*.18,-c.wire*.22));return s;
+};
+const holes=(part,h,xs,width)=>{const c=coilSpec(part,h),s=node('svg',{class:'wk-holes wk-dress',viewBox:`0 0 ${n2(width)} ${n2(h)}`,'aria-hidden':'true'});Object.assign(s.style,{width:width+'px',height:h+'px'});for(const x of xs)for(let k=0;k<c.count;k++)s.append(node('circle',{cx:n2(x),cy:n2(c.first+k*c.pitch),r:n2(c.hole)}));return s;};
+// What a view draws over its pictures: the fold's shade on a spread, or the punched holes (and, on a resting sheet, the coil).
+const dress=(box,part,i,b,sheet)=>{
+ for(const e of box.querySelectorAll(':scope>.wk-dress'))e.remove();const v=part.book.views[i],where=bound(part,i);
+ if(!W._coil(part)){if(v.span===2)for(const side of ['l','r']){const g=el('span','wk-fold wk-fold-'+side+' wk-dress');g.style.left=(side==='l'?b.P-12:b.P)+'px';box.append(g);}return;}
+ const c=coilSpec(part,b.h);box.append(holes(part,b.h,where==='middle'?[b.P-c.d,b.P+c.d]:where==='left'?[c.d]:[b.P-c.d],b.P*v.span));
+ if(sheet){const s=wires(part,b.h,{left:where==='left',right:where==='right'});s.style.left=(where==='left'?0:b.P)+'px';box.append(s);}
+};
+W._sheet=(part,i)=>{const v=part.book.views[i],sheet=el('div','wk-reading-sheet'+(v.pics.length===2?' wk-reading-spread':''));for(const n of v.pics)sheet.append(W.image(n,part,{full:true}));W._pictureOwner(sheet);sheet.dataset.view=i;if(part.book.mode==='sheets'&&!W._coil(part)&&i===part.book.views.length-1&&part.pages<=part.pics.length)sheet.style.boxShadow='8px 12px 26px var(--tone-18)';return sheet;};
+W._placeSheet=(read,sheet,part,i)=>{const b=W._viewBox(read,part,i);Object.assign(sheet.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});sheet._wkBox=b;dress(sheet,part,i,b,true);return b;};
+
+// A flat copy of a view's pages as its sheet shows them right now, for the leaf and the pages under it.
+const shownSrc=im=>{const over=im&&[...im.parentElement.children].find(e=>e!==im&&e.matches('.wk-full-image')&&e.dataset.wkName===im.dataset.wkName);return over&&+getComputedStyle(over).opacity>=.5?over.currentSrc||over.src:im?.currentSrc||im?.src;};
+const layer=(part,i,b,sheet)=>{const v=part.book.views[i],l=el('div','wk-turn-pages'+(v.pics.length===2?' wk-reading-spread':''));Object.assign(l.style,{width:b.P*v.span+'px',height:b.h+'px'});const shown=[...sheet.querySelectorAll('img[data-wk-name]:not(.wk-full-image)')];for(const n of v.pics){const im=el('img');im.alt='';im.draggable=false;im.src=shownSrc(shown.find(e=>e.dataset.wkName===n))||W.pic(n).src;l.append(im);}dress(l,part,i,b,false);return l;};
+const blank=(part,b)=>{const l=el('div','wk-turn-pages wk-turn-blank');Object.assign(l.style,{width:b.P+'px',height:b.h+'px'});const c=coilSpec(part,b.h);l.append(holes(part,b.h,[b.P-c.d],b.P));return l;};
+const decoded=root=>Promise.all([...root.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));
+
+// The leaf: twelve strips chained from the binding, each with a front and a back face, so the page bends like paper as it turns.
+const leafOf=(leaf,P,front,back)=>{
+ const count=12,xs=Array.from({length:count+1},(_,j)=>snap(j*P/count)),bleed=1/dpr(),strips=[],tones=[];let parent=leaf;
  for(let j=0;j<count;j++){
-  const strip=el('div','wk-turn-strip');strip.style.width=step+'px';parent.append(strip);parent=strip;strips.push(strip);
-  for(const [back,view,side]of [[false,low,closed?'full':'right'],[true,high,'left']]){
-   const piece=back?count-1-j:j,s=info(view,side),a=j?bleed/2:0,b=j<count-1?bleed/2:0,face=el('div','wk-turn-face'+(back?' wk-turn-back':' wk-turn-front')),tone=el('span','wk-turn-tone');
-   Object.assign(face.style,{left:-a+'px',width:step+a+b+'px',backgroundImage:'url("'+s.src+'")',backgroundSize:s.width+'px '+height+'px',backgroundPosition:-(piece*step+s.offset-(back?b:a))+'px 0px'});W.backgroundPicture(face,s.name);face.append(tone);strip.append(face);faces.push(face);tones.push({node:tone,j,back});if(!j&&(back||!closed))gutter(face,(back?step+b:a)-width*.015);
+  const w=xs[j+1]-xs[j],strip=el('div','wk-turn-strip');strip.style.width=w+'px';if(j)strip.style.left=xs[j]-xs[j-1]+'px';parent.append(strip);parent=strip;strips.push(strip);
+  for(const side of [front,back]){
+   const isBack=side===back,a=j?bleed:0,b=j<count-1?bleed:0,face=el('div','wk-turn-face'+(isBack?' wk-turn-back':' wk-turn-front')),l=side.make(),tone=el('span','wk-turn-tone');
+   // Front faces show the page right of the binding from the left; back faces show the page that lands left of it, mirrored back by the face's own turn.
+   Object.assign(face.style,{left:-a+'px',width:w+a+b+'px'});l.style.left=-(isBack?side.offset+P-xs[j+1]-b:side.offset+xs[j]-a)+'px';face.append(l,tone);strip.append(face);tones.push({node:tone,j,back:isBack});
   }
  }
- const clamp=x=>Math.max(0,Math.min(1,x)),ramp=x=>{x=clamp(x);return x*x*(3-2*x);};
- const offsets=[...new Set([.005,.02,.98,.995,...Array.from({length:61},(_,i)=>i/60)])].sort((a,b)=>a-b);
- const poses=offsets.map(q=>{const p=forward?q:1-q,bend=56*Math.sin(2*Math.PI*p),start=1-ramp((q-.005)/.015),end=ramp((q-.98)/.015),ink=1-start-end,angles=strips.map((_,j)=>-180*p+bend*(.5-j/(count-1)));let x=0,z=0;for(const a of angles){x+=step*Math.cos(a*Math.PI/180);z-=step*Math.sin(a*Math.PI/180);}const lift=clamp(z/pageWidth),distance=width*2.5;return {q,p,ink,angles,edge:x*distance/(distance-z),softness:.6+2.4*lift,shade:.38*Math.sin(Math.PI*p)*(1-.65*lift)};});
- cast.style.width=pageWidth*.1+'px';root.append(overlay);oldSheet.style.visibility='hidden';newSheet.style.visibility='hidden';
- const animations=[],timing={duration:900,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'};
- const motion=(node,keyframes)=>{const a=node.animate(keyframes,timing);animations.push(a);return a;};
- const lowBox=(from===low?oldSheet:newSheet).getBoundingClientRect(),highBox=(from===high?oldSheet:newSheet).getBoundingClientRect(),startSlide=closed?lowBox.left-viewBox.left-left-pageWidth:0,endSlide=ending?highBox.left-viewBox.left-left:0;
- motion(book,{transform:(forward?[startSlide,endSlide]:[endSlide,startSlide]).map(x=>`translateX(${x}px)`)});
- for(const node of [...faces,...book.querySelectorAll('.wk-turn-under')])motion(node,poses.map(p=>({offset:p.q,opacity:p.ink})));
- const shadowAt=sheet=>{const r=sheet.getBoundingClientRect();return `translate(${r.left-viewBox.left-left}px,${r.top-viewBox.top-top}px) scale(${r.width/width},${r.height/height})`;};motion(shadow,{transform:[shadowAt(oldSheet),shadowAt(newSheet)],opacity:[.65,.65]});
- for(const g of gutters)motion(g,poses.map(p=>({offset:p.q,opacity:.35*(closed?p.p:ending?1-p.p:1)})));
- motion(cast,poses.map(p=>({offset:p.q,transform:`translateX(${p.edge-pageWidth*.05}px) scaleX(${p.softness})`,opacity:p.shade*p.ink})));
- for(const {node,j,back}of tones)motion(node,poses.map(p=>({offset:p.q,opacity:p.ink*.5*(1-Math.max(0,Math.cos(p.angles[j]*Math.PI/180)*(back?-1:1)))})));
- for(const [j,s]of strips.entries())motion(s,poses.map(p=>({offset:p.q,transform:`rotateY(${p.angles[j]-(j?p.angles[j-1]:0)}deg)`})));
- const oldFlat=oldSheet.cloneNode(true),newFlat=newSheet.cloneNode(true);W._unwait(oldFlat);W._unwait(newFlat);for(const [node,original]of [[oldFlat,oldSheet],[newFlat,newSheet]]){const r=original.getBoundingClientRect();node.removeAttribute('data-wk-pic');Object.assign(node.style,{visibility:'visible',position:'absolute',left:r.left-viewBox.left-left+'px',top:r.top-viewBox.top-top+'px',width:r.width+'px',height:r.height+'px',zIndex:3});await W._inheritPictures(node,original,{proxy:true});overlay.append(node);W._resumeFull(node);}
- motion(oldFlat,[{offset:0,opacity:1,easing:'steps(1,end)'},{offset:.02,opacity:0},{offset:1,opacity:0}]);motion(newFlat,[{offset:0,opacity:0,easing:'steps(1,end)'},{offset:.98,opacity:1},{offset:1,opacity:1}]);
- try{await W._track(animations[0].finished.catch(()=>{}));}finally{newSheet.style.visibility='';oldSheet.style.visibility='';W._handoffPictures(newFlat,newSheet);overlay.remove();W._resumeFull(newSheet);W._resumeFull(oldSheet);animations.forEach(a=>a.cancel());}
+ return {xs,strips,tones};
+};
+const posesOf=({forward,xs,strips,P,distance,sweep,bendAt})=>Array.from({length:61},(_,k)=>k/60).map(q=>{
+ const p=forward?q:1-q,bend=bendAt(p),angles=strips.map((_,j)=>-sweep*p+bend*(.5-j/(strips.length-1)));let x=0,z=0;
+ for(const [j,a] of angles.entries()){const s=xs[j+1]-xs[j];x+=s*Math.cos(a*Math.PI/180);z-=s*Math.sin(a*Math.PI/180);}
+ return {q,p,angles,edge:x*distance/(distance-z),lift:clamp(z/P)};
+});
+const animateLeaf=(motion,{strips,tones},poses)=>{
+ for(const {node,j,back} of tones)motion(node,poses.map(p=>({offset:p.q,opacity:.5*(1-Math.max(0,Math.cos(p.angles[j]*Math.PI/180)*(back?-1:1)))})));
+ for(const [j,s] of strips.entries())motion(s,poses.map(p=>({offset:p.q,transform:`rotateY(${Math.round((p.angles[j]-(j?p.angles[j-1]:0))*1000)/1000}deg)`})));
+};
+
+// A booklet turn (folded, or coil-bound like 1 King): the leaf turns over the binding while the book slides when it opens or closes, so each view ends centred.
+W._paperTurn=async function(root,oldSheet,newSheet,part,from,to){
+ if(!W._drawn(oldSheet)||!W._drawn(newSheet)){await W.idle();if(!W._drawn(oldSheet)||!W._drawn(newSheet))return;}
+ const views=part.book.views,forward=to>from,low=Math.min(from,to),high=Math.max(from,to),closed=views[low].span===1,ending=views[high].span===1,coil=W._coil(part);if(closed&&ending)return;
+ const sheetOf=i=>i===from?oldSheet:newSheet,book=W._viewBox(root,part,closed?high:low),P=book.P,h=book.h,width=2*P;
+ const slideAt=p=>(closed?(1-p)*(W._viewBox(root,part,low).left-book.left-P):0)+(ending?p*(W._viewBox(root,part,high).left-book.left):0),slide=[`translateX(${slideAt(forward?0:1)}px)`,`translateX(${slideAt(forward?1:0)}px)`];
+ const overlay=el('div','wk-turn'),scene=el('div','wk-turn-book'),base=el('div','wk-turn-base'),leaf=el('div','wk-turn-leaf'),cast=el('div','wk-turn-cast');
+ Object.assign(overlay.style,{left:book.left+'px',top:book.top+'px',width:width+'px',height:h+'px',perspective:width*2.5+'px'});overlay.append(scene);
+ const under=(i,side)=>{const n=el('div','wk-turn-under wk-turn-'+side),l=layer(part,i,book,sheetOf(i));l.style.left=(side==='right'?-P:0)+'px';n.append(l);return n;};
+ scene.append(base);if(!closed)scene.append(under(low,'left'));if(!ending)scene.append(under(high,'right'));scene.append(cast,leaf);
+ const parts=leafOf(leaf,P,{make:()=>layer(part,low,book,sheetOf(low)),offset:views[low].span===2?P:0},{make:()=>layer(part,high,book,sheetOf(high)),offset:0});
+ const poses=posesOf({forward,xs:parts.xs,strips:parts.strips,P,distance:width*2.5,sweep:180,bendAt:p=>(coil?30:56)*Math.sin(2*Math.PI*p)});
+ const covered=p=>clamp(-p.edge/P),uncovered=p=>clamp(p.edge/P);
+ let art=null;if(coil){art=wires(part,h,{left:closed,right:ending});art.style.left=P+'px';overlay.append(art);}
+ await decoded(overlay);if(!root.isConnected)return;
+ oldSheet.style.visibility='hidden';newSheet.style.visibility='hidden';root.append(overlay);
+ const animations=[],timing={duration:900,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'},motion=(n,k)=>{const a=n.animate(k,timing);animations.push(a);return a;};
+ motion(scene,{transform:slide});
+ if(closed||ending)motion(base,poses.map(p=>{const l=closed?P-P*covered(p):0,r=ending?P+P*uncovered(p):width;return {offset:p.q,left:l+'px',width:Math.max(0,r-l)+'px'};}));
+ animateLeaf(motion,parts,poses);
+ cast.style.width=P*.1+'px';motion(cast,poses.map(p=>({offset:p.q,transform:`translateX(${p.edge-P*.05}px) scaleX(${.6+2.4*p.lift})`,opacity:.38*Math.sin(Math.PI*p.p)*(1-.65*p.lift)})));
+ if(art){motion(art,{transform:slide});const [gl,gr]=art.querySelectorAll('.wk-coil-under');if(closed)motion(gl,poses.map(p=>({offset:p.q,opacity:1-covered(p)})));if(ending)motion(gr,poses.map(p=>({offset:p.q,opacity:1-uncovered(p)})));}
+ try{await W._track(animations[0].finished.catch(()=>{}));}finally{newSheet.style.visibility='';oldSheet.style.visibility='';overlay.remove();W._resumeFull(newSheet);W._resumeFull(oldSheet);animations.forEach(a=>a.cancel());}
+};
+
+// A coil-bound stack of loose sheets: the top sheet lifts off the stack round the coil until it stands edge-on and is gone over the binding; going back, the sheet before it swings down from the coil onto the stack.
+W._coilFlip=async function(root,oldSheet,newSheet,part,from,to){
+ if(!W._drawn(oldSheet)||!W._drawn(newSheet)){await W.idle();if(!W._drawn(oldSheet)||!W._drawn(newSheet))return;}
+ const forward=to>from,turning=forward?from:to,moving=forward?oldSheet:newSheet,stack=forward?newSheet:oldSheet,b=W._viewBox(root,part,turning),P=b.P,h=b.h;
+ const overlay=el('div','wk-turn wk-turn-coil'),scene=el('div','wk-turn-book'),leaf=el('div','wk-turn-leaf'),cast=el('div','wk-turn-cast');
+ Object.assign(overlay.style,{left:b.left+'px',top:b.top+'px',width:P+'px',height:h+'px',perspective:P*5+'px',perspectiveOrigin:'0 50%'});overlay.append(scene);scene.append(cast,leaf);
+ const parts=leafOf(leaf,P,{make:()=>layer(part,turning,b,moving),offset:0},{make:()=>blank(part,b),offset:0});
+ const poses=posesOf({forward,xs:parts.xs,strips:parts.strips,P,distance:P*5,sweep:90,bendAt:p=>26*Math.sin(Math.PI*p)});
+ const art=wires(part,h,{left:true});art.style.left='0px';overlay.append(art);
+ await decoded(overlay);if(!root.isConnected)return;
+ const stackArt=stack.querySelector('.wk-coil');moving.style.visibility='hidden';if(stackArt)stackArt.style.visibility='hidden';root.append(overlay);
+ const animations=[],timing={duration:700,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'},motion=(n,k)=>{const a=n.animate(k,timing);animations.push(a);return a;};
+ animateLeaf(motion,parts,poses);
+ cast.style.width=P*.1+'px';motion(cast,poses.map(p=>({offset:p.q,transform:`translateX(${p.edge-P*.05}px) scaleX(${.6+2.4*p.lift})`,opacity:.38*Math.sin(Math.PI*p.p)*(1-.65*p.lift)})));
+ try{await W._track(animations[0].finished.catch(()=>{}));}finally{moving.style.visibility='';if(stackArt)stackArt.style.visibility='';overlay.remove();W._resumeFull(newSheet);W._resumeFull(oldSheet);animations.forEach(a=>a.cancel());}
 };
 })();

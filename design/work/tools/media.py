@@ -1,5 +1,6 @@
 """Build the site's media from the read-only recipe manifest. No preview media is read."""
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -119,7 +120,7 @@ def main():
     manifest = json.loads((ROOT / 'sources.json').read_text())
     source = lambda e: Path(manifest['root']) / e['from']
     inputs = {source(e) for e in manifest['pdfs']}
-    inputs.update(source(e) for group in ('pictures', 'clips', 'files') for e in manifest.get(group, {}).values())
+    inputs.update(source(e) for group in ('pictures', 'clips', 'files', 'copies') for e in manifest.get(group, {}).values())
     inputs.update(p for p in (ROOT / 'pieces').rglob('*') if p.is_file())
     # Complete preflight before emptying the output or creating a scratch file.
     for p in sorted(inputs):
@@ -215,6 +216,16 @@ def main():
             data = json.loads(z.read(entry['member']))
         (out / name).write_text(json.dumps(data, separators=(',', ':'), ensure_ascii=False))
         print(name, flush=True)
+    for name, entry in manifest.get('copies', {}).items():
+        # Copied byte for byte: see-through loops and their stills, made elsewhere and checked against their checksums.
+        data = source(entry).read_bytes()
+        if hashlib.sha256(data).hexdigest() != entry['sha256']:
+            raise ValueError('Checksum does not match: ' + name)
+        (out / name).write_bytes(data)
+        if entry.get('picture'):
+            with Image.open(out / name) as im:
+                index[name.rsplit('.', 1)[0]] = {'w': im.width, 'h': im.height, 'kb': len(data) // 1024}
+        print(name, flush=True)
     subprocess.run(['node', str(ROOT / 'tools' / 'shots.mjs'), str(scratch)], check=True)
     for name, entry in manifest['shots'].items():
         save(Image.open(scratch / (name + '.png')), name, manifest['recipes'][entry['recipe']])
@@ -224,13 +235,17 @@ def main():
             continue
         data = inspect(p, note=True)
         if p.suffix == '.webp':
-            pos = 12
-            while pos + 8 <= len(data):
-                tag = data[pos:pos + 4]
-                if tag not in (b'VP8 ', b'VP8L', b'VP8X', b'ALPH', b'ICCP'):
-                    raise ValueError('Unexpected WebP chunk: ' + str(p) + ' ' + repr(tag))
-                size = struct.unpack_from('<I', data, pos + 4)[0]
-                pos += 8 + size + (size % 2)
+            # Only picture data: an animation's frames (ANMF) hold the same picture chunks after a 16-byte header.
+            def chunks(pos, end, allowed):
+                while pos + 8 <= end:
+                    tag = data[pos:pos + 4]
+                    if tag not in allowed:
+                        raise ValueError('Unexpected WebP chunk: ' + str(p) + ' ' + repr(tag))
+                    size = struct.unpack_from('<I', data, pos + 4)[0]
+                    if tag == b'ANMF':
+                        chunks(pos + 8 + 16, pos + 8 + size, (b'VP8 ', b'VP8L', b'ALPH'))
+                    pos += 8 + size + (size % 2)
+            chunks(12, len(data), (b'VP8 ', b'VP8L', b'VP8X', b'ALPH', b'ICCP', b'ANIM', b'ANMF'))
         if p.suffix == '.mp4':
             check_boxes(data)
     print('Made', len(index), 'pictures,', len(manifest['clips']), 'clips and', len(manifest.get('files', {})), 'files; labels/chunks checked.', flush=True)

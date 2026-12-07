@@ -486,7 +486,8 @@
                 "span": 1
               }
             ]
-          }
+          },
+          "binding": "coil"
         },
         {
           "craft": "Screen",
@@ -531,7 +532,8 @@
       "date": "2026-05",
       "year": "2026",
       "era": "2026",
-      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page. Names, addresses and figures in this flyer have been changed to keep client details confidential.",
+      "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
+      "placeholder": "I’ve swapped every name, address and figure here for a placeholder.",
       "parts": [
         {
           "id": "2186bevan-1",
@@ -810,7 +812,8 @@
                 "span": 1
               }
             ]
-          }
+          },
+          "binding": "coil"
         }
       ],
       "crafts": [
@@ -923,7 +926,8 @@
                 "span": 1
               }
             ]
-          }
+          },
+          "binding": "coil"
         },
         {
           "craft": "Screen",
@@ -1108,7 +1112,8 @@
                 "span": 1
               }
             ]
-          }
+          },
+          "binding": "coil"
         }
       ],
       "crafts": [
@@ -1221,7 +1226,8 @@
                 "span": 1
               }
             ]
-          }
+          },
+          "binding": "coil"
         }
       ],
       "rank": 4,
@@ -2115,16 +2121,23 @@
       "parts": [
         {
           "craft": "Video",
-          "kind": "picture",
+          "kind": "video",
           "object": "phone",
-          "label": "An episode",
+          "label": "Episode one",
           "pics": [
             "cs-nbs-w1"
           ],
           "apps": [
             "Pr"
           ],
-          "id": "cs-buildings-1"
+          "id": "cs-buildings-1",
+          "clip": "cs-nbs-ep1.mp4",
+          "sound": true,
+          "length": "0:56",
+          "link": {
+            "words": "Watch the full series on Ethan’s LinkedIn",
+            "href": null
+          }
         },
         {
           "craft": "Motion",
@@ -2132,13 +2145,38 @@
           "object": "phone",
           "label": "The title graphics",
           "pics": [
+            "cs-nbs-g-caption",
+            "cs-nbs-g-location",
             "cs-nbs-g-stat",
-            "cs-nbs-g-location"
+            "cs-nbs-g-facts",
+            "cs-nbs-g-question"
           ],
           "apps": [
             "Ae"
           ],
-          "id": "cs-buildings-2"
+          "id": "cs-buildings-2",
+          "picNames": [
+            "Caption",
+            "Location",
+            "Stat",
+            "Fact list",
+            "Question"
+          ],
+          "loops": [
+            "cs-nbs-g-caption-loop.webp",
+            "cs-nbs-g-location-loop.webp",
+            "cs-nbs-g-stat-loop.webp",
+            "cs-nbs-g-facts-loop.webp",
+            "cs-nbs-g-question-loop.webp"
+          ],
+          "loopsBig": [
+            "cs-nbs-g-caption-loop-big.webp",
+            "cs-nbs-g-location-loop-big.webp",
+            "cs-nbs-g-stat-loop-big.webp",
+            "cs-nbs-g-facts-loop-big.webp",
+            "cs-nbs-g-question-loop-big.webp"
+          ],
+          "board": true
         },
         {
           "craft": "Screen",
@@ -2276,7 +2314,7 @@
       "parts": [
         {
           "craft": "Video",
-          "kind": "picture",
+          "kind": "video",
           "object": "tv",
           "label": "The show",
           "pics": [
@@ -2285,7 +2323,8 @@
           "apps": [
             "Pr"
           ],
-          "id": "cs-lennietv-1"
+          "id": "cs-lennietv-1",
+          "clip": "cs-ltv-intro.mp4"
         },
         {
           "craft": "Motion",
@@ -2348,19 +2387,130 @@
       "parts": [
         {
           "craft": "Print",
-          "kind": "picture",
+          "kind": "pages",
           "object": "report",
           "label": "The report",
           "pics": [
             "cs-hmc-cover",
-            "cs-hmc-r1"
+            "cs-hmc-r1",
+            "cs-hmc-p03",
+            "cs-hmc-p04",
+            "cs-hmc-p05",
+            "cs-hmc-p06",
+            "cs-hmc-p07",
+            "cs-hmc-p08",
+            "cs-hmc-p09",
+            "cs-hmc-p10",
+            "cs-hmc-p11",
+            "cs-hmc-p12",
+            "cs-hmc-p13",
+            "cs-hmc-p14",
+            "cs-hmc-p15"
           ],
           "apps": [
             "Id",
             "Ps",
             "Ai"
           ],
-          "id": "cs-hmc-report-1"
+          "id": "cs-hmc-report-1",
+          "pages": 28,
+          "orientation": "portrait",
+          "book": {
+            "mode": "booklet",
+            "page": 0.773,
+            "views": [
+              {
+                "pics": [
+                  "cs-hmc-cover"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "cs-hmc-r1"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p03"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p04"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p05"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p06"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p07"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p08"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p09"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p10"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p11"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p12"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p13"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p14"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "cs-hmc-p15"
+                ],
+                "span": 1
+              }
+            ]
+          }
         }
       ],
       "caseStudy": "hmc-report",
@@ -2598,7 +2748,9 @@
     "sc-sheet": "var(--paper)",
     "sc-page-edge": "var(--tone-14)",
     "sc-cast": "var(--tone-18)",
-    "sc-contact": "var(--tone-8)"
+    "sc-contact": "var(--tone-8)",
+    "board-light": "#FFFFFF",
+    "board-dark": "#CCCCCC"
   },
   "words": {
     "title": "Everything else",
@@ -2722,7 +2874,9 @@
     "videoLength": "{length}",
     "loading": "Loading",
     "demoLink": "On the real page this opens {name}.",
-    "demoMail": "On the real page this opens your email app."
+    "demoMail": "On the real page this opens your email app.",
+    "soundOn": "Sound is on. Turn it off",
+    "soundOff": "Sound is off. Turn it on"
   },
   "drafts": {
     "allSentences": true,
@@ -2776,7 +2930,9 @@
       "videoLength": true,
       "loading": true,
       "demoLink": true,
-      "demoMail": true
+      "demoMail": true,
+      "soundOn": true,
+      "soundOff": true
     },
     "jobs": {
       "324dundas": {
@@ -3000,12 +3156,12 @@
     "cs-nbs-g-location": {
       "w": 1080,
       "h": 1920,
-      "kb": 235
+      "kb": 26
     },
     "cs-nbs-g-stat": {
       "w": 1080,
       "h": 1920,
-      "kb": 199
+      "kb": 31
     },
     "cs-nbs-t1": {
       "w": 1080,
@@ -3857,6 +4013,71 @@
       "h": 829,
       "kb": 62
     },
+    "cs-hmc-p03": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 257
+    },
+    "cs-hmc-p04": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 302
+    },
+    "cs-hmc-p05": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 335
+    },
+    "cs-hmc-p06": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 307
+    },
+    "cs-hmc-p07": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 265
+    },
+    "cs-hmc-p08": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 315
+    },
+    "cs-hmc-p09": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 231
+    },
+    "cs-hmc-p10": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 296
+    },
+    "cs-hmc-p11": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 259
+    },
+    "cs-hmc-p12": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 294
+    },
+    "cs-hmc-p13": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 202
+    },
+    "cs-hmc-p14": {
+      "w": 2000,
+      "h": 1295,
+      "kb": 205
+    },
+    "cs-hmc-p15": {
+      "w": 1546,
+      "h": 2000,
+      "kb": 52
+    },
     "galaxy-bites-anim": {
       "w": 1920,
       "h": 1080,
@@ -4021,6 +4242,21 @@
       "w": 1600,
       "h": 1067,
       "kb": 96
+    },
+    "cs-nbs-g-caption": {
+      "w": 1080,
+      "h": 1920,
+      "kb": 7
+    },
+    "cs-nbs-g-facts": {
+      "w": 1080,
+      "h": 1920,
+      "kb": 18
+    },
+    "cs-nbs-g-question": {
+      "w": 1080,
+      "h": 1920,
+      "kb": 43
     },
     "holding-desktop": {
       "w": 1440,

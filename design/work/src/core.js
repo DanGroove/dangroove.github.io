@@ -56,6 +56,8 @@ W._handoffPictures=(copy,destination)=>{for(const im of imagesIn(destination)){c
 W.lead=(job,craft)=>{job=W.job(job);return job?.parts.find(p=>p.craft===craft)||job?.parts[0];};
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 W.rm=()=>reducedMotion.matches;W.phone=()=>innerWidth<720;
+// The grey and white checkerboard that stands for a see-through background: 18 by 32 squares over a 9:16 frame, white at the top left.
+{const css=getComputedStyle(document.documentElement),tone=k=>css.getPropertyValue(k).trim();let d='';for(let y=0;y<32;y++)for(let x=(y+1)%2;x<18;x+=2)d+='M'+x+' '+y+'h1v1h-1z';document.documentElement.style.setProperty('--board','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 32" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="18" height="32" fill="'+tone('--board-light')+'"/><path fill="'+tone('--board-dark')+'" d="'+d+'"/></svg>')+'")');}
 W.el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const el=W.el;W.button=(label,fn,cls='wk-pill')=>{const b=el('button',cls,label);b.type='button';if(fn)b.addEventListener('click',fn);return b;};
 W.svg=(markup,size,cls,view='0 0 24 24')=>{const t=document.createElement('template');t.innerHTML='<svg class="'+cls+'" viewBox="'+view+'" width="'+size+'" height="'+size+'" aria-hidden="true">'+markup+'</svg>';return t.content.firstChild;};
@@ -149,7 +151,7 @@ W.thing=(part,{align='center',long,pic,shadow=true,full=false}={})=>{
  if(shadow)obj.append(el('span','wk-contact'));
  if(kind==='flyer'||kind==='post'&&part.pics.length>1)obj.append(el('span','wk-paper-second'));
  if(kind==='booklet'||kind==='report')obj.append(el('span','wk-page-edges'));
- const face=el('div','wk-face');let frame=null,neck=null,foot=null;
+ const face=el('div','wk-face'+(part.board?' wk-on-board':''));let frame=null,neck=null,foot=null;
  if(name)face.append(W.image(name,part,{full}));else{const card=el('div','wk-title-card');card.setAttribute('data-wk-pic','');card.append(el('strong','',part.job.title));if(part.length)card.append(el('span','wk-eyebrow',part.length));face.append(card);}
  if(device||kind==='email'){frame=el('div','wk-device');face.setAttribute('data-wk-pic','');face.querySelector('img')?.removeAttribute('data-wk-pic');frame.append(face);neck=el('span','wk-device-neck');foot=el('span','wk-device-foot');obj.append(frame,neck,foot);}else obj.append(face);
  if(video){const play=W.playMark(part);if(play)face.append(play);}

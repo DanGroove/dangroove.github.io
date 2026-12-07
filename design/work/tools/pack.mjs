@@ -9,10 +9,11 @@ export function pack(args=process.argv.slice(2)){
  let out=path.join(ROOT,'dist'),media=null,review=false,cards=null,makeCards=false;
  for(let i=0;i<args.length;i++){if(args[i]==='--out')out=path.resolve(args[++i]);else if(args[i]==='--media')media=path.resolve(args[++i]);else if(args[i]==='--cards')cards=path.resolve(args[++i]);else if(args[i]==='--make-cards')makeCards=true;else if(args[i]==='--review')review=true;else throw Error('Unknown argument: '+args[i]);}
  if(!media)throw Error('--media needs a folder');if(cards&&makeCards)throw Error('Choose --cards or --make-cards');
- const data=JSON.parse(read(path.join(ROOT,'data.json'))),sizes=data.pictureSizes,files=new Set();
- for(const j of data.jobs)for(const p of j.parts){for(const n of p.pics)files.add(n+'.webp');for(const v of p.book?.views||[])for(const n of v.pics)files.add(n+'.webp');if(p.clip)files.add(p.clip);for(const clip of p.clips||[])if(clip)files.add(clip);for(const motion of p.lotties||[])if(motion)files.add(motion);}
- const missing=[...files].filter(n=>!fs.existsSync(path.join(media,n))||n.endsWith('.webp')&&!sizes[n.slice(0,-5)]);if(missing.length)throw Error('Missing media: '+missing.join(', '));
- const pictures=[...files].filter(n=>n.endsWith('.webp')),cardNames=[];
+ const data=JSON.parse(read(path.join(ROOT,'data.json'))),sizes=data.pictureSizes,files=new Set(),loops=new Set();
+ for(const j of data.jobs)for(const p of j.parts){for(const n of p.pics)files.add(n+'.webp');for(const v of p.book?.views||[])for(const n of v.pics)files.add(n+'.webp');if(p.clip)files.add(p.clip);for(const clip of p.clips||[])if(clip)files.add(clip);for(const motion of p.lotties||[])if(motion)files.add(motion);for(const loop of [...(p.loops||[]),...(p.loopsBig||[])])if(loop){files.add(loop);loops.add(loop);}}
+ const missing=[...files].filter(n=>!fs.existsSync(path.join(media,n))||n.endsWith('.webp')&&!loops.has(n)&&!sizes[n.slice(0,-5)]);if(missing.length)throw Error('Missing media: '+missing.join(', '));
+ // Animated loops play from their own files and get no small card.
+ const pictures=[...files].filter(n=>n.endsWith('.webp')&&!loops.has(n)),cardNames=[];
  // Long pages in device/email faces are cropped at the top. Keep enough pixels
  // along the side filling that face: 352 covers a 146 CSS px road face at 2.4.
  // Natural/contain pictures keep their existing 292-long recipe.
