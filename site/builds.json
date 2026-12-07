@@ -1532,5 +1532,61 @@
       "files": 59,
       "of": 315
     }
+  },
+  {
+    "build": 29,
+    "time": "2026-12-07T01:13:43.305Z",
+    "et": "Dec 6, 8:13 PM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch 1c50e5a: Preview 38 with your 13 notes from the staging preview, the new card and chest pieces, and the card words you signed off (the Lennard card in your own words), all in the map’s own code",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "1c50e5aa83d7c773a124aa3eab65713a767c2b1f",
+          "path": "design/journey-map/dist/journey-joined.html",
+          "media": "design/journey-map/dist/media"
+        },
+        "sha256": "8036d6f7ec5a8abf868a0013043601321b211a7c72710636f3cf90b90123f210"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch 427a1a1: part 2q, with every brief and took line you signed off on all seven case studies, 39 Spadina Road’s four lines final and no bottom-up button, all in its own code. A staging patch shows the HubSpot and Drupal badges in their brand colours until the case studies thread takes them in",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "427a1a1a2411716df5e7db6d72eca03ec701d0eb"
+        },
+        "sha256": "7038be2d5da0afaf6bf6cff367465f2fbbcf63dafa184dbba969cc452b5f3855"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "Work branch 8cde6ce: part 5 with the pieces you approved, the Lennard office map with your shorter wording, the HMC anti-racism movement website with the words you OK'd, and curly apostrophes throughout",
+        "pin": {
+          "branch": "claude/project-thread-g0xp0p",
+          "commit": "8cde6ce535471e1e32c3c91bcaf31dad7aa421f9",
+          "media": "7e0de08e125aa62f015a702fc2d36367b429f90a36d453c26835dfb4a3a588d0"
+        },
+        "sha256": "72fa53870da7f78c390e8d44e6aaa6893f16b2d1aa2c0ae5291dac1a7c9b3325"
+      }
+    ],
+    "kit": "070975db5206ea7bc2d0b633516911a979db2a71e5933056e94162fe2b773cd1",
+    "notes": [
+      "From your comment: the HubSpot and Drupal badges use their own brand colours, HubSpot orange and Drupal blue with white letters, the way the Adobe badges use theirs.",
+      "Case studies part 2q: the brief and took lines you signed off for the other six, with your own words in the HMC Annual Report’s brief and Make the Move’s took line (“Give each reason its own moment.”), now in the page’s own code, so no staging patch is left anywhere.",
+      "Case studies part 2p: 39 Spadina Road’s four signed-off lines are final and the bottom-up button is gone from every case study, now in the page’s own code.",
+      "The map took in the card words you signed off, the Lennard card in your own words (2023 to 2026, “and finally graphic designer”, The Q Market Commentary “every quarter”), so no staging patch is left on the journey.",
+      "Colours: one list of 15 brand colours, and each page’s own copy matches it (Journey 11, Case studies 15, Work 15). One name means two colours: “red” is Mark red (Journey --red) but Red (Journey C.red, Case studies --red, Work --red). Nothing shows it today; the shared stylesheet at launch keeps one meaning."
+    ],
+    "totals": {
+      "files": 340,
+      "bytes": 126278121
+    },
+    "labelled": {
+      "files": 59,
+      "of": 315
+    }
   }
 ]

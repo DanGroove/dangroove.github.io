@@ -1,0 +1,11 @@
+{
+  "why": "Dan, preview comment on 39 Spadina Road’s layer list (12-07 01:08Z): “can you use HubSpot’s brand color(s)? same for drupal”. The HubSpot and Drupal badges were grey; each now uses its own icon colours, as the Adobe badges do: HubSpot orange #FF7A59 (the sprocket’s orange; hubspot.com’s theme colour) and Drupal Blue #009CDE (drupal.org’s logos and brand guidelines: “Drupal’s primary brand color”), with white letters.",
+  "until": "The case studies thread takes the two colours into its own code. Re-pin and delete this file.",
+  "pairs": [
+    {
+      "what": "HubSpot and Drupal badges in their brand colours",
+      "find": ".app-all, .app-dr, .app-hs { background: var(--land); color: var(--note); box-shadow: inset 0 0 0 1px var(--mid); }",
+      "replace": ".app-all { background: var(--land); color: var(--note); box-shadow: inset 0 0 0 1px var(--mid); }\n.app-hs { background: #FF7A59; color: var(--tone-1); } .app-dr { background: #009CDE; color: var(--tone-1); }"
+    }
+  ]
+}
