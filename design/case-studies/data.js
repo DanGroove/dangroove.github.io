@@ -62,6 +62,8 @@ const DATA = {
     "board": "#5A5552",
     "deep": "#0F0E0E",
     "tone-1": "#fff",
+    "app-hubspot": "#FF7A59",
+    "app-drupal": "#009CDE",
     "tone-2": "#001E36",
     "tone-3": "#31A8FF",
     "tone-4": "#330000",

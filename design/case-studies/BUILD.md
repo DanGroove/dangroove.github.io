@@ -1385,3 +1385,13 @@ The untouched page was packed to RUN/2q/before first. Tools are tools/part2q-{pr
 All fresh review/public text comparisons pass. Each changed case loses exactly two .d spans; Spadina is unchanged. All 14 mouse/touch Next chest pills are on screen, clear of the step control and scrim, and open the expected case at 1440x900 and 390x844. Both packed HTML files match before exactly after substituting the old data.js; all 87 referenced media files match before byte for byte.
 
 Final checks: 155 Node syntax checks and both check.mjs runs, 0 errors; all comparisons, 0 failures. Final dist pack: 307428/307253 full/body bytes, 76 pictures, 11 clips and 74259449 referenced media bytes. No client media was added to source; nothing remains open.
+
+## Part 2r
+
+Added app-hubspot (#FF7A59) and app-drupal (#009CDE) beside the colour tokens in data.js. In css/base.css, .app-hs and .app-dr now use those tiles with tone-1 letters and no ring. The .app-all rule retains its Land tile, Note letters and inset ring. No other page source changed.
+
+The untouched source was packed to RUN/2r/before first. tools/part2r-proof.mjs uses fresh packed case-studies.html addresses at 1440x900 with mouse and 390x844 with touch; tools/part2r-check.mjs compares the packs and checks every script. Set OUT to RUN/2r. Evidence and scratch files are under RUN/2r, including before.json, after.json, summary.json, both packed HTML diffs and the two after-only spadina-under-surface screenshots.
+
+In both lists and visible round layer marks, HubSpot computes to rgb(255, 122, 89), Drupal to rgb(0, 156, 222), both with rgb(255, 255, 255) letters and box-shadow none. All 76 other rendered badge instances across seven cases and both sizes retain their computed background, colour and box-shadow. No live .app-all element exists in any loaded page, so real-input-only checks cannot measure that unused badge; its exact rule and all three referenced tokens are verified unchanged.
+
+Both packed HTML files differ only in the specified rules and tokens; all 87 referenced media files match the before pack byte for byte. Final pack: 307643/307468 full/body bytes, 76 pictures, 11 clips and 74259449 referenced media bytes. Final checks: 157 Node source/packed-script syntax checks and both check.mjs runs, 0 errors; browser checks and comparisons, 0 failures. No client media was added to source. All test browsers are closed.
