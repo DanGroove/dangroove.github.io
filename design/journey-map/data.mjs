@@ -308,6 +308,8 @@ export const STEPS = {
   ramp: 0.35, back: 0.6, hurry: 0.3, minMove: 0.3, cut: [0.18, 0.32],
   nav: { h: 44, gap: 14, bar: 52 },
   frameMax: 0.05, reveal: 0.3,
+  // 2026-12-07, NOTES-1207 N1: independent entrance numbers keep the arrow nudge at its existing duration.
+  entrance: { rise: 14, seconds: 0.5, lead: 0.08 },
   shine: { time: 700, reduced: 600, cooldown: 2500, glow: 14, alpha: 0.65 },
 };
 

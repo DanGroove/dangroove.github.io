@@ -462,7 +462,8 @@ function stepsKey(e) {
   if (act) { e.preventDefault(); if (backSpace) e.stopImmediatePropagation(); act(); }
 }
 export function stepsBootStyles(root, size = null) {
-  const vars = { 'go-h': STEPS.nav.h + 'px', 'go-gap': STEPS.nav.gap + 'px', 'go-bar': STEPS.nav.bar + 'px', 'go-reveal': STEPS.reveal + 's', 'go-top-pad': WORLD.card.topPad + 'px', 'go-top-pad-x': WORLD.card.topPadX + 'px' };
+  // 2026-12-07, NOTES-1207 N1: publish entrance values at setup; CSS handles the motion without camera-frame work.
+  const vars = { 'go-h': STEPS.nav.h + 'px', 'go-gap': STEPS.nav.gap + 'px', 'go-bar': STEPS.nav.bar + 'px', 'go-reveal': STEPS.reveal + 's', 'go-rise': STEPS.entrance.rise + 'px', 'go-enter': STEPS.entrance.seconds + 's', 'go-lead': STEPS.entrance.lead + 's', 'go-top-pad': WORLD.card.topPad + 'px', 'go-top-pad-x': WORLD.card.topPadX + 'px' };
   Object.entries(vars).forEach(([k, v]) => root.style.setProperty('--' + k, v));
   Object.entries(STEPS.shine).forEach(([k, v]) => root.style.setProperty('--go-shine-' + k, v + (['time', 'reduced'].includes(k) ? 'ms' : k === 'glow' ? 'px' : '')));
   Object.entries(EXPLORE.bar).forEach(([k, v]) => root.style.setProperty('--explore-' + k, v + 'px'));
@@ -493,7 +494,8 @@ export function stepsBuild({ stage, rm, joinedTop, reducedGo = null }) {
     const light = document.createElement('i'); light.className = 'go-light'; light.setAttribute('aria-hidden', 'true'); button.appendChild(light);
   }
   SC.go.addEventListener('animationend', e => {
-    if (e.target === SC.go) { SC.go.classList.remove('go-reveal'); stepsFirstShine(); }
+    // 2026-12-07, NOTES-1207 N1: the row's completion clock includes the last button's delay before the first shine.
+    if (e.target === SC.go && e.animationName === 'goRevealEnd') { SC.go.classList.remove('go-reveal'); stepsFirstShine(); }
     else if (e.animationName === 'goGlow') e.target.parentElement.classList.remove('go-shining');
   });
   SC.go.addEventListener('animationcancel', e => { if (e.animationName === 'goGlow') e.target.parentElement.classList.remove('go-shining'); });

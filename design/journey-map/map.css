@@ -290,7 +290,15 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .go-next:active { transform: scale(.97); }
 .go-top { background: none; border: 0; padding: 8px 0; color: var(--note); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
 .go.go-end { left: 28px; top: 20px; bottom: auto; transform: none; }
-.go-reveal { animation: goReveal var(--go-reveal) both; }
+/* 2026-12-07, NOTES-1207 N1: buttons rise independently; the row keeps its centring transform and completes after the last landing. */
+.go-reveal { animation: goRevealEnd calc(var(--go-enter) + var(--go-lead)) both; }
+.go-reveal > button { animation: goRise var(--go-enter) cubic-bezier(.2,.7,.2,1) both; }
+.go-reveal > :is(.go-next,.go-top) { animation-delay: var(--go-lead); }
+@keyframes goRise { from { opacity: 0; translate: 0 var(--go-rise); } to { opacity: 1; translate: 0 0; } }
+@keyframes goRevealEnd { from { visibility: visible; } to { visibility: visible; } }
+/* The phone bar retains its old fade while the buttons rise inside it; reduced motion has only a plain fade. */
+@media (max-width:640px) { .go-reveal { animation: goReveal var(--go-reveal) both, goRevealEnd calc(var(--go-enter) + var(--go-lead)) both; } }
+@media (prefers-reduced-motion:reduce) { .go-reveal { animation: goReveal calc(var(--go-enter) + var(--go-lead)) both, goRevealEnd calc(var(--go-enter) + var(--go-lead)) both; } .go-reveal > button { animation: none; } }
 .go-back { position: relative; overflow: visible; }
 .go-next { anchor-name: --go-next; }
 .go-next .go-light { position: fixed; position-anchor: --go-next; inset: auto; left: anchor(left); top: anchor(top); width: anchor-size(width); height: anchor-size(height); }
@@ -774,8 +782,17 @@ html:not(.rm) .tl-ticks { transform: translateZ(0); }
   .c-up .c-btn{grid-area:2/2;justify-self:start;align-self:start}
   .c-up .c-crafts{grid-area:3/1/4/3;width:100%}
   /* Only the white reading panel is capped; the fade disappears on its final scroll event. */
-  .c-scroll .c-panel{overflow-y:auto;flex-shrink:0}
-  .c-scroll:not(.c-end) .c-panel{mask-image:linear-gradient(var(--ink) calc(100% - 14px),transparent)}
+  /* 2026-12-07, NOTES-1207 S2: only the words and picture scroll; the solid panel and full-width control row stay pinned. */
+  html:not(.rm) .c-compact.c-scroll .c-panel{display:flex;flex-direction:column;align-items:stretch;gap:0;overflow:visible}
+  html:not(.rm) .c-compact.c-scroll .c-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 120px;gap:8px;overflow-y:auto;flex-shrink:0;--c-fade-top:0px;--c-fade-bottom:12px;mask-image:linear-gradient(transparent,var(--ink) var(--c-fade-top),var(--ink) calc(100% - var(--c-fade-bottom)),transparent)}
+  html:not(.rm) .c-compact.c-scroll.no-piece .c-body{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  html:not(.rm) .c-compact.c-scroll .c-main{grid-area:1/1}
+  html:not(.rm) .c-compact.c-scroll .c-take{grid-area:1/2;align-self:start}
+  html:not(.rm) .c-compact.c-scroll .c-side{grid-area:1/3}
+  html:not(.rm) .c-compact.c-scroll .c-foot{flex-shrink:0;width:100%}
+  /* Scroll events select 12px edge fades without dissolving the panel colour or hiding its controls. */
+  html:not(.rm) .c-compact.c-scrolled .c-body{--c-fade-top:12px}
+  html:not(.rm) .c-compact.c-end .c-body{--c-fade-bottom:0px}
 }
 
 /* 2026-12-06, NOTES-1206 N1: no press while moving: fill kept, arrow cursor. */

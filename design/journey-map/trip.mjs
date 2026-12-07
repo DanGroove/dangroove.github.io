@@ -59,7 +59,12 @@ export const TRAIL_DOTS = (() => { const out = []; for (let u = 0; u <= X_U; u +
 const NOW = (() => { const d = new Date(); return d.getFullYear() + d.getMonth() / 12 + d.getDate() / 365; })();
 export const yearOf = (v, end) => { if (v === 'now') return NOW; const [y, m] = v.split('-').map(Number); return y + (end ? m : m - 1) / 12; };
 export const DATE_NOW = NOW;
-const STOP_DATES = STOPS.map(s => [yearOf(s.spans[0][0]), yearOf(s.spans[s.spans.length - 1][1], 1)]);
+// 2026-12-07, NOTES-1207 N2: a hold follows only its first continuous run, so a later return cannot reverse the next leg.
+const STOP_DATES = STOPS.map(s => {
+  const start = yearOf(s.spans[0][0]); let end = yearOf(s.spans[0][1], 1);
+  for (const span of s.spans.slice(1)) { if (yearOf(span[0]) > end) break; end = Math.max(end, yearOf(span[1], 1)); }
+  return [start, end];
+});
 
 // ---- acts ----
 export const SEQ = (() => {

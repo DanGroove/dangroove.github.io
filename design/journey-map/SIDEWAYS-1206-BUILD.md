@@ -77,3 +77,33 @@ Review pictures at 844x331, launch look:
 - [Interkom](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/sideways1206/pics/build-844x331-interkom.png).
 - [Lennard](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/sideways1206/pics/build-844x331-lennard.png).
 - [Lennard at the panel end](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/sideways1206/pics/build-844x331-lennard-end.png).
+
+
+## Round 2
+
+Date: 2026-12-07T04:56:27Z. Implemented NOTES-1207 S2 and the Round 2 design calls. The complete round 1 text above is unchanged.
+
+Small overflows up to 8px keep their full height. Larger cards release c-up, cap c-body and keep c-foot full-width under it. Only the words, take and picture scroll. The body gets 12px edge fades; the panel colour and the complete button/craft row stay solid. Scroll events and resize measurement select the classes and cap, with no new camera-frame work. Reduced motion releases the body cap.
+
+Cells are gap px / button U (under take) or D (bottom row) / scroll range px. Launch hides the Preview only switch; shown keeps it visible. Every positive range passed both bottom-row endpoint checks (inside, unfaded, centre press reaches button), and one real touch swipe reached its end without stepping.
+
+| Window/look | Laurier | HMC | Mohawk | HMC, again | Interkom | Lennard |
+| --- | --- | --- | --- | --- | --- | --- |
+| 915x412-launch | 38/U/0 | 38/D/0 | 38/U/0 | 38/D/0 | 38/U/0 | 38/U/0 |
+| 844x390-launch | 38/U/0 | 38/D/0 | 38/U/0 | 38/D/0 | 38/U/0 | 37/U/0 |
+| 915x356-launch | 38/U/0 | 38/D/0 | 36/U/0 | 24/D/0 | 36/U/0 | 12/D/42 |
+| 844x331-launch | 34/U/0 | 19/D/0 | 11/U/0 | 12/D/45 | 11/U/0 | 12/D/67 |
+| 740x360-launch | 38/U/0 | 38/U/0 | 38/U/0 | 11/D/0 | 38/U/0 | 12/D/55 |
+| 667x340-launch | 38/U/0 | 12/D/0 | 20/U/0 | 12/D/36 | 12/D/36 | 12/D/130 |
+| 844x390-shown | 38/U/0 | 38/D/0 | 38/U/0 | 30/D/0 | 38/U/0 | 9/U/0 |
+| 844x331-shown | 6/U/0 | 12/D/73 | 12/D/59 | 12/D/73 | 12/D/73 | 12/D/95 |
+
+All 48 gaps pass: at least 12px when scrolling, at least 4px otherwise. There are 12 scrolling cases. The small-overflow examples now remain unscrolled: launch Mohawk and Interkom at 844x331 (11px gaps), HMC, again at 740x360 (11px), and shown Lennard at 844x390 (9px). Shown Laurier at 844x331 keeps 6px. The footer passes all 24 endpoint press/visibility checks, and real Next at each panel end continues normally. Step controls and 44px button hit heights are preserved.
+
+The frozen 844x390 Preview Lennard wheel case passes. No build card scrolls at 844x390 in either look, so that viewport has no build scrolling-wheel case. Existing wheel/touch handling is unchanged.
+
+At 1440x900 and 390x844, every box and PNG matches v37w1 exactly. Only three failed desktop pictures were rechecked on both pages at a matching fixed pointer and longer fixed content rest; all paired receipts are exact, with no pixel tolerance. The complete short-window matrix ran once per version. All baseline standing entries pass; the build has 11 of 12 entries passing, including check.mjs. finds stops at the trip source pin that its file-specific edit rule does not permit re-pinning.
+
+Build gzip KB / limit: runtime 257.45 / 257.72; map 369.90 / 370.33; joined 617.58 / 618.17. Each limit rose by exactly 1 KB, with one dated explanation. The only re-pinned test clause is the permitted data.mjs digest in finds-test.mjs (106247647 -> 1282759498) for N1 entrance numbers.
+
+Full report: [NOTES-1207-BUILD.md](/home/user/dangroove.github.io/design/journey-map/NOTES-1207-BUILD.md). Evidence: [frozen matrix](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/before-final.json), [build matrix](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/build-final.json), [normal rechecks](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/normal-recompare.json). Pictures at 844x331 in both looks, every scrolling card at both ends plus Mohawk/Interkom: [picture folder](/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad/codex/notes1207/pics).
