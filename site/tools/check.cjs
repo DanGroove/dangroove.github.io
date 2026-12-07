@@ -1115,6 +1115,70 @@ async function checkAsh() {
   }
 }
 
+// ---------- Dan's newer map notes of 12-07 (map-notes-12-07, 3b and 7) ----------
+// 3b: in small laptop windows Muninn's reel fits at his right, off the birds and inside the window. 7: Toronto is the
+// twelfth find (the count reads n/12) and a press on its skyline finds it. The rest (leaf popups: checkAsh; flame,
+// moving lights, knots) are pictured on the before/after page from the map thread's own tests.
+async function checkFinds() {
+  const startUp = async (s, area) => {
+    const { page } = s;
+    await page.waitForFunction(() => window.__ready === true && window.__hero && !window.__hero.loading, null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    let start = null; for (let i = 0; i < 40 && !start; i++) { start = await visible(page, 'button.jm-start'); if (!start) await page.waitForTimeout(500); }
+    if (!start || !(await clickHandle(page, start))) { ok(area, 'Start the journey is pressable', false); return false; }
+    await page.waitForFunction(() => !document.documentElement.classList.contains('jm-moving') && !document.querySelector('.jm-moving'), null, { timeout: 25000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    return true;
+  };
+  for (const [w, h] of [[1440, 900], [900, 700], [700, 600]]) {
+    const area = `finds ${w}x${h}`;
+    const s = await open('site/', { w, h }), { page } = s;
+    if (await startUp(s, area)) {
+      let d = null;
+      for (let n = 0; n < 5 && !d; n++) {
+        const t = await page.evaluate(() => { const e = document.querySelector('.rv-tree'); if (!e) return null; const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height * 0.6]; });
+        if (!t) break;
+        await page.mouse.click(t[0], t[1]);
+        for (let i = 0; i < 40 && !d; i++) {
+          await page.waitForTimeout(250);
+          d = await page.evaluate(() => { const r = q => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return b.width > 50 ? [b.left, b.top, b.right, b.bottom] : null; }; const p = r('#sheet .player'); return p ? { p, a: r('.rv-a') || [0, 0, 0, 0], m: (e => { const b = e && e.getBoundingClientRect(); return b ? [b.left, b.top, b.right, b.bottom] : null; })(document.querySelector('.rv-b')), t: r('.rv-tree') || [0, 0, 0, 0] } : null; });
+        }
+        if (!d) { await page.waitForTimeout(1500); await page.keyboard.press('Escape'); await page.waitForTimeout(800); }
+      }
+      if (!d || !d.m) ok(area, "Muninn's reel opens", false, d ? 'no Muninn' : 'no reel after five presses on the tree');
+      else {
+        // Read again once the reel has finished opening and the camera has stopped (the first read can be mid-move).
+        await page.waitForFunction(() => !document.documentElement.classList.contains('jm-moving') && !document.querySelector('.jm-moving'), null, { timeout: 15000 }).catch(() => {});
+        await page.waitForTimeout(2000);
+        d = await page.evaluate(() => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }; return { p: r(document.querySelector('#sheet .player')), a: r(document.querySelector('.rv-a')) || [0, 0, 0, 0], m: r(document.querySelector('.rv-b')), t: r(document.querySelector('.rv-tree')) || [0, 0, 0, 0] }; });
+        const f = n => Math.round(n), right = Math.max(d.a[2], d.m[2], d.t[2]);
+        ok(area, "Muninn's reel opens at his right, clear of the birds and the tree", !!d.p && !!d.m && d.p[0] >= right + 8 && d.p[0] - d.m[2] <= 14, `reel x ${f(d.p[0])} to ${f(d.p[2])}; Muninn's right ${f(d.m[2])}, birds and tree right ${f(right)}`);
+        ok(area, "Muninn's reel is inside the window", d.p[0] >= 0 && d.p[1] >= 0 && d.p[2] <= w && d.p[3] <= h, `x ${f(d.p[0])} to ${f(d.p[2])}, y ${f(d.p[1])} to ${f(d.p[3])}`);
+      }
+    }
+    ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
+    await s.ctx.close();
+  }
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const area = `finds ${w}`;
+    const s = await open('site/', { w, h, ctxOpts: w < 720 ? { isMobile: true, hasTouch: true } : {} }), { page } = s;
+    if (await startUp(s, area)) {
+      // The count holds two groups, finds then chests ("0/12" and "0/5"): read the first.
+      const count = await page.evaluate(() => (document.querySelector('.tl-count .tl-count-group') || {}).textContent || '');
+      ok(area, 'the finds count reads out of 12', /^0\/12$/.test(count.trim()), JSON.stringify(count));
+      const pt = await page.evaluate(() => { const e = document.querySelector('#f-toronto .tc-hit') || document.querySelector('#f-toronto'); if (!e) return null; const q = e.getBoundingClientRect(); return q.width ? [q.left + q.width / 2, q.top + q.height / 2, q.width, q.height] : null; });
+      if (!pt) ok(area, 'Toronto is on the map as a find', false, 'no #f-toronto');
+      else {
+        if (w < 720) await page.touchscreen.tap(pt[0], pt[1]); else await page.mouse.click(pt[0], pt[1]);
+        let got = false; for (let i = 0; i < 20 && !got; i++) { await page.waitForTimeout(250); got = await page.evaluate(() => window.__jm.finds.found().includes('toronto')); }
+        ok(area, 'a press on Toronto finds it (the twelfth find)', got, `hit ${Math.round(pt[2])} x ${Math.round(pt[3])} px`);
+      }
+    }
+    ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
+    await s.ctx.close();
+  }
+}
+
 // ---------- Dan's case studies notes of 12-07 (cases-notes-12-07c, items 1 to 14) ----------
 // Read off the words and the structure, so they hold whatever markup the case studies thread picks. The end of every
 // dig: no "Bedrock" anywhere, Next chest right under the last section with nothing drawn between them. Then one row per
@@ -1524,6 +1588,7 @@ async function checkTakes() {
     if (want('timeline')) await checkTimeline();
     if (want('zoom')) await checkZoom();
     if (want('ash')) await checkAsh();
+    if (want('finds')) await checkFinds();
     if (want('dig')) await checkDig();
   } catch (e) { ok('run', 'checks ran to the end', false, e.stack.split('\n').slice(0, 3).join(' ')); }
   finally { if (browser) await browser.close(); server.kill(); if (viewer) viewer.kill(); }

@@ -1,11 +1,11 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
+    "From your five newer map comments and the reel in small windows: each of Yggdrasil’s leaves shows its popup right above it, and Interkom’s leaf now rests between Lennard’s and HMC Connections’; the beacon’s flame grows wider as well as taller at each step; the beacon’s flame and light, the longship’s lamp and Toronto’s lights keep moving while you drag, zoom or glide; Toronto lights up when pressed, the twelfth find (its words are a placeholder until you OK them); the four corner knots invert once all twelve finds and all five chests are found; and in small windows like 900 x 700, Muninn’s reel shrinks to fit at his right instead of covering him. The HMC, again card now counts the annual report as 28 pages, your pick.",
     "From ten of your December 7 notes on the case studies: the dig ends without the word Bedrock, with the Next chest right under the last section on all seven; the Notable Building Series thumbnails fade in and out without a colour pop; week 1 runs until Ethan finishes his sentence; a third episode (week 7) and a line pointing to the full series (its link waits for Ethan’s address); the intro’s line is your own; LennieTV’s placeholder line is a small note with an i in a circle, its bottom on the clip’s; the HMC website is all Figma; the HMC report shows every page; and OneBurlington goes From old to new, The new mark, The rounds, First drafts.",
     "From your three journey comments: the back arrow and Set out now rise in as they appear (the arrow first, Set out just after), at the map and at the end; the red star on the timeline rests inside each stop’s own bar and never runs backward (HMC Connections was the one off); and Muninn’s memory reel opens just to his right at every laptop and desktop size, and stays there while it plays.",
     "From your two comments on 39 Spadina Road (case studies part 2t): in Look closer the arrows and the caption keep one place for every piece in a set, so you can keep clicking in the same spot (a long caption wraps inside its box); and The brief and What I took with me now sit in The surface on all seven case studies, under Final cut. and its line, with the dig ending on the Next chest button.",
-    "Coming back to the journey from another page skips its intro in the preview too (your note): the preview hides which page you came from, so each page now marks the tab instead, and opening the preview clears the mark, so a first visit still plays the intro.",
-    "From your three comments on 39 Spadina Road (case studies part 2s): the web listing sits beside its words like the flyer, so about twice as much of the page fits in its window; every clip’s line is now a scrubber you can press or drag (arrow keys too), and a clip that stalls picks itself back up; and The brief is only as tall as its words, with Similar work right after it. The HMC anti-racism website’s page designs take the same side-by-side layout."
+    "Coming back to the journey from another page skips its intro in the preview too (your note): the preview hides which page you came from, so each page now marks the tab instead, and opening the preview clears the mark, so a first visit still plays the intro."
   ],
   "pick": {
     "talk": "a",
@@ -17,11 +17,11 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch 1d7a842: Preview 38 with your staging notes in the map’s own code: the buttons under the map rise in, the red star rests on each stop’s own bar, and Muninn’s reel opens to his right, on top of the card words you signed off",
+      "label": "Map branch dc7793b: Preview 38 with your staging notes in the map’s own code: each of Yggdrasil’s leaves shows its popup right above it (Interkom’s leaf now between Lennard’s and HMC Connections’), the beacon’s flame grows wider as well as taller, the flames and Toronto’s lights keep moving while you drag or zoom, Toronto lights up as the twelfth find, the corner knots invert once everything is found, Muninn’s reel shrinks to fit beside him in small windows, and the HMC, again card counts the report as 28 pages",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
-        "commit": "1d7a842ed0f881b234ce5f61b682dc859b0c926c",
+        "commit": "dc7793b019642fdcc60c673f2de1d88ef4a8e17d",
         "path": "design/journey-map/dist/journey-joined.html",
         "mediaPath": "design/journey-map/dist/media"
       }
