@@ -72,6 +72,8 @@ function makeDig() {
       else if(q.top<8)el.scrollTop+=q.top-8;
     });
   }
+  // "My part", then the note (an i in a circle). A wide piece keeps the two together in the column beside its words.
+  const pn = s => { const part = s.part ? `<p class="a-part"><span class="eyebrow">${esc(UI.part)}</span><span>${copy(s.part)}</span></p>` : '', note = s.note ? `<p class="a-note">${ICON.info}<span>${copy(s.note)}</span></p>` : ''; return s.wide && note ? `<div class="a-pn">${part}${note}</div>` : part + note; };
   // A link's words with its arrow kept on the last word's line.
   const outWords = l => { const t = esc(l).split(' '), last = t.pop(), w = `${t.join(' ')} <span class="a-nw">${last}&nbsp;${UPR}</span>`; return l.draft ? `<span class="d">${w}</span>` : w; };
   function buildIndex() {
@@ -81,7 +83,7 @@ function makeDig() {
     const rowPicture = c => c.scene ? scene(c.scene.kind,c.scene.pics.map((key,i)=>({...PICTURES[key],alt:i?'':raw(c.title),dataIm:true})),{clips:(c.scene.clips||[]).map(clip=>clip.layer?{...clip,lottie:c.layers.find(l=>l.id===clip.layer).clips.find(x=>x.cards)}:{...clip,src:'media/'+clip.src+'.mp4'}),page:c.scene.page?PICTURES[c.scene.page.img]:null}) : img(c.cover,c.title);
     const pic = (c, i) => `<button type="button" class="t-cell a-open${c.scene&&c.open!==false?' has-scene':''}" tabindex="-1" aria-label="${esc(c.open===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}"${c.open===false?' aria-disabled="true"':''}>${i ? '<i class="t-div"></i>' : ''}<span class="fit">${c.open===false?toCome('var(--pit-ar)'):rowPicture(c)}</span></button>`;
     const bed = `<p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${copy(UI.bedTitle)}</h2><p class="lede">${copy(UI.bedLine)}</p><div class="a-links"><button type="button" class="up a-stub">${esc(UI.work)} ${UPR}</button><button type="button" class="up a-stub">${esc(UI.talk)} ${UPR}</button></div>`;
-    const row = `<ol class="h-items t-row">${rowCases.map((c,i)=>`<li class="h-item${c.open===false?' is-buried':''}" data-id="${esc(c.id)}" style="--i:${i}">${box(c)}${meta(c)}<h2 class="t800">${title(c)}</h2>${pic(c,i)}<p class="lede">${d(c.line)}</p>${craftList(c.crafts)}${see(c)}</li>`).join('')}</ol>`;
+    const row = `<ol class="h-items t-row">${rowCases.map((c,i)=>`<li class="h-item${c.open===false?' is-buried':''}" data-id="${esc(c.id)}" style="--i:${i}">${box(c)}${meta(c)}<h2 class="t800">${title(c)}</h2>${pic(c,i)}<p class="lede">${copy(c.line)}</p>${craftList(c.crafts)}${see(c)}</li>`).join('')}</ol>`;
     const el = html(`<div class="a-scroll a-index h-index h-trench" style="--n:${N}" tabindex="-1" hidden>
       ${hdr()}<section class="a-sky">${starField(120,7)}<div class="a-head"><p class="eyebrow">${esc(UI.caseStudies)}</p><h1 class="t800">${copy(UI.landingTitle)}</h1><p class="lede">${copy(UI.landingLine)}</p></div></section>
       <section class="a-ground"><div class="h-dig"><div class="h-cam">
@@ -428,20 +430,20 @@ function makeDig() {
     const el = html(`<div class="a-scroll a-case opening${c.similar ? ' has-similar' : ''}" data-surface-stop="1" data-surface-stops="1" data-case="${esc(c.id)}" tabindex="-1" hidden>
       ${hdr()}
       <section class="a-sky a-csky">${starField(120, 19)}
-        <div class="a-chead a-fade"><button type="button" class="txtbtn a-back">${ARRB} ${esc(UI.all)}</button><p class="a-meta">${chip(c)}<span class="eyebrow">${c.when}</span></p><h1 class="t800">${title(c)}</h1><p class="lede">${d(c.line)}</p></div>
+        <div class="a-chead a-fade"><button type="button" class="txtbtn a-back">${ARRB} ${esc(UI.all)}</button><p class="a-meta">${chip(c)}<span class="eyebrow">${c.when}</span></p><h1 class="t800">${title(c)}</h1><p class="lede">${copy(c.line)}</p></div>
         <div class="a-cfinal"></div>
       </section>
       <section class="a-ground"><div class="a-dig a-fade">${spine()}<ol class="a-rows">
         <li class="a-row a-layer on" data-stage="final" data-always="1" style="--bg:${BANDS[0]}">${bury('roots', 'right:5%;top:0')}<div class="a-in"><div class="a-chest">${chest()}</div>
-          <div class="a-txt"><p class="a-meta"><span class="eyebrow">${d(UI.surfaceStrat)}</span></p><h2 class="t800">${copy(UI.finalTitle)}</h2><p class="lede">${d(c.final.text)}</p>
+          <div class="a-txt"><p class="a-meta"><span class="eyebrow">${copy(UI.surfaceStrat)}</span></p><h2 class="t800">${copy(UI.finalTitle)}</h2><p class="lede">${copy(c.final.text)}</p>
             <section class="a-brief a-surface-note"><h3 class="eyebrow">${esc(UI.brief)}</h3><p>${c.brief ? copy(c.brief) : d(UI.briefBlank)}</p></section>
             <section class="a-took a-surface-note"><h3 class="eyebrow">${esc(UI.took)}</h3><p>${c.took ? copy(c.took) : d(UI.tookBlank)}</p></section></div>
           <div class="a-side"><dl class="a-facts">${facts}</dl>${craftList(c.crafts)}
             ${L.length ? `<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${L.map(s => `<li><button type="button" data-to="${s.id}">${appTile(s.app)}<span>${s.name}</span><span>${s.tool}</span>${ARR}</button></li>`).join('')}</ol></nav>` : ''}</div>
         </div></li></ol><i class="a-end"></i></div>
-        ${c.similar ? `<section class="a-similar a-fade" data-stage="similar"><p class="eyebrow">${esc(UI.similar)}</p><h2 class="t800">${copy(c.similar.title)}</h2><p class="lede">${d(c.similar.text)}</p><div class="a-similar-pieces"></div>${c.similar.emails ? `<section class="a-similar-emails" data-stage="similar-emails"><div class="a-similar-email-words"><h3 class="t800">${copy(c.similar.emails.title)}</h3><p class="lede">${d(c.similar.emails.text)}</p></div><div class="a-similar-email-box fit"></div></section>` : ''}</section>` : ''}
+        ${c.similar ? `<section class="a-similar a-fade" data-stage="similar"><p class="eyebrow">${esc(UI.similar)}</p><h2 class="t800">${copy(c.similar.title)}</h2><p class="lede">${copy(c.similar.text)}</p><div class="a-similar-pieces"></div>${c.similar.emails ? `<section class="a-similar-emails" data-stage="similar-emails"><div class="a-similar-email-words"><h3 class="t800">${copy(c.similar.emails.title)}</h3><p class="lede">${copy(c.similar.emails.text)}</p></div><div class="a-similar-email-box fit"></div></section>` : ''}</section>` : ''}
         <div class="a-bed a-fade${c.similar ? '' : ' soil'}" style="--bg:${c.similar ? 'var(--deep)' : BANDS[Math.min(L.length, BANDS.length - 1)]}"><div class="a-bed-in">
-          <div class="a-acts"><button type="button" class="pill ghost a-nextc">${pillTail(nextc ? UI.nextChest + nick(nextc) : UI.all)}</button></div></div>${rock()}</div>
+          <div class="a-acts"><button type="button" class="pill a-nextc">${pillTail(nextc ? UI.nextChest + nick(nextc) : UI.all)}</button></div></div>${rock()}</div>
       </section></div>`);
     let related, relatedEmails;
     if (c.similar) { related = wSimilar(c.similar); $('.a-similar-pieces', el).append(related); }
@@ -452,7 +454,7 @@ function makeDig() {
     L.forEach((s, i) => {
       const w = evidence(s);
       const li = html(`<li class="a-row a-layer${s.wide ? ' wide' : ''}" data-stage="${s.id}" style="--bg:${BANDS[i + 1]};--pbg:${BANDS[i]}">${wave(i)}<span class="a-strat">${s.when}</span>${i % 2 ? bury(['pebbles', 'spiral', 'stone'][(i >> 1) % 3], `left:${12 + i * 5}%;bottom:26px`) : ''}<div class="a-in"><div class="a-mark">${appTile(s.app)}</div>
-        <div class="a-txt"><div class="a-words"><p class="a-meta"><span class="eyebrow">${s.tool}</span></p><h2 class="t800">${copy(s.title)}</h2><p class="lede">${copy(s.text)}</p>${s.link ? `<p class="a-out">${s.link.href ? `<a class="up" href="${esc(s.link.href)}" target="_blank" rel="noopener">` : '<span class="up">'}${outWords(s.link)}${s.link.href ? '</a>' : '</span>'}</p>` : ''}</div>${s.part ? `<p class="a-part"><span class="eyebrow">${esc(UI.part)}</span><span>${copy(s.part)}</span></p>` : ''}${s.note ? `<p class="a-note">${ICON.info}<span>${copy(s.note)}</span></p>` : ''}</div>
+        <div class="a-txt"><div class="a-words"><p class="a-meta"><span class="eyebrow">${s.tool}</span></p><h2 class="t800">${copy(s.title)}</h2><p class="lede">${copy(s.text)}</p>${s.link ? `<p class="a-out">${s.link.href ? `<a class="up" href="${esc(s.link.href)}" target="_blank" rel="noopener">` : '<span class="up">'}${outWords(s.link)}${s.link.href ? '</a>' : '</span>'}</p>` : ''}</div>${pn(s)}</div>
         <div class="niche" style="--nard:${s.nar || 1.6};--narp:${s.narp || s.nar || 1.6}"><div class="fit"></div></div></div></li>`);
       $('.fit', li).append(w); list.append(li);
       let loading = null, ready = false, hinted = false; w.inert = true;
@@ -513,7 +515,8 @@ function makeDig() {
     };
     read();layers.forEach(position);read();
     // A note beside a piece: the bottom of its last line sits on the bottom edge of the piece's frame. Stacked, it follows the words.
-    layers.forEach(r=>{const note=$('.a-note',r.el);if(!note)return;note.style.marginTop='';if(isCompact())return;
+    // Over a wide piece it stays under "My part", where it was put.
+    layers.forEach(r=>{const note=$('.a-note',r.el);if(!note)return;note.style.marginTop='';if(isCompact()||r.el.classList.contains('wide'))return;
       const f=$('.w-clip-frame, .w-tile, .w-pic, .w-wipe',$('.niche',r.el));if(!f)return;
       // the piece may still sit small inside its chest: measure it where it lands
       const w=$('.fit',r.el).firstElementChild,was=w.style.transform;w.style.transition='none';w.style.transform='none';

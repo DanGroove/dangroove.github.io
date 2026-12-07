@@ -29,6 +29,10 @@ const packedArg=process.argv.indexOf('--packed');
 const packed=packedArg<0?path.join(ROOT,'dist/case-studies.html'):path.resolve(process.argv[packedArg+1]);
 if(fs.existsSync(packed)){
  let s=fs.readFileSync(packed,'utf8').replace(/data:[^"'\s<>]+/g,'').replace(/http:\/\/www\.w3\.org\/(?:2000\/svg|1999\/xlink|XML\/1998\/namespace)/g,'');
+ // A link a layer declares (Dan asked for Ethan's activity page, 12-07) is the one web address allowed: secure, and only
+ // where the data puts it. Anything else that looks like a web address still fails below.
+ const links=data.CASES.flatMap(c=>c.layers.map(l=>l.link?.href).filter(Boolean));counts.links=links.length;
+ for(const href of links){assert(/^https:\/\/[^\s"'<>]+$/.test(href),'Link not https: '+href);s=s.split(href).join('').split(href.replace(/\//g,'\\/')).join('');}
  // Internal implementation identifiers are not page copy. Inspect string values and markup,
  // while keeping the required SVG namespace exempt.
  const banned=new RegExp('\\b(?:' + ['Claude','Codex','OpenAI','GPT','ChatGPT','Fable','Opus'].join('|') + ')\\b','gi');

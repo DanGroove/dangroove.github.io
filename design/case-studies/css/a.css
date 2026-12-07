@@ -144,6 +144,8 @@
 .a-layer.wide .a-in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "p"; row-gap: 36px; }
 .a-layer.wide .a-txt { display: grid; grid-template-columns: minmax(0, 34em) minmax(0, 1fr); column-gap: var(--gap); align-items: end; }
 .a-layer.wide .a-part { margin-top: 0; }
+.a-layer.wide .a-pn { min-width: 0; }   /* "My part" with a note under it, in the column beside the words */
+.a-layer.wide .a-pn .a-note { max-width: none; text-wrap: pretty; }   /* the whole column: no word left alone on a line */
 /* arriving: the page fades in around the picture that flew over from the row */
 .a-case.arrive .a-fade { animation: a-in .55s backwards; }
 
@@ -200,6 +202,10 @@
 .a-acts { min-width: 0; max-width: 100%; }
 .a-acts .pill { max-width: 100%; min-height: 44px; height: auto; padding-block: 10px; white-space: normal; display: block; text-align: left; }
 .a-acts .pill .arr { display: inline-block; margin-left: 12px; vertical-align: middle; }
+/* the Next chest button: solid white with dark words (12-07); hover greys it a little, focus keeps the white ring */
+.a-nextc { transition: background-color .2s; }
+.a-nextc:hover { background: color-mix(in srgb, var(--paper) 80%, var(--ink)); }
+.a-nextc:focus-visible { outline-offset: 3px; }
 
 /* Outgoing content, including stratum labels, stays above the arriving view. */
 .a-scroll { isolation: isolate; z-index: 0; }
