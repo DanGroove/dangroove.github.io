@@ -1479,7 +1479,7 @@ async function checkWkNotes() {
   }
 
   // B5, B6, B2, F28, E23, G30: every thumbnail in its strip, each at its picture's own shape with no gap in its box.
-  for (const [at, n, ids] of [['screen/holding-1', 2, '9e706258'], ['screen/1270central-2', 5, '6e34ca39'], ['screen/cs-buildings-3', 8, 'e50f797b'], ['print/magdalena-1', 9, 'f30fafe8'], ['print/q-market-1', 2, '39f3a404'], ['print/cs-oneburlington-1', 2, 'ae45bd7f'], ['screen/nelson-murdock-2', 3, '9e706258'], ['screen/hmc-antiracism-1', 4, '9e706258'], ['motion/cs-buildings-2', 5, 'cfd825cc'], ['motion/cs-move-1', 6, 'bd081627']]) {
+  for (const [at, n, ids] of [['screen/holding-1', 2, '9e706258'], ['screen/1270central-2', 5, '6e34ca39'], ['screen/cs-buildings-3', 8, 'e50f797b'], ['print/magdalena-1', 9, 'f30fafe8'], ['print/q-market-1', 2, '39f3a404'], ['screen/nelson-murdock-2', 3, '9e706258'], ['screen/hmc-antiracism-1', 4, '9e706258'], ['motion/cs-buildings-2', 5, 'cfd825cc, 247bf459'], ['motion/cs-move-1', 6, 'bd081627']]) {
     await wkOpen(page, at);
     const th = await page.evaluate(async () => {
       const bs = [...document.querySelectorAll('.wk-open .wk-thumbs .wk-thumb')];
@@ -1492,18 +1492,28 @@ async function checkWkNotes() {
         return { src: i ? (i.dataset.wkName || (i.currentSrc || i.src).split('/').pop().slice(0, 40)) : '', top, box: [Math.round(r.width), Math.round(r.height)], gaps: q ? [k(q.left, r.left), k(r.right, q.right), k(q.top, r.top), k(r.bottom, q.bottom)] : null, shape: q && want ? Math.round(Math.abs((q.width / q.height) / want - 1) * 1000) / 1000 : null, fit: i ? getComputedStyle(i).objectFit : '' }; });
     });
     const bad = th.filter(t => !t.gaps || t.shape == null || t.shape > 0.04 || Math.abs(t.gaps[0] - t.gaps[1]) > 1.5 || Math.abs(t.gaps[2] - t.gaps[3]) > 1.5 || Math.max(...t.gaps) > 5);
-    const extra = at === 'print/q-market-1' ? th.some(t => /q-office/.test(t.src)) : at === 'print/cs-oneburlington-1' ? th.some(t => /obu-old/.test(t.src)) && th.some(t => /obu-new/.test(t.src)) : true;
-    ok(area, `${at}: all ${n} thumbnails in its strip, each at its picture’s own shape with no gap in its box (${ids})`, th.length === n && !bad.length && extra, `${th.length} thumbnails${bad.length ? '; ' + JSON.stringify(bad[0]) : ''}${extra ? '' : '; ' + th.map(t => t.src).join(' ')}`);
+    // The Q: the office edition first, then the industrial one (39f3a404). The series graphics end with the outro, no fact list (247bf459).
+    const extra = at === 'print/q-market-1' ? th.length > 0 && /q-office/.test(th[0].src) : at === 'motion/cs-buildings-2' ? th.length > 0 && /outro/.test(th[th.length - 1].src) && !th.some(t => /fact/.test(t.src)) : true;
+    ok(area, `${at}: all ${n} thumbnails in its strip, each at its picture’s own shape with no gap in its box${at === 'print/q-market-1' ? ', the office edition first' : at === 'motion/cs-buildings-2' ? ', the outro last and no fact list' : ''} (${ids})`, th.length === n && !bad.length && extra, `${th.length} thumbnails${bad.length ? '; ' + JSON.stringify(bad[0]) : ''}${extra ? '' : '; ' + th.map(t => t.src).join(' ')}`);
   }
-  // G30. OneBurlington's two marks are labelled Before and After.
+  // I39. The Q opens on the office edition.
   {
-    // It opens on the new mark (After); the old one (Before) is a step back.
+    await wkOpen(page, 'print/q-market-1');
+    const shown = await page.evaluate(() => [...document.querySelectorAll('.wk-open .wk-face img, .wk-open .wk-reading-sheet img')].filter(i => i.getClientRects().length && i.checkVisibility({ opacityProperty: true })).map(i => i.dataset.wkName || (i.currentSrc || i.src).split('/').pop().slice(0, 40)));
+    ok(area, 'The Q: opens on the office edition, the industrial one comes next (39f3a404)', shown.length > 0 && /q-office/.test(shown[0]), JSON.stringify(shown));
+  }
+  // I36. OneBurlington's marks: one picture, the old and the new side by side, labelled Before and After (ae45bd7f).
+  {
     await wkOpen(page, 'print/cs-oneburlington-1');
-    const label = () => page.evaluate(() => { const L = document.querySelector('.wk-open .wk-stage'); const img = [...L.querySelectorAll('.wk-face img')].filter(i => i.getClientRects().length).pop(); return [(L.innerText.match(/\b(before|after)\b/i) || [''])[0].toLowerCase(), img ? (img.currentSrc || img.src).split('/').pop() : '']; });
-    const seen = [await label()];
-    for (const dir of [-1, 1, 1]) { await stageArrowWk(page, dir); await page.waitForTimeout(1300); seen.push(await label()); }
-    const pairs = new Set(seen.map(([l, s]) => `${l}:${/obu-old/.test(s) ? 'old' : /obu-new/.test(s) ? 'new' : s}`));
-    ok(area, 'OneBurlington, The mark: the old and new marks, labelled Before and After (ae45bd7f)', pairs.has('before:old') && pairs.has('after:new') && ![...pairs].some(p => /before:new|after:old/.test(p)), JSON.stringify(seen));
+    const m = await page.evaluate(() => {
+      const L = document.querySelector('.wk-open'), stage = L.querySelector('.wk-stage');
+      const imgs = [...stage.querySelectorAll('img')].filter(i => i.getClientRects().length && i.checkVisibility({ opacityProperty: true })).map(i => ({ n: i.dataset.wkName || (i.currentSrc || i.src).split('/').pop().slice(0, 40), r: (q => [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)])(i.getBoundingClientRect()) }));
+      const t = stage.innerText;
+      return { imgs, before: /\bbefore\b/i.test(t), after: /\bafter\b/i.test(t), thumbs: L.querySelectorAll('.wk-thumbs .wk-thumb').length };
+    });
+    const old = m.imgs.find(i => /obu-old/.test(i.n)), nu = m.imgs.find(i => /obu-new/.test(i.n)), side = old && nu && (old.r[0] + old.r[2] <= nu.r[0] + 2 || nu.r[0] + nu.r[2] <= old.r[0] + 2);
+    const composite = m.imgs.length === 1 && /before|after|obu-ba|obu-pair/.test(m.imgs[0].n);
+    ok(area, 'OneBurlington, The mark: one picture, the old and new marks side by side, labelled Before and After (ae45bd7f)', m.thumbs <= 1 && ((side && m.before && m.after) || composite), JSON.stringify(m));
   }
 
   // B7. Sets slide or fade from piece to piece instead of switching in a frame (bd081627).
@@ -1558,8 +1568,9 @@ async function checkWkNotes() {
     await wkOpen(page, 'video/cs-buildings-1');
     const playEp = await visible(page, '.wk-open .wk-stage-controls .wk-pill', { text: 'Play' });
     if (playEp) { await clickHandle(page, playEp); await page.waitForTimeout(1500); }
-    const e = await page.evaluate(() => { const L = document.querySelector('.wk-open'); const a = [...L.querySelectorAll('a')].find(x => /LinkedIn/.test(x.textContent)); return { title: [...L.querySelectorAll('.wk-parts .wk-pill, .wk-stage')].map(x => x.innerText).join(' ').slice(0, 80), video: [...L.querySelectorAll('video')].map(v => (v.currentSrc || v.src || '').split('/').pop()), poster: [...L.querySelectorAll('.wk-face img')].map(i => (i.currentSrc || i.src).split('/').pop()), sound: !!L.querySelector('.wk-sound'), line: /Watch the full series on Ethan[’']s LinkedIn/.test(L.innerText), link: a ? a.getAttribute('href') : null }; });
+    const e = await page.evaluate(() => { const L = document.querySelector('.wk-open'); const a = [...L.querySelectorAll('a')].find(x => /LinkedIn/.test(x.textContent)); return { title: [...L.querySelectorAll('.wk-parts .wk-pill, .wk-stage')].map(x => x.innerText).join(' ').slice(0, 80), video: [...L.querySelectorAll('video')].map(v => (v.currentSrc || v.src || '').split('/').pop()), poster: [...L.querySelectorAll('.wk-face img')].map(i => (i.currentSrc || i.src).split('/').pop()), sound: !!L.querySelector('.wk-sound'), line: /Watch the full series on Ethan[’']s LinkedIn/.test(L.innerText), link: a ? a.getAttribute('href') : null, target: a ? a.target : null, rel: a ? a.rel : null }; });
     ok(area, 'Notable Building Series, An episode: episode one, with sound, and the line for the full series (13409864)', (e.video.some(v => /nbs-ep1/.test(v)) || e.poster.some(p => /nbs-ep1/.test(p))) && e.sound && e.line, JSON.stringify(e));
+    ok(area, 'Notable Building Series, An episode: the full-series line links to Ethan’s LinkedIn activity, in a new tab (13409864)', e.link === 'https://www.linkedin.com/in/ethanschott/recent-activity/all/' && e.target === '_blank' && /\bnoopener\b/.test(e.rel || ''), JSON.stringify({ link: e.link, target: e.target, rel: e.rel }));
   }
 
   // C12. The Poyntz video asks YouTube with the referrer YouTube needs to play it (3a88228c).
@@ -1611,7 +1622,7 @@ async function checkWkNotes() {
   const probeHits = () => page.addStyleTag({ content: '.wk-turn, .wk-turn *, .wk-reading-sheet, .wk-reading-sheet * { pointer-events: auto !important; }' }).catch(() => {});
   const setBook = () => page.evaluate(() => { const L = document.querySelector('.wk-open'), e = [...L.querySelectorAll('.wk-reading-sheet img')].filter(i => i.getClientRects().length); let l = 1e9, r = -1e9, t = 1e9, b = -1e9; for (const i of e) { const q = i.getBoundingClientRect(); l = Math.min(l, q.left); r = Math.max(r, q.right); t = Math.min(t, q.top); b = Math.max(b, q.bottom); } window.__wkBook = e.length ? { l: l + 2, r: r - 2, t: t + 2, b: b - 2 } : null; return window.__wkBook; });
   const pageNext = async () => { const h = await visible(page, '.wk-open .wk-page-next'); if (h) await clickHandle(page, h); return !!h; };
-  for (const [at, ids, mode] of [['print/324dundas-1', '0ed8a42c', 'fold'], ['print/1270central-1', '8ed93b1c', 'fold'], ['print/2186bevan-1', 'eb092f21', 'fold'], ['print/401logan-1', '042b6994', 'coil'], ['print/1york-1', '2a5eebd0', 'coil'], ['print/crossargus-1', '99c444d8', 'coil'], ['print/300geary-1', '2d633dbf', 'coil'], ['print/1king-1', '8f23a03f', 'coil']]) {
+  for (const [at, ids, mode] of [['print/324dundas-1', '0ed8a42c', 'fold'], ['print/1270central-1', '8ed93b1c', 'fold'], ['print/2186bevan-1', 'eb092f21', 'fold'], ['print/401logan-1', '042b6994', 'coil'], ['print/1york-1', '2a5eebd0', 'coil'], ['print/crossargus-1', '99c444d8', 'coil'], ['print/300geary-1', '2d633dbf', 'coil'], ['print/1king-1', '8f23a03f', 'fold'], ['print/cs-spadina-1', '2499a13b', 'fold']]) {
     await wkOpen(page, at, 3000);
     await probeHits();
     const coil = await page.evaluate(() => !!document.querySelector('.wk-open .wk-coil') && !!document.querySelector('.wk-open .wk-holes'));
@@ -1632,10 +1643,11 @@ async function checkWkNotes() {
     if (mode === 'fold') ok(area, `${name}: the fold’s shade stays through a spread-to-spread turn (${ids}${ids === '0ed8a42c' ? '' : ', 0ed8a42c'})`, t2 && !noFold, `${noFold} of ${f2.length} frames without it`);
     else ok(area, `${name}: flips coil bound, with the coil and its holes showing (${ids})`, coil, '');
   }
-  for (const at of ['print/2198third-1', 'print/1352tonolli-1', 'print/530richmond-1', 'print/324dundas-1']) {
+  for (const at of ['print/2198third-1', 'print/1352tonolli-1', 'print/530richmond-1', 'print/324dundas-1', 'print/1king-1', 'print/cs-spadina-1']) {
     await wkOpen(page, at, 2400);
-    const coil = await page.evaluate(() => !!document.querySelector('.wk-open .wk-coil'));
-    ok(area, `${at.split('/')[1]}: stays a folded booklet, no coil (042b6994: only the flyers you named turn coil bound)`, !coil, '');
+    const b = await page.evaluate(() => ({ coil: !!document.querySelector('.wk-open .wk-coil'), sheets: document.querySelectorAll('.wk-open .wk-reading-sheet img').length, next: !!document.querySelector('.wk-open .wk-page-next') }));
+    const why = /1king/.test(at) ? '8f23a03f: a facing-pages booklet' : /spadina/.test(at) ? '2499a13b: the flyer as a flip book, not screenshots' : '042b6994: only the flyers you named turn coil bound';
+    ok(area, `${at.split('/')[1]}: a folded booklet you can turn, no coil (${why})`, !b.coil && b.sheets > 0 && b.next, JSON.stringify(b));
   }
 
   // H32. Bevan's small note: an i in a circle on its left, smaller than the words, its bottom on the flyer's (b4c9a1e5).
@@ -1650,6 +1662,7 @@ async function checkWkNotes() {
       return { text: note.textContent.trim(), icon: !!icon && !!icon.querySelector('circle') && ib.right <= tb.left + 1, small: parseFloat(getComputedStyle(text).fontSize) < parseFloat(getComputedStyle(words).fontSize), bottom: sheet ? Math.round(r.bottom - sheet.bottom) : null, wordsAlone: !/placeholder|confidential/i.test(words.textContent) };
     });
     ok(area, '2186 Bevan Avenue: the placeholder line is a small note with an i in a circle on its left, out of the words (b4c9a1e5)', !n.err && n.icon && n.small && n.wordsAlone, JSON.stringify(n));
+    ok(area, '2186 Bevan Avenue: the note leads with why, confidentiality (b4c9a1e5, 12-07 22:57)', !n.err && /^\W*Client details are confidential, so I[’']ve swapped every name, address and figure here for a placeholder\.?\s*$/.test(n.text.replace(/\s+/g, ' ')), n.err || n.text);
     ok(area, '2186 Bevan Avenue: that note’s bottom lines up with the flyer’s bottom (b4c9a1e5)', !n.err && n.bottom != null && Math.abs(n.bottom) <= 2, n.err || `${n.bottom}px`);
   }
   // H33. The HMC report piece holds the whole report: 28 pages.
@@ -1659,19 +1672,27 @@ async function checkWkNotes() {
     ok(area, 'HMC 2020/21 Annual Report: the whole report, 28 pages (61110422)', p === 28, `${p} pages`);
   }
 
-  // G31. The road heading: a back arrow, the road's name, a next arrow, each its own button, turning the winds both ways (c89a89bf).
+  // I35 (c89a89bf, 12-07 22:44 "on the bottom, not the top left"). In a road the bar at the bottom is three buttons: a back
+  // arrow, the name of the current one, a next arrow, the arrows staying put from step to step. The heading at the top
+  // left is the road's name again, with no arrows (as before build 36).
   {
     await page.goto('about:blank'); await page.goto(BASE + 'site/work/'); await page.waitForTimeout(2600);
     const sign = await visible(page, 'button.w-sign', { text: 'Print' });
     if (sign) { await clickHandle(page, sign); await page.waitForTimeout(2600); }
-    const head = () => page.evaluate(() => { const v = e => e && !e.hidden && e.getClientRects().length && e.checkVisibility({ opacityProperty: true }); const a = [...document.querySelectorAll('.w-road-arrow')].filter(v), n = [...document.querySelectorAll('.w-road-name')].filter(v); return { arrows: a.length, names: n.length, labels: a.map(x => x.getAttribute('aria-label') || x.title || ''), title: ((document.querySelector('.w-road-title:not(.w-name-sizer)') || {}).textContent || '').trim(), hash: location.hash }; });
-    const h0 = await head();
-    const arrows = await page.$$('.w-road-arrow');
-    const vis = []; for (const a of arrows) if (await a.isVisible()) vis.push(a);
-    let h1 = null, h2 = null;
-    if (vis.length === 2) { await clickHandle(page, vis[1]); await page.waitForTimeout(2600); h1 = await head(); const again = []; for (const a of await page.$$('.w-road-arrow')) if (await a.isVisible()) again.push(a); if (again.length === 2) { await clickHandle(page, again[0]); await page.waitForTimeout(2600); h2 = await head(); } }
-    ok(area, 'Four winds: in a road the heading is three buttons, back arrow, the road’s name, next arrow (c89a89bf)', h0.arrows === 2 && h0.names === 1 && h0.labels.every(Boolean), JSON.stringify(h0));
-    ok(area, 'Four winds: the next arrow turns to the next road and the back arrow turns back (c89a89bf)', !!h1 && !!h2 && h1.title && h1.title !== h0.title && h2.title === h0.title, JSON.stringify([h0.title, h1 && h1.title, h2 && h2.title]));
+    const bar = () => page.evaluate(() => {
+      const v = e => e && !e.hidden && e.getClientRects().length && e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+      const st = [...document.querySelectorAll('.wk-stepper')].filter(v).pop();
+      const bs = st ? [...st.querySelectorAll('button')].filter(v) : [];
+      const r = e => { const q = e.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]; };
+      return { n: bs.length, boxes: bs.map(r), texts: bs.map(b => b.textContent.replace(/\s+/g, ' ').trim()), labels: bs.map(b => b.getAttribute('aria-label') || ''), headArrows: [...document.querySelectorAll('.w-road-arrow')].filter(v).length, title: ((document.querySelector('.w-road-title:not(.w-name-sizer)') || {}).textContent || '').trim(), open: [...document.querySelectorAll('.wk-open .wk-open-title')].filter(v).map(t => t.textContent.trim()).pop() || '' };
+    });
+    const press = async i => { const hs = []; for (const h of await page.$$('.wk-stepper button')) if (await h.isVisible()) hs.push(h); const h = i < 0 ? hs[hs.length + i] : hs[i]; if (h) { await clickHandle(page, h); await page.waitForTimeout(2600); } return !!h; };
+    const b0 = await bar(); await press(-1); const b1 = await bar(); await press(-1); const b2 = await bar(); await press(0); const b3 = await bar();
+    const three = b => b && b.n === 3 && b.labels[0] && b.labels[2] && !b.texts[0].replace(/[←→‹›<>]/g, '') && !b.texts[2].replace(/[←→‹›<>]/g, '') && b.texts[1];
+    const same = (a, b, i) => a && b && a.boxes[i] && b.boxes[i] && a.boxes[i].every((q, j) => Math.abs(q - b.boxes[i][j]) <= 1);
+    ok(area, 'Four winds: in a road the bar at the bottom is three buttons, a back arrow, the name of the current one, a next arrow (c89a89bf)', [b0, b1, b2].every(three) && (!b1.open || b1.texts[1].includes(b1.open)) && (!b2.open || b2.texts[1].includes(b2.open)), JSON.stringify([b0, b1, b2].map(b => ({ texts: b.texts, labels: b.labels, open: b.open }))));
+    ok(area, 'Four winds: the arrows stay in place from step to step, and next then back returns to the same one (c89a89bf)', same(b0, b1, 0) && same(b0, b1, 2) && same(b1, b2, 0) && same(b1, b2, 2) && b1.texts[1] !== b2.texts[1] && b3.texts[1] === b1.texts[1], JSON.stringify([b0, b1, b2, b3].map(b => ({ boxes: b.boxes, name: b.texts[1] }))));
+    ok(area, 'Four winds: the heading at the top left is the road’s name again, no arrows (c89a89bf)', [b0, b1, b2].every(b => b.headArrows === 0 && b.title), JSON.stringify([b0, b1, b2].map(b => ({ title: b.title, arrows: b.headArrows }))));
   }
 
   await shot(page, 'wknotes-end');
