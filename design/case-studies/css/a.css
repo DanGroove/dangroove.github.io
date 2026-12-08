@@ -50,7 +50,7 @@
 .a-row h2 { font-size: clamp(30px, 3.5vw, 52px); margin-bottom: 16px; }
 .a-row .lede { max-width: 26em; }
 /* what was his to do on this layer */
-.a-part { display: grid; gap: 7px; max-width: 30em; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--mid); font-size: 16px; line-height: 1.4; color: var(--paper); }
+.a-part { display: grid; gap: 7px; max-width: 30em; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--mid); font-size: 16px; line-height: 1.4; color: var(--paper); text-wrap: pretty; }   /* no word left alone on the last line */
 .a-out { margin: 16px 0 0; } .a-out .up { display: inline; font-size: 16px; } .a-out .up svg { display: inline-block; margin-left: 2px; } .a-nw { white-space: nowrap; }
 /* A small note on what is shown (an info sign, then the words); beside a piece, its last line sits on the piece's bottom edge. */
 .a-note { display: flex; align-items: flex-start; gap: 8px; max-width: 30em; margin: 22px 0 0; font-size: 12px; line-height: 1.4; color: var(--dim); }
