@@ -46,7 +46,10 @@
         face.style.bottom=(Math.sin(angle)*w/2+(Math.cos(angle)-1)*h/2+edge-parseFloat(getComputedStyle(pair).bottom))+'px';
         if(phone)phone.style.transform='scale('+(.54*h/parseFloat(getComputedStyle(phone).height))+')';
       };
-      spread.querySelector('img').addEventListener('load',fitPaper);new ResizeObserver(fitPaper).observe(pair);fitPaper();
+      spread.querySelector('img').addEventListener('load',fitPaper);fitPaper();
+      // Watched from the next frame on: started with the page, Safari delivers this box's first size on its own and then
+      // skips the first sizes of the shallower boxes the case's pieces watch, warning of a ResizeObserver loop.
+      requestAnimationFrame(function(){new ResizeObserver(fitPaper).observe(pair);});
     }
     var clips = Array.from(root.querySelectorAll('[data-sc-clip]'));
     clips.forEach(function (v) { v.muted = true; v.defaultMuted = true; });
