@@ -30,7 +30,7 @@ export function pack(args=process.argv.slice(2)){
  let css='@font-face{font-family:Outfit;src:url(data:font/woff2;base64,'+font+') format("woff2");font-weight:100 900;font-style:normal;font-display:block;}\n:root{'+[...Object.entries(data.tokens),...chips].map(([k,v])=>'--'+k+':'+v+';').join('')+'}\n';
  for(const f of ['base.css','winds.css'])css+=read(path.join(ROOT,'css',f))+'\n';
  const blocks=['window.WK_DATA='+safe(data)+';window.WK_SIZES=window.WK_DATA.pictureSizes;window.WK_REVIEW='+review+';window.WK_CARDS='+safe(cardNames)+';',...['mark.js','core.js','address.js','paper.js','open.js','winds.js','start.js'].map(f=>read(path.join(ROOT,'src',f)))];
- const body='<title>'+data.words.document.cross+'</title>\n<style>\n'+css+'</style>\n'+read(path.join(ROOT,'shell.html'))+'\n'+blocks.map(s=>'<script>\n'+s.replace(/<\/script/gi,'<\\/script')+'\n</script>').join('\n');
+ const body='<title>'+data.words.document.cross+'</title>\n<style>\n'+css+'</style>\n'+read(path.join(ROOT,'shell.html')).replace('{{title}}',data.words.title.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'))+'\n'+blocks.map(s=>'<script>\n'+s.replace(/<\/script/gi,'<\\/script')+'\n</script>').join('\n');
  fs.rmSync(path.join(out,'media'),{recursive:true,force:true});fs.rmSync(path.join(out,'pieces'),{recursive:true,force:true});
  fs.mkdirSync(path.join(out,'media'),{recursive:true});for(const f of files)fs.copyFileSync(path.join(media,f),path.join(out,'media',f));
  fs.cpSync(path.join(ROOT,'pieces'),path.join(out,'pieces'),{recursive:true});

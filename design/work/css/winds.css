@@ -139,3 +139,5 @@ html body .c-winds .w-point:focus-visible .w-point-word{outline:2px solid var(--
 .c-winds .w-too-low .wk-title{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.04}
 .c-winds .w-too-low>p:last-child{font-size:13px;color:var(--dim);text-wrap:balance}
 .c-winds.w-is-too-low :is(.w-chart,.w-heading,.w-back,.w-key,.w-progress,.wk-stepper){visibility:hidden!important;pointer-events:none!important}
+/* The served page carries the chart's heading for readers without script; the chart replaces it with its own. */
+.c-winds>h1.w-h1{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

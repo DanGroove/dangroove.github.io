@@ -11,7 +11,7 @@ const box = (x,y,w,h) => ({x:x-w/2,y:y-h/2,w,h});
 const hit = (a,b,g=8) => a.x < b.x+b.w+g && a.x+a.w+g > b.x && a.y < b.y+b.h+g && a.y+a.h+g > b.y;
 const inside = (b,w,h,p=14) => b.x>=p-.02 && b.y>=p-.02 && b.x+b.w<=w-p+.02 && b.y+b.h<=h-p+.02;
 function mount(root) {
- root.classList.add('w-seating');let firstSeating=true,tooLow=false;
+ root.classList.add('w-seating');root.querySelector(':scope>h1.w-h1')?.remove();let firstSeating=true,tooLow=false;
  const abort = new AbortController(), signal=abort.signal;
  const on=(el,type,fn,opts={})=>el.addEventListener(type,fn,{...opts,signal});
  let frame=W.el('div','w-frame'), chart=W.el('div','w-chart'), header=W.header();
@@ -599,8 +599,11 @@ function mount(root) {
   let selected=place(best,cy);if(!selected.counts[1]||!selected.counts[3]){const alternative=rect(step.el.querySelector('.wk-next')).y-8.5-15-Math.max(...crossSizes.map(z=>z.h)),q=scene(alternative,mode);if(q){const p=place(q,alternative);if(p.counts[1]+p.counts[3]>selected.counts[1]+selected.counts[3]){best=q;cy=alternative;selected=p;}}}
    return{...selected,scene:best,cy,mode};
   }
+  // A raised mode wins only with a scene the room check would pass: its fallback scene is placed unchecked, and beside the
+  // phone's narrower pill it can put the compass's south word on the pill.
+  const pillBox=rect(step.el.querySelector('.wk-next')),sound=q=>{const bs=[header,pillBox,q.scene.cb,...q.scene.wb,...q.scene.marks];return bs.every(b=>inside(b,fw,fh,7))&&bs.every((a,i)=>bs.slice(i+1).every(b=>!hit(a,b,7.99)));};
   const base=candidate(0);let selected=base;
-  for(const mode of[1,2,3]){const q=candidate(mode);if(q.counts[1]>=base.counts[1]&&q.counts[3]>=base.counts[3]&&q.counts[1]+q.counts[3]>selected.counts[1]+selected.counts[3])selected=q;}
+  for(const mode of[1,2,3]){const q=candidate(mode);if(sound(q)&&q.counts[1]>=base.counts[1]&&q.counts[3]>=base.counts[3]&&q.counts[1]+q.counts[3]>selected.counts[1]+selected.counts[3])selected=q;}
   crossCentre={x:cx,y:selected.cy};morePlan=selected.scene.marks;crossPlan=selected.plan;root.dataset.armCapacity=selected.counts.join(',');
 
  }

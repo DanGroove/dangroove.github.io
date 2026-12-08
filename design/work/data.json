@@ -2931,9 +2931,9 @@
     ],
     "headerNav": "Journey, Case studies, Work",
     "document": {
-      "cross": "Everything else | Work",
-      "road": "{craft} | Work",
-      "piece": "{title} - {label} | Work"
+      "cross": "Work | Danial Endrawes",
+      "road": "{craft} | Work | Danial Endrawes",
+      "piece": "{title} - {label} | Danial Endrawes"
     },
     "kinds": {
       "tv": {
@@ -2999,7 +2999,8 @@
     "demoLink": "On the real page this opens {name}.",
     "demoMail": "On the real page this opens your email app.",
     "soundOn": "Sound is on. Turn it off",
-    "soundOff": "Sound is off. Turn it on"
+    "soundOff": "Sound is off. Turn it on",
+    "liveOn": "Live"
   },
   "drafts": {
     "allSentences": true,
@@ -3053,7 +3054,8 @@
       "videoLength": true,
       "loading": true,
       "soundOn": true,
-      "soundOff": true
+      "soundOff": true,
+      "liveOn": true
     },
     "jobs": {
       "324dundas": {
