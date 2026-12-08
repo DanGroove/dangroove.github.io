@@ -80,7 +80,9 @@ function makeDig() {
     const box = c => `<div class="a-chest">${chest()}${c.open===false?'':`<span class="a-burst">${burst}</span>`}</div>`;
     const meta = c => `<p class="a-meta">${chip(c)}<span class="eyebrow">${copy(c.when)}</span></p>`;
     const see = c => `<button type="button" class="pill a-open"${c.open===false?' aria-disabled="true"':''} aria-label="${esc(c.open===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}">${c.open===false?copy(UI.stillBuried):esc(UI.see)+' '+ARR}</button>`;
-    const rowPicture = c => c.scene ? scene(c.scene.kind,c.scene.pics.map((key,i)=>({...PICTURES[key],alt:i?'':raw(c.title),dataIm:true})),{clips:(c.scene.clips||[]).map(clip=>clip.layer?{...clip,lottie:c.layers.find(l=>l.id===clip.layer).clips.find(x=>x.cards)}:{...clip,src:'media/'+clip.src+'.mp4'}),page:c.scene.page?PICTURES[c.scene.page.img]:null}) : img(c.cover,c.title);
+    // On a phone the row's pictures wait (they stay hidden until Dig here): they load after the first screen, or on Dig here.
+    const sleeping = isPhone(), still = s => { const was = DEFER_MEDIA; DEFER_MEDIA = sleeping; try { return s(); } finally { DEFER_MEDIA = was; } };
+    const rowPicture = c => c.scene ? scene(c.scene.kind,c.scene.pics.map((key,i)=>({...PICTURES[key],alt:i?'':raw(c.title),dataIm:true})),{clips:(c.scene.clips||[]).map(clip=>clip.layer?{...clip,lottie:c.layers.find(l=>l.id===clip.layer).clips.find(x=>x.cards)}:{...clip,src:'media/'+clip.src+'.mp4'}),page:c.scene.page?PICTURES[c.scene.page.img]:null,defer:sleeping}) : still(()=>img(c.cover,c.title));
     const pic = (c, i) => `<button type="button" class="t-cell a-open${c.scene&&c.open!==false?' has-scene':''}" tabindex="-1" aria-label="${esc(c.open===false?raw(c.title)+UI.buriedAria:UI.seeAria+raw(c.title))}"${c.open===false?' aria-disabled="true"':''}>${i ? '<i class="t-div"></i>' : ''}<span class="fit">${c.open===false?toCome('var(--pit-ar)'):rowPicture(c)}</span></button>`;
     const bed = `<p class="eyebrow">${esc(UI.bedrock)}</p><h2 class="t800">${copy(UI.bedTitle)}</h2><p class="lede">${copy(UI.bedLine)}</p><div class="a-links"><button type="button" class="up a-stub">${esc(UI.work)} ${UPR}</button><button type="button" class="up a-stub">${esc(UI.talk)} ${UPR}</button></div>`;
     const row = `<ol class="h-items t-row">${rowCases.map((c,i)=>`<li class="h-item${c.open===false?' is-buried':''}" data-id="${esc(c.id)}" style="--i:${i}">${box(c)}${meta(c)}<h2 class="t800">${title(c)}</h2>${pic(c,i)}<p class="lede">${copy(c.line)}</p>${craftList(c.crafts)}${see(c)}</li>`).join('')}</ol>`;
@@ -218,8 +220,18 @@ function makeDig() {
       button.addEventListener('click',()=>{if(cur===v&&v.n>1&&v.dug)setK(v.k+(i?1:-1));});
     });
     bindRail(v);
+    v.sleeping = sleeping; rowKeys(v);
     return v;
   }
+  // The row's pictures, when they waited: after the first screen, or at once when the row is needed.
+  function wakeRow() {
+    if (!idx?.sleeping) return; idx.sleeping = false;
+    $$('.h-items img[data-src]', idx.el).forEach(im => { im.src = im.dataset.src; delete im.dataset.src; });
+    $$('.h-items video[data-poster]', idx.el).forEach(v => { v.poster = v.dataset.poster; delete v.dataset.poster; });
+  }
+  // Before the dig the row's buttons are dimmed and mostly off screen, and bedrock's are under the ground, so Tab passes
+  // them by (the next stop after the page's header is Dig here); they join the order with the dig.
+  function rowKeys(v) { $$('.h-item > .pill, .a-bed-in .a-stub', v.el).forEach(b => { if (v.dug) b.removeAttribute('tabindex'); else b.tabIndex = -1; }); }
   // A card the keyboard lands on while it is off the screen is brought on: the nearest stop that shows all of it.
   function needsTrack(v) {
     const cs=getComputedStyle(v.row);
@@ -397,14 +409,14 @@ function makeDig() {
     update();
   }
   function digIn() {
-    const v=idx,run=++digRun;v.dug=true;v.el.classList.add('dug','been');place('down');
+    const v=idx,run=++digRun;v.dug=true;v.el.classList.add('dug','been');wakeRow();rowKeys(v);place('down');
     v.items.forEach((it,i)=>later(()=>{
       if(run!==digRun||!v.dug)return;
       it.el.classList.add(canOpen(it.id)?'on':'found');
     },320+i*260));
   }
   function surfaceOut() {
-    const v=idx;v.dug=false;digRun++;if(v.n>1)v.hot=0;v.el.classList.remove('dug');
+    const v=idx;v.dug=false;digRun++;if(v.n>1)v.hot=0;v.el.classList.remove('dug');rowKeys(v);
     v.items.forEach(it=>it.el.classList.remove('found'));
     if(v.k){v.k=0;veil(()=>place('none'));}
     else place('up',260+(v.n<2?v.hot:0)*130);
@@ -672,6 +684,7 @@ function makeDig() {
   function swap(to) {
     if(flight)flight.stop();
     const from=cur;if(ZOOM)ZOOM.close(true);
+    if(from&&(to===idx||from===idx))wakeRow();
     if(from&&from!==idx){from.rows.forEach(r=>r.stop&&r.stop());from.related?.stop();from.relatedEmails?.stop();}
     const returning=to===idx,cv=returning?from:from===idx?to:null;
     const rowImage=id=>$(`.h-item[data-id="${id}"] [data-scene-cover], .h-item[data-id="${id}"] .fit > img`,idx.el);
@@ -683,7 +696,7 @@ function makeDig() {
     cur=to;cas=returning?null:to;if(returning)pointerReady=performance.now()+(RM?0:380);
     to.el.hidden=false;to.el.inert=false;to.el.classList.remove('out');setVh();
     if(cold&&rowIndex>=0){
-      idx.el.classList.add('jump','still');idx.dug=true;idx.el.classList.add('dug','been');
+      idx.el.classList.add('jump','still');idx.dug=true;idx.el.classList.add('dug','been');rowKeys(idx);
       idx.items.forEach(it=>it.el.classList.add(canOpen(it.id)?'on':'found'));
     }
     if(returning&&idx.dug&&rowIndex>=0)idx.hot=rowIndex;
@@ -780,6 +793,8 @@ function makeDig() {
       goBack.addEventListener('click',()=>{cur===idx?hStep(-1):cStep(-1);});
       go.addEventListener('wheel',e=>{if(e.ctrlKey||!cur)return;if(cur!==idx)cur.startLoading();if(cur===idx)idx.verticalInput();cur.el.scrollTop+=e.deltaY*(e.deltaMode===1?32:1);e.preventDefault();},{passive:false});
       $('.go-next',go).addEventListener('click',()=>cur===idx?hStep(1):cStep(1));
+      const wake=()=>setTimeout(wakeRow,300);
+      if(document.readyState==='complete')wake();else addEventListener('load',wake,{once:true});
     },
     show(id) {
       let to=idx;

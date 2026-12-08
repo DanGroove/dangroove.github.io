@@ -77,6 +77,8 @@
   bottom:0;
   height: 47.5cqw;
   aspect-ratio: 9 / 19.5;
+  /* The ratio holds while the picture inside is still on its way (an empty img would widen the handset). */
+  min-width: 0;
   padding: .95cqw;
   border-radius: 3.6cqw;
 }

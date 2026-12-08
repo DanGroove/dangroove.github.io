@@ -8,12 +8,12 @@
     if (!counts[kind] || !Array.isArray(pics) || pics.length !== counts[kind]) throw new TypeError("Invalid scene pictures: " + kind);
     var images = pics.map(function (p, i) {
       var size = p.width && p.height ? ' width="'+p.width+'" height="'+p.height+'"' : '';
-      return '<img src="'+attr(p.src)+'" alt="'+attr(p.alt)+'"'+size+(p.dataIm?' data-im':'')+(i===0?' data-scene-cover':'')+' decoding="async" draggable="false">';
+      return '<img '+(options.defer?'data-src':'src')+'="'+attr(p.src)+'" alt="'+attr(p.alt)+'"'+size+(p.dataIm?' data-im':'')+(i===0?' data-scene-cover':'')+' decoding="async" draggable="false">';
     });
     function media(i) {
       var clip = (options.clips || []).find(function (c) { return c.at === i; });
       var page = kind === 'monitor' && options.page ? ' data-sc-page="'+attr(JSON.stringify(options.page))+'"' : '';
-      var moving = !clip ? '' : clip.lottie ? '<div class="sc-lottie" style="aspect-ratio:'+clip.lottie.stage[0]+' / '+clip.lottie.stage[1]+'" data-sc-lottie="'+attr(JSON.stringify({cards:clip.lottie.cards,stage:clip.lottie.stage}))+'" aria-hidden="true"></div>' : '<video data-sc-clip data-src="'+attr(clip.src)+'" poster="'+attr(pics[i].src)+'" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>';
+      var moving = !clip ? '' : clip.lottie ? '<div class="sc-lottie" style="aspect-ratio:'+clip.lottie.stage[0]+' / '+clip.lottie.stage[1]+'" data-sc-lottie="'+attr(JSON.stringify({cards:clip.lottie.cards,stage:clip.lottie.stage}))+'" aria-hidden="true"></div>' : '<video data-sc-clip data-src="'+attr(clip.src)+'" '+(options.defer?'data-poster':'poster')+'="'+attr(pics[i].src)+'" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>';
       return '<div class="sc-media"'+page+'>'+images[i]+moving+'</div>';
     }
     function phone(i, post) {
