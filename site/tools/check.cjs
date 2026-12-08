@@ -1507,7 +1507,8 @@ async function checkWkNotes() {
     await wkOpen(page, 'print/cs-oneburlington-1');
     const m = await page.evaluate(() => {
       const L = document.querySelector('.wk-open'), stage = L.querySelector('.wk-stage');
-      const imgs = [...stage.querySelectorAll('img')].filter(i => i.getClientRects().length && i.checkVisibility({ opacityProperty: true })).map(i => ({ n: i.dataset.wkName || (i.currentSrc || i.src).split('/').pop().slice(0, 40), r: (q => [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)])(i.getBoundingClientRect()) }));
+      // The thumbnail strip's pictures are not the piece's picture.
+      const imgs = [...stage.querySelectorAll('img')].filter(i => i.getClientRects().length && i.checkVisibility({ opacityProperty: true }) && !i.closest('.wk-thumbs')).map(i => ({ n: i.dataset.wkName || (i.currentSrc || i.src).split('/').pop().slice(0, 40), r: (q => [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)])(i.getBoundingClientRect()) }));
       const t = stage.innerText;
       return { imgs, before: /\bbefore\b/i.test(t), after: /\bafter\b/i.test(t), thumbs: L.querySelectorAll('.wk-thumbs .wk-thumb').length };
     });
@@ -1607,14 +1608,17 @@ async function checkWkNotes() {
     const L = document.querySelector('.wk-open'), stage = L.querySelector('.wk-stage-main');
     const vis = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && +getComputedStyle(e).opacity > 0.05;
     const drawn = e => { const r = e.getBoundingClientRect(); let l = r.left, rt = r.right, t = r.top, b = r.bottom; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || cs.clipPath !== 'none') { const q = a.getBoundingClientRect(); l = Math.max(l, q.left); rt = Math.min(rt, q.right); t = Math.max(t, q.top); b = Math.min(b, q.bottom); } } return rt - l > 2 && b - t > 2 ? { l, r: rt, t, b } : null; };
-    const boxes = [...L.querySelectorAll('.wk-reading-sheet img, .wk-turn img')].filter(vis).map(drawn).filter(Boolean);
-    let l = 1e9, r = -1e9;
-    for (const q of boxes) { l = Math.min(l, q.l); r = Math.max(r, q.r); }
+    // A coil book's view pulls back while its sheet swings round the coil (Work ab1c5ac), so the book is wherever its stack
+    // is drawn in this frame, and the swinging sheet is not the book's place.
+    const coil = !!L.querySelector('.wk-coil');
+    const boxes = [...L.querySelectorAll(coil ? '.wk-reading-sheet img' : '.wk-reading-sheet img, .wk-turn img')].filter(vis).map(drawn).filter(Boolean);
+    let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
+    for (const q of boxes) { l = Math.min(l, q.l); r = Math.max(r, q.r); t = Math.min(t, q.t); b = Math.max(b, q.b); }
     // Under each point: skip what is drawn over the pages (the turn's cast shadow, the fold's shade, the coil and its
     // holes), then the first thing must be a page or its paper, not the stage behind the book.
     const over = e => !!e.closest('.wk-turn-cast, .wk-coil, .wk-holes, .wk-fold, .wk-turn-coil, .wk-turn-tone, .wk-dress');
     const pageLike = e => (e.tagName === 'IMG' && !!e.closest('.wk-turn, .wk-reading-sheet')) || !!e.closest('.wk-reading-sheet, .wk-turn-base, .wk-turn-under, .wk-turn-leaf, .wk-turn-pages');
-    const B = window.__wkBook; let holes = 0;
+    const B = coil && boxes.length ? { l: l + 2, r: r - 2, t: t + 2, b: b - 2 } : window.__wkBook; let holes = 0;
     if (B) for (const fx of [0.08, 0.25, 0.42, 0.5, 0.58, 0.75, 0.92]) for (const fy of [0.2, 0.5, 0.8]) { const x = B.l + (B.r - B.l) * fx, y = B.t + (B.b - B.t) * fy; const top = document.elementsFromPoint(x, y).find(e => (stage.contains(e) || e.closest('.wk-turn')) && vis(e) && !over(e)); if (!top || !pageLike(top)) holes++; }
     const folds = [...L.querySelectorAll('.wk-fold')].filter(vis).length;
     return { c: boxes.length ? Math.round((l + r) / 2) : null, holes, folds, turning: !!L.querySelector('.wk-turn') };

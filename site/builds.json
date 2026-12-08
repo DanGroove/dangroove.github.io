@@ -2051,5 +2051,65 @@
       "files": 52,
       "of": 379
     }
+  },
+  {
+    "build": 38,
+    "time": "2026-12-08T00:47:12.867Z",
+    "et": "Dec 7, 7:47 PM",
+    "pages": [
+      {
+        "key": "journey",
+        "name": "Journey",
+        "label": "Map branch dc7793b: Preview 38 with your staging notes in the map’s own code: each of Yggdrasil’s leaves shows its popup right above it (Interkom’s leaf now between Lennard’s and HMC Connections’), the beacon’s flame grows wider as well as taller, the flames and Toronto’s lights keep moving while you drag or zoom, Toronto lights up as the twelfth find, the corner knots invert once everything is found, Muninn’s reel shrinks to fit beside him in small windows, and the HMC, again card counts the report as 28 pages",
+        "pin": {
+          "branch": "claude/project-thread-30j5nf",
+          "commit": "dc7793b019642fdcc60c673f2de1d88ef4a8e17d",
+          "path": "design/journey-map/dist/journey-joined.html",
+          "media": "design/journey-map/dist/media"
+        },
+        "sha256": "15c41d7c7d028db0d56548a916fdd146e9e71d88737b32d345c78b0df2d522ca"
+      },
+      {
+        "key": "case-studies",
+        "name": "Case studies",
+        "label": "Case studies branch 8853532: your seven notes from the before and after page and all your Words answers: OneBurlington top to bottom The rounds, First drafts, The new mark, From old to new; LennieTV’s note says why (confidentiality); the series graphics end with the outro card in place of the fact list; the full-series line links to Ethan’s LinkedIn; the Next chest button is white on all seven; a note under the thumbnails about episode 6’s building (The Well); your line in The intro, frame by frame; and every line you OK’d or rewrote is final, so only two notes still wait for your OK",
+        "pin": {
+          "branch": "claude/project-thread-0s1ggn",
+          "commit": "8853532e331ecc81162cc9d2352249e2e3cc69c4"
+        },
+        "sha256": "ff61a8a16fba8d7db26732d37f10c42933e4dd5543527879daccec054ced9a7a"
+      },
+      {
+        "key": "work",
+        "name": "Work",
+        "label": "Work branch ab1c5ac: your Work notes from the before and after page, in its own code: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is the road’s name again; OneBurlington’s before and after in one picture, side by side; 1 King a facing-pages booklet again; 39 Spadina Road’s flyer a flip book; The Q’s office edition first; coil-bound pages that turn all the way round the coil and on behind the stack; no flash of the inside pages before a booklet’s first turn; the full-series line linking to Ethan’s LinkedIn; the series graphics ending with the outro card; and Bevan’s note saying why",
+        "pin": {
+          "branch": "claude/project-thread-g0xp0p",
+          "commit": "ab1c5acc89504d8999f445e929a4040860c78b68",
+          "media": "96ad8df278b8106a5e2cde2c143c42ff262af2304a790b300e1b72f723e5ed47"
+        },
+        "sha256": "003dde0b8d9da792b458ace7298b674b90ccfb1c3c1226eb1a45272a3b245aa4"
+      }
+    ],
+    "kit": "c2aff0e4fba2d9d0b91e34d306c5d3602dc1c2c0089fb047abc81eaa1233e5ff",
+    "notes": [
+      "From your Work notes on the before and after page, and your Words answers: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is back to the road’s name; OneBurlington’s before and after are one picture, side by side, labelled Before and After; 1 King is a facing-pages booklet again; 39 Spadina Road’s flyer is a flip book like the others; The Q shows the office edition first; a coil-bound page turns all the way round the coil and on behind the stack instead of vanishing; a booklet’s inside pages no longer flash before its first turn; “Watch the full series on Ethan’s LinkedIn” links to his activity page; the series graphics end with the outro card in place of the fact list; and Bevan’s note says why (client details are confidential).",
+      "From your seven case-study notes on the before and after page, and your Words answers: OneBurlington runs The rounds, First drafts, The new mark, From old to new, top to bottom; LennieTV’s note starts with why (client deals are confidential); the series graphics drop the fact list and end with the outro card; “Watch the full series on Ethan’s LinkedIn” links to his activity page; the Next chest button is white on all seven; a small note under the thumbnails says episode 6’s building was changed to The Well (a draft); The intro, frame by frame ends with your line; and every line you OK’d or rewrote is in, so only the two notes still wait for your OK.",
+      "From your December 7 notes on the Work page: links inside the live demos stay in the demo; Try it, clips, YouTube frames and flyer pages show a loader until they’re ready; Back and Next glide to the next piece, and every set slides between its pieces; each thumbnail takes its picture’s own shape, with no gap; the Central Parkway carousel shows all five slides, the series all 8 thumbnails, Magdalena the whole presentation, the HMC report all 28 pages, OneBurlington its old and new marks, and The Q gets its office mockup; Make the Move plays your Lottie files, each starting 0.4 s after it shows; LennieTV’s The show plays the intro; the series graphics loop on a see-through checkerboard; An episode is episode one, with sound (its link to Ethan’s LinkedIn waits for his address); the real Figma mark on Spill the Beans, the HMC website and Nelson & Murdock, Squarespace on the anti-racism and Safety Drives Us websites, PowerPoint on Magdalena; Spill the Beans’ line no longer mentions the logo; the N&M email’s button matches Read More Success Stories; flyers turn with a steady fold and white paper and glide from the cover, and 401 Logan, 1 York, Cross Avenue and Argus Road, 300 Geary and 1 King flip coil bound; 530 Richmond’s pages in its real fonts; Melanoma without the PDF’s comment icons; Bevan’s small note with an i (a draft); and the Four winds road sign is three buttons: back, the road’s name, next.",
+      "From your last three December 7 notes on the case studies: the Notable Building Series graphics now loop on a see-through checkerboard, full size in Look closer; Make the Move plays your own Lottie files, in its stop and on the laptop (its caption now says 13 seconds, the real length); and a new stop after The series intro, The intro, frame by frame: four numbered frames from the ten seconds, each with a draft line waiting for your OK.",
+      "From your five newer map comments and the reel in small windows: each of Yggdrasil’s leaves shows its popup right above it, and Interkom’s leaf now rests between Lennard’s and HMC Connections’; the beacon’s flame grows wider as well as taller at each step; the beacon’s flame and light, the longship’s lamp and Toronto’s lights keep moving while you drag, zoom or glide; Toronto lights up when pressed, the twelfth find (its words are a placeholder until you OK them); the four corner knots invert once all twelve finds and all five chests are found; and in small windows like 900 x 700, Muninn’s reel shrinks to fit at his right instead of covering him. The HMC, again card now counts the annual report as 28 pages, your pick.",
+      "From ten of your December 7 notes on the case studies: the dig ends without the word Bedrock, with the Next chest right under the last section on all seven; the Notable Building Series thumbnails fade in and out without a colour pop; week 1 runs until Ethan finishes his sentence; a third episode (week 7) and a line pointing to the full series (its link waits for Ethan’s address); the intro’s line is your own; LennieTV’s placeholder line is a small note with an i in a circle, its bottom on the clip’s; the HMC website is all Figma; the HMC report shows every page; and OneBurlington goes From old to new, The new mark, The rounds, First drafts.",
+      "From your three journey comments: the back arrow and Set out now rise in as they appear (the arrow first, Set out just after), at the map and at the end; the red star on the timeline rests inside each stop’s own bar and never runs backward (HMC Connections was the one off); and Muninn’s memory reel opens just to his right at every laptop and desktop size, and stays there while it plays.",
+      "Colours: one list of 15 brand colours, and each page’s own copy matches it (Journey 11, Case studies 15, Work 15). One name means two colours: “red” is Mark red (Journey --red) but Red (Journey C.red, Case studies --red, Work --red). Nothing shows it today; the shared stylesheet at launch keeps one meaning.",
+      "Work: Work branch f5193c9: all of your December 7 notes on the Work page, in its own code: links inside the live demos stay in the demo; Try it and anything else that loads shows a loader; Back and Next glide to the next piece, and every set slides between its pieces; every thumbnail at its own shape, and every page in a set (the Central Parkway carousel, all 8 series thumbnails, the whole Magdalena presentation, all 28 HMC report pages, OneBurlington’s before and after, The Q’s office mockup); Make the Move from your Lottie files, 0.4 s after each shows; LennieTV’s intro; the series graphics looping on a see-through checkerboard; episode one; the real Figma, Squarespace and PowerPoint marks; flyers that turn without a blink, five of them coil bound; Bevan’s small i note; the road sign as back, name, next; and phones 360 px wide show the chart again became Work branch ab1c5ac: your Work notes from the before and after page, in its own code: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is the road’s name again; OneBurlington’s before and after in one picture, side by side; 1 King a facing-pages booklet again; 39 Spadina Road’s flyer a flip book; The Q’s office edition first; coil-bound pages that turn all the way round the coil and on behind the stack; no flash of the inside pages before a booklet’s first turn; the full-series line linking to Ethan’s LinkedIn; the series graphics ending with the outro card; and Bevan’s note saying why (f5193c9 to ab1c5ac)."
+    ],
+    "totals": {
+      "files": 416,
+      "bytes": 168278385
+    },
+    "labelled": {
+      "files": 52,
+      "of": 388
+    }
   }
 ]
