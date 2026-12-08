@@ -29,17 +29,14 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch 9f1cc45: your Dec 8 map notes. Back from another page nothing pops in and out: the map waits unseen until the hero has shown. The map remembers your progress in this browser (finds, chests, the comet and the stop you were at), and a later visit opens there; a small Reset map arrow at the end of the found count asks first, then starts you fresh at the top. The end button reads Let’s chat, and the tab has your launch title. Before that, Preview 38 with your staging notes in the map’s own code",
+      "label": "Map branch 6c3a84c: the launch fixes. On phones the buttons along the bottom take their desktop form, a 200 px cream pill beside the round back arrow, floating; on a mouse or trackpad the cream pill floods red with light words and the round and outlined buttons fill light; your name and the line under it show from the first frame, with the loader’s mark forming beside them; one h1; a bigger press area on Pause; and your tab title, “Danial Endrawes | Portfolio”, in the map’s own code. Before that, 9f1cc45: your Dec 8 map notes. Back from another page nothing pops in and out: the map waits unseen until the hero has shown. The map remembers your progress in this browser (finds, chests, the comet and the stop you were at), and a later visit opens there; a small Reset map arrow at the end of the found count asks first, then starts you fresh at the top. The end button reads Let’s chat. Before that, Preview 38 with your staging notes in the map’s own code",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
-        "commit": "9f1cc456c3da816eb5df8d9e7f6a9ad6d9a890e3",
+        "commit": "6c3a84c1afe35c5b6ef6e05ad8f49bc9572b47a4",
         "path": "design/journey-map/dist/journey-joined.html",
         "mediaPath": "design/journey-map/dist/media"
-      },
-      "patches": [
-        "patches/journey-title.json"
-      ]
+      }
     },
     {
       "key": "case-studies",

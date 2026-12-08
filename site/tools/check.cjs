@@ -210,6 +210,20 @@ const activeText = page => page.evaluate(() => (document.activeElement && docume
 // The header's accessibility tree as Playwright computes it (roles and names, addresses left out), the page marked
 // current, and what the shown Contact or Menu says it opens.
 const SR_HEAD = '- link "Danial Endrawes, home"\n- navigation "Main":\n  - link "Journey"\n  - link "Case studies"\n  - link "Work"\n  - button "Contact"';
+// Skip to content as it shows (focused, so measured where it is drawn): its box with the focus ring (2 px out, 2 px
+// wide) clear of the mark and of every shown header word by at least 8 px, and inside the window.
+async function skipClear(page) {
+  return page.evaluate(() => {
+    const a = document.querySelector('.stg-skip'); if (!a) return { ok: false, why: 'no skip link' };
+    if (document.activeElement !== a) a.focus();
+    const r = a.getBoundingClientRect(), s = [r.left - 4, r.top - 4, r.right + 4, r.bottom + 4];
+    const shown = e => e.getClientRects().length && getComputedStyle(e).visibility === 'visible';
+    const boxes = [...document.querySelectorAll('[data-stg-mark], [data-stg-links] > *')].filter(shown).map(e => [e.dataset.stg || 'mark', e.getBoundingClientRect()]).filter(([, b]) => b.width && b.height);
+    const near = boxes.filter(([, b]) => s[0] < b.right + 8 && s[2] > b.left - 8 && s[1] < b.bottom + 8 && s[3] > b.top - 8).map(([k]) => k);
+    const inside = s[0] >= 0 && s[1] >= 0 && s[2] <= innerWidth && s[3] <= innerHeight;
+    return { ok: !near.length && inside, box: s.map(Math.round), near, inside };
+  });
+}
 async function srHeader(page) {
   const raw = await page.locator('[data-stg-head]').first().ariaSnapshot({ timeout: 5000 }).catch(e => 'failed: ' + e.message.slice(0, 80));
   const tree = raw.split('\n').filter(l => !/^\s*- \/url:/.test(l)).map(l => l.replace(/:$/, '')).join('\n').replace(/- navigation "Main"\n/, '- navigation "Main":\n');
@@ -2150,6 +2164,8 @@ async function checkHover() {
     await s.page.keyboard.press('Tab'); await s.page.waitForTimeout(200);
     const k = await s.page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return { cls: a.className, text: a.textContent.trim(), top: r.top, left: r.left, h: r.height }; });
     ok(area, `${name}: the first Tab lands on Skip to content, in view`, k.cls === 'stg-skip' && k.text === 'Skip to content' && k.top >= 0 && k.left >= 0 && k.h >= 36, JSON.stringify(k));
+    const clear = await skipClear(s.page);
+    ok(area, `${name}: Skip to content covers neither the mark nor a header word (its focus ring included)`, clear.ok, JSON.stringify(clear));
     await s.page.keyboard.press('Enter'); await s.page.waitForTimeout(300);
     const after = await s.page.evaluate(() => { const a = document.activeElement, head = document.querySelector('[data-stg-head]'); return { tag: a.tagName, text: (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 40), inHead: !!(head && head.contains(a)), after: !!(head && (head.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING)), url: location.href }; });
     ok(area, `${name}: Skip to content moves focus to the first control after the header, the address unchanged`, after.tag !== 'BODY' && !after.inHead && after.after && !/#stg-content/.test(after.url), JSON.stringify(after));
@@ -2177,6 +2193,14 @@ async function checkHover() {
     ok(area, `${name} on a phone: the header has no hover look to stick after a tap`, !fine && rules.every(t => t === 'matrix(0, 0, 0, 1, 0, 0)') && mp.every(t => t === 'none'), JSON.stringify({ fine, rules, mp }));
     const mh = await srHeader(m.page);
     ok(area, `${name} on a phone: a screen reader hears the mark as a link home, then Main with ${name} (current) and a Menu button that opens a dialog`, mh.tree === `- link "Danial Endrawes, home"\n- navigation "Main":\n  - link "${name}"\n  - button "Menu"` && mh.current === name && mh.popup === 'dialog', JSON.stringify(mh));
+    // A keyboard on a phone or a small tablet: Skip to content still covers nothing of the header, here (390) and on
+    // the smallest phone (320), where the gap beside the mark is too narrow and it sits under the mark.
+    const mclear = await skipClear(m.page);
+    await m.page.setViewportSize({ width: 320, height: 640 }); await m.page.waitForTimeout(800);
+    const sclear = await skipClear(m.page);
+    ok(area, `${name} on a phone: Skip to content covers neither the mark nor a header word, at 390 and at 320 wide`, mclear.ok && sclear.ok, JSON.stringify({ at390: mclear, at320: sclear }));
+    await m.page.evaluate(() => document.activeElement && document.activeElement.blur());
+    await m.page.setViewportSize({ width: 390, height: 844 }); await m.page.waitForTimeout(800);
     // Space presses Menu (a keyboard on a tablet or a phone), and the page under it stays where it was.
     const burgerBtn = await m.page.evaluateHandle(() => [...document.querySelectorAll('[data-stg-links] > [data-stg="menu"]')].find(e => e.getClientRects().length));
     await burgerBtn.asElement().focus(); await m.page.waitForTimeout(150);

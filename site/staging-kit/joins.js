@@ -165,7 +165,8 @@ html body [data-stg-links] > .stg-under { visibility: hidden !important; }
   transform: translateY(calc(-100% - 24px)) !important; margin: 0 !important; padding: 11px 18px !important; border-radius: 999px !important; background: #F7F6F3 !important;
   color: #151314 !important; font: 700 14px/1.2 Outfit, "Staging Outfit", system-ui, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important;
   text-decoration: none !important; white-space: nowrap !important; }
-.stg-skip:focus { transform: none !important; outline: 2px solid #F0484F !important; outline-offset: 2px !important; }
+.stg-skip:focus { left: var(--stg-skip-x, max(16px, env(safe-area-inset-left, 0px))) !important; top: var(--stg-skip-y, 12px) !important;
+  transform: none !important; outline: 2px solid #F0484F !important; outline-offset: 2px !important; }
 .stg-sr { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important;
   overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
 /* The hero hides its header's links until its entrance raises them; Menu is a button, so it is named here. */
@@ -439,6 +440,25 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
         .find(el => el !== a && after(el) && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert], [aria-hidden="true"], dialog:not([open])'));
       if (t) t.focus();
     });
+    // Where it shows: in the header row's empty middle, level with the mark, so it covers neither the mark nor a word
+    // (Dan, 12-08: at the top left it lay over the mark). The window's centre when that is clear by 24 px each side,
+    // else the middle of the gap; where the gap is too narrow (small phones), just under the mark. Measured as it takes
+    // focus, so it follows whichever header is showing; hidden, it keeps its place above the window.
+    const place = () => {
+      const shown = e => e.getClientRects().length && getComputedStyle(e).visibility === 'visible';
+      const inView = r => r.width && r.height && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+      const m = [...document.querySelectorAll('[data-stg-mark]')].find(e => shown(e) && inView(e.getBoundingClientRect()));
+      if (!m) { a.style.removeProperty('--stg-skip-x'); a.style.removeProperty('--stg-skip-y'); return; }
+      const mr = m.getBoundingClientRect(), w = a.offsetWidth, h = a.offsetHeight, room = 24;
+      const words = [...document.querySelectorAll('[data-stg-links] > *')].filter(shown).map(e => e.getBoundingClientRect()).filter(inView);
+      const right = words.length ? Math.min(...words.map(r => r.left)) : innerWidth;
+      let x = (innerWidth - w) / 2, y = mr.top + (mr.height - h) / 2;
+      if (x < mr.right + room || x + w > right - room) x = right - mr.right >= w + 2 * room ? mr.right + (right - mr.right - w) / 2 : null;
+      if (x === null) { x = mr.left; y = mr.bottom + 12; }
+      a.style.setProperty('--stg-skip-x', Math.round(x) + 'px'); a.style.setProperty('--stg-skip-y', Math.round(y) + 'px');
+    };
+    a.addEventListener('focus', place);
+    addEventListener('resize', () => { if (document.activeElement === a) place(); });
     document.body.prepend(a);
     // Case studies puts focus on its scroll area as it opens, and that area holds the header, so a first Tab would go
     // to the mark, past this link. While focus rests on such an area (not a control), Tab comes here first.

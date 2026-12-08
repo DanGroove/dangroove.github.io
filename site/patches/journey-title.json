@@ -1,8 +1,0 @@
-{
-  "why": "Dan's words for the journey's title (12-08, on the before and after page): “Danial Endrawes | Portfolio”, on its tab and in search.",
-  "until": "The map thread's next commit (its served title and COPY.docTitle).",
-  "pairs": [
-    { "what": "the served title", "find": "<title>Danial Endrawes | From first sketch to final cut</title>", "replace": "<title>Danial Endrawes | Portfolio</title>" },
-    { "what": "the tab title the page sets", "find": "\"docTitle\":\"Danial Endrawes | From first sketch to final cut\"", "replace": "\"docTitle\":\"Danial Endrawes | Portfolio\"" }
-  ]
-}
