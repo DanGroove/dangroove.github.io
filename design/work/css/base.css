@@ -108,6 +108,8 @@ html body .wk-zoom:focus-visible{outline-offset:-4px!important}
 /* A sideways phone has one page scroller; the object stays beside its words. */
 @media(orientation:landscape) and (max-height:420px){
  .wk-open{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,40%);grid-template-rows:max-content;align-items:start;gap:24px;padding:16px var(--gr) 96px var(--gl);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ /* A live piece needs 320 px (the office map's narrowest layout): its words give way while it runs. */
+ .wk-open.wk-live-full{grid-template-columns:minmax(320px,1fr) minmax(0,40%)}
  .wk-open-top{display:contents}
  .wk-open .wk-close{position:fixed;top:12px;right:var(--gr)}
  .wk-open .wk-column{overflow:visible;padding:0;min-height:0}
