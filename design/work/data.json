@@ -2780,7 +2780,7 @@
       "date": "2026-10",
       "year": "2026",
       "era": "2026",
-      "words": "I edited this video for the homepage of Lennard’s new website: aerials of Vancouver, Mississauga, Toronto and Ottawa, cut with scenes of people at work.",
+      "words": "I edited and colour-graded this video for the homepage of Lennard’s new website: aerials of Vancouver, Mississauga, Toronto and Ottawa, cut with scenes of colleagues and agents.",
       "note": "The new website isn’t live yet.",
       "parts": [
         {
@@ -2798,8 +2798,8 @@
             "Pr"
           ],
           "play": [
-            0.512,
-            0.545
+            0.5,
+            0.5
           ]
         }
       ],
@@ -4444,7 +4444,7 @@
     "v-lennard-home": {
       "w": 1920,
       "h": 1080,
-      "kb": 336
+      "kb": 450
     }
   }
 }
