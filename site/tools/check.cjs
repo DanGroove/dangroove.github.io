@@ -84,6 +84,12 @@ function withPatches(orig, p) {
   }
   return html;
 }
+// The case studies and Work send their <title> just after </head><body>; assemble moves it into the head, just before
+// </head> (made again here, so the check does not take the assembler's word for it).
+function withTitleInHead(buf) {
+  const s = buf.toString('latin1'), m = /<\/head>(\s*<body[^>]*>\s*)(<title>[^<]*<\/title>)[ \t]*\r?\n?/i.exec(s);
+  return m ? { html: Buffer.from(s.slice(0, m.index) + m[2] + '</head>' + m[1] + s.slice(m.index + m[0].length), 'latin1'), moved: true } : { html: buf, moved: false };
+}
 function checkFiles() {
   for (const p of build.pages) {
     const orig = fs.readFileSync(path.join(DIST, 'orig', `${p.key}.html`)), out = fs.readFileSync(path.join(PUB, p.out));
@@ -95,8 +101,8 @@ function checkFiles() {
     }
     const staged = p.cards ? withCards(base) : base;
     const shared = cfg.shareFont === false ? { html: staged, n: 0 } : shareFont(staged, p);
-    const expect = Buffer.concat([shared.html.subarray(0, p.injectedAt), Buffer.from(p.line), shared.html.subarray(p.injectedAt)]);
-    ok('files', `${p.name} is its source plus one kit line${p.patches ? ', with staging’s patch' : ''}${shared.n ? `, its Outfit pointing at the shared file (${shared.n}x)` : ''}${p.cards ? ', and one line that loads its card pictures, which its cardPath asks first' : ''}`, out.equals(expect) && (!p.cards || (p.cards.from === CARD_FROM && p.cards.to === CARD_TO && orig.toString('latin1').split(CARD_FROM).length === 2)), `${orig.length} + ${p.line.length} bytes`);
+    const hoisted = withTitleInHead(Buffer.concat([shared.html.subarray(0, p.injectedAt), Buffer.from(p.line), shared.html.subarray(p.injectedAt)])), expect = hoisted.html;
+    ok('files', `${p.name} is its source plus one kit line${p.patches ? ', with staging’s patch' : ''}${shared.n ? `, its Outfit pointing at the shared file (${shared.n}x)` : ''}${p.cards ? ', and one line that loads its card pictures, which its cardPath asks first' : ''}${hoisted.moved ? ', its title moved into its head' : ''}`, out.equals(expect) && (!p.cards || (p.cards.from === CARD_FROM && p.cards.to === CARD_TO && orig.toString('latin1').split(CARD_FROM).length === 2)), `${orig.length} + ${p.line.length} bytes`);
     if (p.cards) {
       const js = fs.readFileSync(path.join(PUB, path.dirname(p.out), p.cards.file), 'utf8');
       const m = /^\/\/[^\n]*\nself\.__stgCards=(\{.*\});\n$/s.exec(js);
@@ -495,14 +501,18 @@ const headerOf = page => page.evaluate(() => {
   const mk = head.querySelector('[data-stg-mark]'), nav = head.querySelector('[data-stg-links]');
   const mb = mk.getBoundingClientRect();
   const items = [...nav.children].filter(el => el.getBoundingClientRect().width > 0).map(el => {
-    const cs = getComputedStyle(el), b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    const cs = getComputedStyle(el), o = el.getBoundingClientRect();
+    // The word itself: its box less the tap padding the kit gives it (8 px above and below since build 45).
+    const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+    const b = { left: o.left, right: o.right, top: o.top + pt, bottom: o.bottom - pb, width: o.width, height: o.height - pt - pb };
+    const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
     // A press just inside the press area above, below and to each side of the word lands on it.
     const hits = [hit(el, cx, b.top - 13), hit(el, cx, b.bottom + 13), hit(el, b.left - 6, cy), hit(el, b.right + 6, cy)];
     // The hamburger: its box, each line's place in it, and a press 44 px across (11 px past each side, 14 above and below).
     const bg = el.querySelector('.stg-burger'), gb = bg && bg.getBoundingClientRect();
     const burger = bg ? { box: box(bg), lines: [...bg.children].map(i => { const r = i.getBoundingClientRect(); return [r1(r.left - gb.left), r1(r.top - gb.top), r1(r.width), r1(r.height), getComputedStyle(i).backgroundColor].join(' '); }),
       reach: [hit(el, b.left - 11, cy), hit(el, b.right + 11, cy), hit(el, cx, b.top - 14), hit(el, cx, b.bottom + 14)], haspopup: el.getAttribute('aria-haspopup') } : null;
-    return { t: el.textContent.trim(), cur: el.hasAttribute('aria-current'), box: box(el), burger, type: `${cs.fontFamily.split(',')[0].replace(/"/g, '')} ${cs.fontWeight} ${cs.fontSize} ${cs.letterSpacing} ${cs.textTransform} ${cs.textDecorationLine}`, color: cs.color, hits };
+    return { t: el.textContent.trim(), cur: el.hasAttribute('aria-current'), box: { l: r1(b.left), t: r1(b.top), r: r1(b.right), b: r1(b.bottom), h: r1(b.height) }, padded: r1(o.height), burger, type: `${cs.fontFamily.split(',')[0].replace(/"/g, '')} ${cs.fontWeight} ${cs.fontSize} ${cs.letterSpacing} ${cs.textTransform} ${cs.textDecorationLine}`, color: cs.color, hits };
   });
   const mhits = [hit(mk, mb.left + mb.width / 2, mb.top - 5), hit(mk, mb.left + mb.width / 2, mb.bottom + 5), hit(mk, mb.left - 4, mb.top + mb.height / 2)];
   return { mark: box(mk), mhits, items, name: mk.getAttribute('aria-label'), nav: nav.getAttribute('aria-label'), vw: innerWidth };
@@ -546,6 +556,7 @@ async function checkHeader() {
       ok(area, `words ${GAP} px apart on one line, centred on the mark`, gaps.every(x => near(x, GAP, .2)) && g.items.every(i => near(i.box.t + i.box.h / 2, g.mark.t + g.mark.h / 2, .6)), `gaps ${gaps.map(x => x.toFixed(1)).join(',')}`);
       ok(area, 'Outfit 13 px, light, spaced capitals, no underline', g.items.every(i => i.type === 'Outfit 300 13px 1.56px uppercase none'), [...new Set(g.items.map(i => i.type))].join(' / '));
       ok(area, `${here} in red, the rest grey`, g.items.every(i => i.cur === (i.t === here) && i.color === (i.cur ? 'rgb(240, 72, 79)' : 'rgb(185, 180, 174)')), g.items.map(i => `${i.t} ${i.color}`).join(', '));
+      ok(area, 'every word is at least 24 px tall with its tap padding, its letters where they were', g.items.every(i => i.padded >= 24), g.items.map(i => `${i.t} ${i.padded}`).join(', '));
       ok(area, 'every word and the mark take a finger-size press', g.items.every(i => i.hits.every(Boolean)) && g.mhits.every(Boolean), g.items.filter(i => !i.hits.every(Boolean)).map(i => `${i.t} ${i.hits}`).concat(g.mhits.every(Boolean) ? [] : [`mark ${g.mhits}`]).join('; '));
       ok(area, 'the mark is named for home and the links for the main menu', g.name === 'Danial Endrawes, home' && g.nav === 'Main', `${g.name} / ${g.nav}`);
       if (phone) {
@@ -900,8 +911,13 @@ async function checkMini() {
 }
 
 // ---------- Case studies ----------
+// Each box less its padding top and bottom: staging pads the header's words for a bigger press area without moving their
+// letters (the jury's fix 9), and the page's own words carry none.
 async function headerRects(page, sel) {
-  return page.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width).map(e => { const r = e.getBoundingClientRect(); return `${e.textContent.trim() || 'mark'}@${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)}`; }), sel);
+  return page.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width).map(e => {
+    const r = e.getBoundingClientRect(), cs = getComputedStyle(e), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+    return `${e.textContent.trim() || 'mark'}@${Math.round(r.left)},${Math.round(r.top + pt)},${Math.round(r.width)}x${Math.round(r.height - pt - pb)}`;
+  }), sel);
 }
 // On a phone Menu is a hamburger (Dan, 12-03): 20 x 14, its right edge and centre line where the word's were, and the
 // page's name moves right by the width the word gave up. Boxes are whole pixels, so each may be 1 off.
@@ -1234,7 +1250,9 @@ async function checkDig() {
       });
       if (end.err) ok(area, `${id}: Next chest found at the end of the dig`, false, end.err);
       else {
-        ok(area, `${id}: Next chest sits right under the last section`, end.gap >= 0 && end.gap <= (w >= 720 ? 160 : 120), `${end.gap}px under "${end.what}"`);
+        // On a phone the case studies (11ebf76) push the button a little lower where it would stand half under the step
+        // control: HMC website at 390 x 844, 121 px (36 before), the button whole at the last stop.
+        ok(area, `${id}: Next chest sits right under the last section`, end.gap >= 0 && end.gap <= (w >= 720 ? 160 : 130), `${end.gap}px under "${end.what}"`);
         ok(area, `${id}: no divider between the last section and Next chest`, !end.lines.length, end.lines.slice(0, 3).join(', '));
         // Dan 12-07 22:53Z on the before/after page: "turn the button white (invert)".
         ok(area, `${id}: Next chest is white with dark words (2e8f4992, again)`, !/\bghost\b/.test(end.cls) && end.bgL > 0.85 && end.fgL < 0.35 && !/rgba\(.*, 0\)|transparent/.test(end.bg), `${end.cls}: ${end.bg} on ${end.fg}`);
@@ -1721,11 +1739,12 @@ async function checkWkNotes() {
 }
 
 // ---------- Work on small screens (Work 9ee5b6a, Dan's "not enough height on some small screens", 12-08) ----------
-// The chart shows on phones that showed "The chart needs a taller window" on be00c03; 800x260 stays too low, as before.
+// The chart shows on phones that showed "The chart needs a taller window" on be00c03; since Work 8c023f9's planner fix
+// (the narrower phone pill) 800x260 shows it too.
 // Try it on a phone held sideways gives the live office map the stage's width.
 async function checkWkSmall() {
   const area = 'wksmall';
-  for (const [w, h, want] of [[375, 548, 'false'], [375, 530, 'false'], [390, 420, 'false'], [667, 270, 'false'], [844, 260, 'false'], [800, 260, 'true']]) {
+  for (const [w, h, want] of [[375, 548, 'false'], [375, 530, 'false'], [390, 420, 'false'], [667, 270, 'false'], [844, 260, 'false'], [800, 260, 'false']]) {
     const s = await open('site/work/', { w, h, ctxOpts: { isMobile: true, hasTouch: true } });
     await s.page.waitForFunction(() => document.querySelector('.c-winds')?.hasAttribute('data-too-low'), null, { timeout: 20000 }).catch(() => {});
     await s.page.waitForTimeout(2500);
@@ -1737,7 +1756,7 @@ async function checkWkSmall() {
       return { tooLow: c && c.getAttribute('data-too-low'), shown: els.length, outside: out, scrollW: document.documentElement.scrollWidth };
     });
     await shot(s.page, `wksmall-${w}x${h}`);
-    ok(area, want === 'false' ? `${w}x${h} phone: the chart shows, no "needs a taller window" (Work 9ee5b6a)` : `${w}x${h} phone: still too low, so the message shows, as before`, r.tooLow === want && r.scrollW <= w, JSON.stringify(r));
+    ok(area, want === 'false' ? `${w}x${h} phone: the chart shows, no "needs a taller window" (Work ${w === 800 ? '8c023f9' : '9ee5b6a'})` : `${w}x${h} phone: still too low, so the message shows, as before`, r.tooLow === want && r.scrollW <= w, JSON.stringify(r));
     ok(area, `${w}x${h}: no console errors`, !s.errors.length, s.errors.slice(0, 3).join(' | '));
     await s.ctx.close();
   }
@@ -1800,7 +1819,8 @@ const pageBox = (page, sel, text) => page.evaluate(([sel, text]) => {
   // Its ink: the words, or the hamburger's box (its name is in a hidden span).
   const bg = el.querySelector('.stg-burger'), g = document.createRange(); g.selectNodeContents(el);
   const t = bg ? bg.getBoundingClientRect() : g.getBoundingClientRect(), b = el.getBoundingClientRect();
-  return { l: b.left, t: b.top, r: b.right, b: b.bottom, h: b.height, tl: t.left, tr: t.right, cy: t.top + t.height / 2 };
+  const pb = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+  return { l: b.left, t: b.top, r: b.right, b: b.bottom, h: b.height, cb: b.bottom - pb, tl: t.left, tr: t.right, cy: t.top + t.height / 2 };
 }, [sel, text]);
 
 async function tryCopy(s, area, sel, said) {
@@ -1847,7 +1867,7 @@ async function checkTakes() {
     const g = await sketchGeo(s.page);
     ok(area, `${phone ? 'Menu, then Contact,' : 'Contact'} opens take ${take.toUpperCase()} as a modal dialog, focus on its title`, g.open && g.view === 'talk' && g.take === take && g.modal && g.focus === 'stg-t', `${g.view} ${g.take} ${g.modal} ${g.focus}`);
     await shot(s.page, `takes-talk-${take}-${w}`);
-    if (take === 'a' && w >= 720) ok(area, 'the card hangs under Contact, right edges together', near(g.dialog.r, at.r) && near(g.dialog.t, at.b + 18), `card ${g.dialog.r.toFixed(1)},${g.dialog.t.toFixed(1)}; Contact ${at.r.toFixed(1)},${at.b.toFixed(1)}`);
+    if (take === 'a' && w >= 720) ok(area, 'the card hangs under Contact, right edges together', near(g.dialog.r, at.r) && near(g.dialog.t, at.cb + 18), `card ${g.dialog.r.toFixed(1)},${g.dialog.t.toFixed(1)}; Contact ${at.r.toFixed(1)},${at.cb.toFixed(1)}`);
     if (take === 'a' && w < 720) ok(area, 'the card sits 12 px in from the phone’s sides and bottom', near(g.dialog.l, 12) && near(g.dialog.r, w - 12) && near(g.dialog.b, h - 12), `${g.dialog.l},${g.dialog.r},${g.dialog.b}`);
     if (take === 'b') {
       ok(area, 'the mark is drawn again exactly where the page has it', near(g.mark.l, mk.l, .6) && near(g.mark.t, mk.t, .6) && near(g.mark.b, mk.b, .6), `${g.mark.l},${g.mark.t},${g.mark.b} vs ${mk.l},${mk.t},${mk.b}`);
@@ -2033,14 +2053,23 @@ async function checkHead() {
     let person = null; try { person = ld.length ? JSON.parse(ld[0]) : null; } catch (_) {}
     if (want.person) ok(area, `${p.name}: says who the site is about (Person: ${H.person.name}, ${H.person.sameAs.join(', ')})`, ld.length === 1 && person && person['@type'] === 'Person' && person.name === H.person.name && person.url === H.origin + '/' && JSON.stringify(person.sameAs) === JSON.stringify(H.person.sameAs), ld.join(''));
     else ok(area, `${p.name}: no Person line of its own (the journey has it)`, !ld.length);
-    const served = (html.match(/<title>([^<]*)<\/title>/g) || []);
-    ok(area, `${p.name}: one served title, “${want.title}”`, served.length === 1 && served[0] === `<title>${want.title}</title>`, served.join(' '));
+    const served = (html.match(/<title>([^<]*)<\/title>/g) || []), inHead = (head.match(/<title>[^<]*<\/title>/g) || []).length;
+    ok(area, `${p.name}: one served title, “${want.title}”, in its head`, served.length === 1 && inHead === 1 && served[0] === `<title>${want.title}</title>`, served.join(' ') + (inHead ? '' : ' (not in the head)'));
+    // The jury's fix 4: the page as sent has one h1, inside its main (the case studies and Work; the journey's comes with its next commit).
+    if (p.key !== 'journey') {
+      const body = html.slice(html.indexOf('</head>')).replace(/<(script|style)[\s>][\s\S]*?<\/\1>/g, ''), h1s = (body.match(/<h1[\s>]/g) || []).length, mains = (body.match(/<main[\s>]/g) || []).length;
+      ok(area, `${p.name}: the page as sent has one h1, inside its main`, h1s === 1 && mains === 1 && /<main[\s>](?:(?!<\/main>)[\s\S])*<h1[\s>]/.test(body), `${h1s} h1, ${mains} main`);
+    }
     ok(area, `${p.name}: nothing hides it from search engines`, !/<meta name="robots"[^>]*noindex/i.test(html));
   }
   // The titles the pages set themselves, as a visitor's tab shows them.
   for (const [url, want] of [['site/', H.pages.journey.title], ['site/case-studies/', H.pages['case-studies'].title], ['site/work/', H.pages.work.title], ['site/work/#print', 'Print | Work | Danial Endrawes'], ['site/work/#print/1king-1', / \| Danial Endrawes$/]]) {
     const s = await open(url); await s.page.waitForTimeout(4000);
     const t = await s.page.title();
+    if (url === 'site/case-studies/' || url === 'site/work/') {
+      const h = await s.page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, main: document.querySelectorAll('main').length, inMain: !!document.querySelector('main h1') }));
+      ok(area, `/${url} has one h1 once it runs, inside its main`, h.h1 === 1 && h.main === 1 && h.inMain, JSON.stringify(h));
+    }
     ok(area, `the tab at /${url} reads ${want instanceof RegExp ? 'a piece’s name, then “| Danial Endrawes”' : `“${want}”`}`, want instanceof RegExp ? want.test(t) && !/\| Work \| Danial/.test(t) : t === want, t);
     await s.ctx.close();
   }

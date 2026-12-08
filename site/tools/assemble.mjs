@@ -176,7 +176,18 @@ function inject(html, page, preload) {
     + (preload ? `<link rel="preload" href="${fontUrl(page)}" as="font" type="font/woff2" crossorigin>` : '')
     + headTags(page);
   const at = m.index + m[0].length;
-  return { out: Buffer.concat([html.subarray(0, at), Buffer.from(line), html.subarray(at)]), at, line };
+  return { out: hoistTitle(Buffer.concat([html.subarray(0, at), Buffer.from(line), html.subarray(at)]), page), at, line };
+}
+
+// The case studies and Work send their page as a body that opens with its own <title> (the shape the preview's
+// pages are written in), so the title sat just inside <body>. Browsers still show it, but search, link previews and
+// validators read the title from the head, so it moves there, just before </head>. Spliced on the raw bytes too.
+function hoistTitle(buf, page) {
+  const s = buf.toString('latin1');
+  const m = /<\/head>(\s*<body[^>]*>\s*)(<title>[^<]*<\/title>)[ \t]*\r?\n?/i.exec(s);
+  if (!m) return buf;
+  if ((s.match(/<title[\s>]/gi) || []).length !== 1) fail(`${page.key}: more than one <title> in the page`);
+  return Buffer.from(s.slice(0, m.index) + m[2] + '</head>' + m[1] + s.slice(m.index + m[0].length), 'latin1');
 }
 
 const copyTree = (from, to) => {

@@ -1,6 +1,8 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
+    "Work and the case studies: on phones the buttons along the bottom now take their desktop form, a 200 px cream pill with the round arrows beside it, floating in the middle, never across the whole screen, with a soft fade behind them in place of the band; on the case studies no words stand half under them at any stop. On a mouse or trackpad the buttons answer: the cream pill floods red with light words and its arrow moves further. Try it says “● Live” while the map runs, with a red ring on desktop. The Lennard homepage video shows Toronto as the big picture, and its words name the colour grading. On the case studies, Role, Tools and Formats stand in one column on a phone, and every My part line ends with a full stop. The journey gets the same buttons and hovers with its next commit.",
+    "The header: each word in it takes a press area at least 24 px tall without moving, and between pages the header’s words hold still while the page changes under them, as the mark already did. Each page’s title now sits in its head, where browsers and search engines look for it.",
     "From your three notes today (Dec 8): every “Let’s talk” now says “Let’s chat”: the menu, your card, the end of the journey and the bottom of the case studies dig. On the journey, nothing pops in and out when you come back from another page, the map remembers how far you got (and what you found), and a small Reset map arrow at the end of the found count starts you fresh. The header answers a pointer (a red rule draws in under a link, and the mark’s D and G part a little), and a Skip to content link comes first for the keyboard. Each page has a title with your name, a description and a link preview with your map card, and the domain has a page for wrong addresses (“Off the map.”), a sitemap and a robots file. The buttons along the bottom of a phone take their desktop form as each page’s thread builds it.",
     "Work: the Lennard homepage video joins the Video road, second after the Notable Building Series. Its words are drafts for you to OK. In this preview it plays a lighter copy, as the preview can’t hold files over 15 MB; your site gets the full file.",
     "From my checks on phones: in the building series, the line under the episodes (“3 clips. Press one to play it.”) ran below its dark box, and at 360 wide a single clip’s controls ran 2 px past the box on each side. The clips now leave room for their captions and that line, the captions wrap less, and the controls stay inside. Wider windows look exactly as before.",
@@ -40,11 +42,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch f1a7c5d: your seven notes from the before and after page and all your Words answers: OneBurlington top to bottom The rounds, First drafts, The new mark, From old to new; LennieTV’s note says why (confidentiality); the series graphics end with the outro card in place of the fact list; the full-series line links to Ethan’s LinkedIn; the Next chest button is white on all seven; a note under the thumbnails about episode 6’s building (The Well); your line in The intro, frame by frame; every line you OK’d or rewrote is final, the two notes you OK’d on the before and after page included; 39 Spadina’s flyer is 22 pages in all three places; and every picture and clip made again from your originals without the preview label, with 39 Spadina’s opening phone on a light top crop of the email; every piece held inside its dark box in Safari too; and the building series’ clips, captions and note inside their box on phones",
+      "label": "Case studies branch 11ebf76: the launch fixes: on phones the buttons along the bottom take their desktop form, a 200 px cream pill beside the round back arrow, floating over the soft fade, and no words stand half under them at any stop; on a mouse or trackpad the cream pill floods red with light words and the round and outlined buttons fill light; Let’s chat at the bottom of the dig; one h1 and a main area in the page as sent; Role, Tools and Formats in one column on a phone; posters on the chest rail’s clips; a comma on p-05 and a full stop on every My part line; the titles on the index no longer stay dim before Dig here. Before that, your seven notes from the before and after page and all your Words answers: OneBurlington top to bottom The rounds, First drafts, The new mark, From old to new; LennieTV’s note says why (confidentiality); the series graphics end with the outro card in place of the fact list; the full-series line links to Ethan’s LinkedIn; the Next chest button is white on all seven; a note under the thumbnails about episode 6’s building (The Well); your line in The intro, frame by frame; every line you OK’d or rewrote is final, the two notes you OK’d on the before and after page included; 39 Spadina’s flyer is 22 pages in all three places; and every picture and clip made again from your originals without the preview label, with 39 Spadina’s opening phone on a light top crop of the email; every piece held inside its dark box in Safari too; and the building series’ clips, captions and note inside their box on phones",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "f1a7c5d28c8834e153483b518ba7e0ebed2a097d",
+        "commit": "11ebf7637db82eaf4288a3c9c8c38d60575b3981",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
@@ -62,7 +64,6 @@
         "media": "/home/user/stage/media-src/cases"
       },
       "patches": [
-        "patches/cases-lets-chat.json",
         "patches/cases-head.json"
       ],
       "drafts": true
@@ -71,11 +72,11 @@
       "key": "work",
       "name": "Work",
       "out": "site/work/index.html",
-      "label": "Work branch 0a24e7c: the Lennard homepage video on the Video road (words are drafts); before that, your Work notes from the before and after page, in its own code: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is the road’s name again; OneBurlington’s before and after in one picture, side by side; 1 King a facing-pages booklet again; 39 Spadina Road’s flyer a flip book; The Q’s office edition first; coil-bound pages that turn all the way round the coil and on behind the stack; no flash of the inside pages before a booklet’s first turn; the full-series line linking to Ethan’s LinkedIn; the series graphics ending with the outro card; Bevan’s note saying why, in the words you OK’d; 39 Spadina’s line saying 22 pages; the coil turn with no pull-back, as you picked; the chart on more small screens; and Try it’s live map as wide as the stage on a phone held sideways",
+      "label": "Work branch 2e4038e: your notes on the Lennard homepage video (Toronto is the big picture, and its words name the colour grading and say colleagues and agents) and the launch fixes: on phones the buttons along the bottom take their desktop form, a 200 px cream pill with the round arrows beside it, floating, with a soft fade in place of the band; on a mouse or trackpad the cream pill floods red with light words and the round and outlined buttons fill light; one h1 and a main area in the page as sent; “Next: 1270 Central Parkway W” no longer leaves the W alone; Try it says “● Live” and, on desktop, rings the screen in red. Before that, the Lennard homepage video on the Video road (words are drafts); before that, your Work notes from the before and after page, in its own code: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is the road’s name again; OneBurlington’s before and after in one picture, side by side; 1 King a facing-pages booklet again; 39 Spadina Road’s flyer a flip book; The Q’s office edition first; coil-bound pages that turn all the way round the coil and on behind the stack; no flash of the inside pages before a booklet’s first turn; the full-series line linking to Ethan’s LinkedIn; the series graphics ending with the outro card; Bevan’s note saying why, in the words you OK’d; 39 Spadina’s line saying 22 pages; the coil turn with no pull-back, as you picked; the chart on more small screens; and Try it’s live map as wide as the stage on a phone held sideways",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-g0xp0p",
-        "commit": "0a24e7c7aa0e0ee048078dad673f745ffb33000c",
+        "commit": "2e4038e0ac932c202f0da9071f8300292b822ec5",
         "extract": [
           "design/work"
         ],
@@ -91,16 +92,13 @@
         ],
         "html": "open-me.html",
         "mediaDir": "media",
-        "media": "/home/user/stage/media-src/work-lh/media",
-        "cards": "/home/user/stage/media-src/work-lh/media/card",
-        "mediaSha256": "94c5cf6f6249e431f04f837ed422bc1fd33b3524d92f46ae882cf9e9d55c6540",
+        "media": "/home/user/stage/media-src/work-lh2/media",
+        "cards": "/home/user/stage/media-src/work-lh2/media/card",
+        "mediaSha256": "b05040bf3fb64188fd4a4f740d8fba122b695a90a84892a7b232452e212852cb",
         "dirs": [
           "pieces"
         ]
       },
-      "patches": [
-        "patches/work-head.json"
-      ],
       "inlineCards": true,
       "previewSmaller": {
         "cs-nbs-ep1.mp4": 1800,
@@ -131,8 +129,8 @@
     {
       "text": "The map remembers its place when a visitor comes back to it.",
       "owner": "Map thread, briefed from staging",
-      "state": "Not started",
-      "kind": "todo"
+      "state": "In the map’s own code since 9f1cc45 (Dec 8): it keeps the stop you reached and what you found, and Reset map starts fresh",
+      "kind": "done"
     },
     {
       "text": "Coming back to the journey from another page skips its loading animation, built into the journey itself.",
@@ -179,7 +177,7 @@
     {
       "text": "The step control looks and answers the same on all three pages: its size, words, hover, press and keyboard focus.",
       "owner": "Each page thread, from the staging review",
-      "state": "Your Dec 8 notes are with the three pages: the desktop form on phones, and hover states that answer",
+      "state": "Work and the case studies have the desktop form on phones and hovers that answer (Dec 8); the journey’s comes with its next commit",
       "kind": "going"
     },
     {
@@ -227,8 +225,8 @@
     {
       "text": "Keyboard and screen reader users can get through the header, the menu, Let's chat and every join.",
       "owner": "Staging",
-      "state": "Planned",
-      "kind": "todo"
+      "state": "A Skip to content link comes first and the header’s words take finger-sized press areas (Dec 8); a full keyboard and screen reader pass is still to do",
+      "kind": "going"
     },
     {
       "text": "The way back is ready: today's under construction build is tagged, and one step restores it.",

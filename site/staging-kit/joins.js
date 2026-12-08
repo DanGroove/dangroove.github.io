@@ -118,13 +118,15 @@ a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
 [data-stg-mark] svg { display: block !important; width: auto !important; height: 100% !important; }
 [data-stg-links] { display: flex !important; align-items: center !important; gap: var(--stg-gap) !important; margin: 0 !important; padding: 0 !important; }
 [data-stg-links] > :is(a, button) { position: relative !important; display: block !important; flex: none !important; box-sizing: content-box !important; width: auto !important; height: auto !important;
-  min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important;
+  min-width: 0 !important; min-height: 0 !important; margin: -8px 0 !important; padding: 8px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important;
   font: 300 13px/1.2 Outfit, "Staging Outfit", system-ui, sans-serif !important; letter-spacing: .12em !important; text-transform: uppercase !important; text-decoration: none !important;
   text-align: left !important; white-space: nowrap !important; color: #B9B4AE !important; cursor: pointer; transition: none !important; -webkit-tap-highlight-color: transparent; }
 [data-stg-links] > [aria-current] { color: #F0484F !important; }
 @media (hover: hover) { [data-stg-links] > :not([aria-current]):hover { color: #F7F6F3 !important; } }
-/* Finger-size press areas that leave the letters where they are. */
-[data-stg-links] > :is(a, button)::after { content: ""; position: absolute; inset: -15px -8px; }
+/* Finger-size press areas that leave the letters where they are: 8 px of padding above and below each word (taken back
+   by its margin, so nothing moves), which makes the word itself over 24 px tall (the jury's fix 9: the phone's page
+   name), and the press area 44 px or more around it. */
+[data-stg-links] > :is(a, button)::after { content: ""; position: absolute; inset: -7px -8px; }
 [data-stg-mark]::after { content: ""; position: absolute; inset: -6px; }
 html body [data-stg-head] :is([data-stg-mark], [data-stg-links] > *):focus-visible { outline: 2px solid #F0484F !important; outline-offset: 2px !important; }
 @media (max-width: 719px) { [data-stg-links] > .stg-wide { display: none !important; } }
@@ -134,7 +136,7 @@ html body [data-stg-head] :is([data-stg-mark], [data-stg-links] > *):focus-visib
    alike. The open menu draws it again in place and turns it into an X, and back as it closes; meanwhile this one
    hides (stg-under) so the two never show at once. Its name stays Menu. */
 [data-stg-links] > .stg-burger-btn { line-height: 0 !important; }
-[data-stg-links] > .stg-burger-btn::after { inset: -15px -12px !important; }
+[data-stg-links] > .stg-burger-btn::after { inset: -7px -12px !important; }
 [data-stg-links] .stg-burger { position: relative !important; display: block !important; width: 20px !important; height: 14px !important; margin: 0 !important; padding: 0 !important; }
 [data-stg-links] .stg-burger i { position: absolute !important; left: 0 !important; top: .25px !important; width: 20px !important; height: 1.5px !important; margin: 0 !important;
   border-radius: 1px !important; background: currentColor !important; }
@@ -145,7 +147,7 @@ html body [data-stg-links] > .stg-under { visibility: hidden !important; }
    it turns Paper, and the mark's D and G part 2 px. Only for a real pointer, so nothing stays lit after a tap; the
    page you are on keeps its red word and no rule. ::after is the press area, so the rule is ::before. */
 [data-stg-links] > :is(a, button):not(.stg-burger-btn)::before { content: "" !important; position: absolute !important; left: 0 !important; right: .12em !important;
-  top: auto !important; bottom: -6px !important; width: auto !important; height: 1.5px !important; margin: 0 !important; padding: 0 !important; border: 0 !important;
+  top: auto !important; bottom: 2px !important; width: auto !important; height: 1.5px !important; margin: 0 !important; padding: 0 !important; border: 0 !important;
   border-radius: 1px !important; background: #F0484F !important; opacity: 1 !important; transform: scaleX(0) !important; transform-origin: 0 50% !important;
   pointer-events: none !important; transition: transform .28s cubic-bezier(.2, .8, .2, 1) !important; }
 /* The parting uses translate, never transform: the journey moves the mark's paths with transform as its hero enters,
@@ -169,10 +171,12 @@ html body [data-stg-links] > .stg-under { visibility: hidden !important; }
 /* The hero hides its header's links until its entrance raises them; Menu is a button, so it is named here. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .hero.is-entering [data-stg-links] > button { visibility: hidden; } }
 
-/* Moving between pages: a short fade through Ink while the mark holds still. Both pages opt in. Browsers without
-   view transitions between pages (Firefox and Samsung Internet today) simply load the next page, and so does
-   reduced motion. The mark holds still only where the visitor sees it on both pages (holdMark, below); where only
-   one page shows it, it fades with that page. */
+/* Moving between pages: a short fade through Ink while the header holds still (the mark, and since build 45 the
+   words beside it: the jury's fix 7). Both pages opt in. Browsers without view transitions between pages (Firefox
+   and Samsung Internet today) simply load the next page, and so does reduced motion. Each part holds only where the
+   visitor sees it on both pages (holdMark, below); where only one page shows it, it fades with that page. The words
+   cross-fade in place, so the red one moves to the page you are going to and the rest stay put; on a phone the
+   page's name changes beside Menu without stretching (the row keeps its height and its right edge). */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 ::view-transition { background: #151314; }
 ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
@@ -184,6 +188,12 @@ html.stg-vt-wait::view-transition-old(stg-mark):only-child { animation: stg-vt-h
 @keyframes stg-vt-in { from { opacity: 0; } }
 @keyframes stg-vt-hold { from, to { opacity: 1; } }
 [data-stg-mark].stg-vt { view-transition-name: stg-mark; }
+[data-stg-links].stg-vt { view-transition-name: stg-links; }
+::view-transition-group(stg-links) { animation-duration: 360ms; }
+::view-transition-old(stg-links), ::view-transition-new(stg-links) { inline-size: auto; block-size: 100%; inset-inline: auto 0; }
+::view-transition-old(stg-links):only-child { animation: stg-vt-out 140ms cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(stg-links):only-child { animation: stg-vt-in 240ms cubic-bezier(0, 0, .2, 1) 120ms both; }
+html.stg-vt-wait::view-transition-old(stg-links):only-child { animation: stg-vt-hold 1500ms linear both; }
 ${PAGE === 'journey' ? `
 /* Back on the journey from another page (stg-back): the loader stays hidden and the header shows at once; the rest
    of the hero waits unseen until it is drawn, then fades in. */
@@ -743,7 +753,8 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     st.setProperty('--pf', ccs ? ccs.fontSize : '13px');
     st.setProperty('--pl', ccs ? ccs.letterSpacing : '1.56px');
     sheet.classList.toggle('anch', inHead && !phone);
-    if (inHead) { st.setProperty('--top', px(o.bottom + 18)); st.setProperty('--right', px(vw - o.right)); }
+    // The card hangs 18 px under the word itself, not under the word's tap padding.
+    if (inHead) { st.setProperty('--top', px(o.bottom - (parseFloat(ocs.paddingBottom) || 0) + 18)); st.setProperty('--right', px(vw - o.right)); }
   };
 
   // The big address in talk B fills the width it has, on two lines: the name, then the host.
@@ -939,11 +950,27 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     }
     return null;
   };
+  // The header's words, the same way: the row on screen, shown, every word in it drawn and on top.
+  const linksInView = () => {
+    for (const n of document.querySelectorAll('[data-stg-links]')) {
+      const r = n.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) continue;
+      if (getComputedStyle(n).visibility !== 'visible') continue;
+      const words = [...n.children].filter(k => k.getClientRects().length && getComputedStyle(k).visibility === 'visible');
+      if (!words.length || words.some(k => k.style.transform && k.style.transform !== 'none')) continue;
+      const onTop = k => { const b = k.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return !hit || hit === document.documentElement || hit === document.body || k.contains(hit); };
+      if (words.every(onTop)) return n;
+    }
+    return null;
+  };
   const holdMark = e => {
     const vt = e.viewTransition;
     if (!vt) return;
     const keep = markInView();
     for (const m of document.querySelectorAll('[data-stg-mark]')) m.classList.toggle('stg-vt', m === keep);
+    const row = keep ? linksInView() : null;
+    for (const n of document.querySelectorAll('[data-stg-links]')) n.classList.toggle('stg-vt', n === row);
     if (e.type !== 'pagereveal' || keep || PAGE === 'journey') return;
     // The trench and Work draw their first view once the font is ready, which can be a frame or two after this
     // page first shows. If its mark is still to come (no header yet, or a header not laid out), the old mark stays
@@ -955,7 +982,7 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     root.classList.add('stg-vt-wait');
     const tick = () => {
       if (!markInView() && performance.now() - t0 < 1400) { requestAnimationFrame(tick); return; }
-      for (const a of document.getAnimations()) if (a.effect && a.effect.pseudoElement === '::view-transition-old(stg-mark)') a.finish();
+      for (const a of document.getAnimations()) if (a.effect && /^::view-transition-old\(stg-(mark|links)\)$/.test(a.effect.pseudoElement)) a.finish();
     };
     vt.ready.then(() => requestAnimationFrame(tick), () => {});
     vt.finished.finally(() => root.classList.remove('stg-vt-wait'));
