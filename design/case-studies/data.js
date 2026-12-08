@@ -265,7 +265,7 @@ const DATA = {
         1,
         1
       ],
-      "line": "I gave this listing a 12-page flyer, gallery images, a web listing, a HubSpot email and a 28-second animation.",
+      "line": "I gave this listing a 22-page flyer, gallery images, a web listing, a HubSpot email and a 28-second animation.",
       "cover": "spa-page-1",
       "coverAr": 0.7726136931534233,
       "role": "Flyer layout and graphics, gallery images, web listing in Drupal, HubSpot email, listing animation",
@@ -276,7 +276,7 @@ const DATA = {
       "took": {
         "text": "Design for the update, not just the launch."
       },
-      "formats": "12-page flyer, 13 gallery images, web listing, HubSpot email in three versions, 28-second square animation",
+      "formats": "22-page flyer, 13 gallery images, web listing, HubSpot email in three versions, 28-second square animation",
       "final": {
         "text": "One listing from start to finish: on paper, on the web, in the inbox and in motion.",
         "items": [
@@ -323,7 +323,7 @@ const DATA = {
           "when": "April 2025 to June 2026",
           "title": "The flyer.",
           "part": {
-            "text": "I laid out all 12 pages in InDesign and updated them each time the listing changed: school space, office space, then the price reduction"
+            "text": "I laid out all 22 pages in InDesign and updated them each time the listing changed: school space, office space, then the price reduction"
           },
           "text": "Here\u2019s the flyer as it is today. Flip through it from cover to cover.",
           "kind": "flip",
