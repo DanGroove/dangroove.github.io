@@ -110,7 +110,9 @@ assert.equal(sourceDigest('trip.mjs'), 2236910530, 'trip.mjs changed'); // COMB-
 // 2026-12-07: re-pin for one copy change only: the HMC, again card's took line counts the annual report as 28 pages, not 26 (Dan's pick on staging's card: cover to cover, as the case study's flip book shows).
 // 2026-12-07, map note 9: re-pin for FIND_PLAY.all (zoom, the comet's glides out and back, replaces view, wait and knotStep) and
 // for two comments only: Toronto's label and hint are final (Dan's OK on staging's page), so their PLACEHOLDER marks go; same words.
-assert.equal(sourceDigest('data.mjs'), 1414548066, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
+// 2026-12-08, NOTES-1208: re-pin for three copy changes only: the footer's button reads "Let's chat" (Dan), the Reset map
+// words (COPY.reset) and the launch tab title (COPY.docTitle); no drawing data changed.
+assert.equal(sourceDigest('data.mjs'), 1557589525, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
 // Part 17b (lag), 2026-11-28: the live DEPTH check every 16th frame and the sea rings' path built without per-point arrays.
 // Part 17s-b, 2026-11-30: ordered cloud-build slices and early boot properties; drawing/data pins unchanged.
 // 2026-12-03, CRIT37-R1 hand review 3: re-record the stopped depth pin for resize cloud alpha; other depth paths remain byte-identical.

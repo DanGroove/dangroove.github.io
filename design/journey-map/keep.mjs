@@ -3,13 +3,14 @@
 // and opens there again: back from another page, after a reload, or on a later visit. Each find saves and restores its
 // own state (o.keep / o.restore in its module) and comes back settled, with no flights, popups or camera. Reset map, in the
 // found count (timeline.mjs), clears it all (the hammer game's best too) and starts over from the top.
-// The test clock (?t) keeps nothing unless ?keep is given too; ?beat= still wins over the saved beat.
+// An address with the test clock (?t) or a beat (?beat=, the tests' and reviews' fixed openings) keeps nothing, neither
+// reading nor saving, unless ?keep is given too; then ?beat= still wins over the saved beat.
 import { FINDS, HAMMER } from './data.mjs';
 import { FD } from './findkit.mjs';
 import { tlSetCount } from './timeline.mjs';
 
 const KEEP_KEY = 'jm-progress', KEEP_V = 1, KEEP_QUERY = new URLSearchParams(location.search);
-export const KEEP = { on: !KEEP_QUERY.has('t') || KEEP_QUERY.has('keep'), saved: undefined, last: '', place: null, timer: 0, off: false };
+export const KEEP = { on: KEEP_QUERY.has('keep') || !KEEP_QUERY.has('t') && !KEEP_QUERY.has('beat'), saved: undefined, last: '', place: null, timer: 0, off: false };
 const keepObject = q => !!q && typeof q === 'object' && !Array.isArray(q);
 
 function keepRead() {

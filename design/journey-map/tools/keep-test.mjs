@@ -3,8 +3,9 @@
 // same beat with the same count; Reset map asks in a bubble above the count (Cancel focused, inside the window, over no
 // button or timeline), Cancel puts it away, Reset loads the page fresh with nothing kept (1440x900, 390x844). K2: a save of
 // every find in its last state, and one part-way, comes back and saves again unchanged. K3: reduced motion opens at the kept
-// stop and saves a find. K4: ?t alone keeps nothing, ?beat= wins, a broken or older save starts fresh. K5: opened at a kept
-// stop without the test clock, the page stays unseen until the map is built, then shows whole (traced, not timed).
+// stop and saves a find. K4: ?t or ?beat= alone keeps nothing, with ?keep ?beat= wins, a broken or older save starts
+// fresh. K5: opened at a kept stop without the test clock, the page stays unseen until the map is built, then shows whole
+// (traced, not timed).
 // Usage: node tools/keep-test.mjs [dist folder]
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -117,12 +118,18 @@ if (want('K3')) { const t = await open(1440, 900, { rm: true }), { p, adv } = t;
   } finally { await t.ctx.close(); }
 }
 
-// K4. The test clock alone keeps nothing; ?beat= wins; a broken or older save starts fresh.
+// K4. The test clock or a beat in the address alone keeps nothing; with ?keep, ?beat= wins; a broken or older save starts fresh.
 if (want('K4')) { const seed = { v: 1, beat: 'hmc1', found: ['toronto'], finds: { toronto: { lit: 1 } }, chests: {}, all: null };
   const runs = [['?t', seed, s => s.P === 0 && !s.toronto && !s.found.length], ['?t&keep&beat=interkom', seed, s => s.beat === 'interkom' && s.toronto], ['?t&keep', '{broken', s => s.P === 0 && !s.found.length], ['?t&keep', { ...seed, v: 2 }, s => s.P === 0 && !s.found.length]];
   for (const [query, save, ok] of runs) { const t = await open(1440, 900, { query, seed: save }); try { const s = await state(t.p); check(ok(s), `K4 ${query} ${typeof save === 'string' ? save : 'v' + save.v}: ${JSON.stringify(s)}`); } finally { await t.ctx.close(); } }
   // The test clock with nothing found and nothing kept saves nothing.
   const t = await open(1440, 900, { query: '?t' }); try { await t.p.evaluate(() => __jm.go('map', { instant: true })); await t.adv(3000); await t.p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); check((await state(t.p)).saved === null, 'K4 ?t saved'); } finally { await t.ctx.close(); }
+  // An address that names a beat, without ?keep and on the real clock, opens at that beat and neither reads nor writes the
+  // kept progress (the comb fixtures load ?beat= pages one after another in one browser).
+  const b = await open(1440, 900, { query: '?beat=interkom', clock: false, seed });
+  try { await b.p.waitForFunction(() => document.documentElement.dataset.beat === 'interkom' && !/jm-open/.test(document.documentElement.className), null, { timeout: 30000 });
+    await b.p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); const s = await state(b.p);
+    check(!s.toronto && !s.found.length && s.saved === JSON.stringify(seed), 'K4 ?beat= alone: ' + JSON.stringify(s)); } finally { await b.ctx.close(); }
 }
 
 // K5. Opened at a kept stop on the real clock: unseen (jm-opening) until the map's build is done, then shown whole.
