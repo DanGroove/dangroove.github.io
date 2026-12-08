@@ -239,7 +239,7 @@ function wFlip(L) {
     visible.textContent = full;
     if (over()) { visible.textContent = getComputedStyle($('.w-dots', root)).display === 'none' ? where : name; if (over()) visible.textContent = where; }
   };
-  new ResizeObserver(caption).observe(cap);
+  onResize(cap, caption);
   const paint = k => { pgs.forEach((p, j) => p.classList.toggle('cur', j === k)); captionPage = k; caption(); dots.forEach((x, j) => x.classList.toggle('on', j === k)); ends(prev, next, k, n); root.dataset.page = k; ahead(k); };
   const picture = (k, side, cls) => {
     const el = html(`<div class="${cls} ${side}" data-page="${k}" data-half="${side}"></div>`), im = pictures[k].cloneNode();
@@ -736,7 +736,7 @@ function wSimilar(S) {
       cap.style.width=narrow&&r.width<120?Math.max(r.width,g.left+(i%2+1)*cell+(i%2)*gap-r.left)+'px':'';
     });
   };
-  root.measure=captions;new ResizeObserver(captions).observe(root);captions();
+  root.measure=captions;onResize(root,captions);captions();
   root.stop = () => z.close(true);
   return root;
 }
@@ -809,7 +809,7 @@ function wLong(L) {
   const let_go = e => { if (!pg || e.pointerId !== pg.id) return; pg = null; view.classList.remove('drag'); label(); };
   view.addEventListener('pointerup', let_go); view.addEventListener('pointercancel', let_go);
   root.load = () => { enabled = true; measure(); return imageReady(imgs[k]); };
-  new ResizeObserver(measure).observe(view);
+  onResize(view, measure);
   root.hint = () => { if (hinted || RM || max <= 0) return; hinted = true; hinting = true; const d0 = Math.min(max, vh * .3), K = [[0, 0], [.5, d0], [1, 0]]; run = tween(2200, t => { let i = 1; while (K[i][0] < t) i++; const [t0, v0] = K[i - 1], [t1, v1] = K[i]; set(lerp(v0, v1, easeIO((t - t0) / (t1 - t0)))); }, () => { run = null; hinting = false; label(); }, t => t); };
   root.play = () => { hinted = true; if (max > 0) glide(Math.min(max, vh * 1.6), 3400); };
   root.rest = () => { halt(); if (k) show(0); else set(0); label(); };

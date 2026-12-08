@@ -8,6 +8,9 @@ const easeOut = t => 1 - Math.pow(1 - t, 3);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isCompact = () => innerWidth < 960;
 const isPhone = () => innerWidth < 720;
+// What a size change calls for runs in the next frame, not inside the observer's own round: a write there that changes an
+// observed size starts another round in the same frame, which Safari reports as a ResizeObserver loop.
+const onResize = (el, fn) => { let f = 0; new ResizeObserver(() => { if (!f) f = requestAnimationFrame(() => { f = 0; fn(); }); }).observe(el); };
 // One clock for scripted moves. step(t) gets 0..1 already eased; returns a handle with stop().
 function tween(ms, step, done, ease = easeIO) {
   if (RM || ms <= 0) { step(1); done && done(); return { stop() {} }; }
