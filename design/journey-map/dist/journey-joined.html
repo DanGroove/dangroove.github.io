@@ -8753,13 +8753,17 @@ function keepReset() {
 // 'compass'), called by staging as the page is left (pageswap), flies the X into the case studies' X and the compass into
 // Work's compass. Null unless the drawing shows whole in the window, uncovered and at rest; else { box, svg }: its box in
 // viewport px (the X's arm ends, the compass's outer ring r 42) and one standalone svg of it as it shows (paint inline, the dim
-// and the lantern's dark as its opacity), and the page's own copy hides (map.css) until Back brings the page from its cache.
-// At the end, where the supernova has taken the X's place, the X as it looked at the X beat, at the star's centre.
+// and the lantern's dark as its opacity), and the page's own copy hides (map.css) while html has jm-hand-x or jm-hand-compass.
+// 2026-12-08, follow-up (staging): that class is the hand-off. Back from the cache takes it off, and so does staging when the
+// box nears its header; with it off the drawing shows and can be handed over again. At the end, where the supernova has
+// taken the X's place and the map lies hidden under it, each as it looked at its own beat (the X at the X beat, the compass
+// at the map beat), at the star's centre.
 
 
 
 
-const HAND = { done: new Set(), n: 0, back: false };
+
+const HAND = { n: 0, back: false };
 // The map's own overlays, drawn over its drawings: a card, a popup, a sheet, the step control, the timeline, the mini-map and
 // the preview switch by their boxes; the end's words and a hint by their words' own; a find's numbered marker by its ring
 // (on a landscape phone the compass's own sits on it). A drawing any of them overlaps stays.
@@ -8803,7 +8807,8 @@ function handAir([l, t, w, h], el) {
   return a * sum / (px.length / 4) / 255;
 }
 // Copies of the drawing's shapes with their paint inline. A filter they use is copied into the svg's own defs under a new id.
-function handCopy(sources, defs, width = null) {
+// fix(shape, copy) may set a copy's transform (the compass at rest).
+function handCopy(sources, defs, width = null, fix = null) {
   const out = [], made = new Map();
   const copy = (src, dst) => {
     for (const a of [...dst.attributes]) if (/^(id|class|style|role|tabindex|pointer-events|filter|data-|aria-)/.test(a.name)) dst.removeAttribute(a.name);
@@ -8812,6 +8817,7 @@ function handCopy(sources, defs, width = null) {
     const ref = /url\(["']?#([^"')]+)["']?\)/.exec(c.filter || '')?.[1], filter = ref && document.getElementById(ref);
     if (filter && !made.has(ref)) { const f = filter.cloneNode(true); f.id = 'jm-hand-' + (++HAND.n) + '-' + ref; defs.appendChild(f); made.set(ref, f.id); }
     if (filter) dst.setAttribute('filter', 'url(#' + made.get(ref) + ')');
+    fix?.(src, dst);
     [...src.children].forEach((k, i) => copy(k, dst.children[i]));
   };
   for (const src of sources) { const dst = src.cloneNode(true); copy(src, dst); out.push(dst); }
@@ -8826,6 +8832,8 @@ function handSvg(viewBox, box, alpha, shapes, defs) {
   shapes.forEach(s => svg.appendChild(s));
   return new XMLSerializer().serializeToString(svg);
 }
+// A box of the drawing's local shape at scale k, centred on a rect's centre (at the end, the X's own: the star's).
+const handBox = (r, local, k) => { const w = local.width * k, h = local.height * k; return [r.left + r.width / 2 - w / 2, r.top + r.height / 2 - h / 2, w, h]; };
 // The X: the map's, while it shows; at the end the X as it looked at the X beat (its scale, its full stroke), at the star.
 function handX() {
   const g = document.getElementById('fxg'), x = g && footerHandX();
@@ -8833,32 +8841,40 @@ function handX() {
   const star = x.star, nova = document.getElementById('nova'), keyEl = star ? nova : g.querySelector('path');
   if (!handShows(keyEl)) return null;
   const r = g.getBoundingClientRect(), local = g.getBBox(), k = star ? tripXCamera().s : r.width / local.width;
-  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, w = local.width * k, h = local.height * k, box = [cx - w / 2, cy - h / 2, w, h];
   const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-  return { box, local, el: g, alpha: handAlpha(star ? nova : g), shapes: handCopy([...g.children], defs, star ? x.width : null), defs };
+  return { box: handBox(r, local, k), local, el: g, star, alpha: handAlpha(star ? nova : g), shapes: handCopy([...g.children], defs, star ? x.width : null), defs };
 }
 // The compass: its rings and short arms in the finds layer, its runes, arms, needle and hub in their own; not its words, its
-// marker or its lines.
+// marker or its lines. At the end, with the map hidden, as at the map beat: at its scale, the needle at rest on the craft
+// picked (on all four, where its spin is; with none, at north), the arms and the ring unpulsed.
 function handCompass() {
   const base = document.querySelector('#f-wayfinder > g'), ring = base?.querySelector('circle.o:not(.wf-hub)'), ink = document.querySelector('[data-anim-source="f-wayfinder"] > g');
-  if (!ring || !handShows(ring) || ink && !handShows(ink.querySelector('.wf-needle'))) return null;
-  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs'), shapes = [...base.children, ...(ink ? ink.children : [])].filter(e => !e.matches('.hit'));
-  return { box: (r => [r.left, r.top, r.width, r.height])(ring.getBoundingClientRect()), local: ring.getBBox(), el: base, alpha: handAlpha(base), shapes: handCopy(shapes, defs), defs };
+  if (!ring) return null;
+  const nova = document.getElementById('nova'), star = !handShows(ring) && !!footerHandX()?.star;
+  if (star ? !handShows(nova) : !handShows(ring) || ink && !handShows(ink.querySelector('.wf-needle'))) return null;
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs'), shapes = [...base.children, ...(ink ? ink.children : [])].filter(e => !e.matches('.hit')), local = ring.getBBox();
+  if (!star) return { box: (r => [r.left, r.top, r.width, r.height])(ring.getBoundingClientRect()), local, el: base, alpha: handAlpha(base), shapes: handCopy(shapes, defs), defs };
+  const o = FD.list.wayfinder, n = CRAFTS.length, a = o?.craft >= 0 && o.craft < n ? o.craft * FIND_PLAY.kit.turn / n : o?.craft === n ? o.angle : 0;
+  const rest = (src, dst) => {
+    if (src.matches('.wf-needle')) dst.setAttribute('transform', 'rotate(' + +(Math.round(a / .05) * .05).toFixed(2) + ')');
+    else if (src.matches('.wf-arm, .wf-all') && dst.hasAttribute('transform')) dst.setAttribute('transform', dst.getAttribute('transform').replace(/scale\([^)]*\)/, 'scale(1)'));
+  };
+  const k = tripState(JOURNEY.beats.find(b => b.id === 'map').P).cam.s;
+  return { box: handBox(document.getElementById('fxg').getBoundingClientRect(), local, k), local, el: base, star, alpha: handAlpha(nova), shapes: handCopy(shapes, defs, null, rest), defs };
 }
 // Back from the next page through the back/forward cache: as if nothing had been handed over, so it can be handed over again.
-function handBack(e) {
-  if (!e.persisted) return;
-  HAND.done.clear(); document.documentElement.classList.remove('jm-hand-x', 'jm-hand-compass');
-}
+function handBack(e) { if (e.persisted) document.documentElement.classList.remove('jm-hand-x', 'jm-hand-compass'); }
 function handOff(kind) {
   try {
-    if (!['x', 'compass'].includes(kind) || HAND.done.has(kind) || handMoving()) return null;
+    const html = document.documentElement, handed = 'jm-hand-' + kind;
+    if (!['x', 'compass'].includes(kind) || html.classList.contains(handed) || handMoving()) return null;
     const d = kind === 'x' ? handX() : handCompass();
     if (!d) return null;
     const [l, t, w, h] = d.box;
     if (!(w > 0 && h > 0 && l >= -.5 && t >= -.5 && l + w <= innerWidth + .5 && t + h <= innerHeight + .5) || handCovered(d.box, kind === 'compass')) return null;
-    const svg = handSvg(d.local, d.box, d.alpha * (1 - handAir(d.box, d.el)), d.shapes, d.defs);
-    HAND.done.add(kind); document.documentElement.classList.add('jm-hand-' + kind);
+    // At the star a drawing shows as at its own beat, not under the end's air.
+    const svg = handSvg(d.local, d.box, d.alpha * (d.star ? 1 : 1 - handAir(d.box, d.el)), d.shapes, d.defs);
+    html.classList.add(handed);
     if (!HAND.back) { HAND.back = true; window.addEventListener('pageshow', handBack); }
     return { box: d.box.map(v => +v.toFixed(2)), svg };
   } catch { return null; }

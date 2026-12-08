@@ -8,6 +8,9 @@
 // H2: at the stops, an open card's dim is the svg's opacity, and nothing a card or the map's own controls cover is handed.
 // H3: while the camera moves (Next from the map; Next from the X through the rush, the blast and the settle) every call
 // answers null and nothing is hidden; at rest at the end, a call answers with the X at the star.
+// 2026-12-08, follow-up (staging): at the end the compass too, at the star, as at the map beat (its size, the same svg, the
+// needle at rest though the pointer over its hidden place turns the page's own); and staging taking the class off (its header
+// near the box) shows the drawing again, and a later call hands it over again. H3 also runs Next from the X for the compass.
 // Usage: node tools/handoff-test.mjs [dist folder]; ONLY=H1,H3 runs just those parts.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -116,20 +119,39 @@ async function handTry(p, kind, tag, rec, [w, h], end = false) {
 }
 
 // H1. Hand-offs at rest, their svgs, the page after, the picture, the second call, the return.
-const xSvg = {};
+const xSvg = {}, compassRef = {}, mapRing = {}, endCompass = {};
+const ringRect = p => p.evaluate(() => { const b = document.querySelector('#f-wayfinder > g circle.o').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, b.width]; });
 if (want('H1')) for (const [w, h] of [[1440, 900], [390, 844], [844, 390]]) for (const beat of ['map', 'x', 'end']) for (const kind of ['compass', 'x']) {
-  if (beat === 'end' && kind === 'compass') continue;
   const { ctx, p, key } = await open(w, h, '?t&beat=' + beat), tag = key + ' ' + beat + ' ' + kind, rec = out[tag] = {};
   try {
+    if (beat === 'map' && kind === 'compass') mapRing[key] = (await ringRect(p))[2];
+    // At the end on a desktop the pointer over the hidden compass's place turns the page's own needle.
+    if (beat === 'end' && kind === 'compass' && key === '1440x900') {
+      const c = await ringRect(p);
+      await p.mouse.move(c[0], c[1] + c[2] * .4, { steps: 5 }); await p.waitForTimeout(900);
+      rec.needle = await p.evaluate(() => document.querySelector('[data-anim-source="f-wayfinder"] .wf-needle').getAttribute('transform'));
+      check(rec.needle && rec.needle !== 'rotate(0)', tag + ': the pointer did not turn the hidden needle ' + rec.needle);
+    }
     const got = await handTry(p, kind, tag, rec, [w, h], beat === 'end');
-    if (!got) continue;
+    if (!got) {
+      // The map beat's compass for the end: where its own marker covers it (a landscape phone), read with the markers hidden.
+      if (beat === 'map' && kind === 'compass') compassRef[key] = await p.evaluate(() => { const m = [...document.querySelectorAll('.marker-layer')]; m.forEach(e => e.style.display = 'none'); const r = window.__jm.handOff('compass'); m.forEach(e => e.style.display = ''); return r; });
+      continue;
+    }
     const { r, s, shown } = got;
     if (beat === 'end') {
       const c = await p.evaluate(() => { const b = document.getElementById('fxg').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
       check(Math.abs(r.box[0] + r.box[2] / 2 - c[0]) < .02 && Math.abs(r.box[1] + r.box[3] / 2 - c[1]) < .02, tag + ': not at the star\'s centre ' + JSON.stringify([r.box, c]));
-      check(s.stroke.every(x => x === '3.6px'), tag + ': stroke not the X beat\'s ' + JSON.stringify(s.stroke));
+      if (kind === 'x') check(s.stroke.every(x => x === '3.6px'), tag + ': stroke not the X beat\'s ' + JSON.stringify(s.stroke));
+      else endCompass[key] = r;
     }
+    if (beat === 'map' && kind === 'compass') compassRef[key] = r;
     if (kind === 'x' && beat !== 'map') xSvg[key + ' ' + beat] = r;
+    // Staging takes the class off when the box nears its header: the drawing shows again, and a later call hands it over again.
+    await p.evaluate(k => document.documentElement.classList.remove('jm-hand-' + k), kind);
+    check(JSON.stringify(await vis(p, kind)) === JSON.stringify(shown), tag + ': class taken off, the drawing does not show again');
+    const re = await p.evaluate(k => window.__jm.handOff(k), kind);
+    check(!!re && re.box.every((v, i) => Math.abs(v - r.box[i]) < .5), tag + ': class taken off, not handed over again ' + JSON.stringify(re?.box));
     // Back: through the back/forward cache when the browser keeps the page; if it loads the page afresh instead, the hand-off
     // is made again there and the cache's own event (pageshow, persisted) is played to it.
     await p.evaluate(() => { window.__shows = []; addEventListener('pageshow', e => window.__shows.push(e.persisted)); });
@@ -155,6 +177,10 @@ if (want('H1')) for (const k of ['1440x900', '390x844', '844x390']) {
   if (!a || !b) { fails.push(k + ': no X at the X beat and the end to compare'); continue; }
   check(Math.abs(a.box[2] - b.box[2]) < .02 && Math.abs(a.box[3] - b.box[3]) < .02, k + ': the end X is not the X beat\'s size ' + JSON.stringify([a.box, b.box]));
   check(norm(a.svg) === norm(b.svg), k + ': the end X is not the X beat\'s svg');
+  const m = compassRef[k], e = endCompass[k];
+  if (!m || !e) { fails.push(k + ': no compass at the map beat and the end to compare'); continue; }
+  check(Math.abs(e.box[2] - mapRing[k]) < .02 && Math.abs(e.box[3] - mapRing[k]) < .02, k + ': the end compass is not the map beat\'s size ' + JSON.stringify([e.box, mapRing[k]]));
+  check(norm(m.svg) === norm(e.svg), k + ': the end compass is not the map beat\'s svg');
 }
 
 // H2. The stops: what is handed over shows as on the page (the card's dim, the lantern's dark) and nothing under a cover.
@@ -182,7 +208,7 @@ if (want('H2')) for (const [w, h] of [[1440, 900], [390, 844]]) for (const beat 
 }
 
 // H3. Moves: Next from the map (a glide) and Next from the X (the rush, the blast and the settle to the end).
-if (want('H3')) for (const [w, h] of [[1440, 900], [390, 844]]) for (const [beat, kind] of [['map', 'compass'], ['map', 'x'], ['x', 'x']]) {
+if (want('H3')) for (const [w, h] of [[1440, 900], [390, 844]]) for (const [beat, kind] of [['map', 'compass'], ['map', 'x'], ['x', 'x'], ['x', 'compass']]) {
   const { ctx, p, key } = await open(w, h, '?t&beat=' + beat), tag = key + ' ' + beat + ' Next ' + kind;
   try {
     await p.evaluate(k => {
@@ -205,9 +231,9 @@ if (want('H3')) for (const [w, h] of [[1440, 900], [390, 844]]) for (const [beat
     if (beat === 'x') {
       check(!!R.r, tag + ': nothing handed over at rest at the end');
       if (R.r) {
-        const ref = xSvg[key + ' x'], c = await p.evaluate(() => { const b = document.getElementById('fxg').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+        const ref = kind === 'x' ? xSvg[key + ' x'] : compassRef[key], c = await p.evaluate(() => { const b = document.getElementById('fxg').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
         check(Math.abs(R.r.box[0] + R.r.box[2] / 2 - c[0]) < .02 && Math.abs(R.r.box[1] + R.r.box[3] / 2 - c[1]) < .02, tag + ': not at the star\'s centre');
-        if (ref) check(norm(ref.svg) === norm(R.r.svg), tag + ': not the X beat\'s X');
+        if (ref) check(norm(ref.svg) === norm(R.r.svg), tag + (kind === 'x' ? ': not the X beat\'s X' : ': not the map beat\'s compass'));
         row.box = R.r.box;
       }
     }
@@ -219,4 +245,4 @@ for (const e of errors) fails.push('error: ' + e);
 writeFileSync(join(O, 'result.json'), JSON.stringify({ fails, out }, null, 1));
 for (const [k, v] of Object.entries(out)) console.log(k, JSON.stringify({ box: v.box, why: v.why, ink: v.ink, gone: v.gone?.big, back: v.back, dim: v.dim, card: v.card, frames: v.frames, moving: v.moving, got: v.got, op: v.shape?.opacity }));
 if (fails.length) { console.log('FAIL\n - ' + fails.join('\n - ')); process.exit(1); }
-console.log('ok: H1 hand-offs at rest (1440x900, 390x844, 844x390: the map, the X, the end), their svgs, the page after, the picture laid back, the second call, the end X as at the X beat, back again; H2 the stops: dim as opacity, nothing under a cover; H3 null through every move, the X at the star once the end rests');
+console.log('ok: H1 hand-offs at rest (1440x900, 390x844, 844x390: the map, the X, the end), their svgs, the page after, the picture laid back, the second call, the class taken off and handed again, the end X as at the X beat and the end compass as at the map beat (needle at rest under the pointer), back again; H2 the stops: dim as opacity, nothing under a cover; H3 null through every move, the X and the compass at the star once the end rests');
