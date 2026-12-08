@@ -1621,7 +1621,7 @@ async function checkWkNotes() {
     const B = coil && boxes.length ? { l: l + 2, r: r - 2, t: t + 2, b: b - 2 } : window.__wkBook; let holes = 0;
     if (B) for (const fx of [0.08, 0.25, 0.42, 0.5, 0.58, 0.75, 0.92]) for (const fy of [0.2, 0.5, 0.8]) { const x = B.l + (B.r - B.l) * fx, y = B.t + (B.b - B.t) * fy; const top = document.elementsFromPoint(x, y).find(e => (stage.contains(e) || e.closest('.wk-turn')) && vis(e) && !over(e)); if (!top || !pageLike(top)) holes++; }
     const folds = [...L.querySelectorAll('.wk-fold')].filter(vis).length;
-    return { c: boxes.length ? Math.round((l + r) / 2) : null, holes, folds, turning: !!L.querySelector('.wk-turn') };
+    return { c: boxes.length ? Math.round((l + r) / 2) : null, w: boxes.length ? Math.round(r - l) : null, holes, folds, turning: !!L.querySelector('.wk-turn') };
   };
   const probeHits = () => page.addStyleTag({ content: '.wk-turn, .wk-turn *, .wk-reading-sheet, .wk-reading-sheet * { pointer-events: auto !important; }' }).catch(() => {});
   const setBook = () => page.evaluate(() => { const L = document.querySelector('.wk-open'), e = [...L.querySelectorAll('.wk-reading-sheet img')].filter(i => i.getClientRects().length); let l = 1e9, r = -1e9, t = 1e9, b = -1e9; for (const i of e) { const q = i.getBoundingClientRect(); l = Math.min(l, q.left); r = Math.max(r, q.right); t = Math.min(t, q.top); b = Math.max(b, q.bottom); } window.__wkBook = e.length ? { l: l + 2, r: r - 2, t: t + 2, b: b - 2 } : null; return window.__wkBook; });
@@ -1638,14 +1638,25 @@ async function checkWkNotes() {
     await framesStart(page, turnState);
     const t2 = await pageNext(); await page.waitForTimeout(1900);
     const f2 = await framesStop(page);
-    const steps = f1.map((x, i) => i && x.v.c != null && f1[i - 1].v.c != null ? Math.abs(x.v.c - f1[i - 1].v.c) : 0), jump = Math.max(0, ...steps);
+    // Each step is counted per 60 Hz frame (16.7 ms): the headless browser here skips frames under load, and a skipped
+    // frame doubles the step it measures without any jump on a real screen. The raw step is reported beside it.
+    const gap = i => Math.max(16.7, f1[i].t - f1[i - 1].t);
+    const raw = f1.map((x, i) => i && x.v.c != null && f1[i - 1].v.c != null ? Math.abs(x.v.c - f1[i - 1].v.c) : 0);
+    const steps = raw.map((d, i) => i ? d * 16.7 / gap(i) : 0), at60 = steps.indexOf(Math.max(0, ...steps)), atRaw = raw.indexOf(Math.max(0, ...raw));
+    const jump = Math.round(Math.max(0, ...steps) * 10) / 10;
     const holes = f2.filter(x => x.v.holes).length, worst = Math.max(0, ...f2.map(x => x.v.holes));
     const noFold = mode === 'fold' ? f2.filter(x => !x.v.folds).length : 0;
     const name = at.split('/')[1];
-    ok(area, `${name}: from the cover the book glides to its new place, no jump between frames (${ids}${ids === '8ed93b1c' ? '' : ', 8ed93b1c'})`, t1 && f1.some(x => x.v.turning) && jump <= 40, `largest step ${jump}px over ${f1.length} frames`);
+    ok(area, `${name}: from the cover the book glides to its new place, no jump between frames (${ids}${ids === '8ed93b1c' ? '' : ', 8ed93b1c'})`, t1 && f1.some(x => x.v.turning) && jump <= 40, `largest step ${jump}px per 60 Hz frame (${at60 > 0 ? Math.round(raw[at60]) + 'px in ' + Math.round(f1[at60].t - f1[at60 - 1].t) + ' ms' : '-'}; largest raw ${atRaw > 0 ? Math.round(raw[atRaw]) + 'px in ' + Math.round(f1[atRaw].t - f1[atRaw - 1].t) + ' ms' : '-'}) over ${f1.length} frames`);
     ok(area, `${name}: through a turn the pages and their white paper never drop out (${ids}${ids === '8ed93b1c' ? '' : ', 8ed93b1c'})`, t2 && f2.some(x => x.v.turning) && !holes, `${holes} of ${f2.length} frames show the background, at most ${worst} of 21 points`);
     if (mode === 'fold') ok(area, `${name}: the fold’s shade stays through a spread-to-spread turn (${ids}${ids === '0ed8a42c' ? '' : ', 0ed8a42c'})`, t2 && !noFold, `${noFold} of ${f2.length} frames without it`);
-    else ok(area, `${name}: flips coil bound, with the coil and its holes showing (${ids})`, coil, '');
+    else {
+      ok(area, `${name}: flips coil bound, with the coil and its holes showing (${ids})`, coil, '');
+      // Dan's pick under Needs you (12-08): no pull-back. Through a sheet-to-sheet turn the stack neither slides nor shrinks.
+      const st = f2.filter(x => x.v.c != null && x.v.w != null), c0 = st.length ? st[0].v.c : 0, w0 = st.length ? st[0].v.w : 0;
+      const dc = Math.max(0, ...st.map(x => Math.abs(x.v.c - c0))), dw = Math.max(0, ...st.map(x => Math.abs(x.v.w - w0)));
+      ok(area, `${name}: the book stays put while a page swings round the coil, no pull-back (your pick, 12-08)`, t2 && f2.some(x => x.v.turning) && st.length > 10 && dc <= 1.5 && dw <= 1.5, `stack moved ${dc}px, width changed ${dw}px over ${st.length} frames`);
+    }
   }
   for (const at of ['print/2198third-1', 'print/1352tonolli-1', 'print/530richmond-1', 'print/324dundas-1', 'print/1king-1', 'print/cs-spadina-1']) {
     await wkOpen(page, at, 2400);
