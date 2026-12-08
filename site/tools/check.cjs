@@ -1371,7 +1371,7 @@ async function checkWork() {
       let tryIt = await visible(s.page, TRY);
       if (!tryIt) { const any = await s.page.$(TRY); if (any) { await any.evaluate(b => b.scrollIntoView({ block: 'center' })); await s.page.waitForTimeout(600); tryIt = await visible(s.page, TRY); } }
       if (tryIt) await clickHandle(s.page, tryIt);
-      const shown = !!tryIt && await s.page.waitForFunction(() => { const f = document.querySelector('iframe.wk-live-frame'); return !!f && f.style.visibility === 'visible' && !f.hasAttribute('aria-hidden'); }, null, { timeout: 15000 }).then(() => true, () => false);
+      const shown = !!tryIt && await s.page.waitForFunction(() => { const f = document.querySelector('iframe.wk-live-frame'); return !!f && !f.hasAttribute('aria-hidden'); }, null, { timeout: 15000 }).then(() => true, () => false);
       const inside = shown ? await s.page.evaluate(() => { const d = document.querySelector('iframe.wk-live-frame').contentDocument; return { markers: d.querySelectorAll('#markers > *').length, at: d.location.pathname }; }) : null;
       await s.page.waitForTimeout(800);
       await shot(s.page, `${area}-live-map`);
@@ -1418,7 +1418,7 @@ async function checkWkNotes() {
     await wkOpen(page, 'screen/holding-1');
     const tryIt = await visible(page, '.wk-open .wk-stage-controls .wk-pill', { text: 'Try it' });
     if (tryIt) await clickHandle(page, tryIt);
-    const ready = await page.waitForFunction(() => { const f = document.querySelector('iframe.wk-live-frame'); return !!f && f.style.visibility === 'visible' && !f.hasAttribute('aria-hidden'); }, null, { timeout: 15000 }).then(() => true, () => false);
+    const ready = await page.waitForFunction(() => { const f = document.querySelector('iframe.wk-live-frame'); return !!f && !f.hasAttribute('aria-hidden'); }, null, { timeout: 15000 }).then(() => true, () => false);
     await page.waitForTimeout(800);
     const fr = page.frames().find(f => /\/site\/work\/pieces\/holding\//.test(f.url()));
     const out = { ready, tried: 0, how: [], left: [], notes: [] }, popupsBefore = s.popups.length, outwardBefore = s.outward.length;
@@ -1442,9 +1442,9 @@ async function checkWkNotes() {
   for (const at of ['screen/lennard-office-map-1', 'screen/holding-1']) {
     await wkOpen(page, at);
     const tryIt = await visible(page, '.wk-open .wk-stage-controls .wk-pill', { text: 'Try it' });
-    await framesStart(page, () => { const l = document.querySelector('.wk-open .wk-loader'), f = document.querySelector('iframe.wk-live-frame'); return [l && l.classList.contains('wk-on') && l.checkVisibility({ opacityProperty: true }) ? 1 : 0, f && f.style.visibility === 'visible' ? 1 : 0]; });
+    await framesStart(page, () => { const l = document.querySelector('.wk-open .wk-loader'), f = document.querySelector('iframe.wk-live-frame'); return [l && l.classList.contains('wk-on') && l.checkVisibility({ opacityProperty: true }) ? 1 : 0, f && !f.hasAttribute('aria-hidden') ? 1 : 0]; });
     if (tryIt) await clickHandle(page, tryIt);
-    await page.waitForFunction(() => { const f = document.querySelector('iframe.wk-live-frame'); return !!f && f.style.visibility === 'visible'; }, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => { const f = document.querySelector('iframe.wk-live-frame'); return !!f && !f.hasAttribute('aria-hidden'); }, null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(700);
     const fs = await framesStop(page);
     const on = fs.findIndex(x => x.v[0]), shown = fs.findIndex(x => x.v[1]), last = fs.map(x => x.v[0]).lastIndexOf(1), end = fs[fs.length - 1];
@@ -1715,6 +1715,48 @@ async function checkWkNotes() {
   await s.ctx.close();
 }
 
+// ---------- Work on small screens (Work 9ee5b6a, Dan's "not enough height on some small screens", 12-08) ----------
+// The chart shows on phones that showed "The chart needs a taller window" on be00c03; 800x260 stays too low, as before.
+// Try it on a phone held sideways gives the live office map the stage's width.
+async function checkWkSmall() {
+  const area = 'wksmall';
+  for (const [w, h, want] of [[375, 548, 'false'], [375, 530, 'false'], [390, 420, 'false'], [667, 270, 'false'], [844, 260, 'false'], [800, 260, 'true']]) {
+    const s = await open('site/work/', { w, h, ctxOpts: { isMobile: true, hasTouch: true } });
+    await s.page.waitForFunction(() => document.querySelector('.c-winds')?.hasAttribute('data-too-low'), null, { timeout: 20000 }).catch(() => {});
+    await s.page.waitForTimeout(2500);
+    const r = await s.page.evaluate(() => {
+      const c = document.querySelector('.c-winds');
+      const vis = e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
+      const els = c ? [...c.querySelectorAll('*')].filter(vis) : [];
+      const out = els.filter(e => { const q = e.getBoundingClientRect(); return q.right > innerWidth + 1 || q.left < -1; }).length;
+      return { tooLow: c && c.getAttribute('data-too-low'), shown: els.length, outside: out, scrollW: document.documentElement.scrollWidth };
+    });
+    await shot(s.page, `wksmall-${w}x${h}`);
+    ok(area, want === 'false' ? `${w}x${h} phone: the chart shows, no "needs a taller window" (Work 9ee5b6a)` : `${w}x${h} phone: still too low, so the message shows, as before`, r.tooLow === want && r.scrollW <= w, JSON.stringify(r));
+    ok(area, `${w}x${h}: no console errors`, !s.errors.length, s.errors.slice(0, 3).join(' | '));
+    await s.ctx.close();
+  }
+  {
+    const s = await open('site/work/#screen/lennard-office-map-1', { w: 844, h: 390, ctxOpts: { isMobile: true, hasTouch: true } });
+    await s.page.waitForTimeout(2400);
+    const TRY = 'button[aria-label="Try it live"]';
+    let tryIt = await visible(s.page, TRY);
+    if (!tryIt) { const any = await s.page.$(TRY); if (any) { await any.evaluate(b => b.scrollIntoView({ block: 'center' })); await s.page.waitForTimeout(600); tryIt = await visible(s.page, TRY); } }
+    if (tryIt) await clickHandle(s.page, tryIt);
+    const ready = !!tryIt && await s.page.waitForFunction(() => { const f = document.querySelector('iframe.wk-live-frame'); return !!f && !f.hasAttribute('aria-hidden'); }, null, { timeout: 15000 }).then(() => true, () => false);
+    await s.page.waitForTimeout(800);
+    const r = await s.page.evaluate(() => {
+      const f = document.querySelector('iframe.wk-live-frame'), st = f && f.closest('.wk-stage');
+      const box = e => { if (!e) return null; const q = e.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]; };
+      return { frame: box(f), stage: box(st), scrollW: document.documentElement.scrollWidth, markers: f ? f.contentDocument.querySelectorAll('#markers > *').length : 0 };
+    });
+    await shot(s.page, 'wksmall-844x390-live-map');
+    ok(area, '844x390 phone, Lennard office map, Try it: the live map is as wide as the stage, 444 x 356 (Work 9ee5b6a)', ready && !!r.frame && r.frame[2] === 444 && r.frame[3] === 356 && !!r.stage && Math.abs(r.stage[2] - r.frame[2]) <= 1 && r.scrollW <= 844 && r.markers > 0, JSON.stringify({ ready, ...r }));
+    ok(area, '844x390: no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
+    await s.ctx.close();
+  }
+}
+
 // ---------- The review flag ----------
 async function checkReview() {
   const s = await open('site/?review&t', { w: 1440, h: 900 });
@@ -1937,6 +1979,7 @@ async function checkTakes() {
     if (want('cases')) await checkCases();
     if (want('work')) await checkWork();
     if (want('wknotes')) await checkWkNotes();
+    if (want('wksmall')) await checkWkSmall();
     if (want('review')) await checkReview();
     if (want('takes')) await checkTakes();
     if (want('map')) await checkMap();

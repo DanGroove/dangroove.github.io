@@ -1,6 +1,8 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
+    "Launch prep you shouldn’t see: the case studies’ 52 pictures and clips that carried the hidden preview label are made again from your originals without it, at the same sizes and lengths, so no file in this build carries it. 39 Spadina’s opening phone now loads a light top crop of the email (215 KB) in place of the 952 KB capture. Three of the Spadina spreads are a touch sharper, so all six in the flip book match, and episode 4’s clip no longer shows its first frame twice.",
+    "From your note about small screens: the Work chart now shows on upright phones 320 to 390 wide from 400 to 580 tall, and on phones held sideways from about 255 to 260 tall, where it used to ask for a taller window. Sizes that already fit keep exactly the same layout. On a phone held sideways, Try it on the Lennard office map gives the live map the stage’s whole width (444 px at 844 x 390, was 192). In Firefox, Try it should now take about 2 seconds instead of 6; the PC tests will confirm that.",
     "From your map comment on the before and after page: once all twelve finds and all five chests are found, the map glides all the way out until the whole frame and its four corner knots show, the comet runs round turning each knot, then the map glides back to exactly where you were. A press, drag, scroll or key during it hands the map straight back to you. An open stop card folds away first and opens again once the map is back. Toronto’s label now has your words: “Toronto. Press to light it up.”",
     "From your answers under Needs you on the before and after page: the coil turn has no pull-back, so the book stays put while the turning page swings round the coil, past the edge and cut off there, then on behind the stack; 39 Spadina’s flyer is 22 pages on the Work page and in the case study (its line, its formats and the flyer’s My part); LennieTV’s and Bevan’s notes and the note under the series thumbnails are final as you OK’d them; and the outro card stays as it is.",
     "From your Work notes on the before and after page, and your Words answers: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is back to the road’s name; OneBurlington’s before and after are one picture, side by side, labelled Before and After; 1 King is a facing-pages booklet again; 39 Spadina Road’s flyer is a flip book like the others; The Q shows the office edition first; a coil-bound page turns all the way round the coil and on behind the stack instead of vanishing; a booklet’s inside pages no longer flash before its first turn; “Watch the full series on Ethan’s LinkedIn” links to his activity page; the series graphics end with the outro card in place of the fact list; and Bevan’s note says why (client details are confidential).",
@@ -34,11 +36,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch 7eb4cf0: your seven notes from the before and after page and all your Words answers: OneBurlington top to bottom The rounds, First drafts, The new mark, From old to new; LennieTV’s note says why (confidentiality); the series graphics end with the outro card in place of the fact list; the full-series line links to Ethan’s LinkedIn; the Next chest button is white on all seven; a note under the thumbnails about episode 6’s building (The Well); your line in The intro, frame by frame; every line you OK’d or rewrote is final, the two notes you OK’d on the before and after page included; and 39 Spadina’s flyer is 22 pages in all three places",
+      "label": "Case studies branch 471e4a9: your seven notes from the before and after page and all your Words answers: OneBurlington top to bottom The rounds, First drafts, The new mark, From old to new; LennieTV’s note says why (confidentiality); the series graphics end with the outro card in place of the fact list; the full-series line links to Ethan’s LinkedIn; the Next chest button is white on all seven; a note under the thumbnails about episode 6’s building (The Well); your line in The intro, frame by frame; every line you OK’d or rewrote is final, the two notes you OK’d on the before and after page included; 39 Spadina’s flyer is 22 pages in all three places; and every picture and clip made again from your originals without the preview label, with 39 Spadina’s opening phone on a light top crop of the email",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "7eb4cf0758d0afe90aa6effd73369188aa8da348",
+        "commit": "471e4a9a8fba1524b12d0e29ae8cb8cc54ae236e",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
@@ -61,11 +63,11 @@
       "key": "work",
       "name": "Work",
       "out": "site/work/index.html",
-      "label": "Work branch be00c03: your Work notes from the before and after page, in its own code: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is the road’s name again; OneBurlington’s before and after in one picture, side by side; 1 King a facing-pages booklet again; 39 Spadina Road’s flyer a flip book; The Q’s office edition first; coil-bound pages that turn all the way round the coil and on behind the stack; no flash of the inside pages before a booklet’s first turn; the full-series line linking to Ethan’s LinkedIn; the series graphics ending with the outro card; Bevan’s note saying why, in the words you OK’d; 39 Spadina’s line saying 22 pages; and the coil turn with no pull-back, as you picked",
+      "label": "Work branch 14c374a: your Work notes from the before and after page, in its own code: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is the road’s name again; OneBurlington’s before and after in one picture, side by side; 1 King a facing-pages booklet again; 39 Spadina Road’s flyer a flip book; The Q’s office edition first; coil-bound pages that turn all the way round the coil and on behind the stack; no flash of the inside pages before a booklet’s first turn; the full-series line linking to Ethan’s LinkedIn; the series graphics ending with the outro card; Bevan’s note saying why, in the words you OK’d; 39 Spadina’s line saying 22 pages; the coil turn with no pull-back, as you picked; the chart on more small screens; and Try it’s live map as wide as the stage on a phone held sideways",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-g0xp0p",
-        "commit": "be00c03a3be021ed94f546ac7b80303f47dc2ee1",
+        "commit": "14c374a24bdbe948ce5ac061e13d7bb531f90362",
         "extract": [
           "design/work"
         ],
@@ -141,8 +143,8 @@
     {
       "text": "39 Spadina Road’s opening phone loads a light top crop of the email (about 1080 by 2340) remade from your original, not the full 952 KB capture.",
       "owner": "Case studies thread, with the launch pictures",
-      "state": "Noted 12-06; fine for the preview",
-      "kind": "todo"
+      "state": "Done in 471e4a9 (Dec 8): a 215 KB top crop, made from the same render of your email",
+      "kind": "done"
     },
     {
       "text": "Work is finished, with every piece you approved.",
@@ -177,8 +179,8 @@
     {
       "text": "Every picture and clip is remade from your originals; the launch build refuses any file that still carries the preview label.",
       "owner": "Each page thread, on your PC",
-      "state": "{labelled}",
-      "kind": "todo"
+      "state": "{labelled}: the case studies’ 52 were made again from your originals (Dec 8); the journey and Work were already clean",
+      "kind": "going"
     },
     {
       "text": "You have said yes to web-size pictures in the repo, and every flyer shown has been checked for agents' names and numbers.",
