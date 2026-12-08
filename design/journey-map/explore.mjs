@@ -1,5 +1,5 @@
 // End-only camera. The geometry helpers are pure and can be imported by Node.
-import { EXPLORE, DEPTH, COPY, STEPS, CAMERA, COMB, FRAME_PERF } from './data.mjs';
+import { EXPLORE, DEPTH, COPY, STEPS, CAMERA, COMB, FRAME_PERF, PHONE_LAYOUT } from './data.mjs';
 import { VIEW, tripState, lerp, clamp01, easeIO, smooth, TRIP_EL, labelScale } from './trip.mjs';
 import { cardsClose } from './cards.mjs';
 import { findPointerCancel, findPointerMove } from './findkit.mjs';
@@ -120,7 +120,9 @@ export function exploreResize() {
   EX.fitBounds = u; EX.bounds = [f[0] - ox, f[1] - oy, f[2] + ox, f[3] + oy];
   EX.keep = { frame: f, share: EXPLORE.keep };
   const margin = short ? 8 : VIEW.phone ? EXPLORE.marginPhone : EXPLORE.margin;
-  EX.view = { w: VIEW.w, h: VIEW.h - (short ? 150 : VIEW.phone ? STEPS.nav.bar : STEPS.nav.h + STEPS.nav.gap), stageH: VIEW.h };
+  // 2026-12-08: a phone keeps the band of explore's own buttons (8 px up, 44 tall: the old 52 px step bar), not the step
+  // control's band, which grew when the bar became floating buttons.
+  EX.view = { w: VIEW.w, h: VIEW.h - (short ? 150 : VIEW.phone ? PHONE_LAYOUT.exploreBottom + STEPS.nav.h : STEPS.nav.h + STEPS.nav.gap), stageH: VIEW.h };
   EX.fit = Math.min((EX.view.w - 2 * margin) / (u[2] - u[0]), (EX.view.h - 2 * margin) / (u[3] - u[1]));
   // CRIT37-R1 A6: avoid name overlap.
   if(short){const c=exploreFitCam();for(const r of TRIP_EL.rows){const i=r.stop,left=i<3||i<0,y=i<0?276:120+i%3*56;r.explore=[((left?.23:.76)*VIEW.w-c.tx)/c.s,(y+(r.row.stopSub?16:0)-c.ty)/c.s];}}

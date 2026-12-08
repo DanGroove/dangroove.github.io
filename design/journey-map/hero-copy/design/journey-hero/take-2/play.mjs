@@ -36,11 +36,19 @@ let stopped = query.has('t'), visible = true, ready = false, request = 0, previo
 let intro = null, held = false, first = false;
 // JOIN: lift is how far the map's scroll has carried the hero's content up (CSS px); away is set once the map has taken the stars.
 let lift = 0, away = false;
-const entrance = createEntranceView(hero);
+const entrance = createEntranceView(hero, { shown: () => hero.classList.contains('name-first') }); // JURY: shown
 const loader = createLoaderView(hero, { sample: () => stars?.sample }), boot = {};
 let loading = !query.has('t');
 let loaderStart = null;
 if (!loading) loader.clear();
+// JURY: the name and the intro are painted from the first frame under a mask (the map's join.css) and no longer wait for the
+// loader or the entrance (staging's launch spec D, the jury's fix 3). Once Outfit is in, their place is measured (the name's ink
+// shift, the say block's rise) and the hero takes name-first, which lifts the mask. Under reduced motion the mask covers the
+// whole say block and lifts at once.
+Promise.all(['800 64px Outfit', '400 16px Outfit'].map(f => document.fonts.load(f))).then(() => document.fonts.ready).then(() => {
+  if (!ready) layout.measure({ callouts: false });
+  hero.classList.add('name-first');
+});
 function loaderState(now) {
   if (loader.state) return loader.state(now);
   // Boot may block the main thread before its first paint. Start the visible clock on rAF, so that work cannot
@@ -235,7 +243,11 @@ schedule();
 await renderer.prepare?.();
 if (renderer.buildings) renderer.buildings.lastState = id => renderer.buildings.readPlan(buildingLastState(id));
 const bootYield = renderer.prepare ? () => new Promise(resolve => setTimeout(resolve, 0)) : null;
-bursts.push(...await exitBursts({ yieldFrame: bootYield }), ...await popBursts({ yieldFrame: bootYield }));
+// JURY: reduced motion never draws sparks, so it gathers their bursts only once the hero shows (a later switch to motion still
+// finds them), which shortens its boot (staging's launch spec D, the jury's fix 6).
+const gatherBursts = async () => bursts.push(...await exitBursts({ yieldFrame: bootYield }), ...await popBursts({ yieldFrame: bootYield }));
+const burstsLater = reduced.matches;
+if (!burstsLater) await gatherBursts();
 await fontsReady();
 await document.fonts.ready;
 // The review/reduced page says Play. Measure that actual label before creating any homes.
@@ -263,6 +275,7 @@ const bootBox = hero.getBoundingClientRect();
 if (['left', 'top', 'width', 'height'].some(key => bootBox[key] !== layout.metrics.h[key])) measure();
 nameOn(); document.fonts.ready.then(() => nameReact.measure());
 draw(); window.__ready = true; schedule(); watchName();
+if (burstsLater) gatherBursts(); // JURY
 // JOIN: the one handle the journey map's join uses. setLeave lifts everything but the stars; setAway stops the hero altogether.
 function setLeave(px) {
   px = Math.max(0, +px || 0);

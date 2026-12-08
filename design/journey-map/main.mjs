@@ -44,7 +44,10 @@ document.title = COPY.docTitle;
 if (mainSliced) { depthBootStyles(); cardsBootStyles(); stepsBootStyles(ROOT, [innerWidth, innerHeight]); }
 const MAIN = document.getElementById('jm');
 const M = { sea: '', fill: '', coast: '', detail: '', finds: '' };
-MAIN.innerHTML = `<h1 class="sr">${COPY.title}</h1><section class="trip" id="trip" aria-label="${COPY.srMap}"><div class="stage" id="stage">
+// 2026-12-08, staging's launch spec D (the jury's fix 4): one h1 a page. Joined under the hero, whose name is the page's
+// h1, the map's hidden title steps down to an h2; the map on its own keeps its h1.
+const TITLE_TAG = document.querySelector('[data-hero]') ? 'h2' : 'h1';
+MAIN.innerHTML = `<${TITLE_TAG} class="sr">${COPY.title}</${TITLE_TAG}><section class="trip" id="trip" aria-label="${COPY.srMap}"><div class="stage" id="stage">
 <canvas id="deep" aria-hidden="true"></canvas>
 <svg id="map" class="map" role="group" aria-label="${COPY.srMap}">${mainSliced ? '' : mapDefs()}<g id="cam"><g id="b-all"><g id="b-sea">${M.sea}</g><g id="b-fill">${M.fill}</g><g id="b-coast">${M.coast}</g><g id="b-detail">${M.detail}</g></g><path id="trail-done" class="done" d="${mainSliced ? '' : pathD(TRAIL)}"/><g id="trail-pieces">${DONE_PIECES.map(q => `<path class="done-p" data-u0="${q.u0}" data-u1="${q.u1}" d="M${q.pts.map(p => p.join(' ')).join('L')}"/>`).join('')}</g><g id="finds">${M.finds}</g><g id="fxg" transform="translate(${MAP.x[0]} ${MAP.x[1]})"></g></g></svg>
 <canvas id="map-veil" class="map" aria-hidden="true"></canvas><svg id="map-veil-defs" aria-hidden="true" pointer-events="none" width="0" height="0"><defs><radialGradient id="veil-soft"><stop offset=".6" stop-color="black"/><stop offset="1" stop-color="black" stop-opacity="0"/></radialGradient><mask id="veil-mask" maskUnits="userSpaceOnUse"><rect id="veil-mask-frame" fill="white"/><g id="veil-holes"></g></mask><clipPath id="veil-lines-clip" clipPathUnits="userSpaceOnUse"><path id="veil-line-cuts" clip-rule="evenodd"/></clipPath><rect id="veil-fill" fill="${C.shade}" mask="url(#veil-mask)"/><g id="wf-lines" clip-path="url(#veil-lines-clip)" pointer-events="none"></g></defs></svg>

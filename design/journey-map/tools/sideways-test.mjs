@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { STEPS, CAMERA } from '../data.mjs';
 const S = '/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad';
 const O = join(S, 'codex/notes1207'), label = process.argv[2] || 'build';
 const root = resolve(process.argv[3] || (label === 'before' ? join(S, 'crit37/v37s1') : 'dist'));
@@ -142,7 +143,10 @@ for (const [w,h,shown] of sizes) {
         row.picture=path;
         if (baseline) {
           const old=baseline.normal.find(r=>r.key===key&&r.id===id);
-          row.boxMatch=['x','y','width','height'].every(k=>Math.abs(row.card[k]-old.card[k])<.01);
+          // 2026-12-08, NOTES-1208 part 2 (Dan: the phone step buttons as on desktop): on a phone the band under the timeline grew
+          // from the old 52 px bar to STEPS.nav.bar, so every phone card sits exactly that much higher; its size and picture are unchanged.
+          const lift = w <= CAMERA.phoneMax ? STEPS.nav.bar - 52 : 0;
+          row.boxMatch=['x','y','width','height'].every(k=>Math.abs(row.card[k]+(k==='y'?lift:0)-old.card[k])<.01);
           row.pictureMatch=readFileSync(path).equals(readFileSync(old.picture));
           check(row.boxMatch,key+' '+id+' box changed'); check(row.pictureMatch,key+' '+id+' picture changed');
         }

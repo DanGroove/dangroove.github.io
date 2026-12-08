@@ -112,7 +112,10 @@ assert.equal(sourceDigest('trip.mjs'), 2236910530, 'trip.mjs changed'); // COMB-
 // for two comments only: Toronto's label and hint are final (Dan's OK on staging's page), so their PLACEHOLDER marks go; same words.
 // 2026-12-08, NOTES-1208: re-pin for three copy changes only: the footer's button reads "Let's chat" (Dan), the Reset map
 // words (COPY.reset) and the launch tab title (COPY.docTitle); no drawing data changed.
-assert.equal(sourceDigest('data.mjs'), 1557589525, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
+// 2026-12-08, NOTES-1208 part 2: re-pin for one entry only: STEPS.nav (Dan: phone step buttons like desktop) gains phone
+// {h, w, up} and its bar becomes 74 (the timeline 12 px above the floating control); no copy or drawing data changed. Then one
+// copy change: the tab title (COPY.docTitle) is Dan's own words, "Danial Endrawes | Portfolio" (staging's before and after page).
+assert.equal(sourceDigest('data.mjs'), 4273674300, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
 // Part 17b (lag), 2026-11-28: the live DEPTH check every 16th frame and the sea rings' path built without per-point arrays.
 // Part 17s-b, 2026-11-30: ordered cloud-build slices and early boot properties; drawing/data pins unchanged.
 // 2026-12-03, CRIT37-R1 hand review 3: re-record the stopped depth pin for resize cloud alpha; other depth paths remain byte-identical.

@@ -3,7 +3,8 @@
 import { EASE, makeCamera, dot } from '../../../public/journey/hero/engine.mjs';
 import { SCREEN } from './stage.mjs';
 import { LOADER, loaderAt, loaderLanding, loaderScene, sampleMark } from './loader-stars.mjs';
-import { readStarLabels } from './star-labels.mjs';
+// JURY: readMarkAvoid
+import { readStarLabels, readMarkAvoid } from './star-labels.mjs';
 export { LOADER, loaderAt };
 
 export const ENTRANCE = {
@@ -35,7 +36,7 @@ export function createLoaderView(hero, { sample: suppliedSample } = {}) {
     if (!bridge) return;
     // Resolve the entrance to the painter's actual last ray, once layout is known.
     sample ??= suppliedSample?.() || sampleMark([...hero.querySelectorAll('[data-mark] path')].map(p => ({ d: p.getAttribute('d'), fill: p.getAttribute('fill') })));
-    scene = loaderScene(sample, box.width, box.height, { width: win.innerWidth, height: win.innerHeight, left: box.left, top: box.top }, readStarLabels(hero, box));
+    scene = loaderScene(sample, box.width, box.height, { width: win.innerWidth, height: win.innerHeight, left: box.left, top: box.top, avoid: readMarkAvoid(hero, box) /* JURY */ }, readStarLabels(hero, box));
   };
   // The early painter also remeasures on scroll. Keep its scene's landing clock in sync.
   const onScroll = () => measureScene(hero.getBoundingClientRect());
@@ -141,7 +142,9 @@ const HIDDEN = 'inset(0 100% 0 0)';
 const rect = (x0, y0, x1, y1) => `M${x0.toFixed(2)} ${y0.toFixed(2)}H${x1.toFixed(2)}V${y1.toFixed(2)}H${x0.toFixed(2)}Z`;
 const clipPath = parts => parts.length ? `path('${parts.join('')}')` : HIDDEN;
 
-export function createEntranceView(hero) {
+// JURY: shown() says the name and the intro are already on screen (staging's launch spec D, the jury's fix 3); they then keep no
+// entrance of their own.
+export function createEntranceView(hero, { shown = () => false } = {}) {
   const doc = hero.ownerDocument, q = s => hero.querySelector(s);
   const mark = q('[data-mark]'), paths = [...mark.querySelectorAll('path')];
   const nav = q('[data-nav]'), links = [...nav.querySelectorAll('a')], lede = q('[data-lede]');
@@ -156,9 +159,10 @@ export function createEntranceView(hero) {
   const up = (el, distance) => { el.style.transform = distance === 0 ? '' : `translateY(${px(distance)})`; };
   function measure(nameInks) {
     clear();
+    const skip = shown(); // JURY
     lines = [...hero.querySelectorAll('[data-name] .name-line')];
     const range = doc.createRange();
-    const name = lines.map((line, i) => {
+    const name = skip ? [] : lines.map((line, i) => { // JURY: skip
       const box = line.getBoundingClientRect(), ink = nameInks?.[i];
       const top = ink ? ink.top - box.top : 0, bottom = ink ? ink.bottom - box.top : box.height;
       const text = [...line.childNodes].find(n => n.nodeType === 3 && n.data.trim());
@@ -194,7 +198,7 @@ export function createEntranceView(hero) {
     ledeLines.sort((a, b) => a.top - b.top);
     const ledeWords = [], masks = [];
     let index = 0;
-    for (const line of ledeLines) {
+    if (!skip) for (const line of ledeLines) { // JURY: skip
       const mask = layer('entrance-lede-line');
       Object.assign(mask.style, { top: px(line.top - 2), height: px(line.height + 4) });
       for (const word of line.words.sort((a, b) => a.left - b.left)) {
@@ -204,7 +208,7 @@ export function createEntranceView(hero) {
       }
       lede.append(mask); masks.push(mask);
     }
-    lede.classList.add('has-entrance');
+    if (!skip) lede.classList.add('has-entrance'); // JURY: skip
     const crafts = rows.map((li, i) => {
       const box = li.getBoundingClientRect(), button = buttons[i], b = button.getBoundingClientRect();
       const mask = doc.createElement('span'); mask.className = 'entrance-craft-mask';
@@ -213,7 +217,7 @@ export function createEntranceView(hero) {
       return { w: box.width, h: box.height };
     });
     const nb = nav.getBoundingClientRect(), fb = footer.getBoundingClientRect();
-    geo = { name, ledeWords, masks, ledeLines: ledeLines.length, ledeLanded: false, crafts,
+    geo = { name, ledeWords, masks, ledeLines: ledeLines.length, ledeLanded: skip /* JURY */, crafts,
       navDrop: links.map(a => nb.bottom - a.getBoundingClientRect().top + 6),
       footDrop: foot.map(el => fb.bottom - el.getBoundingClientRect().top + 6),
       paths: paths.map(el => ({ el, index: el.getAttribute('fill') === '#C0262E' ? 0 : 1 })),

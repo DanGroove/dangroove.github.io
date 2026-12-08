@@ -469,7 +469,7 @@ function stepsKey(e) {
 }
 export function stepsBootStyles(root, size = null) {
   // 2026-12-07, NOTES-1207 N1: publish entrance values at setup; CSS handles the motion without camera-frame work.
-  const vars = { 'go-h': STEPS.nav.h + 'px', 'go-gap': STEPS.nav.gap + 'px', 'go-bar': STEPS.nav.bar + 'px', 'go-reveal': STEPS.reveal + 's', 'go-rise': STEPS.entrance.rise + 'px', 'go-enter': STEPS.entrance.seconds + 's', 'go-lead': STEPS.entrance.lead + 's', 'go-top-pad': WORLD.card.topPad + 'px', 'go-top-pad-x': WORLD.card.topPadX + 'px' };
+  const vars = { 'go-h': STEPS.nav.h + 'px', 'go-gap': STEPS.nav.gap + 'px', 'go-bar': STEPS.nav.bar + 'px', 'go-phone-h': STEPS.nav.phone.h + 'px', 'go-phone-w': STEPS.nav.phone.w + 'px', 'go-phone-up': STEPS.nav.phone.up + 'px', 'go-reveal': STEPS.reveal + 's', 'go-rise': STEPS.entrance.rise + 'px', 'go-enter': STEPS.entrance.seconds + 's', 'go-lead': STEPS.entrance.lead + 's', 'go-top-pad': WORLD.card.topPad + 'px', 'go-top-pad-x': WORLD.card.topPadX + 'px' };
   Object.entries(vars).forEach(([k, v]) => root.style.setProperty('--' + k, v));
   Object.entries(STEPS.shine).forEach(([k, v]) => root.style.setProperty('--go-shine-' + k, v + (['time', 'reduced'].includes(k) ? 'ms' : k === 'glow' ? 'px' : '')));
   Object.entries(EXPLORE.bar).forEach(([k, v]) => root.style.setProperty('--explore-' + k, v + 'px'));

@@ -1,0 +1,221 @@
+// 2026-12-08, NOTES-1208 part 2: the phone step control in its desktop form (Dan), the hovers (staging's launch spec B) and
+// the jury's fixes 3, 4, 6, 9 and 14 (spec D), by real input on dist/journey-joined.html, without the test clock.
+// L1: on a phone the back button and a 200 px pill float, centred, 14 px above the bottom edge, gap 12, round ends, no band;
+// the timeline sits 12 px above them (390x844, 360x640, 320x568; a stop and the map).
+// L2: a real pointer: the cream pill floods red (posterRed) with Paper words and its arrow moves 6 px; the round back button
+// and the outlined top pill fill Paper with Ink; Let's chat and Start the journey answer; leaving restores; a moving pill does
+// not answer; reduced motion keeps the colours and drops the move; a phone tap leaves no hover colour.
+// L3: one h1 (the hero's name; the map's title is an h2), Pause's box at least 24 px tall with its word 8 px in, empty find
+// hints without height.
+// L4: reduced motion: no loader, the words shown from the start, no hidden texts and no h1 to spare once the page settles.
+// L5: the largest paint is the name or the intro and lands while the loader still runs; the words show over the loader
+// (masked, then wiped in once name-first is set) at 1440x900 and 390x844.
+// L6: the hero's loop and stars draw nothing while the tab is hidden (played to the page: headless Chromium never hides a
+// page) or once the map is open, and draw again on return.
+// Usage: node tools/launch-test.mjs [dist folder]; ONLY=L1,L3 runs just those parts.
+import { createRequire } from 'node:module';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+const S = '/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad', O = join(S, 'launch/test');
+const root = resolve(process.argv[2] || 'dist');
+const require = createRequire(join(S, 'crit37/r1/integrity/s/lib.cjs')), { chromium } = require('playwright');
+mkdirSync(O, { recursive: true });
+const file = join(O, 'page.html');
+writeFileSync(file, readFileSync(join(root, 'journey-joined.html'), 'utf8').replace('<head>', '<head><base href="file://' + root + '/">'));
+const fails = [], out = {}, errors = [];
+const check = (v, m) => { if (!v) fails.push(m); };
+const near = (a, b, d = 0.6) => Math.abs(a - b) <= d;
+const ONLY = process.env.ONLY?.split(','), want = k => !ONLY || ONLY.includes(k);
+const browser = await chromium.launch({ timeout: 60000, args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
+async function open(w, h, { rm = false, query = '', init = null, phone = w < 641 } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: phone, isMobile: phone, reducedMotion: rm ? 'reduce' : 'no-preference' });
+  await ctx.route(/^https?:/, r => r.abort()); if (init) await ctx.addInitScript(init);
+  const p = await ctx.newPage(), key = w + 'x' + h + (rm ? ' rm' : '');
+  p.on('pageerror', e => errors.push(key + ' ' + e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(key + ' console ' + m.text()); });
+  await p.goto('file://' + file + query);
+  return { ctx, p, key };
+}
+const box = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if (!e || e.hidden || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, sel);
+const settled = p => p.waitForFunction(() => window.__jm?.finds && !/jm-moving|jm-flying|jm-open/.test(document.documentElement.className), null, { timeout: 90000 });
+// Colours and the arrow's offset once every transition on the element and its arrow has ended.
+const look = (p, sel) => p.evaluate(async s => {
+  const e = document.querySelector(s); if (!e) return null; const a = e.querySelector('.arr');
+  for (let i = 0; i < 100 && [e, a].some(x => x?.getAnimations().some(n => n.playState === 'running')); i++) await new Promise(r => setTimeout(r, 30));
+  const c = getComputedStyle(e), m = a && new DOMMatrixReadOnly(getComputedStyle(a).transform === 'none' ? undefined : getComputedStyle(a).transform);
+  return { bg: c.backgroundColor, fg: c.color, bd: c.borderTopColor, dx: m ? Math.round(m.m41 * 10) / 10 : null };
+}, sel);
+const centre = async (p, sel) => { const b = await box(p, sel); return [b.l + b.w / 2, b.t + b.h / 2]; };
+const RED = 'rgb(192, 38, 46)', PAPER = 'rgb(247, 246, 243)', INK = 'rgb(21, 19, 20)', CREAM_REST = c => c.bg !== RED;
+
+// L1. The phone control.
+if (want('L1')) for (const [w, h] of [[390, 844], [360, 640], [320, 568]]) for (const beat of ['map', 'laurier']) {
+  const { ctx, p, key } = await open(w, h, { query: '?t&beat=' + beat });
+  try {
+    await settled(p); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
+    const back = await box(p, '.go-back'), next = await box(p, '.go-next'), tl = await box(p, '.tl'), go = await box(p, '.go');
+    const s = await p.evaluate(() => { const n = document.querySelector('.go-next'), b = document.querySelector('.go-back'), g = document.querySelector('.go');
+      const t = [], walk = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), words = document.createRange();
+      while (walk.nextNode()) { if (!walk.currentNode.data.trim()) continue; words.selectNodeContents(walk.currentNode); t.push(...[...words.getClientRects()].filter(r => r.width)); }
+      return { nr: parseFloat(getComputedStyle(n).borderTopLeftRadius), br: parseFloat(getComputedStyle(b).borderTopLeftRadius), goBg: getComputedStyle(g).backgroundColor,
+        wl: Math.min(...t.map(r => r.left)), wr: Math.max(...t.map(r => r.right)), wt: Math.min(...t.map(r => r.top)), wb: Math.max(...t.map(r => r.bottom)) }; });
+    out['L1 ' + key + ' ' + beat] = { back, next, tl, go, ...s };
+    const tag = 'L1 ' + key + ' ' + beat;
+    check(next && near(next.w, 200) && near(next.h, 48), tag + ' the pill is not 200 x 48: ' + JSON.stringify(next));
+    check(back && near(back.w, 48) && near(back.h, 48), tag + ' the back button is not 48 round: ' + JSON.stringify(back));
+    check(s.nr >= 24 && s.br >= 24, tag + ' ends are not round: ' + s.nr + ', ' + s.br);
+    check(back && next && near(next.l - back.r, 12) && near(back.t, next.t), tag + ' gap or row off');
+    check(back && next && near(back.l, w - next.r, 1), tag + ' not centred: ' + back?.l + ' / ' + (w - next?.r));
+    check(next && near(h - next.b, 14), tag + ' not 14 px above the bottom: ' + (h - next?.b));
+    check(s.goBg === 'rgba(0, 0, 0, 0)' && go.w < w - 2 * 20, tag + ' a band behind the buttons: ' + s.goBg + ' ' + go.w);
+    check(tl && next && near(next.t - tl.b, 12), tag + ' the timeline is not 12 px above the control: ' + (next?.t - tl?.b));
+    check(s.wl >= next.l + 8 && s.wr <= next.r - 8 && s.wt >= next.t && s.wb <= next.b, tag + ' the words leave the pill');
+  } finally { await ctx.close(); }
+}
+
+// L2. Hovers by a real pointer.
+if (want('L2')) {
+  { const { ctx, p } = await open(1440, 900, { query: '?t&beat=laurier' });
+    try {
+      await settled(p); await p.waitForTimeout(600);
+      check(await p.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches), 'L2 desktop has no hover media');
+      await p.mouse.move(5, 450); const nextRest = await look(p, '.go-next'), backRest = await look(p, '.go-back');
+      await p.mouse.move(...await centre(p, '.go-next'), { steps: 4 }); const nextHover = await look(p, '.go-next');
+      await p.mouse.move(...await centre(p, '.go-back'), { steps: 4 }); const backHover = await look(p, '.go-back'), nextLeft = await look(p, '.go-next');
+      await p.mouse.move(5, 450); const backLeft = await look(p, '.go-back');
+      Object.assign(out, { L2: { nextRest, nextHover, nextLeft, backRest, backHover, backLeft } });
+      check(CREAM_REST(nextRest) && nextRest.dx === 0, 'L2 pill at rest: ' + JSON.stringify(nextRest));
+      check(nextHover.bg === RED && nextHover.fg === PAPER && nextHover.dx === 6, 'L2 pill hover: ' + JSON.stringify(nextHover));
+      check(nextLeft.bg === nextRest.bg && nextLeft.fg === nextRest.fg && nextLeft.dx === 0, 'L2 pill after leaving: ' + JSON.stringify(nextLeft));
+      check(backHover.bg === PAPER && backHover.fg === INK && backHover.bd === PAPER, 'L2 back hover: ' + JSON.stringify(backHover));
+      check(backLeft.bg === backRest.bg && backLeft.fg === backRest.fg, 'L2 back after leaving: ' + JSON.stringify(backLeft));
+      // A press starts a move: the pill under the pointer does not answer while it moves.
+      const at = await centre(p, '.go-next'); await p.mouse.move(...at); await p.mouse.down(); await p.mouse.up();
+      await p.waitForFunction(() => /jm-moving|jm-flying/.test(document.documentElement.className), null, { timeout: 5000 });
+      const moving = await p.evaluate(() => { const e = document.querySelector('.go-next'), c = getComputedStyle(e); return { bg: c.backgroundColor, moving: /jm-moving|jm-flying/.test(document.documentElement.className) }; });
+      out.L2.moving = moving; check(!moving.moving || moving.bg !== RED, 'L2 the pill answers while moving: ' + JSON.stringify(moving));
+    } finally { await ctx.close(); } }
+  { const { ctx, p } = await open(1440, 900, { query: '?t&beat=end' });
+    try {
+      await settled(p); await p.waitForTimeout(800);
+      for (const sel of ['.ft-talk', '.go-top']) {
+        await p.mouse.move(5, 5); const rest = await look(p, sel); await p.mouse.move(...await centre(p, sel), { steps: 3 }); const hover = await look(p, sel);
+        out.L2[sel] = { rest, hover };
+        if (sel === '.ft-talk') check(hover.bg === RED && hover.fg === PAPER && hover.dx === 6 && rest.dx === 0, 'L2 Let\'s chat hover: ' + JSON.stringify({ rest, hover }));
+        else check(hover.bg === PAPER && hover.fg === INK, 'L2 top pill hover: ' + JSON.stringify({ rest, hover }));
+      }
+    } finally { await ctx.close(); } }
+  { const { ctx, p } = await open(1440, 900);
+    try {
+      await p.waitForFunction(() => window.__hero && !window.__hero.loading && window.__hero.entering === null, null, { timeout: 90000 });
+      await p.mouse.move(5, 450); const rest = await look(p, '.jm-start'); await p.mouse.move(...await centre(p, '.jm-start'), { steps: 3 }); const hover = await look(p, '.jm-start');
+      out.L2.start = { rest, hover }; check(hover.fg === PAPER && hover.dx === 6 && rest.dx === 0 && rest.fg !== PAPER, 'L2 Start the journey hover: ' + JSON.stringify({ rest, hover }));
+    } finally { await ctx.close(); } }
+  { const { ctx, p } = await open(1440, 900, { rm: true });
+    try {
+      await p.waitForFunction(() => window.__ready && window.__jm?.finds, null, { timeout: 90000 });
+      await p.locator('.ft-talk').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(600);
+      await p.mouse.move(5, 5); const rest = await look(p, '.ft-talk'); await p.mouse.move(...await centre(p, '.ft-talk'), { steps: 3 }); const hover = await look(p, '.ft-talk');
+      out.L2.rm = { rest, hover }; check(hover.bg === RED && hover.fg === PAPER && hover.dx === 0, 'L2 reduced motion Let\'s chat: ' + JSON.stringify({ rest, hover }));
+    } finally { await ctx.close(); } }
+  { const { ctx, p } = await open(390, 844, { query: '?t&beat=laurier' });
+    try {
+      await settled(p); await p.waitForTimeout(600);
+      check(!(await p.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)), 'L2 the phone matches hover media');
+      await p.locator('.go-next').first().tap(); await settled(p); await p.waitForTimeout(600);
+      const after = await look(p, '.go-next'); out.L2.phoneTap = after; check(after.bg !== RED && after.dx === 0, 'L2 a tap left a hover: ' + JSON.stringify(after));
+    } finally { await ctx.close(); } }
+}
+
+// L3. One h1, Pause's box, empty hints.
+if (want('L3')) for (const [w, h] of [[1440, 900], [390, 844]]) {
+  const { ctx, p, key } = await open(w, h);
+  try {
+    await p.waitForFunction(() => window.__ready && window.__jm?.finds, null, { timeout: 90000 });
+    const r = await p.evaluate(() => { const pause = document.querySelector('.hero-pause'), pr = pause.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(pause);
+      const t = [...range.getClientRects()].filter(x => x.width)[0];
+      return { h1: [...document.querySelectorAll('h1')].map(e => e.className), title: document.querySelector('#jm .sr, main .sr')?.tagName, pause: { h: pr.height, w: pr.width, in: t ? t.top - pr.top : null, left: t ? t.left - pr.left : null },
+        hints: [...document.querySelectorAll('.find-hint')].filter(e => !e.textContent.trim()).map(e => e.getBoundingClientRect().height) }; });
+    out['L3 ' + key] = r;
+    check(r.h1.length === 1 && /hero-name/.test(r.h1[0]), 'L3 ' + key + ' h1s: ' + JSON.stringify(r.h1));
+    check(r.title === 'H2', 'L3 ' + key + ' the map title is ' + r.title);
+    check(r.pause.h >= 24 && near(r.pause.in, 8, 1) && near(r.pause.left, 8, 1), 'L3 ' + key + ' Pause box: ' + JSON.stringify(r.pause));
+    check(r.hints.every(x => x === 0), 'L3 ' + key + ' an empty hint has height: ' + JSON.stringify(r.hints));
+  } finally { await ctx.close(); }
+}
+
+// L4. Reduced motion, the jury's pass: no loader, nothing hidden that should read.
+if (want('L4')) {
+  const { ctx, p } = await open(1440, 900, { rm: true, init: () => { window.__first = null; const seen = () => { const n = document.querySelector('.hero-name'); if (!n) return requestAnimationFrame(seen);
+    const c = getComputedStyle(n), l = document.querySelector('.hero-loader'); window.__first = { vis: c.visibility, op: c.opacity, loader: l ? getComputedStyle(l).display : 'none' }; }; requestAnimationFrame(seen); } });
+  try {
+    await p.waitForEvent('load').catch(() => {}); await p.waitForFunction(() => window.__ready, null, { timeout: 90000 }); await p.waitForTimeout(2500);
+    const r = await p.evaluate(() => ({ first: window.__first, hidden: [...document.querySelectorAll('h1,h2,h3,p,a')].filter(e => { const c = getComputedStyle(e), b = e.getBoundingClientRect(); return b.height > 0 && (c.visibility === 'hidden' || +c.opacity < 0.05) && !e.closest('[hidden],.sr'); }).map(e => e.tagName + '.' + e.className),
+      loader: getComputedStyle(document.querySelector('.hero-loader') || document.body).display, h1: document.querySelectorAll('h1').length, sayMask: getComputedStyle(document.querySelector('.hero-say')).maskImage }));
+    out.L4 = r;
+    check(r.first && r.first.vis === 'visible' && +r.first.op === 1 && r.first.loader === 'none', 'L4 first frame: ' + JSON.stringify(r.first));
+    check(r.hidden.length === 0, 'L4 hidden texts: ' + JSON.stringify(r.hidden));
+    check(r.h1 === 1 && r.sayMask === 'none', 'L4 h1 count or a mask left: ' + JSON.stringify(r));
+  } finally { await ctx.close(); }
+}
+
+// L5. The name and the intro at once, over the loader.
+if (want('L5')) for (const [w, h] of [[1440, 900], [390, 844]]) {
+  const { ctx, p, key } = await open(w, h, { init: () => {
+    window.__lcp = []; new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lcp.push({ t: e.startTime, say: !!e.element?.closest?.('.hero-say'), el: e.element?.tagName + '.' + e.element?.className }); }).observe({ type: 'largest-contentful-paint', buffered: true });
+    window.__nameFirst = null; window.__loaderEnd = null;
+    const watch = () => { const hero = document.querySelector('.hero'); if (!hero) return requestAnimationFrame(watch);
+      new MutationObserver(() => { if (window.__loaderEnd === null && !hero.classList.contains('is-loading') && window.__hero) window.__loaderEnd = performance.now();
+        if (window.__nameFirst || !hero.classList.contains('name-first')) return; const say = hero.querySelector('.hero-say'), loader = hero.querySelector('.hero-loader'), n = hero.querySelector('.hero-name');
+        window.__nameFirst = { loading: hero.classList.contains('is-loading'), sayZ: +getComputedStyle(say).zIndex, loaderZ: loader ? +getComputedStyle(loader).zIndex : null, loaderShown: loader ? getComputedStyle(loader).display !== 'none' : false, vis: getComputedStyle(n).visibility, mask: getComputedStyle(n).maskImage }; }).observe(hero, { attributes: true, attributeFilter: ['class'] }); };
+    watch(); } });
+  try {
+    await p.waitForFunction(() => window.__hero && !window.__hero.loading && window.__hero.entering === null, null, { timeout: 90000 }); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => ({ lcp: window.__lcp, fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime, loaderEnd: window.__loaderEnd, nameFirst: window.__nameFirst,
+      rest: (() => { const n = document.querySelector('.hero-name'), c = getComputedStyle(n); return { vis: c.visibility, op: c.opacity, pos: c.maskPosition, mask: c.maskImage }; })() }));
+    out['L5 ' + key] = r;
+    const last = r.lcp.at(-1);
+    // Before the fix the largest paint came only once the loader had cleared and the entrance had typed the words in.
+    check(last && last.say, 'L5 ' + key + ' the largest paint is not the name or the intro: ' + JSON.stringify(r.lcp));
+    check(last && r.loaderEnd !== null && last.t < r.loaderEnd, 'L5 ' + key + ' the words wait for the loader: lcp ' + last?.t + ', loader cleared ' + r.loaderEnd);
+    const f = r.nameFirst;
+    check(f && f.loading && f.loaderShown && f.sayZ > f.loaderZ && f.vis === 'visible' && f.mask !== 'none', 'L5 ' + key + ' the name over the loader: ' + JSON.stringify(f));
+    check(r.rest.vis === 'visible' && +r.rest.op === 1 && (r.rest.mask === 'none' || /^0(px|%) 0(px|%)$/.test(r.rest.pos)), 'L5 ' + key + ' the name at rest: ' + JSON.stringify(r.rest));
+  } finally { await ctx.close(); }
+}
+
+// L6. The hero's loop and stars rest while the tab is hidden or the map is open.
+if (want('L6')) {
+  const { ctx, p } = await open(1440, 900, { init: () => {
+    const c = window.__pt = { gl: 0, raf: 0 };
+    for (const P of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) for (const m of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+      const f = P[m]; if (!f) continue; P[m] = function (...a) { if (this.canvas?.classList?.contains('hero-art')) c.gl++; return f.apply(this, a); };
+    }
+    const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => raf(t => { c.raf++; cb(t); });
+  } });
+  const snap = () => p.evaluate(() => ({ t: window.__hero.t, gl: window.__pt.gl, raf: window.__pt.raf }));
+  const span = async ms => { const a = await snap(); await p.waitForTimeout(ms); const b = await snap(); return { dt: +(b.t - a.t).toFixed(3), gl: b.gl - a.gl, raf: b.raf - a.raf }; };
+  const hide = on => p.evaluate(on => {
+    if (on) { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); }
+    else { delete document.hidden; delete document.visibilityState; }
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, on);
+  try {
+    await p.waitForFunction(() => window.__hero && !window.__hero.loading && window.__hero.entering === null, null, { timeout: 90000 }); await p.waitForTimeout(800);
+    const r = { shown: await span(1500) }; await hide(true); await p.waitForTimeout(200); r.hidden = await span(1500); await hide(false); await p.waitForTimeout(400); r.back = await span(1500);
+    await p.mouse.click(...await centre(p, '.jm-start'));
+    await p.waitForFunction(() => document.documentElement.dataset.beat === 'map' && !/jm-moving|jm-flying/.test(document.documentElement.className), null, { timeout: 60000 }); await p.waitForTimeout(800);
+    r.map = await span(1500); await hide(true); await p.waitForTimeout(200); r.mapHidden = await span(1500); await hide(false);
+    out.L6 = r;
+    check(r.shown.gl > 0 && r.shown.dt > 0, 'L6 the hero does not draw while shown: ' + JSON.stringify(r.shown));
+    check(r.hidden.gl === 0 && r.hidden.dt === 0, 'L6 the hero draws in a hidden tab: ' + JSON.stringify(r.hidden));
+    check(r.back.gl > 0 && r.back.dt > 0, 'L6 the hero does not come back: ' + JSON.stringify(r.back));
+    check(r.map.gl === 0 && r.map.dt === 0, 'L6 the hero draws under the open map: ' + JSON.stringify(r.map));
+    check(r.mapHidden.gl === 0 && r.mapHidden.raf === 0, 'L6 frames run in a hidden tab on the map: ' + JSON.stringify(r.mapHidden));
+  } finally { await ctx.close(); }
+}
+
+await browser.close();
+for (const e of errors) fails.push('error: ' + e);
+writeFileSync(join(O, 'result.json'), JSON.stringify({ fails, out }, null, 1));
+if (fails.length) { console.log('FAIL\n - ' + fails.join('\n - ')); process.exit(1); }
+console.log('ok: L1 phone control floats (200 px pill, 48 round back, gap 12, 14 px up, timeline 12 px above) at 390x844, 360x640, 320x568; L2 hovers by a real pointer (pill red with Paper and 6 px, back and top pill Paper with Ink, Let\'s chat, Start the journey, none while moving, reduced motion no move, no hover after a tap); L3 one h1, Pause 24 px with its word 8 px in, empty hints flat; L4 reduced motion: no loader, words at once, no hidden texts; L5 the name or the intro is the largest paint, painted while the loader runs and shown over it; L6 the hero rests while hidden or under the open map');

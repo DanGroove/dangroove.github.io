@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readStarLabels } from '../star-labels.mjs';
+// JURY: readMarkAvoid
+import { readStarLabels, readMarkAvoid } from '../star-labels.mjs';
 
 export const TAKE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(TAKE, '../../..');
@@ -226,7 +227,7 @@ function earlyLoader(pure) {
   let reduced = media.matches;
   let box = hero.getBoundingClientRect();
   let labels = readStarLabels(hero, box);
-  const viewport = () => ({ width: innerWidth, height: innerHeight, left: box.left, top: box.top });
+  const viewport = () => ({ width: innerWidth, height: innerHeight, left: box.left, top: box.top, avoid: readMarkAvoid(hero, box) }); // JURY: avoid
   const state = now => loaderAt(start === null ? 0 : Math.max(0, now - start),
     Object.fromEntries(Object.entries(boot).map(([k, at]) => [k, start === null ? 0 : Math.max(0, at - start)])), { reduced });
   function fallback() {
@@ -287,7 +288,7 @@ function earlyLoader(pure) {
 
 // One import-free copy of the pure module is the inline runtime and the Blob worker's source.
 const LOADER_PURE = fs.readFileSync(path.join(TAKE, 'loader-stars.mjs'), 'utf8').replace(/^export /gm, '');
-export const LOADER_SCRIPT = `(function(){\nfunction loaderCore(){\n${LOADER_PURE}\nreturn { sampleMark, loaderScene, loaderDots, loaderAt, streakGeometry };\n}\nconst { sampleMark, loaderScene, loaderDots, loaderAt, streakGeometry } = loaderCore();\n${readStarLabels.toString()}\n${canvasPainter.toString()}\n${loaderWorker.toString()}\n(${earlyLoader.toString()})('const { sampleMark, loaderScene, loaderDots, loaderAt, streakGeometry } = (' + loaderCore.toString() + ')();');\n})();`.replace(/<\/script/gi, '<\\/script');
+export const LOADER_SCRIPT = `(function(){\nfunction loaderCore(){\n${LOADER_PURE}\nreturn { sampleMark, loaderScene, loaderDots, loaderAt, streakGeometry };\n}\nconst { sampleMark, loaderScene, loaderDots, loaderAt, streakGeometry } = loaderCore();\n${readStarLabels.toString()}\n${readMarkAvoid.toString()}\n${canvasPainter.toString()}\n${loaderWorker.toString()}\n(${earlyLoader.toString()})('const { sampleMark, loaderScene, loaderDots, loaderAt, streakGeometry } = (' + loaderCore.toString() + ')();');\n})();`.replace(/<\/script/gi, '<\\/script');
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   console.log(writeStillsPage());

@@ -240,8 +240,21 @@ export function loaderLanding(state, duration) {
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 const mixRGB = (a, b, p) => a.map((v, k) => v + (b[k] - v) * p);
 // Home attributes are float32, exactly as uploaded by stars.mjs. Sampling and mark size remain float64.
+// JURY: the mark forms at the screen's centre, as before, unless that would put it over the name and the intro, which now show
+// over the loader (viewport.avoid, star-labels.mjs readMarkAvoid; staging's launch spec D, the jury's fix 3). Then it forms in
+// the free space beside them (a wide screen) or above them (a tall one), at its swell's full size and inside the margin.
+function markCentre(mark, W, H, viewport) {
+  const centre = [viewport.width / 2 - viewport.left, viewport.height / 2 - viewport.top], avoid = viewport.avoid;
+  if (!mark || !avoid) return centre;
+  const hw = mark.half[0] * 1.10, hh = mark.half[1] * 1.10, m = STARS.mark.margin;
+  const fits = ([x, y]) => x - hw >= m && x + hw <= W - m && y - hh >= m && y + hh <= H - m;
+  const clear = ([x, y]) => x + hw <= avoid.left || x - hw >= avoid.right || y + hh <= avoid.top || y - hh >= avoid.bottom;
+  const beside = [(Math.max(0, avoid.right) + W) / 2, centre[1]], above = [centre[0], Math.max(0, avoid.top) / 2];
+  for (const at of [centre, ...(W >= H ? [beside, above] : [above, beside])]) if (fits(at) && clear(at)) return at;
+  return centre;
+}
 export function loaderScene(sample, W, H, viewport = { width: W, height: H, left: 0, top: 0 }, labels = []) {
-  const mark = placeMark(sample, W, H), centre = [viewport.width / 2 - viewport.left, viewport.height / 2 - viewport.top];
+  const mark = placeMark(sample, W, H), centre = markCentre(mark, W, H, viewport);
   const homes = makeStars(W, H, labels).map(s => {
     const d = Math.fround(s.d), red = s.red;
     return { ...s, x: Math.fround(s.x), y: Math.fround(s.y) - Math.max(0, -viewport.top) * STARS.scroll * d, d, size: Math.fround(s.size),

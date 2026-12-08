@@ -71,8 +71,9 @@ export const MAP = {
 
 // Copy outside the cards
 export const COPY = {
-  // 2026-12-08 (staging, for launch): the tab's words, also the joined page's served title (tools/pack-joined.mjs).
-  docTitle: 'Danial Endrawes | From first sketch to final cut',
+  // 2026-12-08 (staging, for launch): the tab's words, also the joined page's served title (tools/pack-joined.mjs). Dan's own
+  // words on staging's before and after page (09:31Z): "Danial Endrawes | Portfolio".
+  docTitle: 'Danial Endrawes | Portfolio',
   heroCaption: 'The hero goes here',
   title: 'The saga so far',
   kicker: 'A MAP OF HOW I GOT HERE, 2016 TO NOW',
@@ -313,7 +314,11 @@ export const STEPS = {
   pace: { hero: 0.9, handoff: 2.8, overview: 0.8, pushIn: 1.6, holdIn: 1.0, holdOpen: 0.4, holdOut: 0.6,
     legBase: 0.8, legPerVh: 0.006, legMax: 2.4, legX: 1.2, rush: 3.0, blast: 1.6, settle: 1.3 },
   ramp: 0.35, back: 0.6, hurry: 0.3, minMove: 0.3, cut: [0.18, 0.32],
-  nav: { h: 44, gap: 14, bar: 52 },
+  // 2026-12-08 (Dan: "im not a fan of the buttons the span the entire bottom width of the screen on phone, can we make
+  // them the same as desktop?"): on a phone the desktop pieces float, centred: the round back button and a 200 px pill,
+  // phone.h tall, phone.up above the bottom edge. bar, the band under the phone timeline, was the 52 px bar; it is now
+  // phone.up + phone.h + 12 so the timeline sits 12 px above the floating control.
+  nav: { h: 44, gap: 14, bar: 74, phone: { h: 48, w: 200, up: 14 } },
   frameMax: 0.05, reveal: 0.3,
   // 2026-12-07, NOTES-1207 N1: independent entrance numbers keep the arrow nudge at its existing duration.
   entrance: { rise: 14, seconds: 0.5, lead: 0.08 },

@@ -10,6 +10,7 @@
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { STEPS, CAMERA } from '../data.mjs';
 const S = '/tmp/claude-0/-home-user/86207fb3-ffda-5f53-a729-f4cab4e14e6f/scratchpad', O = join(S, 'review1207b/test');
 const root = resolve(process.argv[2] || 'dist'), frozen = resolve(process.argv[3] || join(S, 'crit37/v37n4'));
 const require = createRequire(join(S, 'crit37/r1/integrity/s/lib.cjs')), { chromium } = require('playwright');
@@ -256,7 +257,8 @@ if (want('N9')) { const [w, h] = SIZES[0], t = await open(w, h); try {
   out['N9D explore'] = { before, held, end: rows.at(-1).cam };
 } finally { await t.browser.close(); } }
 
-// Cards: every stop's card box and picture as on v37n4, at both sizes (no card change is expected).
+// Cards: every stop's card box and picture as on v37n4, at both sizes (no card change is expected; since 2026-12-08 a phone card
+// sits higher by the phone band's growth, see below).
 if (want('cards')) for (const [w, h] of SIZES) for (const stop of ['laurier', 'hmc1', 'mohawk', 'hmc2', 'interkom', 'lennard']) {
   const shots = [];
   for (const which of ['frozen', 'build']) { const t = await open(w, h, { which }); try { await t.p.evaluate(s => __jm.go(s, { instant: true }), stop); await t.adv(4000);
@@ -267,7 +269,11 @@ if (want('cards')) for (const [w, h] of SIZES) for (const stop of ['laurier', 'h
       check(n[0] === 1 && n[1] === 0, `cards ${w}x${h} ${which} hmc2 took line reads 28 ${n[0]}x, 26 ${n[1]}x`); await t.adv(100); }
     const box = await t.p.evaluate(() => { const c = [...document.querySelectorAll('.c-card')].find(e => getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().width > 0); if (!c) return null; const r = c.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
     shots.push({ box, png: box ? await t.p.screenshot({ clip: { x: box[0], y: box[1], width: box[2], height: box[3] } }) : null }); } finally { await t.browser.close(); } }
-  const [a, b] = shots; check(a.box && b.box && a.box.every((v, i) => Math.abs(v - b.box[i]) < .01), `cards ${w}x${h} ${stop} box ${JSON.stringify(a.box)} -> ${JSON.stringify(b.box)}`);
+  // 2026-12-08, NOTES-1208 part 2 (Dan: the phone step buttons as on desktop): on a phone the band under the timeline grew from the
+  // old 52 px bar to STEPS.nav.bar (the floating control 14 px up, 48 tall, 12 below the timeline), so every phone card sits exactly
+  // that much higher; its size and its picture are unchanged, and nothing moves on desktop.
+  const lift = w <= CAMERA.phoneMax ? STEPS.nav.bar - 52 : 0;
+  const [a, b] = shots; check(a.box && b.box && a.box.every((v, i) => Math.abs(v - (i === 1 ? lift : 0) - b.box[i]) < .01), `cards ${w}x${h} ${stop} box ${JSON.stringify(a.box)} -> ${JSON.stringify(b.box)} (lift ${lift})`);
   check(a.png && b.png && a.png.equals(b.png), `cards ${w}x${h} ${stop} picture differs`); if (a.png && b.png && !a.png.equals(b.png)) { writeFileSync(join(O, `card-${w}-${stop}-v37n4.png`), a.png); writeFileSync(join(O, `card-${w}-${stop}-build.png`), b.png); }
 }
 check(!errors.length, 'page errors: ' + errors.join('; '));

@@ -292,7 +292,21 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
    Mohawk", pinch recheck 2026-11-27; again after 17i, m17r films 2026-11-30), so it paints over them (part 17s-c): it is
    their own colour, so the pixels are the same. */
 .go-fill { position: absolute; inset: 0; background: var(--ink); opacity: .14; transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
-.go-next:hover .arr { transform: translateX(2px); }
+/* 2026-12-08, staging's launch spec B (the jury's fix 1): hovers that answer, on a real pointer only, so nothing sticks
+   after a tap; the focus ring and the 97% press stay. The cream pills (Let's chat too) flood to the poster red
+   (C.posterRed) with Paper words and arrow (5.5:1; Paper on the traveller's red is 3.7:1) and the arrow moves 6 px its
+   way; a round button and an outlined pill fill Paper with Ink; Start the journey's words go Paper and its arrow moves
+   6 px. Not while a move holds the buttons (they take no press then); reduced motion keeps the colours, not the move. */
+.go-next, .go-back, .go-top, .ft-talk { transition: background-color .2s cubic-bezier(0, 0, .2, 1), color .2s cubic-bezier(0, 0, .2, 1), border-color .2s cubic-bezier(0, 0, .2, 1); }
+.ft-talk .arr, .jm-start .arr { transition: transform var(--go-reveal); }
+@media (hover: hover) and (pointer: fine) {
+  :root:not(.jm-moving):not(.jm-flying) .go-next:not(:disabled):hover, .ft-talk:hover { background: var(--posterRed); color: var(--paper); }
+  :root:not(.jm-moving):not(.jm-flying) .go-next:not(:disabled):hover .arr, .ft-talk:hover .arr { transform: translateX(6px); }
+  :root:not(.jm-moving):not(.jm-flying) :is(.go-back, .go-top):not(:disabled):hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+  :root:not(.jm-moving):not(.jm-flying) .hero .jm-start:hover { color: var(--paper); }
+  :root:not(.jm-moving):not(.jm-flying) .hero .jm-start:hover .arr { transform: translateX(6px); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { :is(.go-next, .ft-talk, .jm-start):hover .arr { transform: none !important; } }
 .go-next:active { transform: scale(.97); }
 .go-top { background: none; border: 0; padding: 8px 0; color: var(--note); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
 .go.go-end { left: 28px; top: 20px; bottom: auto; transform: none; }
@@ -302,8 +316,7 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .go-reveal > :is(.go-next,.go-top) { animation-delay: var(--go-lead); }
 @keyframes goRise { from { opacity: 0; translate: 0 var(--go-rise); } to { opacity: 1; translate: 0 0; } }
 @keyframes goRevealEnd { from { visibility: visible; } to { visibility: visible; } }
-/* The phone bar retains its old fade while the buttons rise inside it; reduced motion has only a plain fade. */
-@media (max-width:640px) { .go-reveal { animation: goReveal var(--go-reveal) both, goRevealEnd calc(var(--go-enter) + var(--go-lead)) both; } }
+/* Reduced motion has only a plain fade. (2026-12-08: the phone's own fade went with its bar; its buttons rise as on desktop.) */
 @media (prefers-reduced-motion:reduce) { .go-reveal { animation: goReveal calc(var(--go-enter) + var(--go-lead)) both, goRevealEnd calc(var(--go-enter) + var(--go-lead)) both; } .go-reveal > button { animation: none; } }
 .go-back { position: relative; overflow: visible; }
 .go-next { anchor-name: --go-next; }
@@ -315,7 +328,7 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .go-back.go-shining .go-light::after { animation-direction: reverse; }
 @keyframes goGlow { 0%, 100% { opacity: 0; } 40%, 60% { opacity: var(--go-shine-alpha); } }
 @keyframes goSweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-@media (max-width: 640px) { .go:not(.go-end) { overflow: hidden; contain: layout; } .go:not(.go-end) :is(.go-back,.go-next):focus-visible { outline-offset: -4px; } .go:not(.go-end) .go-next:focus-visible { outline-color: var(--ink); } }
+/* 2026-12-08: the phone bar's clip and its inset focus ring went with the bar; the floating pieces show the desktop ring and shine. */
 @media (prefers-reduced-motion: reduce) { .go-shining .go-light { animation-duration: var(--go-shine-reduced) !important; } .go-shining .go-light::after { animation: none; opacity: 0; } }
 @keyframes goReveal { from { opacity: 0; } to { opacity: 1; } }
 .jm-review { position: fixed; left: 50%; top: 5px; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: var(--ink); color: var(--dim); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
@@ -330,9 +343,15 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .jm-pointer-focus .fx-hit:focus-visible { outline: none; }
 @media (max-width: 640px) {
   .jm-steps .tl { bottom: var(--go-bar); }
-  .go { left: 0; right: 0; bottom: 0; transform: none; height: var(--go-bar); background: var(--ink); gap: 0; }
-  .go-back { width: var(--go-bar); height: var(--go-bar); border: 0; border-radius: 0; }
-  .go .go-next { flex: 1; min-width: 0; height: var(--go-bar); border-radius: 0; }
+  /* 2026-12-08 (Dan: "can we make them the same as desktop?"): no bar along the bottom edge: the desktop pieces float,
+     centred, 14 px up, with the timeline above them (--go-bar is the band under it). The pill is 200 px whatever its
+     words, which take up to two balanced lines. */
+  .go:not(.go-end) { --go-h: var(--go-phone-h); left: 0; right: 0; bottom: var(--go-phone-up); width: fit-content; max-width: calc(100% - 32px); margin: 0 auto; transform: none; }
+  .go:not(.go-end) .go-next { flex: 0 1 auto; width: var(--go-phone-w); min-width: 0; padding: 0 40px; }
+  .go:not(.go-end) .go-t { white-space: normal; text-wrap: balance; text-align: center; line-height: 1.15; }
+  /* With a find open the back button carries "Back to the trail" and the pill gives way (both stay 16 px in from the
+     edges); below 360 px its words step down to 13 px and clear the arrow. */
+  @media (max-width: 359px) { .jm-focus .go:not(.go-end) .go-next { padding: 0 34px 0 14px; font-size: 13px; } .jm-focus .go:not(.go-end) .go-next .arr { right: 14px; } }
   /* 40 px down while the review switch sits at the top centre */
   .go.go-end { left: 16px; top: 40px; right: auto; width: auto; height: var(--go-h); gap: 12px; background: none; }
   .go.go-end .go-next { flex: none; }
@@ -350,7 +369,9 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .jm-focus .find-hint:not(.explore-hint) { opacity: 1; }
 .jm-sheet-open .find-hint { opacity: 0; }
 .jm-explore:not(.jm-sheet-open) .explore-hint.on { opacity: 1; }
-@media (max-width: 640px) { .find-hint { bottom: 104px; white-space: normal; width: calc(100% - 32px); } }
+/* 2026-12-08: 8 px above the phone timeline, which now sits on --go-bar (104 px at the old 52 px bar); explore keeps its own
+   band (its buttons 8 px up, 44 tall), as does its count below (tl-count-screen). */
+@media (max-width: 640px) { .find-hint { bottom: calc(var(--go-bar) + 52px); white-space: normal; width: calc(100% - 32px); } .jm-explore .explore-hint { bottom: calc(var(--phone-exploreBottom) + var(--go-h) + 52px); } }
 .jm-focus .mk { opacity: 0; }
 /* Words and finds fade through these numbers, not their own opacity: an opacity transition gave each its own layer and split
    the moving map into full-screen layers redrawn on every frame of a find press. */
@@ -599,9 +620,12 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .marker-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; pointer-events: none; } .marker-layer .mk { pointer-events: auto; } .jm-focus .marker-layer .mk { pointer-events: none; }
 
 .find-hint:empty { visibility: hidden !important; opacity: 0 !important; } .jm-focus[data-find="all-found"] .label-anchor text { opacity: 1 !important; }
+/* 2026-12-08, staging's launch spec D (the jury's fix 6): an empty hint has no height (the jury read its 12 px of padding as
+   hidden text); its top stays where it was, which the chest's focus reads (findkit.mjs). */
+.find-hint:empty { padding-top: 0; padding-bottom: 0; margin-bottom: 12px; }
 .jm-sheet-open.jm-focus .find-hint, .jm-sheet-open.jm-explore .find-hint { opacity: 0; visibility: hidden; }
 @media (max-height: 440px) { .hm-card { gap: 4px; padding: 8px; } .hm-card p { line-height: 14px; } .hm-card h2 { font-size: 21px; } .hm-card .find-slot { padding: 4px; }  }
-.tl-count-space { flex: none; width: 110px; } .tl-count-screen { position: absolute; z-index: 5; top: 0; right: 28px; bottom: auto; padding: 5px 8px; line-height: 1; border-radius: 12px; background: var(--ink); pointer-events: auto; translate: 0 calc(100vh - 39px); transition: translate .3s, opacity .3s; }  .rm .tl-count-space { display: none; } @media (max-width: 640px) { .tl-count-space { width: 92px; } .tl-count-screen { right: 16px; translate: 0 calc(100vh - var(--go-bar) - 35px); }  .jm-explore[data-beat="end"] .tl-count-screen { translate: 0 calc(100vh - var(--go-bar) - 35px); } }
+.tl-count-space { flex: none; width: 110px; } .tl-count-screen { position: absolute; z-index: 5; top: 0; right: 28px; bottom: auto; padding: 5px 8px; line-height: 1; border-radius: 12px; background: var(--ink); pointer-events: auto; translate: 0 calc(100vh - 39px); transition: translate .3s, opacity .3s; }  .rm .tl-count-space { display: none; } @media (max-width: 640px) { .tl-count-space { width: 92px; } .tl-count-screen { right: 16px; translate: 0 calc(100vh - var(--go-bar) - 35px); }  .jm-explore[data-beat="end"] .tl-count-screen { translate: 0 calc(100vh - var(--phone-exploreBottom) - var(--go-h) - 35px); } }
 @media (max-width: 640px) { html:has(.stop[data-state="open"], .stop[data-state="moving"]) .tl-count-screen { translate: 0 48px; } }
 .tl-count-screen, .marker-layer { opacity: 0; }
 .jm-nova-away .tl-count-screen { opacity: 0 !important; pointer-events: none; transition: opacity .18s; }
