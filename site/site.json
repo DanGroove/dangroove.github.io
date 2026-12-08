@@ -42,11 +42,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch 11ebf76: the launch fixes: on phones the buttons along the bottom take their desktop form, a 200 px cream pill beside the round back arrow, floating over the soft fade, and no words stand half under them at any stop; on a mouse or trackpad the cream pill floods red with light words and the round and outlined buttons fill light; Let’s chat at the bottom of the dig; one h1 and a main area in the page as sent; Role, Tools and Formats in one column on a phone; posters on the chest rail’s clips; a comma on p-05 and a full stop on every My part line; the titles on the index no longer stay dim before Dig here. Before that, your seven notes from the before and after page and all your Words answers: OneBurlington top to bottom The rounds, First drafts, The new mark, From old to new; LennieTV’s note says why (confidentiality); the series graphics end with the outro card in place of the fact list; the full-series line links to Ethan’s LinkedIn; the Next chest button is white on all seven; a note under the thumbnails about episode 6’s building (The Well); your line in The intro, frame by frame; every line you OK’d or rewrote is final, the two notes you OK’d on the before and after page included; 39 Spadina’s flyer is 22 pages in all three places; and every picture and clip made again from your originals without the preview label, with 39 Spadina’s opening phone on a light top crop of the email; every piece held inside its dark box in Safari too; and the building series’ clips, captions and note inside their box on phones",
+      "label": "Case studies branch 4151656: the page’s title, “Case studies | Danial Endrawes”, in its own head. Before that, 11ebf76: the launch fixes: on phones the buttons along the bottom take their desktop form, a 200 px cream pill beside the round back arrow, floating over the soft fade, and no words stand half under them at any stop; on a mouse or trackpad the cream pill floods red with light words and the round and outlined buttons fill light; Let’s chat at the bottom of the dig; one h1 and a main area in the page as sent; Role, Tools and Formats in one column on a phone; posters on the chest rail’s clips; a comma on p-05 and a full stop on every My part line; the titles on the index no longer stay dim before Dig here. Before that, your seven notes from the before and after page and all your Words answers: OneBurlington top to bottom The rounds, First drafts, The new mark, From old to new; LennieTV’s note says why (confidentiality); the series graphics end with the outro card in place of the fact list; the full-series line links to Ethan’s LinkedIn; the Next chest button is white on all seven; a note under the thumbnails about episode 6’s building (The Well); your line in The intro, frame by frame; every line you OK’d or rewrote is final, the two notes you OK’d on the before and after page included; 39 Spadina’s flyer is 22 pages in all three places; and every picture and clip made again from your originals without the preview label, with 39 Spadina’s opening phone on a light top crop of the email; every piece held inside its dark box in Safari too; and the building series’ clips, captions and note inside their box on phones",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "11ebf7637db82eaf4288a3c9c8c38d60575b3981",
+        "commit": "41516569af743747579f0dd0545d898acd590ad2",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
@@ -63,9 +63,6 @@
         "mediaDir": "media",
         "media": "/home/user/stage/media-src/cases"
       },
-      "patches": [
-        "patches/cases-head.json"
-      ],
       "drafts": true
     },
     {
