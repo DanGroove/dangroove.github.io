@@ -153,6 +153,21 @@ export function exploreVisit(i, target) {
   exploreFlight(!instant);EX.visit={i,token:motion.visit,motion,closed:false};EX.motion=instant?null:motion;if(instant)EX.cam={...EX.target};
   EX.k=1;EX.changed=true;explorePromote();return true;
 }
+// 2026-12-07, map note 9: the comet's glides, out to the whole map (cam null) and back. Not flights: input stops one where it
+// is (exploreHold). Returns the view left and the time (0 if there), or null while the camera is the reader's.
+export function exploreWide(cam, t) {
+  if (!EX.active || EX.motion || EX.gesture || EX.velocity.some(Boolean) || EX.visit && !EX.visit.closed) return null;
+  const from = { ...EX.cam }, to = cam ? exploreBound(cam) : exploreFitCam();
+  if (Math.abs(to.s / from.s - 1) < 1e-3 && Math.abs(to.tx - from.tx) < 1 && Math.abs(to.ty - from.ty) < 1) return { from, t: 0 };
+  EX.target = { ...to }; EX.motion = { from, to, k0: 1, k1: 1, elapsed: 0, duration: t, wide: true }; EX.k = 1;
+  EX.changed = true; explorePromote(); return { from, t };
+}
+export function exploreHold() {
+  if (!EX.motion?.wide) return false;
+  EX.motion = null; EX.target = { ...EX.cam }; EX.changed = true; explorePromote(); return true;
+}
+export const exploreWiding = () => !!EX.motion?.wide;
+export const exploreCalm = () => !EX.motion && !EX.gesture && !EX.velocity.some(Boolean) && !(EX.visit && !EX.visit.closed);
 // 2026-12-06, NOTES-1206 N1: Escape can cancel a visit without leaving its cursor locked.
 export function exploreCloseVisit(i) {
   if(!EX.visit||EX.visit.i!==i)return false;
@@ -174,7 +189,7 @@ export function exploreApply(st, dt) {
     if (!EX.active) EX.footer = lerp(motion.footer0 ?? EX.footer, 1, clamp01((motion.elapsed - motion.duration + EXPLORE.footerFade) / EXPLORE.footerFade));
     if (motion.from) EX.cam = exploreMix(motion.from, motion.to, q);
     // 2026-12-06, NOTES-1206 N7: exact destination fields prevent roundoff from restarting bounded easing.
-    if (motion.elapsed === motion.duration) { EX.motion = null; exploreFlight(false); if (motion.visit) EX.cam = { ...motion.to }; if (!EX.active) { EX.cam = { ...EX.end }; EX.target = { ...EX.end }; exploreNotify(); } }
+    if (motion.elapsed === motion.duration) { EX.motion = null; exploreFlight(false); if (motion.visit || motion.wide) EX.cam = { ...motion.to }; if (!EX.active) { EX.cam = { ...EX.end }; EX.target = { ...EX.end }; exploreNotify(); } }
   }
   if (EX.active && !EX.motion?.from && !EX.gesture?.dragged) {
     if (EX.velocity.some(Boolean)) { const glide = exploreGlide(EX.cam, EX.velocity, dt, EX.bounds, EX.view, EX.fit, EX.top, EX.keep); EX.cam = glide.cam; EX.target = { ...EX.cam }; EX.velocity = glide.velocity; }

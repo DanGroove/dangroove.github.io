@@ -73,6 +73,8 @@ Where there is room neither beside the birds nor above them (non-phone windows a
 - `FINDS` toronto label: "Toronto. Press to light it up."
 - `FIND_COPY.hints.toronto`: "Toronto. Press to light it up."
 
+2026-12-07, about 23:30Z: both are final (Dan OK'd the line as written on staging's before/after page); their PLACEHOLDER marks are gone and the words are unchanged.
+
 ## Checks
 
 - tools/notes1207b-test.mjs (new): N4 at both sizes, N5 at 1440x900, N7 at both sizes, N8 in both orders and reduced motion, and every stop's card box and picture against v37n4 at both sizes. `ONLY=N5` (for example) runs one part.
@@ -86,3 +88,20 @@ Where there is room neither beside the birds nor above them (non-phone windows a
 - tools/check.mjs, tools/finds-test.mjs, tools/comb-t-ash-test.mjs: twelve finds; finds-test re-pins data.mjs (540431734) for the items above.
 - tools/comb-s-idle-test.mjs: the live pieces (beacon flame, glow, beam and light, the lamp, Toronto's lights) may write while the camera moves, every other idle loop still may not, and the flame must keep writing in the two moving samples.
 - tools/comb-t-beacon-test.mjs: the lit turn must keep turning through the glide (it used to have to hold still), and the SVG beam must still never write in a move.
+
+## Map note 9: zoom all the way out for the comet, then back (2026-12-07, about 23:45Z)
+
+Dan, on staging's before/after page, about the corner knots (22:37Z): "once everything is found, it should fully zoom out to show the comet then go back to where it was before". Base: dc7793b. Coded by hand, no Codex run, as for the notes above.
+
+- Each comet lap takes the camera all the way out first: on the trail to the overview (findall.mjs: an `all-found` focus on the overview camera, with its own times, `FIND_PLAY.all.zoom`, 1.4 s out and 1.2 s back), and in explore to its whole-map view (`exploreWide`, explore.mjs). The comet sets off once the camera is out and the map is still, the knots invert as it reaches them, and the camera then glides back to the exact view it left (same scale and place). Where the camera is already out (the overview beat, explore's whole map), the comet runs at once and nothing moves.
+- The twelfth find runs a lap, as before. A fifth chest that comes after that lap now runs a second lap, with the knots (N8 turned them in place over about a second, often off screen), so the moment the set completes is always seen fully zoomed out.
+- A lap starts only when no popup or chest card is open, no find holds the camera, nothing is gliding or flying, and the map is still (findkit). Past the X (the supernova and the journey's end before Explore) finds never take the camera, so a set completed there waits until the reader is back on the trail or explores.
+- Any press, wheel or key during a lap hands the camera back at once. On the trail the input acts first (Back or Escape return to the stop, Next moves on, a find takes the camera) and then the comet's camera, if still held, lets go; in explore the glide stops where it is and nothing glides back. The comet and the knots finish where they are. Letting the comet's camera go no longer closes popups (`stepsRelease`).
+- A stop card that is open when a lap starts on the trail (the usual case when the last chest is opened at its stop and the reader presses Back to the trail) folds into its shield first, as Escape folds it; the camera goes out once it is folded, and the card opens again once the camera is back at that stop (cards.mjs `cardsReopen`). If the reader moves on meanwhile it stays folded. An explore visit card still makes the lap wait until it is closed.
+- Why the fold (2026-12-08, 00:45Z to 01:40Z): with the card shrinking as the camera pulled out (as dc7793b's `all-found` view also did), the test browser's compositor locked up on the phone size in the chest-last case (in activation, `TreeSynchronizer::PushLayerPropertiesTo`; the headless shell and full Chromium, with or without the GPU; the page's own script kept running), in one of two runs on its own and in nearly every run with four at once. With the fold it is rare: about one run in ten with four at once, the same whether the card then opens again at once, opens only after the map has drawn its layers again, or stays folded, so the card is not the cause. It needs the tests' stepped clock (the page's frames advanced 50 ms at a time between the compositor's own frames): driven in real time, as a person presses, none in 28 runs with four at once (20 on this build, and 8 on dc7793b, whose same case locks up nearly every time on the stepped clock). notes1207b-test now stops with a FAIL line after 60 s without an answer instead of hanging; run it again.
+- Reduced motion: no camera and no comet; the knots invert at once (unchanged).
+
+Checks: tools/notes1207b-test.mjs N9 (`ONLY=N9`), by real presses, read every 100 ms from the last press, at 1440x900 and 390x844: Toronto last at the Lennard stop (card folded), the Interkom chest last at its stop (then the bar's Back, "Back to the trail"), and Toronto last while exploring, wheeled in. In each, the comet runs only with the camera at the overview (or explore's whole map) and the frame wholly on screen and clear of the bar and timeline, the knots invert while it runs, and the camera ends exactly where it was. In the chest case the open stop card is folded the whole time the camera is out and open again at the end. Plus, at 1440x900, an Escape during the lap and a wheel during explore's glide out. N8 (both orders, reduced motion) still passes, its second order now expecting the second lap.
+
+Test changes (dated): finds-test re-pins data.mjs (1414548066: `FIND_PLAY.all` and the two Toronto comments); notes1207b-test N8's second order and its 60 s stop for a browser that no longer answers; check.mjs limits +1.71/+1.59/+1.58 KB (runtime/map/joined).
+

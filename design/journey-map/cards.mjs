@@ -129,6 +129,14 @@ export function cardsClose(index = CD.last?.cardK.findIndex(k=>k>0)) {
   stepsReturnFromExplore(index, st.cam);
   return true;
 }
+// 2026-12-07, map note 9: the comet's lap folds an open stop card before the camera goes out and opens the card it folded
+// again once the camera is back at that stop (a card shrinking as the camera pulled out locked the test browser on phones).
+export function cardsReopen(i) {
+  const st = CD.last;
+  if (CD.closed?.i !== i || CD.closed.to !== 0 || JOURNEY.moving || !st || st.exploring || st.kind !== 'hold' || st.i !== i) return false;
+  CD.closed = { ...CD.closed, from: CD.closed.k, to: 1, elapsed: 0 }; return true;
+}
+export const cardsFolding = () => CD.closed?.to === 0 ? CD.closed.i : -1;
 export function cardsOverride(st, dt, moving) {
   delete st.coverRects;
   CD.dt = dt;

@@ -44,19 +44,25 @@ export function stepsFocusNow() {
   const q = easeIO(f.swap), view = Array.from({ length: Math.max(f.from.length, f.to.length) }, (_, i) => { const a = f.from[i] ?? FIND_PLAY.focus.least, b = f.to[i] ?? FIND_PLAY.focus.least; return i === 2 ? a * (b / a) ** q : lerp(a, b, q); });
   return { id: f.id, view, k: easeIO(f.k), swapped: f.swap === 1 };
 }
-export function stepsFocus(id, view) {
+// A find takes the camera only at rest: a press during a move (a glide, the hurry, a jump) is ignored, so the journey never parks between beats.
+export function stepsCanFocus() {
   const st = tripState(SC.P);
-  // A find takes the camera only at rest: a press during a move (a glide, the hurry, a jump) is ignored, so the journey never parks between beats.
-  if (SC.rm || SC.mode !== 'steps' || SC.cut || SC.move || st.handoffT !== 1 || st.rushT !== 0) return false;
+  return !(SC.rm || SC.mode !== 'steps' || SC.cut || SC.move || st.handoffT !== 1 || st.rushT !== 0);
+}
+// 2026-12-07, map note 9: time, if given, is this focus's [in, out] seconds.
+export function stepsFocus(id, view, time = null) {
+  if (!stepsCanFocus()) return false;
   const now = stepsFocusNow(), old = SC.focus;
   stepsCancel();
-  SC.focus = { id, from: now ? now.view : view.slice(), to: view.slice(), swap: now ? 0 : 1, k: old ? old.k : 0, held: true };
+  SC.focus = { id, from: now ? now.view : view.slice(), to: view.slice(), swap: now ? 0 : 1, k: old ? old.k : 0, held: true, time };
   SC.scrollLive = false; SC.root.classList.add('jm-focus'); stepsArrive(); return true;
 }
 export function stepsRelease(returnFocus = false) {
   if (!SC.focus || !SC.focus.held) return false;
   SC.focus.held = false; SC.root.classList.remove('jm-focus');
-  window.dispatchEvent(new Event('jm-find-release')); stepsButtons();
+  // 2026-12-07, map note 9: the comet's camera leaves popups open.
+  if (SC.focus.id !== 'all-found') window.dispatchEvent(new Event('jm-find-release'));
+  stepsButtons();
   if (returnFocus && (document.activeElement===document.body || document.activeElement?.closest?.('.find,.pop,.sheet'))) SC.go?.querySelector('.go-back')?.focus({preventScroll:true});
   return true;
 }
@@ -328,9 +334,9 @@ export function stepsFrame(ts) {
   if (SC.rm) { stepsReadScroll(); return SC.P; }
   const move = SC.move, cut = SC.cut;
   if (SC.focus) {
-    const f = SC.focus, cfg = FIND_PLAY.focus;
+    const f = SC.focus, cfg = FIND_PLAY.focus, [tin, tout] = f.time || [cfg.in, cfg.out];
     f.swap = Math.min(1, f.swap + dt / cfg.swap);
-    f.k = f.held ? Math.min(1, f.k + dt / cfg.in) : Math.max(0, f.k - dt / cfg.out);
+    f.k = f.held ? Math.min(1, f.k + dt / tin) : Math.max(0, f.k - dt / tout);
     if (!f.held && f.k === 0) SC.focus = null;
   }
   if (move) {

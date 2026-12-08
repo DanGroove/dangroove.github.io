@@ -482,9 +482,10 @@ export function findKitFrame() {
   const ready = FD.readyAction;
   if (ready && findReady(ready.owner.id)) { FD.readyAction = null; if (ready.epoch === FD.overlayEpoch) queueMicrotask(ready.action); }
   if (FD.pendingPress && !JOURNEY.moving) { const el = FD.pendingPress; FD.pendingPress = null; queueMicrotask(() => { const dragged = el._dragged; el._dragged = false; el.dispatchEvent(new MouseEvent('click', { bubbles: true })); if (dragged) el._dragged = true; }); }
-  // 2026-12-07, NOTES-1207B N8: a last chest after the comet inverts the knots once the map is free and still.
-  const knots = !FD.allPending && FD.all?.done && !FD.all.knotAt && (FD.rm || FD.all.ts === null && !FD.st.gliding && !FD.st.exploreMoving) && FD.list.hoards?.items.every(h => h.open);
-  if ((FD.allPending || knots) && !FD.popOwner && !FD.sheetOwner && !JOURNEY.focus && !JOURNEY.moving && (FD.rm || !Object.values(FD.list).some(o => o.playing))) { if (knots) FD.all.invert(); else { FD.allPending = false; FD.all?.start(); } }
+  // 2026-12-07, map note 9: the twelfth find runs a comet lap, and a fifth chest after it another, once the map is free and still.
+  const again = !FD.allPending && FD.all?.done && !FD.all.knotAt && !FD.all.busy() && FD.list.hoards?.items.every(h => h.open);
+  if ((FD.allPending || again) && FD.all && !FD.popOwner && !FD.sheetOwner && !JOURNEY.focus && !JOURNEY.moving && (FD.rm || !Object.values(FD.list).some(o => o.playing)) && FD.all.ready()) { if (again) FD.all.lap(); else { FD.allPending = false; FD.all.start(); } }
+  FD.all?.frame();
 }
 // The hint line keeps its words while it fades out, so it changes only when a find takes the camera.
 // F5: retain completion on refocus.

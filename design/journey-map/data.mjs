@@ -150,7 +150,7 @@ export const FINDS = [
   { id: 'horn', n: 0, x: 144, y: 520, view: [144, 502, 42], viewCap: 12, label: 'Two tankards on the shore. Press to raise them, press again to clink them.' },
   { id: 'ash', n: 7, x: 304, y: 374, view: [306, 350, 72], mark: [374, 292], label: 'Yggdrasil, the world ash. Press to shake it, and each stop on the trail drops a leaf.' },
   { id: 'longship', n: 0, x: 452, y: 622, label: 'The longship. Pull three times to fly its pennant.' },
-  // 2026-12-07, NOTES-1207B N7: the twelfth find; still: it keeps the camera. PLACEHOLDER label.
+  // 2026-12-07, NOTES-1207B N7: the twelfth find; still: it keeps the camera. Label final (Dan's OK on staging's page, 12-07).
   { id: 'toronto', n: 0, x: 415, y: 724, still: true, label: 'Toronto. Press to light it up.' },
 ];
 
@@ -279,7 +279,7 @@ export const FIND_COPY = {
     serpent: 'J\u00f6rmungandr, the revision loop. Poke him.', beacon: 'Press the tower for the next note, or drag to aim the beam.', runestone: 'Rub the stone to lift its carving.',
     hammer: 'Press it to hold the bridge.', mist: 'Press or wipe to clear it.', horn: 'Press to raise them, press again to clink them.',
     ash: 'Shake the ash. Every place drops a leaf.', longship: 'Pull three times to fly its pennant.',
-    // 2026-12-07, NOTES-1207B N7: PLACEHOLDER, as its label.
+    // 2026-12-07, NOTES-1207B N7: as its label (final, Dan's OK 12-07).
     toronto: 'Toronto. Press to light it up.' },
   shipLog: 'The crossing of uncertainty', longship: "2023: A long year of job hunting. Lots of rowing, not much wind.",
 };
@@ -605,8 +605,9 @@ export const FIND_PLAY = {
       oars: 'M-18 -5L-25 8M-11 -5L-18 8M-4 -5L-11 8M3 -5L-4 8M10 -5L3 8M17 -5L10 8', pennant: 'M0 -39.5L24 -38L18 -36.5L24 -35L0 -33.5Z' },
   },
   // Clear the bar.
-  // 2026-12-07, NOTES-1207B N8: knotStep spaces the knots when the last chest follows the comet.
-  all: { view: [300,518,1000,0], frame: [18, 18, 564, 864], length: 100, width: 4, dash: [6, 94], time: 2.6, fade: 0.4, wait: 0.6, knotTime: 0.8, knotStep: 0.2, markerTime: 0.4, markerScale: 1.25, frameAlpha: 0.5,
+  // 2026-12-07, map note 9: zoom is the glide out to the whole chart before a comet lap and the glide back after it, in
+  // seconds (the lap waits for the camera, so view, wait and NOTES-1207B N8's in-place knotStep are gone).
+  all: { frame: [18, 18, 564, 864], length: 100, width: 4, dash: [6, 94], time: 2.6, fade: 0.4, zoom: [1.4, 1.2], knotTime: 0.8, markerTime: 0.4, markerScale: 1.25, frameAlpha: 0.5,
     knots: [[36, 36], [564, 36], [36, 864], [564, 864]], corners: [0, 564, 2286, 1428] },
 };
 

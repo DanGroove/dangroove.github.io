@@ -3,6 +3,8 @@
 // Connections' (1440x900, 390x844). N5: the flame wider and taller at each step, never cut by its clip, its foot inside the
 // mouth (1440x900). N7: Toronto, the twelfth find (1440x900, 390x844). N8: the corner knots invert once every find and chest
 // is found, in both orders and under reduced motion (1440x900). Cards: every stop's card box and picture as on v37n4.
+// 2026-12-07, map note 9 (N9): the camera glides all the way out for each comet lap and back to the exact view it left
+// (1440x900, 390x844), and any input hands it back; an open stop card folds first and opens again once the camera is back.
 // The finds other than Toronto are counted through found() (window.__g, added to a copy of the page) where a case needs them.
 // Usage: node tools/notes1207b-test.mjs [dist folder] [frozen folder]
 import { createRequire } from 'node:module';
@@ -20,7 +22,7 @@ const overlap = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[
 const PAPER = 'rgb(247, 246, 243)', INK = 'rgb(21, 19, 20)', WARM = '#FF8A4C';
 function page(dir, tag) {
   let html = readFileSync(join(dir, 'journey-joined.html'), 'utf8'); const mark = '// ---- main.mjs ----', at = html.indexOf('</script>', html.indexOf(mark));
-  html = html.slice(0, at) + '\nwindow.__g={FD,found,JOURNEY,TL};\n' + html.slice(at);
+  html = html.slice(0, at) + '\nwindow.__g={FD,found,JOURNEY,TL,VIEW,EX:{get cam(){return exploreActive()?FD.st.cam:null},fit:()=>exploreActive()?exploreFitCam():null}};\n' + html.slice(at);
   const file = join(O, 'page-' + tag + '.html'); writeFileSync(file, html.replace('<head>', '<head><base href="file://' + dir + '/">')); return file;
 }
 const pages = { build: page(root, 'build'), frozen: page(frozen, 'v37n4') };
@@ -29,6 +31,9 @@ async function open(w, h, { rm = false, dpr = 1, which = 'build' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: w < 641, isMobile: w < 641, reducedMotion: rm ? 'reduce' : 'no-preference' });
   await ctx.route(/^https?:/, r => r.abort()); await ctx.addInitScript(clockSource);
   const p = await ctx.newPage(); p.on('pageerror', e => errors.push(w + 'x' + h + ' ' + e.message));
+  // 2026-12-08: a comet lap on the phone size now and then locks up the test browser's compositor (NOTES-1207B, map note 9);
+  // the page then never answers, so the run stops and says so instead of hanging.
+  const ev = p.evaluate.bind(p); p.evaluate = async (...a) => { let dog; try { return await Promise.race([ev(...a), new Promise(r => { dog = setTimeout(r, 60000); }).then(() => { console.log('FAIL\n' + w + 'x' + h + ': the test browser stopped answering (its compositor lock-up, NOTES-1207B map note 9); run it again'); process.exit(3); })]); } finally { clearTimeout(dog); } };
   await p.goto('file://' + pages[which] + '?t'); await p.waitForFunction(() => window.__jm && window.__g, null, { timeout: 60000 });
   const adv = async ms => { for (let t = 0; t < ms; t += 50) await p.evaluate(m => __vc.advance(m), Math.min(50, ms - t)); await p.evaluate(() => __vc.present()); };
   await p.evaluate(() => document.fonts.ready); await adv(6000); await p.evaluate(() => __jm.go('map', { instant: true })); await adv(3000);
@@ -159,10 +164,13 @@ if (want('N8')) { const t = await open(1440, 900), { p, adv, press } = t;
     for (const id of CHESTS.slice(0, 4)) { await chest(t, id); await release(t); }
     await p.evaluate(o => o.forEach(f => __g.found(f)), OTHERS); for (let k = 0; k < 40 && (await p.evaluate(() => __g.FD.landed)) < 11; k++) await adv(500); await adv(1000);
     await press(await t.centre('#f-toronto .tc-hit')); await adv(14000); check(await p.evaluate(() => __g.FD.all.done) && (await knots(p)).every(k => !k.inv), 'N8 twelfth first: inverted with a chest still shut');
-    await chest(t, CHESTS[4]); await release(t); const seen = [null, null, null, null];
-    for (let ms = 0; ms < 15000 && seen.some(v => v === null); ms += 50) { (await knots(p)).forEach((k, i) => { if (k.inv && seen[i] === null) seen[i] = ms; }); await adv(50); }
-    const s = ORDER.map(k => seen[k]); check(seen.every(v => v !== null) && s.every((v, i) => !i || v > s[i - 1]) && s[3] - s[0] >= 400 && s[3] - s[0] <= 1000, 'N8 twelfth first: not one after another over about a second ' + seen);
-    await adv(3000); await p.waitForTimeout(800); inverted(await knots(p), 'twelfth first'); out.N8b = { seen };
+    // 2026-12-07, map note 9: the fifth chest after the twelfth find runs a second comet lap (N8 turned the knots in place
+    // over about a second): they invert in the comet's order, each with its turn (mid-turn: the first lap left them at 360).
+    await chest(t, CHESTS[4]); await release(t); const seen = [null, null, null, null], turn = [null, null, null, null]; let comet = null;
+    for (let ms = 0; ms < 15000 && seen.some(v => v === null); ms += 50) { (await knots(p)).forEach((k, i) => { if (k.inv && seen[i] === null) seen[i] = ms; if (k.turn > .01 && k.turn < 359.99 && turn[i] === null) turn[i] = ms; }); if (comet === null && await p.evaluate(() => +document.querySelector('#finds rect.l[pathLength]').getAttribute('opacity') > 0)) comet = ms; await adv(50); }
+    check(seen.every(v => v !== null) && ORDER.every((k, i) => !i || seen[k] >= seen[ORDER[i - 1]]), 'N8 twelfth first: not in the comet\'s order ' + seen);
+    check(comet !== null && comet <= seen[0] && seen.every((v, i) => turn[i] !== null && Math.abs(v - turn[i]) <= 100), 'N8 twelfth first: not with the comet and the turn ' + seen + ' / ' + turn + ' / ' + comet);
+    await adv(3000); await p.waitForTimeout(800); inverted(await knots(p), 'twelfth first'); out.N8b = { seen, turn, comet };
   } finally { await t.browser.close(); } }
 if (want('N8')) { const t = await open(1440, 900, { rm: true }), { p, adv, press } = t;
   try {
@@ -171,6 +179,82 @@ if (want('N8')) { const t = await open(1440, 900, { rm: true }), { p, adv, press
     let first = null, all = null; for (let ms = 0; ms < 6000 && all === null; ms += 50) { const k = await knots(p); if (first === null && k.some(q => q.inv)) first = ms; if (k.every(q => q.inv)) all = ms; await adv(50); }
     check(all !== null && all === first, 'N8 reduced motion not at once ' + first + ' ' + all); out.N8rm = { first, all };
   } finally { await t.browser.close(); } }
+
+// N9 (2026-12-07, map note 9, Dan: "once everything is found, it should fully zoom out to show the comet then go back to where it
+// was before"). Real presses, recorded every 100 ms from the last one: the camera glides out to the overview (on the trail) or to
+// explore's whole map, the comet runs only once it is there, with the frame wholly on screen and clear of the bar and the
+// timeline, the knots invert as it reaches them, and the camera comes back to the exact view it left. A: Toronto last at the
+// Lennard stop, its card folded; B: the Interkom chest last at its stop, then Back to the trail (its card open); C: Toronto last while
+// exploring, wheeled in. D (1440x900): an Escape while the camera is out returns it to the stop at once and the comet finishes;
+// a wheel during explore's glide out stops it there, and nothing glides back.
+const n9read = p => p.evaluate(() => { const g = __g, c = g.FD.st.cam, r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return b.width ? [b.left, b.top, b.right, b.bottom] : null; };
+  return { phase: g.FD.all.phase, cam: [c.s, c.tx, c.ty], frame: [18, 18, 582, 882].map((v, i) => i % 2 ? v * c.s + c.ty : v * c.s + c.tx), comet: +document.querySelector('#finds rect.l[pathLength]').getAttribute('opacity'),
+    inv: [...document.querySelectorAll('.chart-knot')].map(k => k.classList.contains('knot-inv')), cards: [...document.querySelectorAll('.stop')].map(e => e.dataset.state).join(), go: r(document.querySelector('.go:not([hidden])')), tl: getComputedStyle(document.getElementById('tl')).visibility === 'visible' ? r(document.getElementById('tl')) : null,
+    overview: [g.VIEW.s0, g.VIEW.ox, g.VIEW.oy], fit: g.EX.fit() && [g.EX.fit().s, g.EX.fit().tx, g.EX.fit().ty] }; });
+const n9same = (a, b) => !!a && !!b && Math.abs(a[0] / b[0] - 1) < 1e-4 && Math.abs(a[1] - b[1]) < .1 && Math.abs(a[2] - b[2]) < .1;
+async function n9record(t, ms) { const rows = []; for (let e = 0; e <= ms; e += 100) { rows.push({ t: e, ...(await n9read(t.p)) }); await t.adv(100); } return rows; }
+function n9check(rows, w, h, tag, wide, card = false) {
+  const start = rows.findIndex(r => r.phase), lap = rows.filter(r => r.phase === 'lap' && r.comet > 0), last = rows.at(-1), before = rows[Math.max(0, start - 1)].cam;
+  check(start > 0 && rows[start].t <= 4000, `N9 ${tag}: no lap within 4 s of the press (${rows[start]?.t})`);
+  check(lap.length > 20, `N9 ${tag}: the comet ran for ${lap.length} frames`);
+  for (const r of lap) { const f = r.frame, inside = f[0] >= 0 && f[1] >= 0 && f[2] <= w && f[3] <= h;
+    const edges = [[f[0], f[1] - 6, f[2], f[1] + 6], [f[0], f[3] - 6, f[2], f[3] + 6], [f[0] - 6, f[1], f[0] + 6, f[3]], [f[2] - 6, f[1], f[2] + 6, f[3]]], clear = !edges.some(e => [r.go, r.tl].some(b => b && overlap(e, b)));
+    if (!n9same(r.cam, wide(r)) || !inside || !clear) { fails.push(`N9 ${tag}: at ${r.t} ms the comet ran with the camera at ${r.cam.map(v => v.toFixed(3))} (${wide(r)?.map(v => v.toFixed(3))}) and the frame at ${f.map(Math.round)}`); break; } }
+  const firstInv = rows.findIndex(r => r.inv.some(Boolean)), allInv = rows.findIndex(r => r.inv.every(Boolean));
+  check(firstInv >= 0 && allInv >= 0 && rows[firstInv].phase === 'lap' && rows[allInv].phase === 'lap' && rows[firstInv].comet > 0, `N9 ${tag}: the knots did not invert while the comet ran (${rows[firstInv]?.t}, ${rows[allInv]?.t})`);
+  check(!last.phase && n9same(last.cam, before), `N9 ${tag}: the camera ended at ${last.cam} not ${before}`);
+  // An open stop card folds before the camera leaves, stays folded while it is out and opens again once it is back (a card
+  // shrinking as the camera pulled out locked the test browser on the phone size, 2026-12-07).
+  const cards = rows[Math.max(0, start - 1)].cards; if (card) check(cards.includes('open'), `N9 ${tag}: no stop card open before the lap (${cards})`);
+  check(rows.every(r => !['out', 'lap'].includes(r.phase) || !/open|moving/.test(r.cards)), `N9 ${tag}: a stop card showed while the camera was out`);
+  check(last.cards === cards, `N9 ${tag}: the stop cards ended ${last.cards}, not ${cards}`);
+  const back = rows.findIndex((r, i) => i > rows.lastIndexOf(lap.at(-1)) && n9same(r.cam, before));
+  return { lapAt: rows[start]?.t, cometFrom: lap[0]?.t, cometTo: lap.at(-1)?.t, invAt: [rows[firstInv]?.t, rows[allInv]?.t], backAt: rows[back]?.t, before: before.map(v => +v.toFixed(4)), out: lap[0]?.cam.map(v => +v.toFixed(4)) };
+}
+async function n9setup(t, stop, last) {
+  await t.p.evaluate(s => __jm.go(s, { instant: true }), stop); await t.adv(3000);
+  for (const id of CHESTS.filter(c => c !== last)) { await chest(t, id); await release(t); }
+  await t.p.evaluate(o => o.forEach(f => __g.found(f)), [...OTHERS, ...(last === 'toronto' ? [] : ['toronto'])]); const n = last === 'toronto' ? 11 : 12;
+  for (let k = 0; k < 40 && (await t.p.evaluate(() => __g.FD.landed)) < n; k++) await t.adv(500); await t.adv(last === 'toronto' ? 2000 : 12000);
+}
+const n9over = r => r.overview;
+if (want('N9')) for (const [w, h] of SIZES) {
+  const key = w + 'x' + h;
+  { const t = await open(w, h); try {
+    await n9setup(t, 'lennard', 'toronto'); await t.p.keyboard.press('Escape'); await t.adv(1500);
+    await t.press(await t.centre('#f-toronto .tc-hit')); out['N9A ' + key] = n9check(await n9record(t, 12000), w, h, 'A ' + key + ' Toronto last at Lennard', n9over);
+  } finally { await t.browser.close(); } }
+  { const t = await open(w, h); try {
+    await n9setup(t, 'interkom', 'hoard-interkom'); check(await t.p.evaluate(() => __g.FD.all.done), `N9 B ${key}: no first lap at the twelfth find`);
+    await chest(t, 'hoard-interkom'); await t.adv(1500); const says = await t.p.evaluate(() => document.querySelector('.go:not([hidden]) .go-back')?.textContent.trim());
+    check(says === 'Back to the trail', `N9 B ${key}: the bar's Back reads ${says}`); await t.press(await t.centre('.go:not([hidden]) .go-back'));
+    out['N9B ' + key] = n9check(await n9record(t, 12000), w, h, 'B ' + key + ' Interkom chest last', n9over, true);
+  } finally { await t.browser.close(); } }
+  { const t = await open(w, h); try {
+    for (const id of CHESTS) { await chest(t, id); await release(t); }
+    await t.p.evaluate(() => __jm.go('end', { instant: true })); await t.adv(4000); await t.p.evaluate(() => document.querySelector('.go-next').click()); await t.adv(3000);
+    await t.p.evaluate(o => o.forEach(f => __g.found(f)), OTHERS); for (let k = 0; k < 40 && (await t.p.evaluate(() => __g.FD.landed)) < 11; k++) await t.adv(500); await t.adv(2000);
+    await t.p.mouse.move(w / 2, h / 2); await t.p.mouse.wheel(0, -400); await t.adv(1500);
+    await t.press(await t.centre('#f-toronto .tc-hit')); out['N9C ' + key] = n9check(await n9record(t, 12000), w, h, 'C ' + key + ' Toronto last exploring', r => r.fit);
+  } finally { await t.browser.close(); } }
+}
+if (want('N9')) { const [w, h] = SIZES[0], t = await open(w, h); try {
+  await n9setup(t, 'lennard', 'toronto'); await t.p.keyboard.press('Escape'); await t.adv(1500); const stop = (await n9read(t.p)).cam;
+  await t.press(await t.centre('#f-toronto .tc-hit')); let rows = []; for (let e = 0; e < 8000; e += 100) { const r = await n9read(t.p); rows.push(r); if (r.phase === 'lap') break; await t.adv(100); }
+  await t.adv(500); await t.p.keyboard.press('Escape'); rows = await n9record(t, 8000);
+  const home = rows.findIndex(r => n9same(r.cam, stop)); check(home >= 0 && rows[home].t <= 1600, `N9 D ${w}x${h}: Escape did not bring the camera back to the stop (${rows[home]?.t})`);
+  check(rows.slice(home).every(r => n9same(r.cam, stop)) && rows.at(-1).inv.every(Boolean) && !rows.at(-1).phase, `N9 D ${w}x${h}: after Escape the camera moved again or the comet did not finish`); out['N9D steps'] = { home: rows[home]?.t };
+} finally { await t.browser.close(); } }
+if (want('N9')) { const [w, h] = SIZES[0], t = await open(w, h); try {
+  for (const id of CHESTS) { await chest(t, id); await release(t); }
+  await t.p.evaluate(() => __jm.go('end', { instant: true })); await t.adv(4000); await t.p.evaluate(() => document.querySelector('.go-next').click()); await t.adv(3000);
+  await t.p.evaluate(o => o.forEach(f => __g.found(f)), OTHERS); for (let k = 0; k < 40 && (await t.p.evaluate(() => __g.FD.landed)) < 11; k++) await t.adv(500); await t.adv(2000);
+  await t.p.mouse.move(w / 2, h / 2); await t.p.mouse.wheel(0, -400); await t.adv(1500); const before = (await n9read(t.p)).cam;
+  await t.press(await t.centre('#f-toronto .tc-hit')); let r; for (let e = 0; e < 8000; e += 100) { r = await n9read(t.p); if (r.phase === 'out' && !n9same(r.cam, before)) break; await t.adv(100); }
+  await t.adv(300); const held = (await n9read(t.p)).cam; await t.p.mouse.wheel(0, 1); const rows = await n9record(t, 9000), fit = rows[0].fit;
+  check(rows.every(q => !n9same(q.cam, fit)) && !n9same(rows.at(-1).cam, before) && rows.some(q => q.phase === 'lap' && q.comet > 0) && !rows.at(-1).phase, `N9 D explore: a wheel during the glide out did not keep the camera (${held} -> ${rows.at(-1).cam}, fit ${fit}, before ${before})`);
+  out['N9D explore'] = { before, held, end: rows.at(-1).cam };
+} finally { await t.browser.close(); } }
 
 // Cards: every stop's card box and picture as on v37n4, at both sizes (no card change is expected).
 if (want('cards')) for (const [w, h] of SIZES) for (const stop of ['laurier', 'hmc1', 'mohawk', 'hmc2', 'interkom', 'lennard']) {
@@ -188,5 +272,5 @@ if (want('cards')) for (const [w, h] of SIZES) for (const stop of ['laurier', 'h
 }
 check(!errors.length, 'page errors: ' + errors.join('; '));
 writeFileSync(join(O, 'notes1207b-test.json'), JSON.stringify({ out, fails, errors }, null, 1));
-console.log(JSON.stringify(out)); console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok: ' + (ONLY ? ONLY.join(', ') + ' only' : 'N4 leaf popups, N5 flame steps, N7 Toronto, N8 knots in both orders and reduced motion, cards as on v37n4'));
+console.log(JSON.stringify(out)); console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok: ' + (ONLY ? ONLY.join(', ') + ' only' : 'N4 leaf popups, N5 flame steps, N7 Toronto, N8 knots in both orders and reduced motion, N9 the comet\'s zoom out and back, cards as on v37n4'));
 if (fails.length) process.exitCode = 1;
