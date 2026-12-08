@@ -283,6 +283,7 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
         const wk = cloneLink(contact, 'Work', 'go', to('work'));
         cs.removeAttribute('aria-haspopup'); wk.removeAttribute('aria-haspopup');
         home.after(cs, wk);
+        contact.setAttribute('role', 'button');
         const menu = unify(nav.closest('.hero-nav') || nav.parentElement, (nav.parentElement || root).querySelector('a.hero-mark') || mk, nav);
         // The hero's entrance takes its list of links as its module starts (after this upgrade, which runs while the
         // page is parsed) and has rise timings for two: Journey gets the first, Case studies the second, and Work and
@@ -394,7 +395,8 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
 
   const upgradeWork = root => {
     const mk = root.querySelector('button.wk-header-mark:not([data-stg])');
-    if (mk) mark(mk, 'go', { stgHref: to('journey') });
+    // Work draws its mark as a button; going home, it says it is a link, as the mark is on the other pages.
+    if (mk) { mark(mk, 'go', { stgHref: to('journey') }); mk.setAttribute('role', 'link'); }
     const nav = root.querySelector('.wk-header-links:not([data-stg])');
     if (nav) {
       const links = [...nav.querySelectorAll('a')];
@@ -409,7 +411,7 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
       }
       if (model) {
         const c = cloneLink(model, 'Contact', 'talk', '#');
-        c.setAttribute('aria-haspopup', 'dialog');
+        c.setAttribute('aria-haspopup', 'dialog'); c.setAttribute('role', 'button');
         nav.appendChild(c);
       }
       // Work marks its header's links as draft words (a dotted underline); the single header draws them plain (css).
@@ -928,6 +930,18 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
 
   for (const type of INPUTS) window.addEventListener(type, onPanelInput, { capture: true, passive: false });
   window.addEventListener('click', onClick, true);
+  // Space belongs to the header's own buttons: a page's Space-to-move never takes it from them (the case studies'
+  // index digs on Space while focus is anywhere in it, header included). Contact on the journey and Work is a link
+  // (to #) that says it is a button, so Space presses it here, as it would a button.
+  window.addEventListener('keydown', e => {
+    if (e.key !== ' ' || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    const el = e.target;
+    if (!el || !el.dataset || !el.dataset.stg || !el.closest('[data-stg-head]')) return;
+    const linkButton = el.tagName === 'A' && el.getAttribute('role') === 'button';
+    if (el.tagName !== 'BUTTON' && !linkButton) return;
+    e.stopImmediatePropagation();
+    if (linkButton) { e.preventDefault(); if (!e.repeat) el.click(); }
+  }, true);
 
   // ---------- Moving between pages ----------
   // The fade (css) names the mark only where the visitor sees it: in the window, drawn, and on top, or under the

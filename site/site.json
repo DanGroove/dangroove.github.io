@@ -36,7 +36,10 @@
         "commit": "9f1cc456c3da816eb5df8d9e7f6a9ad6d9a890e3",
         "path": "design/journey-map/dist/journey-joined.html",
         "mediaPath": "design/journey-map/dist/media"
-      }
+      },
+      "patches": [
+        "patches/journey-title.json"
+      ]
     },
     {
       "key": "case-studies",
@@ -361,7 +364,7 @@
     "pages": {
       "journey": {
         "path": "/",
-        "title": "Danial Endrawes | From first sketch to final cut",
+        "title": "Danial Endrawes | Portfolio",
         "ogTitle": "Danial Endrawes",
         "description": "I’m Danial Endrawes, a designer who takes an idea from first sketch to final cut, and everything in between. Follow my journey map, dig up my case studies and see the rest of my work.",
         "person": true
@@ -369,7 +372,7 @@
       "case-studies": {
         "path": "/case-studies/",
         "title": "Case studies | Danial Endrawes",
-        "description": "Seven of my projects, dug up layer by layer: the brief, the drafts and the finished work, in my own words."
+        "description": "Seven of my projects, dug up layer by layer: the brief, the drafts and the finished work."
       },
       "work": {
         "path": "/work/",

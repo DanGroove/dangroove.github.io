@@ -207,6 +207,20 @@ const panel = page => page.evaluate(() => {
   return { open: d.open, view: d.dataset.view || '', take: d.dataset.take || '', focus: a ? (a.id || a.textContent.trim().slice(0, 20) || a.tagName) : '', modal: d.matches(':modal') };
 });
 const activeText = page => page.evaluate(() => (document.activeElement && document.activeElement.textContent || '').trim());
+// The header's accessibility tree as Playwright computes it (roles and names, addresses left out), the page marked
+// current, and what the shown Contact or Menu says it opens.
+const SR_HEAD = '- link "Danial Endrawes, home"\n- navigation "Main":\n  - link "Journey"\n  - link "Case studies"\n  - link "Work"\n  - button "Contact"';
+async function srHeader(page) {
+  const raw = await page.locator('[data-stg-head]').first().ariaSnapshot({ timeout: 5000 }).catch(e => 'failed: ' + e.message.slice(0, 80));
+  const tree = raw.split('\n').filter(l => !/^\s*- \/url:/.test(l)).map(l => l.replace(/:$/, '')).join('\n').replace(/- navigation "Main"\n/, '- navigation "Main":\n');
+  const more = await page.evaluate(() => {
+    const shown = [...document.querySelectorAll('[data-stg-links] > *')].filter(e => e.getClientRects().length && getComputedStyle(e).display !== 'none');
+    const cur = shown.filter(e => e.getAttribute('aria-current') === 'page').map(e => e.textContent.trim());
+    const pop = shown.find(e => e.dataset.stg === 'talk' || e.dataset.stg === 'menu');
+    return { current: cur.join(','), popup: pop ? pop.getAttribute('aria-haspopup') : '' };
+  });
+  return { tree, ...more };
+}
 async function visible(page, selector, { text } = {}) {
   return page.evaluateHandle(([selector, text]) => {
     for (const el of document.querySelectorAll(selector)) {
@@ -2139,6 +2153,19 @@ async function checkHover() {
     await s.page.keyboard.press('Enter'); await s.page.waitForTimeout(300);
     const after = await s.page.evaluate(() => { const a = document.activeElement, head = document.querySelector('[data-stg-head]'); return { tag: a.tagName, text: (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 40), inHead: !!(head && head.contains(a)), after: !!(head && (head.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING)), url: location.href }; });
     ok(area, `${name}: Skip to content moves focus to the first control after the header, the address unchanged`, after.tag !== 'BODY' && !after.inHead && after.after && !/#stg-content/.test(after.url), JSON.stringify(after));
+    // The header as a screen reader hears it, the same on every page: the mark a link home, then Main with the three
+    // pages as links (the one you are on marked current) and Contact a button that opens a dialog.
+    const heard = await srHeader(s.page);
+    ok(area, `${name}: a screen reader hears the header as on every page: the mark a link home, Main with Journey, Case studies and Work as links (${name === 'Journey' ? 'Journey' : name} current), Contact a button that opens a dialog`, heard.tree === SR_HEAD && heard.current === name && heard.popup === 'dialog', JSON.stringify(heard));
+    // Space presses Contact, as it presses any button, and the page under it stays put.
+    const contact = await s.page.evaluateHandle(() => [...document.querySelectorAll('[data-stg-links] > [data-stg="talk"]')].find(e => e.getClientRects().length));
+    await contact.asElement().focus(); await s.page.waitForTimeout(150);
+    const where = () => s.page.evaluate(() => [scrollY, ...[...document.querySelectorAll('.a-scroll')].map(e => e.scrollTop)].join(','));
+    const y0 = await where();
+    await s.page.keyboard.press(' '); await s.page.waitForTimeout(600);
+    const sp = await panel(s.page), y1 = await where();
+    ok(area, `${name}: Space on Contact opens Let’s chat and the page stays put`, sp.open && sp.view === 'talk' && y1 === y0, JSON.stringify({ ...sp, y0, y1 }));
+    await s.page.keyboard.press('Escape'); await s.page.waitForTimeout(600);
     ok(area, `${name}: no errors`, !s.errors.length, s.errors.join(' | '));
     await s.ctx.close();
     // A phone: no rule and no parting after a tap (no hover there).
@@ -2148,6 +2175,16 @@ async function checkHover() {
     const rules = await m.page.evaluate(() => [...document.querySelectorAll('[data-stg-links] > :not(.stg-burger-btn)')].filter(e => e.getClientRects().length).map(e => getComputedStyle(e, '::before').transform));
     const mp = await paths(m.page);
     ok(area, `${name} on a phone: the header has no hover look to stick after a tap`, !fine && rules.every(t => t === 'matrix(0, 0, 0, 1, 0, 0)') && mp.every(t => t === 'none'), JSON.stringify({ fine, rules, mp }));
+    const mh = await srHeader(m.page);
+    ok(area, `${name} on a phone: a screen reader hears the mark as a link home, then Main with ${name} (current) and a Menu button that opens a dialog`, mh.tree === `- link "Danial Endrawes, home"\n- navigation "Main":\n  - link "${name}"\n  - button "Menu"` && mh.current === name && mh.popup === 'dialog', JSON.stringify(mh));
+    // Space presses Menu (a keyboard on a tablet or a phone), and the page under it stays where it was.
+    const burgerBtn = await m.page.evaluateHandle(() => [...document.querySelectorAll('[data-stg-links] > [data-stg="menu"]')].find(e => e.getClientRects().length));
+    await burgerBtn.asElement().focus(); await m.page.waitForTimeout(150);
+    const at0 = await m.page.evaluate(() => [scrollY, ...[...document.querySelectorAll('.a-scroll')].map(e => e.scrollTop)].join(','));
+    await m.page.keyboard.press(' '); await m.page.waitForTimeout(700);
+    const mp2 = await panel(m.page), at1 = await m.page.evaluate(() => [scrollY, ...[...document.querySelectorAll('.a-scroll')].map(e => e.scrollTop)].join(','));
+    ok(area, `${name} on a phone: Space on Menu opens the menu and the page stays put`, mp2.open && mp2.view === 'menu' && at1 === at0, JSON.stringify({ ...mp2, at0, at1 }));
+    await m.page.keyboard.press('Escape'); await m.page.waitForTimeout(600);
     await m.ctx.close();
   }
 }
