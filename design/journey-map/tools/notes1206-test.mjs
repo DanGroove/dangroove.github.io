@@ -1,4 +1,6 @@
 // 2026-12-06, NOTES-1206: native inputs select behavior; the seeded RAF clock selects frames, never measures speed.
+// 2026-12-08, NOTES-1208E: the map's sliced build now waits for the hero (3f4a901). Under this frozen clock only its 15 s
+// fallback releases it, and a wait polled on requestAnimationFrame never checks again, so the boot waits poll every 100 ms.
 import {createRequire} from 'node:module';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
@@ -27,7 +29,7 @@ const save=(item,key,data,ok)=>{rows.push({item,key,data,ok:!!ok});writeFileSync
 async function open(size,file){const[w,h,dsf]=size,touch=w<=640||h<=440,browser=await chromium.launch({timeout:60000,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']}),ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:dsf,hasTouch:touch,isMobile:touch});
  await ctx.route(/^https?:/,r=>r.abort());await ctx.addInitScript(clock.replace('1000/60','50'));const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
  await p.route('file://**',async r=>{if(!new URL(r.request().url()).pathname.endsWith('.html'))return r.continue();let src=readFileSync(new URL(r.request().url()),'utf8'),at=src.indexOf('// ---- main.mjs ----'),end=src.indexOf('</script>',at);src=src.slice(0,end)+'\nglobalThis.__crit={SC,EX,FD,TL,FT,DP,SK,STOPS,FINDS,FIND_COPY,FIND_PLAY,COPY,VIEW,MAP,CAMERA,STEPS,COMB,NOVA,TRIP_EL,tripState,novaBuild,starsFrame};\nglobalThis.__notesInstall=()=>{const c=FT.ctx;if(!c||c.__notesObserved)return;c.__notesObserved=true;window.__notesDraws=[];const draw=c.drawImage.bind(c),clear=c.clearRect.bind(c);c.clearRect=(...a)=>{if(a[0]===0&&a[1]===0&&a[2]===FT.canvas.width&&a[3]===FT.canvas.height)window.__notesDraws=[];return clear(...a);};c.drawImage=(im,...a)=>{if(im===FT.rough?.cv||im===FT.rough?.hot){const m=c.getTransform();window.__notesDraws.push({image:im,alpha:c.globalAlpha,m:{a:m.a,b:m.b,c:m.c,d:m.d,e:m.e,f:m.f}});}return draw(im,...a);};};\n'+src.slice(end);await r.fulfill({body:src,contentType:'text/html'});});
- await p.goto('file://'+join(root,file)+(process.env.NOTES_REST?'?t=0':''));await p.waitForFunction(()=>window.__crit&&window.__jm?.finds,null,{timeout:60000});await p.evaluate(()=>document.fonts.ready);await p.evaluate(()=>window.__notesInstall?.());
+ await p.goto('file://'+join(root,file)+(process.env.NOTES_REST?'?t=0':''));await p.waitForFunction(()=>window.__crit&&window.__jm?.finds,null,{timeout:60000,polling:100});await p.evaluate(()=>document.fonts.ready);await p.evaluate(()=>window.__notesInstall?.());
  const adv=ms=>p.evaluate(ms=>__vc.advance(ms),ms),present=()=>p.evaluate(()=>__vc.present());await adv(6000);if(file.includes('joined')){for(let k=0;k<240&&!await p.evaluate(()=>!!window.__heroJoin?.stars?.count);k++){await p.waitForTimeout(50);await adv(100);}await p.evaluate(()=>document.fonts.ready);}await p.waitForTimeout(400);await present();
  const settle=async(ms=6000)=>{await adv(ms);await p.waitForTimeout(400);await present();};
  const go=async id=>{await p.evaluate(id=>__jm.go(id,{instant:true}),id);await settle();};

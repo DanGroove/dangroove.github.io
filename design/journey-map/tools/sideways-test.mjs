@@ -1,6 +1,8 @@
 // 2026-12-07, NOTES-1207 S2: compare round 2 gaps, body-only scrolling and pinned controls; normal cards use v37w1.
 // 2026-12-07, SIDEWAYS-1206: real presses and scroll inputs on the frozen joined page and the build.
 // The seeded clock selects content frames, as in crit37-test; it never measures elapsed performance.
+// 2026-12-08, NOTES-1208E: the map's sliced build now waits for the hero (3f4a901). Under this frozen clock only its 15 s
+// fallback releases it, and a wait polled on requestAnimationFrame never checks again, so the boot waits poll every 100 ms.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -39,7 +41,7 @@ for (const [w,h,shown] of sizes) {
       await r.fulfill({body:src,contentType:'text/html'});
     });
     await p.goto('file://'+join(!short&&label==='before'?join(S,'crit37/v37w1'):root,'journey-joined.html'));
-    await p.waitForFunction(()=>window.__jm && window.__sideways, null, {timeout:60000});
+    await p.waitForFunction(()=>window.__jm && window.__sideways, null, {timeout:60000, polling:100});
     const adv = ms => p.evaluate(ms=>__vc.advance(ms),ms);
     const present = () => p.evaluate(()=>__vc.present());
     await p.evaluate(()=>document.fonts.ready);

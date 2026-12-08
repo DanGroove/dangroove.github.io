@@ -28,10 +28,11 @@ export function * cardsBuildSteps(container, onGo, rm = false) {
   for (const [i, s] of STOPS.entries()) {
     const p = PALETTES[s.palette], cp = s.copy, a = document.createElement('article');
     a.className = `stop${cp.piece?'':' no-piece'} lay-${p.layout}${p.panel ? ' has-panel' : ''}`; a.id = `stop-${s.id}`; a.setAttribute('aria-labelledby', `h-${s.id}`);
-    const vars = { '--g': p.ground, '--tx': p.text, '--sub': p.sub, '--btn': p.button, '--btx': p.buttonText, '--pill': p.pill, '--ptx': p.pillText, '--band': p.band, '--hd': p.headline, '--mk': p.mark, '--hair': p.hairline };
+    // 2026-12-08, the jury's fix 5: the action button is the site's red on every card (map.css), so the palettes' button, arrow and
+    // panel button colours (data.mjs, pinned) are no longer read here.
+    const vars = { '--g': p.ground, '--tx': p.text, '--sub': p.sub, '--pill': p.pill, '--ptx': p.pillText, '--band': p.band, '--hd': p.headline, '--mk': p.mark, '--hair': p.hairline };
     p.shield.forEach((v, j) => { vars['--shield-' + 'abc'[j]] = v; });
-    if (p.panel) Object.assign(vars, { '--panel': p.panel, '--panel-text': p.panelText, '--panel-hair': p.panelHair, '--panel-btn': p.panelButton, '--panel-btx': p.panelButtonText });
-    if (p.arrow) vars['--arrow'] = p.arrow;
+    if (p.panel) Object.assign(vars, { '--panel': p.panel, '--panel-text': p.panelText, '--panel-hair': p.panelHair });
     if (p.smallWeight !== undefined) vars['--sw'] = p.smallWeight;
     if (p.chip) vars['--chip'] = p.chip;
     if (p.logoH) vars['--logo-h'] = p.logoH + 'px';

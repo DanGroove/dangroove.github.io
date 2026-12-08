@@ -101,7 +101,10 @@ button { font-family: inherit; }
 .c-crafts { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 0; padding: 0; font-size: 9.5px; color: var(--sub); }
 .c-crafts i { display: block; height: 4px; border-radius: 2px; background: var(--tx); opacity: .22; margin-bottom: 4px; }
 .c-crafts .lit { color: var(--tx); } .c-crafts .lit i { opacity: 1; }
-.c-btn { background: var(--btn); color: var(--btx); border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 700; font-size: 13px; display: inline-flex; gap: 8px; align-items: center; justify-content: center; cursor: pointer; }
+/* 2026-12-08, the jury's fix 5 (Dan: "ok lets do the employer colors thing, i assume that its ONLY the buttons and not the
+   whole card?"): a stop card's action button takes the site's red (C.posterRed, as the hovers elsewhere fill) with Paper
+   words and arrow (5.5:1) on every card; the cards keep their employer's colours. */
+.c-btn { background: var(--posterRed); color: var(--paper); border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 700; font-size: 13px; display: inline-flex; gap: 8px; align-items: center; justify-content: center; cursor: pointer; }
 .arr { width: 14px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* mini-map */
@@ -297,16 +300,19 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
    (C.posterRed) with Paper words and arrow (5.5:1; Paper on the traveller's red is 3.7:1) and the arrow moves 6 px its
    way; a round button and an outlined pill fill Paper with Ink; Start the journey's words go Paper and its arrow moves
    6 px. Not while a move holds the buttons (they take no press then); reduced motion keeps the colours, not the move. */
-.go-next, .go-back, .go-top, .ft-talk { transition: background-color .2s cubic-bezier(0, 0, .2, 1), color .2s cubic-bezier(0, 0, .2, 1), border-color .2s cubic-bezier(0, 0, .2, 1); }
-.ft-talk .arr, .jm-start .arr { transition: transform var(--go-reveal); }
+.go-next, .go-back, .go-top, .ft-talk, .c-btn { transition: background-color .2s cubic-bezier(0, 0, .2, 1), color .2s cubic-bezier(0, 0, .2, 1), border-color .2s cubic-bezier(0, 0, .2, 1); }
+.ft-talk .arr, .jm-start .arr, .c-btn .arr { transition: transform var(--go-reveal); }
 @media (hover: hover) and (pointer: fine) {
   :root:not(.jm-moving):not(.jm-flying) .go-next:not(:disabled):hover, .ft-talk:hover { background: var(--posterRed); color: var(--paper); }
   :root:not(.jm-moving):not(.jm-flying) .go-next:not(:disabled):hover .arr, .ft-talk:hover .arr { transform: translateX(6px); }
   :root:not(.jm-moving):not(.jm-flying) :is(.go-back, .go-top):not(:disabled):hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
   :root:not(.jm-moving):not(.jm-flying) .hero .jm-start:hover { color: var(--paper); }
   :root:not(.jm-moving):not(.jm-flying) .hero .jm-start:hover .arr { transform: translateX(6px); }
+  /* The fix 5 button is red already: it deepens toward Ink and its arrow moves 6 px. */
+  :root:not(.jm-moving):not(.jm-flying) .c-btn:hover { background: color-mix(in srgb, var(--posterRed) 82%, var(--ink)); }
+  :root:not(.jm-moving):not(.jm-flying) .c-btn:hover .arr { transform: translateX(6px); }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { :is(.go-next, .ft-talk, .jm-start):hover .arr { transform: none !important; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { :is(.go-next, .ft-talk, .jm-start, .c-btn):hover .arr { transform: none !important; } }
 .go-next:active { transform: scale(.97); }
 .go-top { background: none; border: 0; padding: 8px 0; color: var(--note); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
 .go.go-end { left: 28px; top: 20px; bottom: auto; transform: none; }
@@ -461,8 +467,7 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .c-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--card-foot-gap); margin-top: var(--card-foot-margin); }
 .c-foot .c-crafts { flex: 1; max-width: var(--card-crafts); }
 .c-foot .c-btn { flex: none; }
-.c-btn .arr { color: var(--arrow, currentColor); }
-.has-panel .c-panel { background: var(--panel); color: var(--panel-text); border-radius: var(--card-panel-radius); padding: var(--card-panel-pad); --tx: var(--panel-text); --sub: var(--panel-text); --hair: var(--panel-hair); --btn: var(--panel-btn); --btx: var(--panel-btx); }
+.has-panel .c-panel { background: var(--panel); color: var(--panel-text); border-radius: var(--card-panel-radius); padding: var(--card-panel-pad); --tx: var(--panel-text); --sub: var(--panel-text); --hair: var(--panel-hair); }
 .has-panel .c-steps li { color: var(--panel-text); border-color: var(--panel-hair); }
 .go-top { background: var(--ink); border: 1px solid var(--mid); border-radius: var(--go-h); padding: var(--go-top-pad) var(--go-top-pad-x); }
 .jm-explore #ft-world .ft-talk, .jm-explore #ft-world .ft-link, .jm-explore .ft-name > span { pointer-events: none; }
