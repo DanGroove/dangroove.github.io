@@ -648,10 +648,7 @@ const DATA = {
               "cap": "Final week, CIBC Square"
             }
           ],
-          "note": {
-            "text": "Episode 6\u2019s building was changed to The Well after this set was made.",
-            "draft": true
-          }
+          "note": "Episode 6\u2019s building was changed to The Well after this set was made."
         },
         {
           "id": "episodes",
@@ -1036,10 +1033,7 @@ const DATA = {
               "cap": "The October board, with placeholder names"
             }
           ],
-          "note": {
-            "text": "Client deals are confidential, so I\u2019ve swapped every name, tenant and address here for a placeholder.",
-            "draft": true
-          }
+          "note": "Client deals are confidential, so I\u2019ve swapped every name, tenant and address here for a placeholder."
         },
         {
           "id": "show",
