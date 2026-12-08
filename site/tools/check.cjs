@@ -2106,6 +2106,9 @@ async function checkHead() {
     const b = fs.readFileSync(path.join(PUB, f.to));
     ok(area, `${f.to} is ${f.git.split(':')[1]} at ${f.git.slice(0, 7)}, byte for byte`, sha(b) === f.sha256 && !b.includes(Buffer.from('com.anthropic.claude')));
   }
+  // The link preview picture is the size its tags give (an app crops or skips one that differs) and quick to fetch.
+  const og = fs.readFileSync(path.join(PUB, 'site' + H.image.path)), ogW = og.readUInt32BE(16), ogH = og.readUInt32BE(20);
+  ok(area, `the link preview picture is a ${H.image.width} x ${H.image.height} PNG, as its tags say, under 1 MB`, og.toString('latin1', 1, 4) === 'PNG' && og.toString('latin1', 12, 16) === 'IHDR' && ogW === H.image.width && ogH === H.image.height && og.length < 1 << 20, `${ogW} x ${ogH}, ${og.length} bytes`);
   const robots = fs.readFileSync(path.join(PUB, H.robots), 'utf8');
   ok(area, 'robots.txt lets every search engine in and names the sitemap', robots === `User-agent: *\nAllow: /\n\nSitemap: ${H.origin}/sitemap.xml\n`, JSON.stringify(robots));
   const map = fs.readFileSync(path.join(PUB, H.sitemap), 'utf8'), locs = attrs(map, /<loc>([^<]*)<\/loc>/g);

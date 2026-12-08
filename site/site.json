@@ -1,6 +1,7 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
+    "From your pick under Needs you on the before and after page: the link preview picture is take A, your name on one line in light on dark ink, with Portfolio in red above it and your DG mark at the top, 1200 x 630. A link to the site in a post or a chat shows it; the island card stays LinkedIn’s.",
     "Work and the case studies: on phones the buttons along the bottom now take their desktop form, a 200 px cream pill with the round arrows beside it, floating in the middle, never across the whole screen, with a soft fade behind them in place of the band; on the case studies no words stand half under them at any stop. On a mouse or trackpad the buttons answer: the cream pill floods red with light words and its arrow moves further. Try it says “● Live” while the map runs, with a red ring on desktop. The Lennard homepage video shows Toronto as the big picture, and its words name the colour grading. On the case studies, Role, Tools and Formats stand in one column on a phone, and every My part line ends with a full stop. The journey gets the same buttons and hovers with its next commit.",
     "The header: each word in it takes a press area at least 24 px tall without moving, and between pages the header’s words hold still while the page changes under them, as the mark already did. Each page’s title now sits in its head, where browsers and search engines look for it.",
     "From your three notes today (Dec 8): every “Let’s talk” now says “Let’s chat”: the menu, your card, the end of the journey and the bottom of the case studies dig. On the journey, nothing pops in and out when you come back from another page, the map remembers how far you got (and what you found), and a small Reset map arrow at the end of the found count starts you fresh. The header answers a pointer (a red rule draws in under a link, and the mark’s D and G part a little), and a Skip to content link comes first for the keyboard. Each page has a title with your name, a description and a link preview with your map card, and the domain has a page for wrong addresses (“Off the map.”), a sitemap and a robots file. The buttons along the bottom of a phone take their desktop form as each page’s thread builds it.",
@@ -198,8 +199,8 @@
     {
       "text": "Titles, descriptions, the link preview picture, a page for wrong addresses and a sitemap are in place, and the hero is no longer hidden from search engines.",
       "owner": "Staging",
-      "state": "Built for the domain: titles with your name, descriptions, the link preview picture and its tags, the tab icon, a page for wrong addresses, robots.txt and a sitemap; the journey no longer hides from search engines. The words are yours to OK",
-      "kind": "going"
+      "state": "Done for the domain: titles with your name, your descriptions (Dec 8), your share picture (take A, Dec 8) and its tags, the tab icon, a page for wrong addresses, robots.txt and a sitemap; the journey no longer hides from search engines",
+      "kind": "done"
     },
     {
       "text": "The 2023 site and its build system are retired, and the live site is built by the staging assembler.",
@@ -333,9 +334,9 @@
     },
     {
       "to": "site/og-image.png",
-      "git": "7968f5f8538ac656e88ae169b5994ba3cfcc1e1a:design/linkedin-featured/cards/map-portfolio.png",
-      "sha256": "4221d7901e72635469d05aaf12bb03ca840777edd3366331e32f01091fffd3f0",
-      "label": "The link preview picture: the map card you picked (1200 x 627)"
+      "git": "258b1bd61ddcb4c2e8fd4fc7fc5f26ef01f4a01e:site/launch/og-image.png",
+      "sha256": "110a1eb688862f67dade42d4923d7fcd8313a9faadfb2f506a53200bb3541b80",
+      "label": "The link preview picture: take A, your name on one line in light on dark ink, with Portfolio in red above it and your DG mark at the top (1200 x 630), your pick"
     }
   ],
   "head": {
@@ -345,8 +346,8 @@
     "image": {
       "path": "/og-image.png",
       "width": 1200,
-      "height": 627,
-      "alt": "X marks the work. An island from my journey map, a dotted trail crossing it to a red X."
+      "height": 630,
+      "alt": "My name, Danial Endrawes, in white on dark ink, with the word Portfolio in red above it and my DG mark at the top."
     },
     "icons": {
       "svg": "favicon/favicon.svg",
