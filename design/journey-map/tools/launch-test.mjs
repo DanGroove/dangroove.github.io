@@ -8,8 +8,9 @@
 // L3: one h1 (the hero's name; the map's title is an h2), Pause's box at least 24 px tall with its word 8 px in, empty find
 // hints without height.
 // L4: reduced motion: no loader, the words shown from the start, no hidden texts and no h1 to spare once the page settles.
-// L5: the largest paint is the name or the intro and lands while the loader still runs; the words show over the loader
-// (masked, then wiped in once name-first is set) at 1440x900 and 390x844.
+// L5 (since 2026-12-08 22:39Z, Dan's pick "the name after the loader", which withdrew the jury's fix 3): under motion the name
+// and the intro stay hidden behind the loader until its burst and type in after it; the hero never takes name-first; at rest
+// the name is whole, with no mask (1440x900 and 390x844).
 // L6: the hero's loop and stars draw nothing while the tab is hidden (played to the page: headless Chromium never hides a
 // page) or once the map is open, and draw again on return.
 // Usage: node tools/launch-test.mjs [dist folder]; ONLY=L1,L3 runs just those parts.
@@ -162,24 +163,38 @@ if (want('L4')) {
 if (want('L5')) for (const [w, h] of [[1440, 900], [390, 844]]) {
   const { ctx, p, key } = await open(w, h, { init: () => {
     window.__lcp = []; new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lcp.push({ t: e.startTime, say: !!e.element?.closest?.('.hero-say'), el: e.element?.tagName + '.' + e.element?.className }); }).observe({ type: 'largest-contentful-paint', buffered: true });
-    window.__nameFirst = null; window.__loaderEnd = null;
-    const watch = () => { const hero = document.querySelector('.hero'); if (!hero) return requestAnimationFrame(watch);
-      new MutationObserver(() => { if (window.__loaderEnd === null && !hero.classList.contains('is-loading') && window.__hero) window.__loaderEnd = performance.now();
-        if (window.__nameFirst || !hero.classList.contains('name-first')) return; const say = hero.querySelector('.hero-say'), loader = hero.querySelector('.hero-loader'), n = hero.querySelector('.hero-name');
-        window.__nameFirst = { loading: hero.classList.contains('is-loading'), sayZ: +getComputedStyle(say).zIndex, loaderZ: loader ? +getComputedStyle(loader).zIndex : null, loaderShown: loader ? getComputedStyle(loader).display !== 'none' : false, vis: getComputedStyle(n).visibility, mask: getComputedStyle(n).maskImage }; }).observe(hero, { attributes: true, attributeFilter: ['class'] }); };
-    watch(); } });
+    const L = window.__l5 = { frames: 0, loadingFrames: 0, shownWhileLoading: [], nameFirst: false, burstAt: null, typingAtBurst: null, landedAt: null, clips: [] };
+    const tick = () => {
+      const hero = document.querySelector('.hero'), n = hero?.querySelector('.hero-name'), lede = hero?.querySelector('.hero-lede');
+      if (hero && n && lede) {
+        L.frames++;
+        if (hero.classList.contains('name-first')) L.nameFirst = true;
+        const loading = hero.classList.contains('is-loading'), bursting = hero.classList.contains('is-bursting');
+        if (bursting && L.burstAt === null) L.burstAt = L.frames;
+        if (loading && !bursting) {
+          L.loadingFrames++;
+          for (const e of [n, lede]) if (getComputedStyle(e).visibility !== 'hidden' && L.shownWhileLoading.length < 5) L.shownWhileLoading.push(L.frames + ' ' + e.className);
+        }
+        // The entrance clips each name line from its measure on (has-entrance) and its letters rise into it one by one after
+        // the burst (entrance.mjs: each .entrance-letter's translateY falls to none).
+        const typing = !!n.querySelector('.name-line.has-entrance'), letter = n.querySelector('.entrance-letter');
+        if (L.burstAt === L.frames) L.typingAtBurst = typing;
+        if (L.burstAt !== null && letter) { const c = letter.style.transform || 'none'; if (L.clips.at(-1) !== c && L.clips.length < 400) L.clips.push(c); }
+        if (L.burstAt !== null && !typing && L.landedAt === null) L.landedAt = L.frames;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick); } });
   try {
     await p.waitForFunction(() => window.__hero && !window.__hero.loading && window.__hero.entering === null, null, { timeout: 90000 }); await p.waitForTimeout(300);
-    const r = await p.evaluate(() => ({ lcp: window.__lcp, fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime, loaderEnd: window.__loaderEnd, nameFirst: window.__nameFirst,
-      rest: (() => { const n = document.querySelector('.hero-name'), c = getComputedStyle(n); return { vis: c.visibility, op: c.opacity, pos: c.maskPosition, mask: c.maskImage }; })() }));
+    const r = await p.evaluate(() => ({ l5: window.__l5, lcp: window.__lcp,
+      rest: (() => { const hero = document.querySelector('.hero'), n = document.querySelector('.hero-name'), c = getComputedStyle(n); return { vis: c.visibility, op: c.opacity, mask: c.maskImage, typing: !!n.querySelector('.has-entrance'), nameFirst: hero.classList.contains('name-first') }; })() }));
     out['L5 ' + key] = r;
-    const last = r.lcp.at(-1);
-    // Before the fix the largest paint came only once the loader had cleared and the entrance had typed the words in.
-    check(last && last.say, 'L5 ' + key + ' the largest paint is not the name or the intro: ' + JSON.stringify(r.lcp));
-    check(last && r.loaderEnd !== null && last.t < r.loaderEnd, 'L5 ' + key + ' the words wait for the loader: lcp ' + last?.t + ', loader cleared ' + r.loaderEnd);
-    const f = r.nameFirst;
-    check(f && f.loading && f.loaderShown && f.sayZ > f.loaderZ && f.vis === 'visible' && f.mask !== 'none', 'L5 ' + key + ' the name over the loader: ' + JSON.stringify(f));
-    check(r.rest.vis === 'visible' && +r.rest.op === 1 && (r.rest.mask === 'none' || /^0(px|%) 0(px|%)$/.test(r.rest.pos)), 'L5 ' + key + ' the name at rest: ' + JSON.stringify(r.rest));
+    const l = r.l5;
+    check(!l.nameFirst && !r.rest.nameFirst, 'L5 ' + key + ' the hero took name-first under motion');
+    check(l.loadingFrames > 0 && l.shownWhileLoading.length === 0, 'L5 ' + key + ' the words show before the burst: ' + JSON.stringify(l));
+    check(l.burstAt !== null && l.typingAtBurst === true && l.landedAt > l.burstAt && l.clips.length >= 3, 'L5 ' + key + ' the name does not type in after the burst: ' + JSON.stringify({ ...l, clips: l.clips.length }));
+    check(r.rest.vis === 'visible' && +r.rest.op === 1 && r.rest.mask === 'none' && !r.rest.typing, 'L5 ' + key + ' the name at rest: ' + JSON.stringify(r.rest));
   } finally { await ctx.close(); }
 }
 
@@ -218,4 +233,4 @@ await browser.close();
 for (const e of errors) fails.push('error: ' + e);
 writeFileSync(join(O, 'result.json'), JSON.stringify({ fails, out }, null, 1));
 if (fails.length) { console.log('FAIL\n - ' + fails.join('\n - ')); process.exit(1); }
-console.log('ok: L1 phone control floats (200 px pill, 48 round back, gap 12, 14 px up, timeline 12 px above) at 390x844, 360x640, 320x568; L2 hovers by a real pointer (pill red with Paper and 6 px, back and top pill Paper with Ink, Let\'s chat, Start the journey, none while moving, reduced motion no move, no hover after a tap); L3 one h1, Pause 24 px with its word 8 px in, empty hints flat; L4 reduced motion: no loader, words at once, no hidden texts; L5 the name or the intro is the largest paint, painted while the loader runs and shown over it; L6 the hero rests while hidden or under the open map');
+console.log('ok: L1 phone control floats (200 px pill, 48 round back, gap 12, 14 px up, timeline 12 px above) at 390x844, 360x640, 320x568; L2 hovers by a real pointer (pill red with Paper and 6 px, back and top pill Paper with Ink, Let\'s chat, Start the journey, none while moving, reduced motion no move, no hover after a tap); L3 one h1, Pause 24 px with its word 8 px in, empty hints flat; L4 reduced motion: no loader, words at once, no hidden texts; L5 under motion the name waits behind the loader and types in after its burst (no name-first); L6 the hero rests while hidden or under the open map');

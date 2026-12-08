@@ -170,7 +170,8 @@ export function createCallouts(hero) {
       if (!yieldFrame) { for (const _step of steps) { /* synchronous resize/review caller */ } return; }
       return (async () => {
         let slice = performance.now();
-        for (const _step of steps) if (performance.now() - slice >= 3) { await yieldFrame(); slice = performance.now(); }
+        // LOAD (2026-12-08): the bite comes with the yield (play.mjs: 16 ms while the loader paints in its worker).
+        for (const _step of steps) if (performance.now() - slice >= (yieldFrame.bite ?? 3)) { await yieldFrame(); slice = performance.now(); }
       })();
     },
     fit(view, need, boxLeft) {

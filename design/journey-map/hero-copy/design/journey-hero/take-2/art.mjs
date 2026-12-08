@@ -896,7 +896,8 @@ export function makeAtlas(options = {}) {
     for (;;) {
       const next = steps.next();
       if (next.done) return next.value;
-      if (performance.now() - slice >= 3) { await options.yieldFrame(); slice = performance.now(); }
+      // LOAD (2026-12-08): the bite comes with the yield (play.mjs: 16 ms while the loader paints in its worker).
+      if (performance.now() - slice >= (options.yieldFrame.bite ?? 3)) { await options.yieldFrame(); slice = performance.now(); }
     }
   })();
 }

@@ -108,9 +108,13 @@ const heroJs = pack(join(TAKE, 'play.mjs'));
 const cleanSection = heroSection.replace(/\s+href=(['"])[\s\S]*?\1/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
 for (const js of [mapJs, heroJs, LOADER_SCRIPT]) if (/<\/script/i.test(js)) throw new Error('script contains a closing script tag');
 
+// 2026-12-08 (Dan: "why does it take soooooo long for it to burst on phone??"): the loader's script comes right after the hero's
+// markup, before the hero fonts, the map's data and both modules (about two thirds of the page's bytes), so its stars start as
+// soon as the hero is parsed: on the slow phone test (4x CPU, slow 4G) at about 2.0 s instead of 3.5 s. It is a classic script
+// and still runs before both modules, as before.
 const html = page(
   [mapCss, heroCss, read(TAKE_CSS), read('join.css')].map(c => `<style>\n${c}\n</style>`).join('\n') + '\n' + loaderHead,
-  `<main id="jm"></main>\n${cleanSection}\n<script>globalThis.__heroFonts=${JSON.stringify(faces)};</script>\n${dataScript}<script type="module">\n${mapJs}\n</script>\n${loaderBody}\n<script type="module">\n${heroJs}\n</script>`);
+  `<main id="jm"></main>\n${cleanSection}\n${loaderBody}\n<script>globalThis.__heroFonts=${JSON.stringify(faces)};</script>\n${dataScript}<script type="module">\n${mapJs}\n</script>\n<script type="module">\n${heroJs}\n</script>`);
 
 // the address rule: no mailto, no href with an address, no http address but the SVG and XLink namespaces
 const bare = html.replace(/data:[^'"`)]+/g, '');

@@ -41,11 +41,12 @@ const loader = createLoaderView(hero, { sample: () => stars?.sample }), boot = {
 let loading = !query.has('t');
 let loaderStart = null;
 if (!loading) loader.clear();
-// JURY: the name and the intro are painted from the first frame under a mask (the map's join.css) and no longer wait for the
-// loader or the entrance (staging's launch spec D, the jury's fix 3). Once Outfit is in, their place is measured (the name's ink
-// shift, the say block's rise) and the hero takes name-first, which lifts the mask. Under reduced motion the mask covers the
-// whole say block and lifts at once.
-Promise.all(['800 64px Outfit', '400 16px Outfit'].map(f => document.fonts.load(f))).then(() => document.fonts.ready).then(() => {
+// JURY: under reduced motion there is no loader (the map's join.css), and the name and the intro wait only for Outfit and their
+// measured place (the name's ink shift, the say block's rise); then the hero takes name-first, which lifts the mask over the say
+// block and keeps their entrance off (staging's launch spec D, the jury's fix 6). Until 2026-12-08 this ran under motion too, so
+// the words showed over the loader (the jury's fix 3); Dan chose the name after the loader instead ("im def going with 2",
+// 22:39Z), so under motion they wait behind the loader and type in after its burst, as they did before.
+if (reduced.matches) Promise.all(['800 64px Outfit', '400 16px Outfit'].map(f => document.fonts.load(f))).then(() => document.fonts.ready).then(() => {
   if (!ready) layout.measure({ callouts: false });
   hero.classList.add('name-first');
 });
@@ -253,7 +254,15 @@ await document.fonts.ready;
 // The review/reduced page says Play. Measure that actual label before creating any homes.
 pause.textContent = stopped || reduced.matches ? 'Play' : 'Pause';
 bootDone('fonts');
-const yieldFrame = () => renderer.warm ? new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0))) : Promise.resolve();
+// LOAD (2026-12-08, Dan: "why does it take soooooo long for it to burst on phone??"): while the loader's stars paint in their
+// own worker, the main thread has nothing of its own to animate, so the sliced boot steps below (the mark's samples, the picture
+// sheet, the callouts' words) take 16 ms bites between frames instead of 3 ms. On the slow phone test (4x CPU, slow 4G) the
+// burst came about 1.7 s sooner (medians of 9 and 4 runs: 10.2 s and 11.9 s) and the blocking time did not rise, since a bite
+// stays far below the 50 ms long-task line; a 40 ms bite gained nothing more and raised it. (A fast device is held by the
+// loader's own clock instead: its stars take 2.4 s to form.) A return from another page boots with the loader's worker too
+// (hidden), so it takes 16 ms bites as well; a loader painted on the main thread, and a review time (?t, no loader), keep 3 ms.
+const yieldFrame = Object.assign(() => renderer.warm ? new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0))) : Promise.resolve(),
+  { bite: loading && window.__loaderStars?.mode === 'worker' ? 16 : 3 });
 await stars?.prepare?.(yieldFrame);
 await renderer.setAtlas(await makeAtlas({ yieldFrame }), { yieldFrame });
 bootDone('atlas');

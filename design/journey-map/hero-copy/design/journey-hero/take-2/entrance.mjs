@@ -3,8 +3,7 @@
 import { EASE, makeCamera, dot } from '../../../public/journey/hero/engine.mjs';
 import { SCREEN } from './stage.mjs';
 import { LOADER, loaderAt, loaderLanding, loaderScene, sampleMark } from './loader-stars.mjs';
-// JURY: readMarkAvoid
-import { readStarLabels, readMarkAvoid } from './star-labels.mjs';
+import { readStarLabels } from './star-labels.mjs';
 export { LOADER, loaderAt };
 
 export const ENTRANCE = {
@@ -36,7 +35,7 @@ export function createLoaderView(hero, { sample: suppliedSample } = {}) {
     if (!bridge) return;
     // Resolve the entrance to the painter's actual last ray, once layout is known.
     sample ??= suppliedSample?.() || sampleMark([...hero.querySelectorAll('[data-mark] path')].map(p => ({ d: p.getAttribute('d'), fill: p.getAttribute('fill') })));
-    scene = loaderScene(sample, box.width, box.height, { width: win.innerWidth, height: win.innerHeight, left: box.left, top: box.top, avoid: readMarkAvoid(hero, box) /* JURY */ }, readStarLabels(hero, box));
+    scene = loaderScene(sample, box.width, box.height, { width: win.innerWidth, height: win.innerHeight, left: box.left, top: box.top }, readStarLabels(hero, box));
   };
   // The early painter also remeasures on scroll. Keep its scene's landing clock in sync.
   const onScroll = () => measureScene(hero.getBoundingClientRect());
@@ -142,8 +141,8 @@ const HIDDEN = 'inset(0 100% 0 0)';
 const rect = (x0, y0, x1, y1) => `M${x0.toFixed(2)} ${y0.toFixed(2)}H${x1.toFixed(2)}V${y1.toFixed(2)}H${x0.toFixed(2)}Z`;
 const clipPath = parts => parts.length ? `path('${parts.join('')}')` : HIDDEN;
 
-// JURY: shown() says the name and the intro are already on screen (staging's launch spec D, the jury's fix 3); they then keep no
-// entrance of their own.
+// JURY: shown() says the name and the intro are already on screen; they then keep no entrance of their own. Since 2026-12-08
+// 22:39Z only reduced motion shows them so (the jury's fix 6, play.mjs); under motion they type in after the loader's burst again.
 export function createEntranceView(hero, { shown = () => false } = {}) {
   const doc = hero.ownerDocument, q = s => hero.querySelector(s);
   const mark = q('[data-mark]'), paths = [...mark.querySelectorAll('path')];

@@ -64,30 +64,15 @@
 .jm-joined .hero .hero-pause { padding: 8px; margin: -8px; }
 .jm-joined .hero .hero-pause::after { inset: -7px 0; }
 
-/* 2026-12-08, staging's launch spec D (the jury's fix 3, "show the name at once"): the name and the intro are painted from the
-   first frame (so the page's largest text counts as drawn at once) under a mask, above the loader's ground. The hero adds
-   name-first once their place is measured (play.mjs, JURY), and the mask wipes them in over 0.6 s while the particle mark
-   keeps forming beside or above them (loader-stars.mjs, JURY); their entrance is skipped. These rules hold before any script
-   runs, so they cannot wait for .jm-joined. The return from another page (skip-loader) is untouched. */
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.skip-loader) .hero.is-loading .hero-say { z-index: 21 !important; } /* over labels.mjs's inline 3 */
-  html:not(.skip-loader) .hero:is(.is-loading, .is-entering) :is(.hero-name, .hero-lede) {
-    visibility: visible !important;
-    -webkit-mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 250% 100% no-repeat;
-    mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 250% 100% no-repeat;
-  }
-  html:not(.skip-loader) .hero.name-first:is(.is-loading, .is-entering) :is(.hero-name, .hero-lede) {
-    -webkit-mask-position: 0 0; mask-position: 0 0;
-    transition: -webkit-mask-position .6s cubic-bezier(0, 0, .2, 1), mask-position .6s cubic-bezier(0, 0, .2, 1);
-  }
-  html:not(.skip-loader) .hero.name-first:is(.is-loading, .is-entering) .hero-lede { transition-delay: .15s; }
-}
-/* The jury's fix 6: under reduced motion there is no loader. The hero's words and controls are there from the first frame,
-   the name, intro and crafts once their place is measured (name-first, at once), and the picture (its canvas, black until it
-   first draws, stays hidden with the loading) when it is built. [data-hero] outranks the loader's own hiding rule. */
+/* 2026-12-08, staging's launch spec D (the jury's fix 6): under reduced motion there is no loader. The hero's words and
+   controls are there from the first frame, the name, intro and crafts once their place is measured (name-first, at once, from
+   play.mjs), and the picture (its canvas, black until it first draws, stays hidden with the loading) when it is built.
+   [data-hero] outranks the loader's own hiding rule. The say block's mask holds only while the hero loads, so a later switch
+   to reduced motion never hides the words: since Dan's pick at 22:39Z (the name after the loader, not the jury's fix 3, whose
+   rules here painted the words over the loader under a wiping mask) only reduced motion adds name-first. */
 @media (prefers-reduced-motion: reduce) {
   html:not(.skip-loader) .hero.is-loading .hero-loader { display: none; }
   html:not(.skip-loader) .hero.is-loading { background: var(--ink); } /* the picture's own ground (the hero's --ink), until it draws */
   html:not(.skip-loader) .hero[data-hero].is-loading:not(.is-bursting) > :not(.hero-loader, .hero-art) { visibility: visible !important; }
-  html:not(.skip-loader) .hero:not(.name-first) .hero-say { -webkit-mask: linear-gradient(transparent, transparent); mask: linear-gradient(transparent, transparent); }
+  html:not(.skip-loader) .hero.is-loading:not(.name-first) .hero-say { -webkit-mask: linear-gradient(transparent, transparent); mask: linear-gradient(transparent, transparent); }
 }

@@ -472,5 +472,13 @@ else {
     if (!mainBoot.done) { if (wait) wait.then(value => { mainBoot.value = value; setTimeout(slice, 0); }); else setTimeout(slice, 0); }
     else mainUnhide();
   };
-  setTimeout(slice, 0);
+  // 2026-12-08 (Dan: the burst comes late on a phone): while the hero loads at the top the slices wait for it (or 12 s), so its
+  // boot has the main thread; the map is unseen till built, input still builds it at once. Opened at a stop: at once.
+  const heldByHero = !document.documentElement.classList.contains('jm-opening');
+  const begin = () => {
+    if (mainBoot.done) return;
+    const hero = window.__hero;
+    if (!heldByHero || hero && !hero.loading || performance.now() > 12000) setTimeout(slice, 0); else setTimeout(begin, 50);
+  };
+  begin();
 }
