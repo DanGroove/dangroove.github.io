@@ -1224,28 +1224,38 @@ async function checkDig() {
           const thin = r.height <= 3 && !/rgba\(.*, 0\)|transparent/.test(cs.backgroundColor);
           if (e.tagName === 'HR' || thin || (edge('Top') && r.top >= above - 1 && r.top <= b.top + 1) || (edge('Bottom') && r.bottom >= above - 1 && r.bottom <= b.top + 1)) lines.push(`${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} at ${Math.round(r.top)}`);
         }
-        return { gap: Math.round(b.top - above), what, lines };
+        const cs = getComputedStyle(btn), lum = c => { const m = c.match(/[\d.]+/g) || [0, 0, 0]; return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };
+        return { gap: Math.round(b.top - above), what, lines, cls: String(btn.className), bg: cs.backgroundColor, fg: cs.color, bgL: lum(cs.backgroundColor), fgL: lum(cs.color) };
       });
       if (end.err) ok(area, `${id}: Next chest found at the end of the dig`, false, end.err);
       else {
         ok(area, `${id}: Next chest sits right under the last section`, end.gap >= 0 && end.gap <= (w >= 720 ? 160 : 120), `${end.gap}px under "${end.what}"`);
         ok(area, `${id}: no divider between the last section and Next chest`, !end.lines.length, end.lines.slice(0, 3).join(', '));
+        // Dan 12-07 22:53Z on the before/after page: "turn the button white (invert)".
+        ok(area, `${id}: Next chest is white with dark words (2e8f4992, again)`, !/\bghost\b/.test(end.cls) && end.bgL > 0.85 && end.fgL < 0.35 && !/rgba\(.*, 0\)|transparent/.test(end.bg), `${end.cls}: ${end.bg} on ${end.fg}`);
       }
       const stop = async (re, fn, arg) => { const st = await digTo(page, re); return st ? page.evaluate(([st, src, arg]) => (new Function(`return (${src})`))()(document.querySelector(`.a-case:not([hidden]) li[data-stage="${st}"]`), arg), [st, fn.toString(), arg]) : { err: `no stop matching ${re}` }; };
       if (id === 'buildings') {
-        const ep = await stop(/episodes/, li => ({ clips: Math.max(li.querySelectorAll('video').length, li.querySelectorAll('.w-clip-play').length), links: [...li.querySelectorAll('a')].map(a => [a.textContent.trim(), a.getAttribute('href') || '']) }));
+        const ep = await stop(/episodes/, li => ({ clips: Math.max(li.querySelectorAll('video').length, li.querySelectorAll('.w-clip-play').length), links: [...li.querySelectorAll('a')].map(a => [a.textContent.trim(), a.getAttribute('href') || '', a.target, a.rel]) }));
         ok(area, 'Notable Building Series: three episodes (84df8bfe, f13a5433)', !ep.err && ep.clips >= 3, ep.err || `${ep.clips} clips`);
         ok(area, 'Notable Building Series: a link to the full series on Ethan’s LinkedIn (51f14b59)', !ep.err && ep.links.some(([t]) => /LinkedIn/i.test(t) && /series/i.test(t)), ep.err || JSON.stringify(ep.links));
+        ok(area, 'Notable Building Series: that link opens Ethan’s activity page in a new tab, without an opener (51f14b59, again)', !ep.err && ep.links.some(([t, h, tg, rel]) => /series/i.test(t) && h === 'https://www.linkedin.com/in/ethanschott/recent-activity/all/' && tg === '_blank' && /noopener/.test(rel)), ep.err || JSON.stringify(ep.links));
         // The graphics are animated WebP loops (hand-off B, dde6ee4), not clips: each tile's picture must be an animated file
         // (its RIFF header carries an ANIM chunk) standing on the see-through board (svg.w-board, drawn under the picture).
         const gr = await stop(/graphics/, async li => { const tiles = [...li.querySelectorAll('.w-tile')], v = [...li.querySelectorAll('video')];
           const anim = await Promise.all(tiles.map(async t => { const i = t.querySelector('img'); if (!i) return false; try { const b = new Uint8Array(await (await fetch(i.currentSrc || i.src)).arrayBuffer()); const head = String.fromCharCode(...b.slice(0, 256)); return head.startsWith('RIFF') && head.includes('WEBP') && head.includes('ANIM'); } catch (e) { return false; } }));
-          return { tiles: tiles.length, loops: anim.filter(Boolean).length + v.filter(x => x.loop && x.muted && !x.paused).length, boards: tiles.filter(t => t.querySelector('svg.w-board')).length }; });
+          return { tiles: tiles.length, loops: anim.filter(Boolean).length + v.filter(x => x.loop && x.muted && !x.paused).length, boards: tiles.filter(t => t.querySelector('svg.w-board')).length, srcs: tiles.map(t => { const i = t.querySelector('img'); return i ? (i.currentSrc || i.src).split('/').pop() : ''; }) }; });
         ok(area, 'Notable Building Series: the graphics play by themselves, on a loop, over a see-through checkerboard (247bf459)', !gr.err && gr.tiles >= 5 && gr.loops === gr.tiles && gr.boards === gr.tiles, gr.err || JSON.stringify(gr));
+        // Dan 12-07 22:55Z: "instead of the bullet point example, replace with the outro graphics and put it at the end".
+        ok(area, 'Notable Building Series: no fact list; the outro is the fifth and last graphic (247bf459, again)', !gr.err && gr.tiles === 5 && !gr.srcs.some(x => /facts/.test(x)) && /^nbs-g-outro\b/.test(gr.srcs[4] || ''), gr.err || gr.srcs.join(', '));
         // Hand-off B's new stop for b9c10384 (the intro "more meat"): four numbered frames, each described by a line beside or under them.
         const fr = await stop(/frame by frame/, li => { const r = li.getBoundingClientRect(), parts = [...li.querySelectorAll('.w-tile, .w-set-lines li')];
           return { tiles: li.querySelectorAll('.w-tile').length, nums: li.querySelectorAll('.w-set-n').length, lines: [...li.querySelectorAll('.w-set-lines li')].map(l => l.textContent.trim()), inside: parts.length > 0 && parts.every(e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.left >= r.left - 1 && q.right <= r.right + 1; }) }; });
         ok(area, 'Notable Building Series: the intro, frame by frame: four numbered frames, each with its line (b9c10384)', !fr.err && fr.tiles === 4 && fr.nums === 4 && fr.lines.length === 4 && fr.lines.every(Boolean) && fr.inside, fr.err || JSON.stringify(fr));
+        const frl = await stop(/frame by frame/, li => li.innerText.replace(/\s+/g, ' '));
+        ok(area, 'Notable Building Series: the frame-by-frame stop carries Dan’s line (d02a8b6c)', typeof frl === 'string' && frl.includes('While the intro changed a bit, this was a good foundation to build the rest of the series on.'), typeof frl === 'string' ? '' : frl.err);
+        const th = await stop(/thumbnails/, li => { const n = [...li.querySelectorAll('p, .a-note')].find(e => /The Well/.test(e.textContent)); if (!n) return { err: 'no note about The Well' }; const r = n.getBoundingClientRect(); return { text: n.textContent.trim().replace(/\s+/g, ' '), circle: !!n.querySelector('svg circle'), shown: r.width > 0 && r.height > 0 }; });
+        ok(area, 'Notable Building Series: a small i-note under the thumbnails about episode 6’s building, The Well (4f6a6ec9)', !th.err && th.circle && th.shown && /Episode 6/.test(th.text), th.err || JSON.stringify(th));
         const intro = await stop(/series intro/, li => li.innerText.replace(/[‘’]/g, "'"));
         ok(area, 'Notable Building Series: the intro’s line is Dan’s (f5223c82)', typeof intro === 'string' && intro.includes('to show the creative direction I was taking the series towards'), typeof intro === 'string' ? '' : intro.err);
       }
@@ -1265,9 +1275,10 @@ async function checkDig() {
           const r = note.getBoundingClientRect(), t = inner.getBoundingClientRect();
           const icon = note.querySelector('svg, [class*="icon" i], [class*="info" i]') || note.previousElementSibling;
           const ib = icon && icon.getBoundingClientRect();
-          return { own: !/Every month/i.test(note.textContent) && (!para || !/placeholder/i.test(para.textContent)), small: para ? parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(para).fontSize) : null, icon: !!icon && !!icon.querySelector && !!icon.querySelector('circle') && ib.width > 0 && ib.right <= t.left + 1 && ib.left >= r.left - 1, bottom: frame ? Math.round(r.bottom - frame.bottom) : null, side: frame ? frame.left > r.right - 2 : null };
+          return { text: note.textContent.trim().replace(/\s+/g, ' '), own: !/Every month/i.test(note.textContent) && (!para || !/placeholder/i.test(para.textContent)), small: para ? parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(para).fontSize) : null, icon: !!icon && !!icon.querySelector && !!icon.querySelector('circle') && ib.width > 0 && ib.right <= t.left + 1 && ib.left >= r.left - 1, bottom: frame ? Math.round(r.bottom - frame.bottom) : null, side: frame ? frame.left > r.right - 2 : null };
         });
         ok(area, 'LennieTV: the placeholder line is its own small note with an i in a circle on its left (b4c9a1e5)', !nb.err && nb.own && nb.small && nb.icon, nb.err || JSON.stringify(nb));
+        ok(area, 'LennieTV: the note says why, confidentiality first (3091fd67)', !nb.err && /^Client deals are confidential, so I.ve swapped every name, tenant and address here for a placeholder\.$/.test(nb.text), nb.err || nb.text);
         if (w >= 720) ok(area, 'LennieTV: that note’s bottom lines up with the clip’s bottom (b4c9a1e5)', !nb.err && nb.side && Math.abs(nb.bottom) <= 2, nb.err || `${nb.bottom}px`);
       }
       if (id === 'hmc-website') {
@@ -1281,7 +1292,7 @@ async function checkDig() {
       }
       if (id === 'oneburlington') {
         const order = await page.evaluate(() => [...document.querySelectorAll('.a-case:not([hidden]) li[data-stage]')].map(l => (l.querySelector('h2, h3, h4') || l).textContent.trim()).filter(t => !/^Final cut/.test(t)));
-        ok(area, 'OneBurlington: the dig goes From old to new, The new mark, The rounds, First drafts (e00f088c)', /^From old to new.*\|The new mark.*\|The rounds.*\|First drafts/.test(order.join('|')), order.join(' | '));
+        ok(area, 'OneBurlington: the dig goes The rounds, First drafts, The new mark, From old to new (e00f088c, Dan 12-07 23:00Z)', /^The rounds.*\|First drafts.*\|The new mark.*\|From old to new/.test(order.join('|')), order.join(' | '));
       }
       ok(area, `${id}: no console errors`, !s.errors.length, s.errors.slice(0, 3).join(' | '));
       await s.ctx.close();
