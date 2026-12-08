@@ -83,14 +83,17 @@
 @media (max-width: 719px) { .a-chest { transform: scale(.6); } .a-mark { transform: scale(.82); } }
 
 /* the pit a piece lies in. Dashed while it is still buried. Its shape comes from the layer: --nard, and --narp in one column. */
-.niche { --nar: var(--nard, 1.6); position: relative; display: block; width: 100%; aspect-ratio: var(--nar); max-height: calc(var(--vh) * .62); padding: clamp(14px, 4.5%, 44px); border: 0; border-radius: 4px; background: var(--deep); transition: background-color .5s; }
+.niche { --nar: var(--nard, 1.6); position: relative; display: block; width: 100%; aspect-ratio: var(--nar); max-height: calc(var(--vh) * .62); --pit-pad: clamp(14px, 4.5%, 44px); padding: var(--pit-pad); border: 0; border-radius: 4px; background: var(--deep); transition: background-color .5s; }
 .niche::after { content: ""; position: absolute; inset: 0; border: 1px dashed var(--mid); border-radius: 4px; opacity: 0; transition: opacity .4s; pointer-events: none; }
+/* The piece's box (.fit) is the pit's content box: pinned to the pit's edges, in by the pit's own padding. Not height: 100%, which
+   Safari resolves against the pit's aspect-ratio height before max-height, so a pit shortened to the window let its piece out. */
+.niche > .fit { position: absolute; inset: 0; width: auto; height: auto; margin: var(--pit-pad); }
 .a-row:not(.on) .niche { background-color: transparent; } .a-row:not(.on) .niche::after { opacity: 1; }
 .a-row .fit > * { transition: transform .75s var(--ease), opacity .35s; }
 .a-row:not(.on) .fit > * { opacity: 0; transform: translate(var(--fx, 0px), var(--fy, 0px)) scale(.05); }
 .niche.zoomed { z-index: 10; }
 @media (max-width: 959px) { .niche { --nar: var(--narp, var(--nard, 1.6)); } }
-@media (max-width: 719px) { .niche { padding: 12px; } }
+@media (max-width: 719px) { .niche { --pit-pad: 12px; } }
 
 /* bedrock */
 .a-bed { position: relative; background: var(--deep); min-height: calc(var(--vh) * .6); padding: 0 var(--gr) 150px var(--cl); }
