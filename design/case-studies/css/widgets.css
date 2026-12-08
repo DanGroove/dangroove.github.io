@@ -140,6 +140,14 @@ img[data-im].in { opacity: 1; }
 .w-clips.multi { --gap: 96px; }
 .w-clips.many { --gap: 48px; --bar: 64px; } .w-clips.many .w-clip-home { display: none; }
 .w-clips-row { display: flex; justify-content: center; gap: var(--gap); }
+/* several clips side by side: a column each, as wide as its clip or, where the box has the width, as its caption needs (--capw:
+   the widest caption on one line, measured), so a small clip keeps its caption to fewer lines. The clip stands in the middle,
+   and a caption may reach into the gaps beside its column, to 4 px of the next one, but never out of the box. */
+.w-clips.multi:not(.tiles) { --pw: calc((100cqh - var(--bar)) * var(--far));
+  --cw: min(calc((100cqw - var(--m) * var(--gap)) / var(--n)), max(var(--pw), calc(var(--capw, 0px) - var(--gap) + 8px)));
+  width: calc(var(--cw) * var(--n) + var(--m) * var(--gap)); }
+.w-clips.multi:not(.tiles) .w-clip-frame { width: min(100%, var(--pw) + .05px); margin-inline: auto; }   /* +.05px: where the column is the clip's own width, the clip fills it whatever the rounding */
+.w-clips.multi:not(.tiles) .w-clip > .w-note { margin-inline: calc(-1 * min(var(--gap) / 2 - 4px, max(0px, (100cqw - var(--cw) * var(--n) - var(--m) * var(--gap)) / 2))); text-wrap: balance; }
 .w-clip { flex: 1 1 0; min-width: 0; margin: 0; }
 .w-clip-frame { position: relative; display: block; width: 100%; cursor: pointer; }
 .w-clip-frame.bare { aspect-ratio: var(--car); border-radius: 3px; box-shadow: 0 14px 40px var(--tone-8); container-type: inline-size; }
@@ -161,7 +169,7 @@ img[data-im].in { opacity: 1; }
 .w-clip[data-running="1"] .w-clip-big { opacity: 0; }
 .w-clip[data-drag="1"] .w-clip-big { opacity: 0; transition: none; }
 .w-clip-home { display: flex; justify-content: center; height: 36px; margin-top: 10px; }
-.w-clip-bar { flex: none; display: flex; align-items: center; gap: 10px; width: max(100%, 280px); height: 36px; }
+.w-clip-bar { flex: none; display: flex; align-items: center; gap: 10px; width: max(100%, min(280px, 100cqw)); height: 36px; }
 .w-clip-bar[data-running="1"] .i-play, .w-clip-bar:not([data-running="1"]) .i-pause { display: none; }
 .w-clip-bar .i-play { margin-left: 1px; }
 /* The track stays 3 px; its transparent input target is 27 px tall. */

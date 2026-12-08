@@ -653,6 +653,29 @@ function wClips(L) {
     p.onFrame = () => { if (small() && z.at !== i) { z.open(i); p.play(); } else p.toggle(); };
     p.grow.addEventListener('click', () => z.toggle(i));
   });
+  // Clips side by side: --bar is the room kept under them for their captions and the note (and their controls, where they show).
+  // Captions that wrap need more, so the room follows what is really there, never less than the stylesheet's own. Once it grows
+  // the clips are narrower and may wrap again, so it is measured until it holds. The dig measures it with the page, and the
+  // piece's box is watched for later changes (a pit shortened to the window). Tiles keep their captions to one line.
+  if (n > 1 && !tiles) {
+    const tall = e => parseFloat(getComputedStyle(e).height) || 0, frames = players.map(p => p.frame), caps = players.map(p => $('figcaption', p.fig));
+    let capw = 0;
+    const room = () => {
+      if (!capw) {                                                  // the widest caption on one line (see .w-clips.multi)
+        const w = Math.max(...caps.map(c => { const q = c.cloneNode(true); q.style.cssText = 'position:absolute;visibility:hidden;width:max-content;margin:0'; c.after(q); const x = parseFloat(getComputedStyle(q).width) || 0; q.remove(); return x; }));
+        if (w > 0) { capw = Math.ceil(w); root.style.setProperty('--capw', capw + 'px'); }
+      }
+      root.style.removeProperty('--bar');
+      const fit = root.parentElement, own = parseFloat(getComputedStyle(root).getPropertyValue('--bar')) || 0;
+      for (let bar = own, pass = 0; pass < 6; pass++) {
+        const whole = tall(root), under = whole - Math.max(...frames.map(tall)), over = fit ? whole - tall(fit) : 0;
+        if (under <= bar + .01 && over <= .01) return;
+        bar = Math.max(Math.ceil(under), Math.ceil(bar + over)); root.style.setProperty('--bar', bar + 'px');
+      }
+    };
+    let box = null; const watch = new ResizeObserver(room);
+    root.measure = () => { const b = root.parentElement; if (b !== box) { if (box) watch.unobserve(box); if (b) watch.observe(b); box = b; } room(); };
+  }
   root.play = () => players[0].play(true);
   root.rest = () => players.forEach(p => p.reset());
   root.pause = () => players.forEach(p => p.pause());
