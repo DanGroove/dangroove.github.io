@@ -143,6 +143,8 @@ W.lottieLib=()=>lottieLib??=new Promise((resolve,reject)=>{const s=document.crea
 W.lottieData=name=>{if(!lottieFiles.has(name))lottieFiles.set(name,fetch('media/'+name).then(r=>{if(!r.ok)throw Error(name);return r.text();}).then(text=>{lottieTexts.set(name,text);return text;},e=>{lottieFiles.delete(name);throw e;}));return lottieFiles.get(name);};
 W.lottieNow=()=>lottieNow;W.lottieText=name=>lottieTexts.get(name);
 W.playMark=part=>{if(part.play===false)return null;const mark=el('span','wk-play-mark');mark.append(W.svg('<path d="M7 4l12 8-12 8Z"/>',14,'wk-play-icon'));if(Array.isArray(part.play))Object.assign(mark.style,{left:part.play[0]*100+'%',top:part.play[1]*100+'%',right:'auto',bottom:'auto',transform:'translate(-50%,-50%)'});return mark;};
+// A picture of two things side by side (before and after) carries a name over each half; the picture's own alt names both.
+W._sides=names=>{const sides=el('div','wk-sides');sides.setAttribute('aria-hidden','true');for(const n of names)sides.append(el('span','wk-eyebrow',n));return sides;};
 W.thing=(part,{align='center',long,pic,shadow=true,full=false}={})=>{
  part=W.part(part);pic??=part.cover||0;const name=part.pics[pic]||part.pics[0],size=name?W.pic(name):{w:16,h:9},natural=part.kind!=='long',object=part.objects?.[pic]||part.object,kind=object==='video'&&!name?'tv':object,device=['screen','phone','laptop','tv'].includes(kind),video=part.kind==='video'||object==='video';
  const root=el('div','wk-thing'+(align==='bottom'||align==='bottom left'?' wk-bottom':'')+(align==='bottom left'||align==='center left'?' wk-left':'')+(natural?'':' wk-long')),obj=el('div','wk-object wk-object-'+kind+(natural?' wk-natural':''));root.append(obj);
@@ -152,7 +154,7 @@ W.thing=(part,{align='center',long,pic,shadow=true,full=false}={})=>{
  if(kind==='flyer'||kind==='post'&&part.pics.length>1)obj.append(el('span','wk-paper-second'));
  if(kind==='booklet'||kind==='report')obj.append(el('span','wk-page-edges'));
  const face=el('div','wk-face'+(part.board?' wk-on-board':''));let frame=null,neck=null,foot=null;
- if(name)face.append(W.image(name,part,{full}));else{const card=el('div','wk-title-card');card.setAttribute('data-wk-pic','');card.append(el('strong','',part.job.title));if(part.length)card.append(el('span','wk-eyebrow',part.length));face.append(card);}
+ if(name)face.append(W.image(name,part,{full}));if(name&&full&&part.sides)face.append(W._sides(part.sides));if(!name){const card=el('div','wk-title-card');card.setAttribute('data-wk-pic','');card.append(el('strong','',part.job.title));if(part.length)card.append(el('span','wk-eyebrow',part.length));face.append(card);}
  if(device||kind==='email'){frame=el('div','wk-device');face.setAttribute('data-wk-pic','');face.querySelector('img')?.removeAttribute('data-wk-pic');frame.append(face);neck=el('span','wk-device-neck');foot=el('span','wk-device-foot');obj.append(frame,neck,foot);}else obj.append(face);
  if(video){const play=W.playMark(part);if(play)face.append(play);}
  const dimensions=sw=>{const sh=sw/ratio,b=kind==='tv'?5:6,fw=sw+2*b,fh=sh+2*b;if(kind==='phone')return {w:fw,h:fh,fw,fh};if(kind==='laptop'){const w=fw/.88,stand=Math.max(3,w*.035);return {w,h:fh+stand,fw,fh,stand};}const stand=Math.max(6,fw*(kind==='tv'?.08:.15));return {w:fw,h:fh+stand,fw,fh,stand};};
@@ -174,7 +176,7 @@ function fitStepperLabel(next){
  if(width<=0)return;
  if(!stepperFonts.has(key)){
   if(!stepperLabels){const labels=[W.word('crossroads'),...W.data.crafts.map((craft,r)=>W.word('head',{direction:W.data.words.directions[r],craft}))];
-   for(const craft of W.data.crafts){const list=W.parts.filter(p=>p.craft===craft).sort((a,b)=>b.job.date.localeCompare(a.job.date)||W.jobs.indexOf(a.job)-W.jobs.indexOf(b.job));list.forEach((p,i)=>labels.push(W.word('next',{name:i>0&&list[i-1].job.id===p.job.id?p.label:p.job.title})));}stepperLabels=[...new Set(labels)];
+   for(const craft of W.data.crafts){const list=W.parts.filter(p=>p.craft===craft).sort((a,b)=>b.job.date.localeCompare(a.job.date)||W.jobs.indexOf(a.job)-W.jobs.indexOf(b.job));list.forEach((p,i)=>{const name=i>0&&list[i-1].job.id===p.job.id?p.label:p.job.title;labels.push(W.word('next',{name}),name);});labels.push(craft);}stepperLabels=[...new Set(labels)];
   }
   const probe=el('div');Object.assign(probe.style,{position:'fixed',left:'0',top:'0',visibility:'hidden',pointerEvents:'none',width:width+'px',fontFamily:style.fontFamily,fontWeight:style.fontWeight,lineHeight:'1.15',whiteSpace:'normal',textWrap:'balance'});
   const labels=stepperLabels.map(text=>{const label=el('span','',text);label.style.display='block';probe.append(label);return label;});document.body.append(probe);
@@ -188,10 +190,12 @@ function fitStepperLabel(next){
 }
 
 W._fitStepperLabel=fitStepperLabel;
+// With onForward the bar is three buttons: a back arrow, the pill (arrow 'none' makes it a name) and a next arrow, the arrows fixed either side of the pill.
 W.stepper=(root,opts={})=>{
- const e=el('div','wk-stepper'),back=W.button('',()=>opts.onBack?.(),'wk-round wk-back'),next=W.button('',()=>opts.onNext?.(),'wk-next'),label=el('span','wk-next-label');back.setAttribute('aria-label',opts.backLabel||W.word('back'));back.append(W.arrow('left'));next.append(label);e.append(back,next);root.append(e);
+ const e=el('div','wk-stepper'),back=W.button('',()=>opts.onBack?.(),'wk-round wk-back'),next=W.button('',()=>opts.onNext?.(),'wk-next'),label=el('span','wk-next-label');back.append(W.arrow('left'));next.append(label);e.append(back,next);
+ const forward=opts.onForward?W.button('',()=>opts.onForward?.(),'wk-round wk-forward'):null;if(forward){forward.append(W.arrow());e.append(forward);}root.append(e);
  const fitLabel=()=>fitStepperLabel(next),observer=new ResizeObserver(fitLabel);observer.observe(next);
- const set=o=>{Object.assign(opts,o);next.dataset.direction=opts.arrow||'right';next._wkLabel=opts.label||'';next._wkShort=opts.shortLabel||'';label.textContent=next._wkLabel;next.querySelector('svg')?.remove();next.append(W.arrow(opts.arrow));next.disabled=!!opts.nextDisabled;back.disabled=!!opts.backDisabled;back.hidden=!!opts.backHidden;e.hidden=!!opts.hidden;fitLabel();};set(opts);return {el:e,set,destroy(){observer.disconnect();e.remove();}};
+ const set=o=>{Object.assign(opts,o);const named=opts.arrow==='none';next.dataset.direction=named?'none':opts.arrow||'right';next.classList.toggle('wk-next-named',named);next._wkLabel=opts.label||'';next._wkShort=opts.shortLabel||'';label.textContent=next._wkLabel;next.querySelector('svg')?.remove();next.append(W.arrow(named?'right':opts.arrow));next.disabled=!!opts.nextDisabled;back.setAttribute('aria-label',opts.backLabel||W.word('back'));back.disabled=!!opts.backDisabled;back.hidden=!!opts.backHidden;if(forward){forward.setAttribute('aria-label',opts.forwardLabel||W.word('forward'));forward.hidden=!!opts.forwardHidden;}e.hidden=!!opts.hidden;fitLabel();};set(opts);return {el:e,set,destroy(){observer.disconnect();e.remove();}};
 };
 W.idle=async()=>{for(let tries=0;tries<400;tries++){await new Promise(r=>setTimeout(r,20));const waiting=[...imageRecords].some(r=>r.asked&&r.im.isConnected&&(!r.arrived&&!r.stalled||r.fading&&onScreen(r.owner)));if(active===0&&!waiting&&![...fullFiles.values(),...cardLoads.values()].some(r=>!r.arrived&&!r.stalled)){await new Promise(r=>requestAnimationFrame(r));return;}}throw Error('Kit animation did not settle');};
 W._concepts={};W._failures={};W.concept=(id,definition)=>{W._concepts[id]=definition;};W._failed=(id,error)=>{W._failures[id]=String(error);};

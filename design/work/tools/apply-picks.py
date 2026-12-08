@@ -55,6 +55,9 @@ def main():
         data[group].update(deepcopy(values))
     for key in picks['add']['words']:
         data['drafts']['words'][key] = True
+    # Lines Dan has OK'd as written stay, without their draft flag.
+    for key in picks.get('final_words', []):
+        data['drafts']['words'].pop(key, None)
     for key in picks['remove_words']:
         data['words'].pop(key, None)
         data['drafts']['words'].pop(key, None)

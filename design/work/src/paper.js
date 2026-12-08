@@ -42,9 +42,9 @@ const layer=(part,i,b,sheet)=>{const v=part.book.views[i],l=el('div','wk-turn-pa
 const blank=(part,b)=>{const l=el('div','wk-turn-pages wk-turn-blank');Object.assign(l.style,{width:b.P+'px',height:b.h+'px'});const c=coilSpec(part,b.h);l.append(holes(part,b.h,[b.P-c.d],b.P));return l;};
 const decoded=root=>Promise.all([...root.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));
 
-// The leaf: twelve strips chained from the binding, each with a front and a back face, so the page bends like paper as it turns.
-const leafOf=(leaf,P,front,back)=>{
- const count=12,xs=Array.from({length:count+1},(_,j)=>snap(j*P/count)),bleed=1/dpr(),strips=[],tones=[];let parent=leaf;
+// The leaf: twelve strips chained from the binding, each with a front and a back face, so the page bends like paper as it turns. Each face reaches a little under its neighbours (the bleed) so no seam shows between them.
+const leafOf=(leaf,P,front,back,bleed=1/dpr())=>{
+ const count=12,xs=Array.from({length:count+1},(_,j)=>snap(j*P/count)),strips=[],tones=[];let parent=leaf;
  for(let j=0;j<count;j++){
   const w=xs[j+1]-xs[j],strip=el('div','wk-turn-strip');strip.style.width=w+'px';if(j)strip.style.left=xs[j]-xs[j-1]+'px';parent.append(strip);parent=strip;strips.push(strip);
   for(const side of [front,back]){
@@ -90,20 +90,29 @@ W._paperTurn=async function(root,oldSheet,newSheet,part,from,to){
  try{await W._track(animations[0].finished.catch(()=>{}));}finally{newSheet.style.visibility='';oldSheet.style.visibility='';overlay.remove();W._resumeFull(newSheet);W._resumeFull(oldSheet);animations.forEach(a=>a.cancel());}
 };
 
-// A coil-bound stack of loose sheets: the top sheet lifts off the stack round the coil until it stands edge-on and is gone over the binding; going back, the sheet before it swings down from the coil onto the stack.
+// A coil-bound stack of loose sheets turns the way a real one does: the top sheet lifts off the stack, swings over the coil and on round to the back, where the stack hides it; going back, the sheet before it comes round from behind the stack and lands on top. While the sheet is out to the side the view pulls back, only as far as it takes to keep the whole sheet in the reading area.
 W._coilFlip=async function(root,oldSheet,newSheet,part,from,to){
  if(!W._drawn(oldSheet)||!W._drawn(newSheet)){await W.idle();if(!W._drawn(oldSheet)||!W._drawn(newSheet))return;}
- const forward=to>from,turning=forward?from:to,moving=forward?oldSheet:newSheet,stack=forward?newSheet:oldSheet,b=W._viewBox(root,part,turning),P=b.P,h=b.h;
- const overlay=el('div','wk-turn wk-turn-coil'),scene=el('div','wk-turn-book'),leaf=el('div','wk-turn-leaf'),cast=el('div','wk-turn-cast');
- Object.assign(overlay.style,{left:b.left+'px',top:b.top+'px',width:P+'px',height:h+'px',perspective:P*5+'px',perspectiveOrigin:'0 50%'});overlay.append(scene);scene.append(cast,leaf);
- const parts=leafOf(leaf,P,{make:()=>layer(part,turning,b,moving),offset:0},{make:()=>blank(part,b),offset:0});
- const poses=posesOf({forward,xs:parts.xs,strips:parts.strips,P,distance:P*5,sweep:90,bendAt:p=>26*Math.sin(Math.PI*p)});
+ const forward=to>from,turning=forward?from:to,moving=forward?oldSheet:newSheet,stack=forward?newSheet:oldSheet,b=W._viewBox(root,part,turning),P=b.P,h=b.h,D=P*5,ox=P/2,oy=h/2;
+ const overlay=el('div','wk-turn wk-turn-coil'),clip=el('div','wk-turn-clip'),scene=el('div','wk-turn-book'),leaf=el('div','wk-turn-leaf'),cast=el('div','wk-turn-cast');
+ Object.assign(overlay.style,{left:b.left+'px',top:b.top+'px',width:P+'px',height:h+'px',transformOrigin:'0 50%'});Object.assign(clip.style,{perspective:D+'px',perspectiveOrigin:ox+'px '+oy+'px'});clip.append(scene);scene.append(cast,leaf);overlay.append(clip);
+ // Seen nearly edge-on, a sheet squeezes its strips thin, so they overlap by more.
+ const parts=leafOf(leaf,P,{make:()=>layer(part,turning,b,moving),offset:0},{make:()=>blank(part,b),offset:0},3);
+ const poses=posesOf({forward,xs:parts.xs,strips:parts.strips,P,distance:D,sweep:285,bendAt:p=>22*Math.sin(2*Math.PI*p)});
  const art=wires(part,h,{left:true});art.style.left='0px';overlay.append(art);
+ // Where each pose draws, as the eye sees it: the free edge, how far the sheet reaches left of the coil and how much taller its near end looks.
+ const c=coilSpec(part,h),wire=c.d+c.wire*2,shapes=poses.map(p=>{let x=0,z=0,edge=0,left=wire,tall=1;for(const [j,a] of p.angles.entries()){const s=parts.xs[j+1]-parts.xs[j];x+=s*Math.cos(a*Math.PI/180);z-=s*Math.sin(a*Math.PI/180);const k=D/(D-z);edge=ox+(x-ox)*k;left=Math.max(left,-edge);tall=Math.max(tall,k);}return {edge,left,tall,lift:clamp(z/P)};});
+ // The view eases out ahead of the sheet's reach and back in after it, keeping the sheet and the stack inside the reading area.
+ const ahead=list=>list.map((need,i)=>{const q=poses[i].q,ends=Math.min(1,q/.2,(1-q)/.2);return Math.max(need,ends*ends*(3-2*ends)*Math.max(...list.map((v,k)=>v*Math.cos(Math.min(1,Math.abs(i-k)/15)*Math.PI/2)**2)));}),reach=ahead(shapes.map(o=>o.left-wire)).map(v=>v+wire),grow=ahead(shapes.map(o=>o.tall-1)).map(v=>v+1);
+ const r=root.getBoundingClientRect(),m=8,roomW=Math.max(r.width-2*m,P+wire),roomH=Math.max(r.height-2*m,h),from0=Math.min(m,b.left-wire),to0=Math.max(r.width-m,b.left+P);
+ const camera=poses.map((p,i)=>{const s=Math.min(1,roomW/(reach[i]+P),roomH/(h*grow[i])),lo=from0-b.left+s*reach[i],hi=to0-b.left-s*P,tx=lo>hi?(lo+hi)/2:Math.min(Math.max(0,lo),hi);return {offset:p.q,transform:`translateX(${n2(tx)}px) scale(${Math.round(s*1e4)/1e4})`};});
+ // Once the sheet is past the coil's far side it is behind the stack, so only what shows beside the coil is drawn; just past three quarters of the way round it is out of sight, and the turn ends there.
+ const far=4*Math.max(P,h),all=`polygon(${-far}px ${-far}px,${far}px ${-far}px,${far}px ${far}px,${-far}px ${far}px)`,beside=`polygon(${-far}px ${-far}px,0px ${-far}px,0px ${far}px,${-far}px ${far}px)`;
  await decoded(overlay);if(!root.isConnected)return;
- const stackArt=stack.querySelector('.wk-coil');moving.style.visibility='hidden';if(stackArt)stackArt.style.visibility='hidden';root.append(overlay);
- const animations=[],timing={duration:700,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'},motion=(n,k)=>{const a=n.animate(k,timing);animations.push(a);return a;};
- animateLeaf(motion,parts,poses);
- cast.style.width=P*.1+'px';motion(cast,poses.map(p=>({offset:p.q,transform:`translateX(${p.edge-P*.05}px) scaleX(${.6+2.4*p.lift})`,opacity:.38*Math.sin(Math.PI*p.p)*(1-.65*p.lift)})));
- try{await W._track(animations[0].finished.catch(()=>{}));}finally{moving.style.visibility='';if(stackArt)stackArt.style.visibility='';overlay.remove();W._resumeFull(newSheet);W._resumeFull(oldSheet);animations.forEach(a=>a.cancel());}
+ const stackArt=stack.querySelector('.wk-coil');moving.style.visibility='hidden';if(stackArt)stackArt.style.visibility='hidden';stack.style.transformOrigin='0 50%';root.append(overlay);
+ const animations=[],timing={duration:1150,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'},motion=(n,k)=>{const a=n.animate(k,timing);animations.push(a);return a;};
+ animateLeaf(motion,parts,poses);motion(overlay,camera);motion(stack,camera);motion(clip,poses.map(p=>({offset:p.q,clipPath:p.angles[0]<-180?beside:all})));
+ cast.style.width=P*.1+'px';motion(cast,poses.map((p,i)=>{const th=-p.angles[0],o=shapes[i];return {offset:p.q,transform:`translateX(${n2(Math.max(0,o.edge)-P*.05)}px) scaleX(${.6+2.4*o.lift})`,opacity:th>0&&th<90?.38*Math.sin(Math.PI*th/90)*(1-.65*o.lift):0};}));
+ try{await W._track(animations[0].finished.catch(()=>{}));}finally{moving.style.visibility='';if(stackArt)stackArt.style.visibility='';stack.style.transformOrigin='';overlay.remove();W._resumeFull(newSheet);W._resumeFull(oldSheet);animations.forEach(a=>a.cancel());}
 };
 })();

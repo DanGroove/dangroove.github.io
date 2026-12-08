@@ -533,7 +533,7 @@
       "year": "2026",
       "era": "2026",
       "words": "I designed and laid out this flyer in InDesign, from the cover to the last page.",
-      "placeholder": "I’ve swapped every name, address and figure here for a placeholder.",
+      "placeholder": "Client details are confidential, so I’ve swapped every name, address and figure here for a placeholder.",
       "parts": [
         {
           "id": "2186bevan-1",
@@ -1226,8 +1226,7 @@
                 "span": 1
               }
             ]
-          },
-          "binding": "coil"
+          }
         }
       ],
       "rank": 4,
@@ -1607,8 +1606,8 @@
           "object": "board",
           "label": "The report",
           "pics": [
-            "q-cover",
-            "q-office"
+            "q-office",
+            "q-cover"
           ],
           "apps": [
             "Id",
@@ -1616,8 +1615,8 @@
           ],
           "id": "q-market-1",
           "picNames": [
-            "The industrial edition",
-            "The office edition"
+            "The office edition",
+            "The industrial edition"
           ]
         }
       ],
@@ -2060,19 +2059,109 @@
       "parts": [
         {
           "craft": "Print",
-          "kind": "picture",
+          "kind": "pages",
           "object": "flyer",
           "label": "The flyer",
           "pics": [
             "f-39spadina-p01",
-            "cs-spa-s1"
+            "f-39spadina-p02",
+            "f-39spadina-p03",
+            "f-39spadina-p04",
+            "f-39spadina-p05",
+            "f-39spadina-p06",
+            "f-39spadina-p07",
+            "f-39spadina-p08",
+            "f-39spadina-p09",
+            "f-39spadina-p10",
+            "f-39spadina-p11",
+            "f-39spadina-p12"
           ],
           "apps": [
             "Id",
             "Ps",
             "Ai"
           ],
-          "id": "cs-spadina-1"
+          "id": "cs-spadina-1",
+          "orientation": "portrait",
+          "book": {
+            "mode": "booklet",
+            "page": 0.7734,
+            "views": [
+              {
+                "pics": [
+                  "f-39spadina-p01"
+                ],
+                "span": 1
+              },
+              {
+                "pics": [
+                  "f-39spadina-p02"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-39spadina-p03"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-39spadina-p04"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-39spadina-p05"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-39spadina-p06"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-39spadina-p07"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-39spadina-p08"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-39spadina-p09"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-39spadina-p10"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-39spadina-p11"
+                ],
+                "span": 2
+              },
+              {
+                "pics": [
+                  "f-39spadina-p12"
+                ],
+                "span": 1
+              }
+            ]
+          },
+          "pages": 22
         },
         {
           "craft": "Motion",
@@ -2136,7 +2225,7 @@
           "length": "0:56",
           "link": {
             "words": "Watch the full series on Ethan’s LinkedIn",
-            "href": null
+            "href": "https://www.linkedin.com/in/ethanschott/recent-activity/all/"
           }
         },
         {
@@ -2148,8 +2237,8 @@
             "cs-nbs-g-caption",
             "cs-nbs-g-location",
             "cs-nbs-g-stat",
-            "cs-nbs-g-facts",
-            "cs-nbs-g-question"
+            "cs-nbs-g-question",
+            "cs-nbs-g-outro"
           ],
           "apps": [
             "Ae"
@@ -2159,22 +2248,22 @@
             "Caption",
             "Location",
             "Stat",
-            "Fact list",
-            "Question"
+            "Question",
+            "Outro"
           ],
           "loops": [
             "cs-nbs-g-caption-loop.webp",
             "cs-nbs-g-location-loop.webp",
             "cs-nbs-g-stat-loop.webp",
-            "cs-nbs-g-facts-loop.webp",
-            "cs-nbs-g-question-loop.webp"
+            "cs-nbs-g-question-loop.webp",
+            "cs-nbs-g-outro-loop.webp"
           ],
           "loopsBig": [
             "cs-nbs-g-caption-loop-big.webp",
             "cs-nbs-g-location-loop-big.webp",
             "cs-nbs-g-stat-loop-big.webp",
-            "cs-nbs-g-facts-loop-big.webp",
-            "cs-nbs-g-question-loop-big.webp"
+            "cs-nbs-g-question-loop-big.webp",
+            "cs-nbs-g-outro-loop-big.webp"
           ],
           "board": true
         },
@@ -2529,23 +2618,23 @@
       "parts": [
         {
           "craft": "Print",
-          "kind": "set",
+          "kind": "picture",
           "object": "mark",
           "label": "The mark",
           "pics": [
-            "cs-obu-old",
-            "cs-obu-new"
+            "cs-obu-pair"
           ],
           "apps": [
             "Ai"
           ],
           "id": "cs-oneburlington-1",
           "picNames": [
+            "Before and after"
+          ],
+          "sides": [
             "Before",
             "After"
-          ],
-          "tags": true,
-          "cover": 1
+          ]
         },
         {
           "craft": "Motion",
@@ -2876,8 +2965,7 @@
     "demoLink": "On the real page this opens {name}.",
     "demoMail": "On the real page this opens your email app.",
     "soundOn": "Sound is on. Turn it off",
-    "soundOff": "Sound is off. Turn it on",
-    "roadStart": "Back to the start of {craft}"
+    "soundOff": "Sound is off. Turn it on"
   },
   "drafts": {
     "allSentences": true,
@@ -2930,11 +3018,8 @@
       "liveFrame": true,
       "videoLength": true,
       "loading": true,
-      "demoLink": true,
-      "demoMail": true,
       "soundOn": true,
-      "soundOff": true,
-      "roadStart": true
+      "soundOff": true
     },
     "jobs": {
       "324dundas": {
@@ -3194,11 +3279,6 @@
       "w": 1080,
       "h": 1080,
       "kb": 204
-    },
-    "cs-spa-s1": {
-      "w": 2000,
-      "h": 1295,
-      "kb": 422
     },
     "cs-spa-web": {
       "w": 1920,
@@ -4230,16 +4310,6 @@
       "h": 900,
       "kb": 43
     },
-    "cs-obu-old": {
-      "w": 1600,
-      "h": 900,
-      "kb": 38
-    },
-    "cs-obu-new": {
-      "w": 1600,
-      "h": 900,
-      "kb": 25
-    },
     "q-office": {
       "w": 1600,
       "h": 1067,
@@ -4249,11 +4319,6 @@
       "w": 1080,
       "h": 1920,
       "kb": 7
-    },
-    "cs-nbs-g-facts": {
-      "w": 1080,
-      "h": 1920,
-      "kb": 18
     },
     "cs-nbs-g-question": {
       "w": 1080,
@@ -4269,6 +4334,71 @@
       "w": 780,
       "h": 1688,
       "kb": 49
+    },
+    "f-39spadina-p02": {
+      "w": 1280,
+      "h": 829,
+      "kb": 146
+    },
+    "f-39spadina-p03": {
+      "w": 1280,
+      "h": 829,
+      "kb": 167
+    },
+    "f-39spadina-p04": {
+      "w": 1280,
+      "h": 829,
+      "kb": 49
+    },
+    "f-39spadina-p05": {
+      "w": 1280,
+      "h": 829,
+      "kb": 96
+    },
+    "f-39spadina-p06": {
+      "w": 1280,
+      "h": 829,
+      "kb": 176
+    },
+    "f-39spadina-p07": {
+      "w": 1280,
+      "h": 829,
+      "kb": 30
+    },
+    "f-39spadina-p08": {
+      "w": 1280,
+      "h": 829,
+      "kb": 29
+    },
+    "f-39spadina-p09": {
+      "w": 1280,
+      "h": 829,
+      "kb": 252
+    },
+    "f-39spadina-p10": {
+      "w": 1280,
+      "h": 829,
+      "kb": 102
+    },
+    "f-39spadina-p11": {
+      "w": 1280,
+      "h": 829,
+      "kb": 103
+    },
+    "f-39spadina-p12": {
+      "w": 990,
+      "h": 1280,
+      "kb": 201
+    },
+    "cs-obu-pair": {
+      "w": 2720,
+      "h": 900,
+      "kb": 63
+    },
+    "cs-nbs-g-outro": {
+      "w": 1080,
+      "h": 1920,
+      "kb": 191
     }
   }
 }
