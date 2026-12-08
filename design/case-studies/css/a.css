@@ -112,15 +112,16 @@
 
 /* the stepper, as on the map */
 .a-go .arr { transition: transform .25s var(--ease); }
-.a-go[data-n="down"] .go-next .arr { transform: rotate(90deg); } .a-go[data-n="down"] .go-next:hover .arr { transform: rotate(90deg) translateX(2px); }
-.a-go[data-n="up"] .go-next .arr { transform: rotate(-90deg); } .a-go[data-n="up"] .go-next:hover .arr { transform: rotate(-90deg) translateX(2px); }
+.a-go[data-n="down"] .go-next { --turn: 90deg; } .a-go[data-n="up"] .go-next { --turn: -90deg; }
 .a-go[data-b="up"] .go-back .arr { transform: rotate(-90deg); }
 .a-go .go-next { min-width: 0; width: 328px; }
 /* what scrolls under the stepper fades out, so the two never read as a collision */
 .a-scrim { position: absolute; z-index: 19; left: 0; right: 0; bottom: 0; height: 132px; background: linear-gradient(var(--tone-10), var(--tone-11) 56%, var(--deep) 86%); pointer-events: none; transition: opacity .3s; }
 @media (max-width: 719px) { .a-scrim { height: 104px; } }
 .a-go { position: absolute; z-index: 20; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); transition: opacity .3s; }
-@media (max-width: 719px) { .a-go { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } .a-go .go-next { min-width: 0; width: min(300px, calc(100vw - 104px)); padding: 0 40px 0 20px; } .a-go .go-t { overflow: hidden; text-overflow: ellipsis; } }
+/* Phones: the desktop control, floating and centred, with a pill that keeps one width whatever the words: up to two
+   balanced lines (14 px, else 13, else 12: the script picks). */
+@media (max-width: 719px) { .a-go { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } .a-go .go-next { width: 200px; padding: 0 40px; white-space: normal; } .a-go .go-t { line-height: 1.15; text-align: center; text-wrap: balance; } }
 /* while a piece is grown, the page's own controls step back */
 #app.zooming .a-go, #app.zooming .a-scrim { opacity: 0; pointer-events: none; }
 
@@ -142,7 +143,7 @@
 .a-toc button span:nth-of-type(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .a-toc button span:last-of-type { font-size: 13px; font-weight: 400; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .a-toc button .arr { transform: rotate(90deg); color: var(--dim); transition: transform .2s, color .2s; }
-.a-toc button:hover .arr { transform: rotate(90deg) translateX(2px); color: var(--paper); }
+@media (hover: hover) and (pointer: fine) { .a-toc button:hover .arr { transform: rotate(90deg) translateX(2px); color: var(--paper); } }
 /* a wide piece: the words sit over it, with "My part" beside them */
 .a-layer.wide .a-in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "p"; row-gap: 36px; }
 .a-layer.wide .a-txt { display: grid; grid-template-columns: minmax(0, 34em) minmax(0, 1fr); column-gap: var(--gap); align-items: end; }
@@ -164,6 +165,8 @@
   .a-chead { padding-bottom: 28px; }
   .a-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Below 480 px Role, Tools and Formats stack in one column. */
+@media (max-width: 479px) { .a-facts { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 719px) {
   .a-csky { padding-top: 76px; }
   .a-meta { margin-bottom: 12px; } .a-row h2 { margin-bottom: 10px; }
@@ -203,11 +206,9 @@
 .a-similar-pieces:not(.piece-ready), .a-similar-email-box:not(.piece-ready) { visibility: hidden; }
 .a-bed-in { grid-template-columns: minmax(0, 1fr); }
 .a-acts { min-width: 0; max-width: 100%; }
-.a-acts .pill { max-width: 100%; min-height: 44px; height: auto; padding-block: 10px; white-space: normal; display: block; text-align: left; }
+.a-acts .pill { max-width: 100%; min-height: 44px; height: auto; padding-block: 10px; white-space: normal; display: block; text-align: left; text-wrap: balance; }
 .a-acts .pill .arr { display: inline-block; margin-left: 12px; vertical-align: middle; }
-/* the Next chest button: solid white with dark words (12-07); hover greys it a little, focus keeps the white ring */
-.a-nextc { transition: background-color .2s; }
-.a-nextc:hover { background: color-mix(in srgb, var(--paper) 80%, var(--ink)); }
+/* the Next chest button: solid white with dark words (12-07); it answers a hover like every cream pill, focus keeps the white ring */
 .a-nextc:focus-visible { outline-offset: 3px; }
 
 /* Outgoing content, including stratum labels, stays above the arriving view. */

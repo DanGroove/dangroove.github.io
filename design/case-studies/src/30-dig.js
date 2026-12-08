@@ -91,6 +91,9 @@ function makeDig() {
         ${bury('roots','left:33%;top:0') + bury('roots','left:89%;top:0;transform:scaleX(-1)')}
         <div class="h-path" aria-hidden="true"><svg class="h-spine"><line x1="2" y1="22" x2="2" y2="100%"/></svg><svg class="h-trail"><line x1="2" y1="2" x2="100%" y2="2"/></svg><i class="h-ring"></i><i class="h-dugv"></i><i class="h-dugh"></i><div class="h-star"><div><svg viewBox="-14 -14 28 28"><path d="${starD(0,0,12)}"/></svg></div></div></div>${row}
       </div><button type="button" class="h-edge h-edge-left" tabindex="-1" aria-hidden="true">${ARRB}</button><button type="button" class="h-edge h-edge-right" tabindex="-1" aria-hidden="true">${ARR}</button><div class="h-rail" aria-hidden="true"><div class="h-rail-track"><i></i></div></div></div><div class="a-bed"><div class="a-bed-in">${bed}</div></div></section></div>`);
+    // The page's one h1 comes in the served page; the index takes it in place of the one it made.
+    const served = $(':scope > .cx-h1', root), made = $('.a-head h1', el);
+    if (served) { served.className = made.className; served.innerHTML = made.innerHTML; made.replaceWith(served); }
     const v = { el, top:0, dig:$('.h-dig',el), cam:$('.h-cam',el), ground:$('.a-ground',el), spineEl:$('.h-spine',el), trailEl:$('.h-trail',el), row:$('.h-items',el),
       pointerChest:null, sceneReady:0, edges:$$('.h-edge',el), rail:$('.h-rail',el), thumb:$('.h-rail-track i',el), gesture:false, frame:0, barRun:null, items:$$('.h-item',el).map(li=>({el:li,id:li.dataset.id,chest:$('.a-chest',li),fit:$('.fit',li),title:nick(caseById(li.dataset.id))})),
       k:0, hot:0, at:0, part:0, dug:false, n:1, stops:[0], first:[0], names:[], X:[], d:0, hx:94, ty:112, strip:80, digY:0, max:0, bed:true };
@@ -335,6 +338,7 @@ function makeDig() {
     v.stops=[0]; v.first=[0];
     for(let i=1;i<N && end-v.stops[v.stops.length-1]>room+1;i++){v.stops.push(Math.round(r[i].left-x0));v.first.push(i);}
     v.n = v.stops.length; if(v.n>1){if(!v.dug)v.hot=0;v.k=v.dug?stopFor(v,v.hot):0;} v.names = v.first.map(i => i < N ? v.items[i].title : UI.bedrock); v.k = clamp(v.k, 0, v.n - 1);
+    const bedrock = $('.a-bed-in', sc); bedrock.style.paddingTop = '';
     v.max = sc.scrollHeight - sc.clientHeight; v.digY = Math.max(0, Math.min(v.max, v.ground.offsetTop - v.strip));
     // on a short screen the row can be taller than what shows: one more stop brings up the rest of it
     const pills = [...sc.querySelectorAll('.h-item .pill')].map(b => b.getBoundingClientRect().bottom), low = Math.max(...pills) - sc.getBoundingClientRect().top + sc.scrollTop;
@@ -343,6 +347,18 @@ function makeDig() {
       const keep = Math.round(v.items[0].chest.getBoundingClientRect().top + sc.scrollTop - 8);
       if (v.lowY > keep && v.lowY - 44 <= keep) v.lowY = keep;
     }
+    // Words stand whole above the stepper's fade at a stop, or wait. At the landing the row's labels and titles wait for the dig;
+    // at the dig stop, on a screen too short for the row, its lines and buttons wait until the page goes on down; and at the
+    // row's last stop the bedrock's words wait below the window.
+    const H = sc.clientHeight, line = H - (isPhone() ? 104 : 132), top0 = sc.getBoundingClientRect().top - sc.scrollTop;
+    const span = (sel, from) => { const q = from.flatMap(e => $$(sel, e)).filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect());
+      return q.length ? {top: Math.min(...q.map(r => r.top)) - top0, bottom: Math.max(...q.map(r => r.bottom)) - top0} : null; };
+    const items = v.items.map(it => it.el), cut = (s, y) => !!s && s.top - y < H && s.bottom - y > line + .5;
+    sc.classList.toggle('hold', cut(span(':scope > .a-meta, :scope > h2', items), 0));
+    const wait = v.lowY ? ['lede', 'crafts', 'pill'].find(k => cut(span(':scope > .' + k, items), v.digY)) : null;
+    if (wait) sc.dataset.wait = wait; else delete sc.dataset.wait;
+    const words = span(':scope > *', [bedrock]), y = v.lowY || v.digY;
+    if (cut(words, y)) { bedrock.style.paddingTop = parseFloat(getComputedStyle(bedrock).paddingTop) + Math.ceil(H + 8 - (words.top - y)) + 'px'; v.max = sc.scrollHeight - sc.clientHeight; }
     v.items.forEach(it => { const c = it.chest.getBoundingClientRect(), f = it.fit.getBoundingClientRect(), p = it.fit.firstElementChild; it.fit.style.setProperty('--fx', (mid(c) - f.left - p.offsetLeft - p.offsetWidth / 2).toFixed(1) + 'px'); it.fit.style.setProperty('--fy', (c.top + c.height / 2 - f.top - p.offsetTop - p.offsetHeight / 2).toFixed(1) + 'px'); });
     const cell=v.row.querySelector('.t-cell').getBoundingClientRect(),dig=v.dig.getBoundingClientRect();
     v.dig.style.setProperty('--edge-y',(cell.top+cell.height/2-dig.top).toFixed(2)+'px');
@@ -398,6 +414,7 @@ function makeDig() {
     const v = idx, st = v.el.scrollTop;
     if (!v.dug && st >= v.digY * .5 && v.digY > 0) digIn(); else if (v.dug && st < v.digY * .2) surfaceOut();
     const dig = st >= v.digY - 8, bed = atBed(v, st);
+    v.el.classList.toggle('past', st > v.digY + 8);
     v.at = bed ? 3 : v.lowY && st >= v.lowY - 8 ? 2 : dig && v.digY > 0 ? 1 : 0; v.part = v.digY ? st / v.digY : 0;      // which stop the page is on, for a resize
     let label = UI.dig, dir = 'down';
     if (bed) { label = UI.surface; dir = 'up'; }
@@ -405,7 +422,7 @@ function makeDig() {
     else if(dig&&v.n>1&&v.hot<N-1){label=UI.next+v.items[v.hot+1].title;dir='right';}
     else if (dig && v.bed && v.max > v.digY + 8) label = UI.next + UI.bedrock;
     else if (dig) { label = UI.surface; dir = 'up'; }
-    goT.textContent = label; go.dataset.n = dir; go.dataset.b = dig && !bed && v.n>1 && v.hot>0 ? 'left' : 'up'; goBack.disabled = st < 8;
+    say(label); go.dataset.n = dir; go.dataset.b = dig && !bed && v.n>1 && v.hot>0 ? 'left' : 'up'; goBack.disabled = st < 8;
   }
   function hStep(dir) {
     const v = idx, sc = v.el, st = sc.scrollTop, dig = st >= v.digY - 8, bed = atBed(v, st);
@@ -497,6 +514,7 @@ function makeDig() {
     v.opening=v.final.layoutOpening(available,isCompact());
     if(v.opening)sc.style.setProperty('--head-drop',Math.max(0,available-v.opening.height)/2+'px');
     const layers=v.rows.filter(r=>!r.always),surface=v.rows.find(r=>r.always);
+    (v.pushed||[]).forEach(e=>e.style.marginTop='');v.pushed=[];$('.a-acts',sc).style.marginTop='';
     v.rows.forEach(r=>{r.el.style.paddingBottom='';const n=$('.niche',r.el);if(n){n.style.maxHeight='';r.measure?.(n);r.nativeHeight=n.getBoundingClientRect().height;r.floor=Math.min(r.nativeHeight,Math.max(240,r.nativeHeight*2/3));n.dataset.nativeHeight=r.nativeHeight;n.dataset.floor=r.floor;}});
     const read=()=>v.rows.forEach(r=>{const m=r.mark.getBoundingClientRect();r.y=m.top+m.height/2-origin();r.high=Math.min(...$$('.niche,.a-txt',r.el).map(e=>doc(e).top));r.low=Math.max(...$$('.niche,.a-side,.a-txt',r.el).map(e=>doc(e).bottom));
       if(r.fit){const f=r.fit.getBoundingClientRect();r.fit.style.setProperty('--fx',(m.left+m.width/2-f.left-f.width/2).toFixed(1)+'px');r.fit.style.setProperty('--fy',(m.top+m.height/2-f.top-f.height/2).toFixed(1)+'px');}});
@@ -536,24 +554,31 @@ function makeDig() {
     });
     const bounds = g => ({top: Math.min(...g.map(e => doc(e).top)), bottom: Math.max(...g.map(e => doc(e).bottom))});
     const eye = $('.a-txt .eyebrow', surface.el), text = $('.a-txt', surface.el);
-    let surfaceY = Math.ceil(doc(eye).top - reference), surfaceMore = null;
+    let surfaceY = Math.ceil(doc(eye).top - reference);
+    const more = [];   // the surface's further stops, on a narrow window
     if (!isCompact()) {
       const high = Math.min(doc(text).top, ...groups.map(g => bounds(g).top)), low = Math.max(doc(text).bottom, ...groups.map(g => bounds(g).bottom));
       surfaceY = Math.ceil(Math.max(doc($('.a-csky', sc)).bottom, Math.min(high - head, Math.max(surfaceY, low - room))));
     } else {
       surfaceY = Math.ceil(Math.max(surfaceY, doc(text).bottom - room));
-      const first = groups.find(g => bounds(g).bottom - surfaceY > fade + .5);
-      if (first) {
-        const factsTop = doc($('.a-facts', surface.el)).top;
-        const sideBottom = Math.max(...groups.map(g => bounds(g).bottom));
-        surfaceMore = Math.floor((sideBottom - factsTop <= fade - head ? factsTop : bounds(first).top) - head);
+      // A group of the side that doesn't stand whole above the fade waits for the next stop, below the window, so no line
+      // stands half under the control (a whole side that fits one screen goes there together).
+      const factsTop = doc($('.a-facts', surface.el)).top, sideBottom = Math.max(...groups.map(g => bounds(g).bottom));
+      for (let y = surfaceY, last = null, pass = 0; pass < 4; pass++) {
+        const first = groups.find(g => bounds(g).bottom - y > fade + .5);
+        if (!first || first === last) break;
+        const from = pass === 0 && sideBottom - factsTop <= fade - head ? groups[0] : first, top = bounds(from).top - y;
+        if (top < H + 8) from.forEach(e => { e.style.marginTop = parseFloat(getComputedStyle(e).marginTop) + Math.ceil(H + 8 - top) + 'px'; v.pushed.push(e); });
+        y = Math.floor(bounds(from).top - head); more.push(y); last = from;
       }
     }
-    v.surfaceStops = surfaceMore === null ? 1 : 2; sc.dataset.surfaceStops = v.surfaceStops;
-    const addGap=(r,y,h)=>{if(!h)return;const q=doc(h),top=q.top-y,bottom=q.bottom-y;if(top<H&&bottom>fade)r.el.style.paddingBottom=Math.ceil(H+8-top)+'px';};
-    addGap(surface,surfaceMore ?? surfaceY,layers[0]&&$('.a-txt',layers[0].el));
-    const after=v.similar&&$(':scope > h2',v.similar);
-    layers.forEach((r,i)=>{ read(); const y=position(r); addGap(r,y,layers[i+1]?$('h2',layers[i+1].el):after); });
+    v.surfaceStops = 1 + more.length; sc.dataset.surfaceStops = v.surfaceStops;
+    // The next section's head (its date, label and title) stands whole above the fade at a stop, or waits below the window.
+    const head2=r=>r&&[$('.a-strat',r.el),$('.a-txt',r.el)].filter(Boolean);
+    const addGap=(r,y,h)=>{if(!h?.length)return;const q=h.map(doc),top=Math.min(...q.map(b=>b.top))-y,bottom=Math.max(...q.map(b=>b.bottom))-y;if(top<H&&bottom>fade)r.el.style.paddingBottom=Math.ceil(H+8-top)+'px';};
+    addGap(surface,more.at(-1) ?? surfaceY,head2(layers[0]));
+    const after=v.similar&&[$(':scope > .eyebrow',v.similar),$(':scope > h2',v.similar)];
+    layers.forEach((r,i)=>{ read(); const y=position(r); addGap(r,y,layers[i+1]?[$('.a-strat',layers[i+1].el),$('.a-txt .eyebrow',layers[i+1].el),$('h2',layers[i+1].el)].filter(Boolean):after); });
     read();
     const last=layers.at(-1);
     let lastY=position(last), similarY=null, emailY=null;
@@ -589,17 +614,21 @@ function makeDig() {
     v.max=sc.scrollHeight-H;
     if(v.max>endY){v.rock.style.height=(parseFloat(v.rock.style.height)-(v.max-endY))+'px';v.max=sc.scrollHeight-H;}
     if(shared){if(v.similarEmails)emailY=v.max;else if(v.similar)similarY=v.max;else lastY=v.max;}
-    v.stops=[0,surfaceY,...(surfaceMore===null?[]:[surfaceMore]),...layers.map(r=>clamp(r===last?lastY:position(r),0,v.max))];
-    v.names=['',raw(UI.surfaceStrat),...(surfaceMore===null?[]:[UI.under]),...layers.map(r=>r.name)];
+    v.stops=[0,surfaceY,...more,...layers.map(r=>clamp(r===last?lastY:position(r),0,v.max))];
+    v.names=['',raw(UI.surfaceStrat),...more.map((_,i)=>i?null:UI.under),...layers.map(r=>r.name)];
     v.lazyStops=[null,...Array(v.surfaceStops).fill(null),...v.mediaRows];
     if(v.similar){v.stops.push(clamp(similarY,0,v.max));v.names.push(UI.similar);v.lazyStops.push(v.similarLazy);}
     if(v.similarEmails){v.stops.push(clamp(emailY,0,v.max));v.names.push(UI.similarEmails);v.lazyStops.push(v.emailLazy);}
     if(!shared){
-      // At the stop before the end, the button stands whole above the fade or starts at the fade line, never across it.
-      const j=v.stops.length-1,y=v.stops[j];
-      if(button.top<y+fade-.5&&button.bottom>y+fade+.5){
-        const down=Math.ceil(button.bottom+8-fade),up=Math.floor(button.top-fade);
-        if(top-down>=head&&endY-down>=120)v.stops[j]=down;else if(up-v.stops[j-1]>=120)v.stops[j]=up;
+      // At the stop before the end, the button stands whole above the fade or waits below the window, never in the fade
+      // behind the control; the last section stays whole either way.
+      const j=v.stops.length-1,y=v.stops[j],low=Math.max(...texts.map(q=>q.bottom),v.similar?0:last.low);
+      if(button.top<y+H-.5&&button.bottom>y+fade+.5){
+        const down=Math.ceil(button.bottom+8-fade),up=Math.floor(button.top-H-8);
+        if(top-down>=head&&endY-down>=120)v.stops[j]=down;else if(up-v.stops[j-1]>=120&&low<=up+room)v.stops[j]=up;
+        else{   // neither: the button waits below the window there, a little further under the last section
+          const acts=$('.a-acts',sc);acts.style.marginTop=parseFloat(getComputedStyle(acts).marginTop)+Math.ceil(y+H+8-button.top)+'px';v.max=sc.scrollHeight-H;
+        }
       }
       v.stops.push(v.max);v.names.push(UI.bottom);v.lazyStops.push(null);
     }
@@ -616,7 +645,7 @@ function makeDig() {
     }
     const s0 = v.stops[k], s1 = v.stops[Math.min(k + 1, v.stops.length - 1)];       // where the page is, for a resize: on a stop, or part of the way to the next
     v.on = Math.abs(st - s0) <= 8; v.frac = s1 > s0 ? clamp((st - s0) / (s1 - s0), 0, 1) : 0;
-    goT.textContent = end ? UI.surface : st < 8 ? v.first : UI.next + v.names[k + 1];
+    const to = v.names[k + 1]; say(end ? UI.surface : st < 8 ? v.first : to === null ? UI.keep : UI.next + to);
     go.dataset.n = end ? 'up' : 'down'; go.dataset.b = 'up'; goBack.disabled = st < 8;
   }
   function cStep(dir) {
@@ -729,6 +758,18 @@ function makeDig() {
     const landed=()=>Promise.resolve(unit?.ready).then(()=>requestAnimationFrame(()=>requestAnimationFrame(clear)));
     const run=tween(760,draw,landed,QUART);flight={stop(){run.stop();clear();}};
   }
+  // The pill's words. On phones the pill keeps one width whatever they say: up to two balanced lines at 14 px, else 13, else 12.
+  let said = '';
+  function say(t) { if (t === said) return; said = t; goT.textContent = t; fitWords(); }
+  function fitWords() {
+    goT.style.fontSize = '';
+    if (!isPhone()) return;
+    for (const px of [14, 13, 12]) {
+      goT.style.fontSize = px + 'px';
+      const lines = Math.round(goT.getBoundingClientRect().height / parseFloat(getComputedStyle(goT).lineHeight));
+      if (lines <= 2 && goT.scrollWidth <= goT.clientWidth + .5) return;
+    }
+  }
   function setVh() { const h = root.clientHeight; root.style.setProperty('--vh', h + 'px'); stick = h * .42; }
 
   return {
@@ -752,7 +793,7 @@ function makeDig() {
       restScenes(idx,true);
       const zoom=ZOOM; zoom?.beforeResize();
       const v=cur,at=v.at,part=v.part,k=v.k,on=v.on,end=v.end,frac=v.frac,surfaceStops=v.surfaceStops;
-      setVh();measure(v);
+      setVh();fitWords();measure(v);
       if(v===idx)v.verticalProgram();
       if(v===idx)v.el.scrollTop=at===3?v.max:at===2?v.lowY||v.digY:at===1?v.digY:Math.round(part*v.digY);
       else { const mapped=k>surfaceStops?k+v.surfaceStops-surfaceStops:Math.min(k||0,v.surfaceStops),j=Math.min(mapped,v.stops.length-1), s0=v.stops[j],s1=v.stops[Math.min(j+1,v.stops.length-1)];v.el.scrollTop=end?v.stops[v.stops.length-1]:on?s0:Math.round(lerp(s0,s1,frac||0)); }

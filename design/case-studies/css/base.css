@@ -22,6 +22,7 @@ img, svg { display: block; -webkit-user-drag: none; user-select: none; }
 h1, h2, h3, p { margin: 0; }
 
 .cx { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.cx > .cx-h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* draft words: a faint dotted underline, switched off from About */
 .d { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: .24em; text-decoration-color: color-mix(in srgb, currentColor 42%, transparent); }
@@ -58,23 +59,37 @@ h1, h2, h3, p { margin: 0; }
 .go-back .arr { transform: rotate(180deg); }
 .go-back:disabled { opacity: .35; cursor: default; }
 .go-next { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-width: 230px; height: var(--go-h); padding: 0 48px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 700; white-space: nowrap; }
-.go-next .arr { position: absolute; right: 20px; transition: transform .2s; }
-.go-next:hover .arr { transform: translateX(2px); }
+.go-next .arr { position: absolute; right: 20px; transform: rotate(var(--turn, 0deg)) translateX(var(--nudge, 0px)); transition: transform .2s; }
 .go-next:active { transform: scale(.97); }
 .go-fill { position: absolute; inset: 0; background: var(--ink); opacity: .14; transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
 .go-t { position: relative; }
 .go-side { height: var(--go-h); padding: 0 18px; border-radius: 999px; background: var(--ink); border: 1px solid var(--mid); color: var(--note); font-size: 13px; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
-.go-side:hover { color: var(--paper); border-color: var(--dim); }
 .pill { display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 700; white-space: nowrap; text-decoration: none; }
-.pill:hover .arr { transform: translateX(2px); } .pill .arr { transition: transform .2s; }
+.pill .arr { transform: rotate(var(--turn, 0deg)) translateX(var(--nudge, 0px)); transition: transform .2s; }
 .pill.sm { height: 34px; padding: 0 16px; gap: 10px; font-size: 13px; }
 .pill.ghost { background: none; color: var(--paper); box-shadow: inset 0 0 0 1px var(--mid); }
-.pill.ghost:hover { box-shadow: inset 0 0 0 1px var(--dim); }
 .up { display: inline-flex; align-items: baseline; gap: 6px; background: none; border: 0; padding: 0; font-weight: 800; letter-spacing: -.02em; font-size: 20px; color: var(--paper); }
 .up svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .txtbtn { background: none; border: 0; padding: 8px 0; color: var(--note); font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; }
-.txtbtn:hover { color: var(--paper); }
 .arr.back { transform: rotate(180deg); }
+.txtbtn .arr { transition: transform .2s var(--ease); }
+.up svg { transition: transform .2s var(--ease); }
+
+/* Hovers answer a real pointer only, so nothing stays lit after a tap. A cream pill floods Red with Paper words and its
+   arrow moves 6 px its way; a round button or an outlined pill fills Paper with Ink. The focus ring and the 97% press stay
+   as they are, a disabled control doesn't answer, and under reduced motion the colours change but nothing moves. */
+@media (hover: hover) and (pointer: fine) {
+  .go-next, .pill, .go-back, .go-side, .w-rb { transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease); }
+  .go-next:hover, .pill:not(.ghost):not([aria-disabled="true"]):hover, .w-rb:not(.ghost):not(:disabled):hover { background-color: var(--mark-red); color: var(--paper); }
+  .go-back:not(:disabled):hover, .go-side:hover { background-color: var(--paper); color: var(--ink); border-color: var(--paper); }
+  .pill.ghost:hover, .w-rb.ghost:not(:disabled):hover { background-color: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--paper); }
+  .txtbtn:hover { color: var(--paper); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .go-next:hover, .pill:not([aria-disabled="true"]):hover { --nudge: 6px; }
+  .txtbtn:hover .arr.back { transform: rotate(180deg) translateX(6px); }
+  .up:hover svg { transform: translate(3px, -3px); }
+}
 
 /* four stripes, one per craft (as on the map's cards) */
 .crafts { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: 11px; color: var(--dim); }

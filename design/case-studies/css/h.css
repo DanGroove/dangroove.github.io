@@ -48,13 +48,14 @@
 .h-item > .a-chest { left: 0; top: calc(var(--ty) - var(--it) - 39px); margin: 0; }
 @media (max-width: 719px) { .h-item > .a-chest { left: -12px; top: calc(var(--ty) - var(--it) - 35px); } }
 .h-item :is(.a-meta, h2, .lede, .crafts, .pill) { transition: opacity .5s; }
-.h-item:not(.on) :is(.a-meta, h2) { opacity: .5; }
 .h-item:not(.on) :is(.lede, .crafts, .pill) { opacity: .3; }
 .h-item .fit { position: relative; }
 .h-item .fit > * { transition: transform .75s var(--ease), opacity .35s; }
 .h-item:not(.on) .fit > * { opacity: 0; transform: translate(var(--fx, 0px), var(--fy, 0px)) scale(.05); }
 .h-item:not(.on) .niche { background-color: transparent; } .h-item:not(.on) .niche::after { opacity: 1; }
-.h-item.on .a-open:hover .fit > img { transform: scale(1.02); }
+@media (hover: hover) and (pointer: fine) {
+  .h-item.on .a-open:hover .fit > img { transform: scale(1.02); }
+}
 .h-item .fit > img { box-shadow: 0 14px 40px var(--tone-8); }
 
 /* ---- 1. the trench: every chest on one screen, in one long pit ---- */
@@ -74,7 +75,7 @@
 .t-row .lede { font-size: 17px; margin: 20px 28px 0 0; }
 .t-row .crafts { margin: 20px 28px 0 0; }
 .t-row .crafts li { flex: 1 1 0; width: auto; max-width: 72px; min-width: 0; }
-.t-row .pill { justify-self: start; margin-top: 22px; transition: opacity .5s, background-color .25s, color .25s, box-shadow .25s; }
+.t-row .pill { justify-self: start; margin-top: 22px; transition: opacity .5s, background-color .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease); }
 .t-row > .h-item:not(.cur) .pill { background-color: transparent; color: var(--paper); box-shadow: inset 0 0 0 1px var(--mid); }
 /* when the columns would be too narrow to read (under 230 px each; the script sets .track), the row is a track of cards,
    moved by the stepper or a finger: three cards up, or four on a wide screen, two on a small tablet, one on a phone */
@@ -118,7 +119,8 @@
 .h-edge.on { opacity:1; pointer-events:auto; }
 .h-index.pulling .h-item.left-out { opacity:1; pointer-events:auto; transition:none; }
 @media (hover:hover) and (pointer:fine) {
-  .h-edge { display:grid; }
+  .h-edge { display:grid; transition:opacity .3s, background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease); }
+  .h-edge:hover { background:var(--paper); color:var(--ink); border-color:var(--paper); }
   .h-trench.track.dug .h-dig, .h-trench.track.dug .h-dig .a-open { cursor:grab; user-select:none; -webkit-user-select:none; }
   .h-index.pulling .h-dig, .h-index.pulling .h-dig * { cursor:grabbing !important; user-select:none; -webkit-user-select:none; }
 }
@@ -130,7 +132,8 @@
 .h-rail.on { opacity:1; pointer-events:auto; }
 .h-rail-track { position:absolute; left:0; right:0; top:calc(50% - 3px); height:6px; border-radius:99px; background:var(--row-rail); pointer-events:none; }
 .h-rail-track i { display:block; height:6px; border-radius:99px; background:var(--row-thumb); transition:background-color .15s; pointer-events:none; cursor:grab; }
-.h-rail:hover .h-rail-track i, .h-rail.drag .h-rail-track i { background:var(--row-thumb-active); }
+.h-rail.drag .h-rail-track i { background:var(--row-thumb-active); }
+@media (hover:hover) and (pointer:fine) { .h-rail:hover .h-rail-track i { background:var(--row-thumb-active); } }
 .h-rail.drag, .h-rail.drag * { cursor:grabbing !important; }
 .h-trench.track.dug .h-rail { cursor:default; }
 .h-trench.track.dug .h-rail-track i { cursor:grab; }
@@ -147,6 +150,15 @@
 .h-item.on .fit > * { transition-delay: .24s, .24s; }
 .h-item :is(.a-meta, h2) { position: relative; z-index: 4; background: var(--land); }
 .h-item.on :is(.a-meta, h2) { opacity: 1; transition: none; }
+/* Where a stop would leave them half under the stepper, words wait: the row's labels and titles for the dig, and on a screen
+   too short for the row, its lines and buttons for the next step down. */
+.h-index.hold .h-item :is(.a-meta, h2) { transition: opacity .3s; }
+.h-index[data-wait] .h-item :is(.lede, .crafts, .pill) { transition: opacity .3s, background-color .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease); }
+.h-index.hold:not(.dug) .h-item :is(.a-meta, h2),
+.h-index[data-wait="lede"]:not(.past) .h-item :is(.lede, .crafts, .pill),
+.h-index[data-wait="crafts"]:not(.past) .h-item :is(.crafts, .pill),
+.h-index[data-wait="pill"]:not(.past) .h-item .pill { opacity: 0; }
+.h-index[data-wait]:not(.past) .h-item .pill:focus-visible { opacity: 1; }
 
 /* A complete cover frame shares the flying picture's plane and clock. */
 .cover-flight-frame { position: absolute; z-index: 59; left: 0; top: 0; display: block; margin: 0; transform-origin: 0 0; pointer-events: none; will-change: transform, opacity; }

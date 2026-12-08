@@ -53,7 +53,8 @@ export function pack(args=process.argv.slice(2)){
  const player=fs.readFileSync(path.join(ROOT,'vendor/lottie_light.min.js'),'utf8').trim();
  const scripts=fs.readdirSync(path.join(ROOT,'src')).filter(f=>f.endsWith('.js')).sort().map(f=>fs.readFileSync(path.join(ROOT,'src',f),'utf8')).join('\n');
  const source=fs.readFileSync(dataFile,'utf8'),tokens=':root{'+Object.entries(data.tokens).map(([k,v])=>`--${k}:${v};`).join('')+'}',shell=fs.readFileSync(path.join(ROOT,'shell.html'),'utf8');
- const render=review=>shell.replace('{{TITLE}}',()=>data.ui.title).replace('{{FONT}}',()=>font).replace('{{TOKENS}}',()=>tokens).replace('{{CSS}}',()=>css).replace('{{JS}}',()=>`${player}\n(()=>{\n'use strict';\nconst PACKED_REVIEW=${review};\nconst PICTURES=${JSON.stringify(pictures)};\n${source}\n${sceneJS}\n${scripts}\n})();`);
+ const h1=String(typeof data.ui.landingTitle==='string'?data.ui.landingTitle:data.ui.landingTitle?.text??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const render=review=>shell.replace('{{TITLE}}',()=>data.ui.title).replace('{{H1}}',()=>h1).replace('{{FONT}}',()=>font).replace('{{TOKENS}}',()=>tokens).replace('{{CSS}}',()=>css).replace('{{JS}}',()=>`${player}\n(()=>{\n'use strict';\nconst PACKED_REVIEW=${review};\nconst PICTURES=${JSON.stringify(pictures)};\n${source}\n${sceneJS}\n${scripts}\n})();`);
  const body=render(true),full='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>'+render(review)+'</body></html>';
  fs.mkdirSync(dest,{recursive:true});
  fs.writeFileSync(path.join(output,'retained-media.json'),JSON.stringify(retained,null,2)+'\n');
