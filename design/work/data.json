@@ -2772,6 +2772,40 @@
       "crafts": [
         "Screen"
       ]
+    },
+    {
+      "id": "lennard-home",
+      "title": "Lennard homepage video",
+      "client": "lennard",
+      "date": "2026-10",
+      "year": "2026",
+      "era": "2026",
+      "words": "I edited this video for the homepage of Lennard’s new website: aerials of Vancouver, Mississauga, Toronto and Ottawa, cut with scenes of people at work.",
+      "note": "The new website isn’t live yet.",
+      "parts": [
+        {
+          "id": "lennard-home-1",
+          "craft": "Video",
+          "kind": "video",
+          "object": "video",
+          "label": "The homepage video",
+          "pics": [
+            "v-lennard-home"
+          ],
+          "clip": "lennard-home.mp4",
+          "length": "0:32",
+          "apps": [
+            "Pr"
+          ],
+          "play": [
+            0.512,
+            0.545
+          ]
+        }
+      ],
+      "crafts": [
+        "Video"
+      ]
     }
   ],
   "tokens": {
@@ -3203,6 +3237,11 @@
         "note": true
       },
       "hmc-antiracism": {
+        "words": true,
+        "role": true,
+        "note": true
+      },
+      "lennard-home": {
         "words": true,
         "role": true,
         "note": true
@@ -4399,6 +4438,11 @@
       "w": 1080,
       "h": 1920,
       "kb": 191
+    },
+    "v-lennard-home": {
+      "w": 1920,
+      "h": 1080,
+      "kb": 336
     }
   }
 }
