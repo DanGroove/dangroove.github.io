@@ -195,6 +195,13 @@ html.stg-vt-wait::view-transition-old(stg-mark):only-child { animation: stg-vt-h
 ::view-transition-old(stg-links):only-child { animation: stg-vt-out 140ms cubic-bezier(.4, 0, 1, 1) both; }
 ::view-transition-new(stg-links):only-child { animation: stg-vt-in 240ms cubic-bezier(0, 0, .2, 1) 120ms both; }
 html.stg-vt-wait::view-transition-old(stg-links):only-child { animation: stg-vt-hold 1500ms linear both; }
+/* Handing over (the jury's fix 7): the journey's X or compass, carried onto the next page, solid over the page fade
+   from its first frame, then flown onto the page's own (hidden until it lands). */
+.stg-hand { position: fixed !important; z-index: 2147482500 !important; margin: 0 !important; padding: 0 !important; border: 0 !important;
+  pointer-events: none !important; transform-origin: 0 0 !important; view-transition-name: stg-hand; }
+.stg-hand > svg { display: block !important; width: 100% !important; height: 100% !important; overflow: visible !important; }
+::view-transition-group(stg-hand), ::view-transition-new(stg-hand):only-child { animation: none; }
+html.stg-hand-x svg.a-x, html.stg-hand-compass button.w-compass[data-compass] { visibility: hidden !important; }
 ${PAGE === 'journey' ? `
 /* Back on the journey from another page (stg-back): the loader stays hidden and the header shows at once; the rest
    of the hero waits unseen until it is drawn, then fades in. */
@@ -1023,6 +1030,92 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   };
   addEventListener('pageswap', holdMark);
   addEventListener('pagereveal', holdMark);
+
+  // ---------- Handing over (the jury's fix 7; Dan, 12-08: before launch) ----------
+  // Leaving the journey for the case studies' landing with the map's X in the window, the X flies on into the trench's
+  // X; leaving for Work's crossroads with the compass in the window, the compass flies into Work's. The journey gives
+  // the drawing as it leaves (window.__jm.handOff: where it is, a copy, and its own copy hidden); the next page shows
+  // the copy where it was, solid over the page fade, flies it onto its own (hidden till then) and lets its own show as
+  // the copy fades. Only with the fade itself (motion allowed, a browser with page-to-page transitions), only to the
+  // landing (no #), only when the window kept its size, and only if the page's own drawing shows within 1.5 s.
+  const HAND = 'stg-hand';
+  const HAND_TO = { x: 'case-studies', compass: 'work' };
+  const HAND_EL = { x: 'svg.a-x', compass: 'button.w-compass[data-compass]' };
+  // The part of the page's own drawing that the journey's box stands for: the X's arms, the compass's outer ring.
+  const HAND_PART = { x: 'path', compass: 'circle.o' };
+  const HAND_MS = 700, HAND_FADE = 160, HAND_WAIT = 1500;
+  if (PAGE === 'journey') addEventListener('pageswap', e => {
+    try {
+      const dest = e.viewTransition && e.activation && e.activation.entry && e.activation.entry.url ? new URL(e.activation.entry.url) : null;
+      if (!dest || dest.origin !== location.origin || (dest.hash && dest.hash !== '#')) return;
+      const kind = Object.keys(HAND_TO).find(k => dest.pathname === new URL(to(HAND_TO[k]), location.href).pathname);
+      const jm = window.__jm;
+      // Left from the menu or the Let's chat card, the drawing lies under the sheet: nothing to hand over.
+      if (!kind || !jm || typeof jm.handOff !== 'function' || sheet.open) return;
+      const got = jm.handOff(kind);
+      if (!got || typeof got.svg !== 'string' || !Array.isArray(got.box) || got.box.length !== 4 || !got.box.every(Number.isFinite) || got.box[2] < 4 || got.box[3] < 4) return;
+      // The map leaves this header to us: a drawing within 4 px of the mark or a header word stays on the journey (the
+      // map's own copy shows again), as the copy would pass over the words that hold still through the change.
+      const [l, t, w, h] = got.box, near = r => r.width > 0 && r.height > 0 && r.left < l + w + 4 && r.right > l - 4 && r.top < t + h + 4 && r.bottom > t - 4;
+      const head = [...document.querySelectorAll('[data-stg-mark], [data-stg-links] > *')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility === 'visible');
+      if (head.some(e => near(e.getBoundingClientRect()))) { document.documentElement.classList.remove('jm-hand-' + kind); return; }
+      sessionStorage.setItem(HAND, JSON.stringify({ kind, box: got.box, svg: got.svg, w: innerWidth, h: innerHeight, t: Date.now() }));
+    } catch (_) { /* nothing handed over: the page fades as before */ }
+  });
+  if (HAND_TO.x === PAGE || HAND_TO.compass === PAGE) addEventListener('pagereveal', e => {
+    let rec = null;
+    try { rec = JSON.parse(sessionStorage.getItem(HAND) || 'null'); sessionStorage.removeItem(HAND); } catch (_) { return; }
+    if (!rec || !e.viewTransition || HAND_TO[rec.kind] !== PAGE || Date.now() - rec.t > 5000) return;
+    if ((location.hash && location.hash !== '#') || Math.abs(rec.w - innerWidth) > 1 || Math.abs(rec.h - innerHeight) > 1) return;
+    // The copy is the journey's own drawing (this site's storage), read inert and kept to drawing alone.
+    const tpl = document.createElement('template'); tpl.innerHTML = rec.svg;
+    const art = tpl.content.firstElementChild;
+    if (!art || art.namespaceURI !== 'http://www.w3.org/2000/svg' || art.localName !== 'svg') return;
+    for (const n of art.querySelectorAll('script, foreignObject, a, image, use[href^="http"], use[*|href^="http"]')) n.remove();
+    for (const n of [art, ...art.querySelectorAll('*')]) for (const at of [...n.attributes]) if (/^on/i.test(at.name)) n.removeAttribute(at.name);
+    const root = document.documentElement, cls = 'stg-hand-' + rec.kind, [x0, y0, w0, h0] = rec.box;
+    const fly = document.createElement('div');
+    fly.className = 'stg-hand'; fly.setAttribute('aria-hidden', 'true');
+    fly.style.cssText = `left:${x0}px;top:${y0}px;width:${w0}px;height:${h0}px`;
+    const ink = fly.appendChild(document.importNode(art, true));
+    // The copy comes as dim as the journey showed it (a card's dim, the traveller's lantern); the page's own is at full
+    // strength when the flight starts, so the copy brightens as it flies.
+    const a0 = ink.style.opacity === '' ? 1 : Math.min(1, Math.max(0, +ink.style.opacity || 0));
+    root.appendChild(fly); root.classList.add(cls);
+    // The page's own drawing, once it is placed and shown: the box of its arms or ring, in the window.
+    const target = () => {
+      const el = document.querySelector(HAND_EL[rec.kind]), part = el && el.querySelector(HAND_PART[rec.kind]);
+      if (!part) return null;
+      let o = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const s = getComputedStyle(n); if (s.display === 'none') return null; o *= +s.opacity; }
+      const r = part.getBoundingClientRect();
+      return o > .99 && r.width > 2 && r.height > 2 ? [r.left, r.top, r.width, r.height] : null;
+    };
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const t0 = performance.now();
+    let start = null, last = '', steady = 0, held = null;
+    const land = () => {
+      root.classList.remove(cls);
+      fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: HAND_FADE, easing: 'linear', fill: 'forwards' }).finished.then(() => fly.remove(), () => fly.remove());
+    };
+    const frame = now => {
+      let b = target();
+      if (!start) {
+        // Wait for the page's own drawing to hold still for two frames (Work places its compass a few frames in).
+        const k = b ? b.map(v => v.toFixed(1)).join() : '';
+        steady = b && k === last ? steady + 1 : 0; last = k;
+        if (steady < 2) { if (now - t0 < HAND_WAIT) requestAnimationFrame(frame); else land(); return; }
+        start = now;
+      }
+      // Mid-flight the page's own drawing may go (a press, a resize): the copy finishes on the last place it had.
+      if (b) held = b; else b = held;
+      const p = ease(Math.min(1, (now - start) / HAND_MS));
+      const tx = x0 + (b[0] - x0) * p, ty = y0 + (b[1] - y0) * p, sx = (w0 + (b[2] - w0) * p) / w0, sy = (h0 + (b[3] - h0) * p) / h0;
+      fly.style.transform = `translate(${(tx - x0).toFixed(2)}px, ${(ty - y0).toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      if (a0 < 1) ink.style.opacity = (a0 + (1 - a0) * p).toFixed(3);
+      if (p < 1) requestAnimationFrame(frame); else land();
+    };
+    requestAnimationFrame(frame);
+  });
   // A page coming in from another staging page waits to show until it is parsed, so its header is there to meet
   // the old one (Work builds its header from script; the trench's comes late in its file). The block lifts when
   // parsing ends, as no element carries the id it waits for. A first visit paints as early as it always did.

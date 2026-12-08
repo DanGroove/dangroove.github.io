@@ -2233,6 +2233,72 @@ async function checkLHome() {
   await r.ctx.close();
 }
 
+// The page joins (the jury's fix 7; Dan, 12-08: before launch). At the journey's end, Case studies carries the X out
+// of the star: the copy shows on the case studies' first frame where the journey's X was, flies onto the page's own
+// X (hidden till then), and goes once it lands; Back takes the hand-over off the journey. Work at the end hands the
+// compass over the same way (out of the star, at its map-beat size; map 7000966). Under reduced motion there is no
+// fade: nothing hands over.
+const HAND_SPY = () => {
+  addEventListener('pagereveal', e => {
+    let rec = null; try { rec = JSON.parse(sessionStorage.getItem('stg-hand') || 'null'); } catch (_) {}
+    const out = window.__hand = { rec: rec && { kind: rec.kind, box: rec.box }, vt: !!e.viewTransition, frames: [] }, t0 = performance.now();
+    const box = n => n ? (r => [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10))(n.getBoundingClientRect()) : null;
+    const tick = now => {
+      const fly = document.querySelector('.stg-hand'), el = document.querySelector('svg.a-x, button.w-compass[data-compass]');
+      const part = el && el.querySelector(el.matches('svg') ? 'path' : 'circle.o');
+      out.frames.push({ t: Math.round(now - t0), fly: box(fly), moved: !!(fly && fly.style.transform), hidden: document.documentElement.matches('.stg-hand-x, .stg-hand-compass'), own: el ? getComputedStyle(el).visibility : null, part: box(part) });
+      if (now - t0 < 3500) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  addEventListener('pageshow', e => { window.__shown = { persisted: e.persisted }; });
+};
+async function checkHand() {
+  const runs = [['1440', { width: 1440, height: 900 }, 'no-preference'], ['390', { width: 390, height: 844, isMobile: true, hasTouch: true }, 'no-preference'], ['1440 reduced motion', { width: 1440, height: 900 }, 'reduce']];
+  for (const [size, vp, motion] of runs) {
+    const { width: w, height: h, ...rest } = vp, area = `hand ${size}`, calm = motion === 'reduce';
+    for (const [word, path, kind] of [['Case studies', '/site/case-studies/', 'x'], ['Work', '/site/work/', 'compass']]) {
+      if (calm && kind === 'compass') continue;
+      const s = await open('site/', { w, h, motion, ctxOpts: rest, init: HAND_SPY });
+      await s.page.waitForFunction(() => window.__jm && window.__jm.finds && document.documentElement.dataset.beat, null, { timeout: 90000 }).catch(() => {});
+      await s.page.waitForTimeout(3000);
+      await s.page.evaluate(() => window.__jm.go('end', { instant: true })).catch(() => {});
+      await s.page.waitForTimeout(4000);
+      const link = await visible(s.page, '.ft-links .ft-link', { text: word });
+      const pressed = !!link && await clickHandle(s.page, link);
+      await s.page.waitForURL(u => new URL(u).pathname === path, { timeout: 20000 }).catch(() => {});
+      await s.page.waitForFunction(() => window.__hand && window.__hand.frames.length && window.__hand.frames[window.__hand.frames.length - 1].t >= 3400, null, { timeout: 15000 }).catch(() => {});
+      const r = await s.page.evaluate(() => window.__hand || null);
+      const fr = r ? r.frames : [], flying = fr.filter(f => f.fly), last = fr[fr.length - 1] || {};
+      const what = kind === 'x' ? 'the X' : 'the compass', own = kind === 'x' ? 'the case studies’ X' : 'Work’s compass';
+      if (calm) {
+        ok(area, `${word} at the end: no fade, so nothing is handed over and the page’s own X shows`, pressed && r && !r.vt && !r.rec && !flying.length && last.own === 'visible', JSON.stringify({ pressed, vt: r && r.vt, rec: r && r.rec, flying: flying.length, own: last.own }));
+      } else {
+        const b = r && r.rec && r.rec.box, inWin = b && b[0] >= -1 && b[1] >= -1 && b[0] + b[2] <= w + 1 && b[1] + b[3] <= h + 1;
+        ok(area, `${word} at the end: the journey hands ${what} over, whole in the window`, pressed && r && r.vt && r.rec && r.rec.kind === kind && inWin, JSON.stringify({ pressed, vt: r && r.vt, rec: r && r.rec }));
+        const f0 = fr[0] && fr[0].fly, near = (p, q, d) => p && q && p.every((v, i) => Math.abs(v - q[i]) <= d);
+        ok(area, `${word}: the copy shows from the page’s first frame, where the journey’s ${kind === 'x' ? 'X' : 'compass'} was`, near(f0, b, 0.6), JSON.stringify({ first: f0, was: b }));
+        const startI = fr.findIndex(f => f.moved), landI = fr.findIndex((f, i) => i > startI && startI >= 0 && !f.hidden);
+        const dur = startI >= 0 && landI > 0 ? fr[landI].t - fr[startI].t : null;
+        // Work builds its compass from script: in the page's first frame it may not be there yet, which counts as hidden.
+        ok(area, `${word}: ${own} stays hidden while the copy flies, and the flight takes about 0.7 s`, startI >= 0 && landI > 0 && fr.slice(0, landI).every(f => f.hidden && f.own !== 'visible') && dur >= 600 && dur <= 900 && fr[startI].t <= 1550, JSON.stringify({ start: startI >= 0 ? fr[startI].t : null, land: landI > 0 ? fr[landI].t : null, dur }));
+        const lastFly = flying[flying.length - 1];
+        ok(area, `${word}: the copy lands on ${own} (within 1.5 px)`, lastFly && near(lastFly.fly, lastFly.part, 1.5), JSON.stringify({ copy: lastFly && lastFly.fly, own: lastFly && lastFly.part }));
+        ok(area, `${word}: then the copy goes and ${own} shows`, !last.fly && !last.hidden && last.own === 'visible', JSON.stringify(last));
+        if (kind === 'x') {
+          await s.page.goBack({ waitUntil: 'commit' }).catch(() => {});
+          await s.page.waitForURL(u => new URL(u).pathname === '/site/', { timeout: 20000 }).catch(() => {});
+          await s.page.waitForTimeout(2500);
+          const back = await s.page.evaluate(() => ({ cls: document.documentElement.matches('.jm-hand-x, .jm-hand-compass'), shown: window.__shown || null }));
+          ok(area, 'Back to the journey takes the hand-over off (its X can show and be handed over again)', !back.cls, JSON.stringify(back));
+        }
+      }
+      ok(area, `${word}: no console errors`, !s.errors.length, s.errors.slice(0, 3).join(' | '));
+      await s.ctx.close();
+    }
+  }
+}
+
 (async () => {
   const server = spawn(process.execPath, [path.join(__dirname, 'serve.cjs'), String(PORT)], { stdio: 'ignore' });
   const viewer = want('back') ? spawn(process.execPath, [path.join(__dirname, 'serve.cjs'), String(PORT + 1), '--no-referrer'], { stdio: 'ignore' }) : null;
@@ -2261,6 +2327,7 @@ async function checkLHome() {
     if (want('head')) await checkHead();
     if (want('hover')) await checkHover();
     if (want('lhome')) await checkLHome();
+    if (want('hand')) await checkHand();
   } catch (e) { ok('run', 'checks ran to the end', false, e.stack.split('\n').slice(0, 3).join(' ')); }
   finally { if (browser) await browser.close(); server.kill(); if (viewer) viewer.kill(); }
   const failed = results.filter(r => !r.pass);
