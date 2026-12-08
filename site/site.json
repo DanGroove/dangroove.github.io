@@ -183,8 +183,8 @@
     {
       "text": "You have said yes to web-size pictures in the repo, and every flyer shown has been checked for agents' names and numbers.",
       "owner": "You",
-      "state": "Open since Dec 1",
-      "kind": "you"
+      "state": "You said yes on Dec 8, from label-free files only; the agents’ names and contacts on the flyers stay (your call, Dec 4)",
+      "kind": "done"
     },
     {
       "text": "Titles, descriptions, the link preview picture, a page for wrong addresses and a sitemap are in place, and the hero is no longer hidden from search engines.",
@@ -200,8 +200,8 @@
     },
     {
       "text": "The whole site has been through Safari, an iPhone and Firefox.",
-      "owner": "Staging, on your PC",
-      "state": "Not possible from the cloud",
+      "owner": "PC test thread, on your PC",
+      "state": "Your call (Dec 8): with no iPhone or Mac, Safari’s engine (WebKit) is tested on your PC; not run yet",
       "kind": "todo"
     },
     {
