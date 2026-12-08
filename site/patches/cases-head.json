@@ -1,0 +1,7 @@
+{
+  "why": "The jury's fix 4 (Dan's yes, 12-08): the title ends with Dan's name.",
+  "until": "The case studies thread's next commit with its title.",
+  "pairs": [
+    { "what": "the title", "find": "<title>Case studies</title>", "replace": "<title>Case studies | Danial Endrawes</title>" }
+  ]
+}

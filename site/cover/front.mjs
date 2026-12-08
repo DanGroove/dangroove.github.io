@@ -18,7 +18,7 @@ export function routes(pages) {
     table[pageRoute(p, true)] = at(p, true);
   }
   const journey = pages.find(p => p.key === 'journey'), cases = pages.find(p => p.key === 'case-studies');
-  // The sketches: Let's talk on the journey (with the drop-down menu, which leads to it on a phone), the phone menu
+  // The sketches: Let's chat on the journey (with the drop-down menu, which leads to it on a phone), the phone menu
   // on Case studies, and any pair of the two on Case studies.
   for (const k of ['a', 'b']) {
     if (journey) table[`talk-${k}`] = at(journey) + `?talk=${k}&menu=a`;

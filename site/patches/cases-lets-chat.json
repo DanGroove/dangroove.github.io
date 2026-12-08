@@ -1,0 +1,7 @@
+{
+  "why": "Dan, 12-08: \"wherever it says lets talk, change it to lets chat\". The bedrock button at the bottom of the trench, until the case studies thread's commit has it.",
+  "until": "The case studies thread's next commit (its UI string \"talk\").",
+  "pairs": [
+    { "what": "the bedrock button reads Let’s chat", "find": "\"talk\": \"Let\\u2019s talk\"", "replace": "\"talk\": \"Let\\u2019s chat\"" }
+  ]
+}

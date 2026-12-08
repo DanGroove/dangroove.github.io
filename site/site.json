@@ -1,6 +1,8 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
+    "From your three notes today (Dec 8): every “Let’s talk” now says “Let’s chat”: the menu, your card, the end of the journey and the bottom of the case studies dig. On the journey, nothing pops in and out when you come back from another page, the map remembers how far you got (and what you found), and a small Reset map arrow at the end of the found count starts you fresh. The header answers a pointer (a red rule draws in under a link, and the mark’s D and G part a little), and a Skip to content link comes first for the keyboard. Each page has a title with your name, a description and a link preview with your map card, and the domain has a page for wrong addresses (“Off the map.”), a sitemap and a robots file. The buttons along the bottom of a phone take their desktop form as each page’s thread builds it.",
+    "Work: the Lennard homepage video joins the Video road, second after the Notable Building Series. Its words are drafts for you to OK. In this preview it plays a lighter copy, as the preview can’t hold files over 15 MB; your site gets the full file.",
     "From my checks on phones: in the building series, the line under the episodes (“3 clips. Press one to play it.”) ran below its dark box, and at 360 wide a single clip’s controls ran 2 px past the box on each side. The clips now leave room for their captions and that line, the captions wrap less, and the controls stay inside. Wider windows look exactly as before.",
     "From the Safari test on your PC (Safari’s engine, WebKit): on the case studies page, some pieces ran out of their dark box when the window is short (LennieTV, the building series, the HMC report, 39 Spadina’s web listing and gallery, OneBurlington’s first drafts). Each piece is now held inside its box the same way in every browser, and Chrome looks exactly as before. The PC test checks Safari’s engine again on this build.",
     "Launch prep you shouldn’t see: the case studies’ 52 pictures and clips that carried the hidden preview label are made again from your originals without it, at the same sizes and lengths, so no file in this build carries it. 39 Spadina’s opening phone now loads a light top crop of the email (215 KB) in place of the 952 KB capture. Three of the Spadina spreads are a touch sharper, so all six in the flip book match, and episode 4’s clip no longer shows its first frame twice.",
@@ -25,11 +27,11 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch 7976b0f: Preview 38 with your staging notes in the map’s own code: each of Yggdrasil’s leaves shows its popup right above it (Interkom’s leaf now between Lennard’s and HMC Connections’), the beacon’s flame grows wider as well as taller, the flames and Toronto’s lights keep moving while you drag or zoom, Toronto lights up as the twelfth find, the corner knots invert once everything is found, Muninn’s reel shrinks to fit beside him in small windows, the HMC, again card counts the report as 28 pages, Toronto’s label has your words, and once everything is found the map glides all the way out for the comet, then back to where you were",
+      "label": "Map branch 9f1cc45: your Dec 8 map notes. Back from another page nothing pops in and out: the map waits unseen until the hero has shown. The map remembers your progress in this browser (finds, chests, the comet and the stop you were at), and a later visit opens there; a small Reset map arrow at the end of the found count asks first, then starts you fresh at the top. The end button reads Let’s chat, and the tab has your launch title. Before that, Preview 38 with your staging notes in the map’s own code",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
-        "commit": "7976b0fdc5a63c1c625256eaf8cf8a196f1e3237",
+        "commit": "9f1cc456c3da816eb5df8d9e7f6a9ad6d9a890e3",
         "path": "design/journey-map/dist/journey-joined.html",
         "mediaPath": "design/journey-map/dist/media"
       }
@@ -59,17 +61,21 @@
         "mediaDir": "media",
         "media": "/home/user/stage/media-src/cases"
       },
+      "patches": [
+        "patches/cases-lets-chat.json",
+        "patches/cases-head.json"
+      ],
       "drafts": true
     },
     {
       "key": "work",
       "name": "Work",
       "out": "site/work/index.html",
-      "label": "Work branch 14c374a: your Work notes from the before and after page, in its own code: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is the road’s name again; OneBurlington’s before and after in one picture, side by side; 1 King a facing-pages booklet again; 39 Spadina Road’s flyer a flip book; The Q’s office edition first; coil-bound pages that turn all the way round the coil and on behind the stack; no flash of the inside pages before a booklet’s first turn; the full-series line linking to Ethan’s LinkedIn; the series graphics ending with the outro card; Bevan’s note saying why, in the words you OK’d; 39 Spadina’s line saying 22 pages; the coil turn with no pull-back, as you picked; the chart on more small screens; and Try it’s live map as wide as the stage on a phone held sideways",
+      "label": "Work branch 0a24e7c: the Lennard homepage video on the Video road (words are drafts); before that, your Work notes from the before and after page, in its own code: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is the road’s name again; OneBurlington’s before and after in one picture, side by side; 1 King a facing-pages booklet again; 39 Spadina Road’s flyer a flip book; The Q’s office edition first; coil-bound pages that turn all the way round the coil and on behind the stack; no flash of the inside pages before a booklet’s first turn; the full-series line linking to Ethan’s LinkedIn; the series graphics ending with the outro card; Bevan’s note saying why, in the words you OK’d; 39 Spadina’s line saying 22 pages; the coil turn with no pull-back, as you picked; the chart on more small screens; and Try it’s live map as wide as the stage on a phone held sideways",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-g0xp0p",
-        "commit": "14c374a24bdbe948ce5ac061e13d7bb531f90362",
+        "commit": "0a24e7c7aa0e0ee048078dad673f745ffb33000c",
         "extract": [
           "design/work"
         ],
@@ -85,16 +91,20 @@
         ],
         "html": "open-me.html",
         "mediaDir": "media",
-        "media": "/home/user/stage/media-src/work-cm/media",
-        "cards": "/home/user/stage/media-src/work-cm/media/card",
-        "mediaSha256": "96ad8df278b8106a5e2cde2c143c42ff262af2304a790b300e1b72f723e5ed47",
+        "media": "/home/user/stage/media-src/work-lh/media",
+        "cards": "/home/user/stage/media-src/work-lh/media/card",
+        "mediaSha256": "94c5cf6f6249e431f04f837ed422bc1fd33b3524d92f46ae882cf9e9d55c6540",
         "dirs": [
           "pieces"
         ]
       },
+      "patches": [
+        "patches/work-head.json"
+      ],
       "inlineCards": true,
       "previewSmaller": {
-        "cs-nbs-ep1.mp4": 1800
+        "cs-nbs-ep1.mp4": 1800,
+        "lennard-home.mp4": 3000
       }
     }
   ],
@@ -169,11 +179,11 @@
     {
       "text": "The step control looks and answers the same on all three pages: its size, words, hover, press and keyboard focus.",
       "owner": "Each page thread, from the staging review",
-      "state": "Differences found and sent to the page threads",
+      "state": "Your Dec 8 notes are with the three pages: the desktop form on phones, and hover states that answer",
       "kind": "going"
     },
     {
-      "text": "Let's talk is built and holds the right details: email, LinkedIn, and a current resume or no resume link.",
+      "text": "Let's chat is built and holds the right details: email, LinkedIn, and a current resume or no resume link.",
       "owner": "Staging, you",
       "state": "Built with your card (A), your email, LinkedIn and your final resume; yours to look over",
       "kind": "going"
@@ -193,7 +203,7 @@
     {
       "text": "Titles, descriptions, the link preview picture, a page for wrong addresses and a sitemap are in place, and the hero is no longer hidden from search engines.",
       "owner": "Staging",
-      "state": "Link preview picture finished: the map card, 1200 x 627, with its tags; titles, descriptions, the wrong-address page and the sitemap not started",
+      "state": "Built for the domain: titles with your name, descriptions, the link preview picture and its tags, the tab icon, a page for wrong addresses, robots.txt and a sitemap; the journey no longer hides from search engines. The words are yours to OK",
       "kind": "going"
     },
     {
@@ -215,7 +225,7 @@
       "kind": "todo"
     },
     {
-      "text": "Keyboard and screen reader users can get through the header, the menu, Let's talk and every join.",
+      "text": "Keyboard and screen reader users can get through the header, the menu, Let's chat and every join.",
       "owner": "Staging",
       "state": "Planned",
       "kind": "todo"
@@ -313,6 +323,70 @@
       "source": "/mnt/project-files/resume/final/Danial-Endrawes-Resume.pdf",
       "md5": "1f27bad37eee4ddf7eb089186f2dd0b9",
       "label": "Your resume: the public one-page PDF you approved for the site on 12-04 (references on request)"
+    },
+    {
+      "to": "site/favicon/favicon.svg",
+      "git": "961bf3253f4fc6f41ec88c913f5b6a693c2e9a26:public/favicon/favicon.svg",
+      "sha256": "039e2af10fc323793b31df1189c179dc2db1d9822e512c6c6025d9299d711079",
+      "label": "The tab icon: the red DG tile from your live site"
+    },
+    {
+      "to": "site/favicon/favicon.png",
+      "git": "961bf3253f4fc6f41ec88c913f5b6a693c2e9a26:public/favicon/favicon.png",
+      "sha256": "562ff336dfb64776d2c8424b8204c4d97d32de624ca9e73b30fe7829f0413378",
+      "label": "The tab icon as a picture (180 x 180), also for phones' home screens"
+    },
+    {
+      "to": "site/og-image.png",
+      "git": "7968f5f8538ac656e88ae169b5994ba3cfcc1e1a:design/linkedin-featured/cards/map-portfolio.png",
+      "sha256": "4221d7901e72635469d05aaf12bb03ca840777edd3366331e32f01091fffd3f0",
+      "label": "The link preview picture: the map card you picked (1200 x 627)"
     }
-  ]
+  ],
+  "head": {
+    "origin": "https://danialendrawes.com",
+    "siteName": "Danial Endrawes",
+    "themeColor": "#151314",
+    "image": {
+      "path": "/og-image.png",
+      "width": 1200,
+      "height": 627,
+      "alt": "X marks the work. An island from my journey map, a dotted trail crossing it to a red X."
+    },
+    "icons": {
+      "svg": "favicon/favicon.svg",
+      "png": "favicon/favicon.png"
+    },
+    "person": {
+      "name": "Danial Endrawes",
+      "sameAs": [
+        "https://www.linkedin.com/in/danialend/"
+      ]
+    },
+    "pages": {
+      "journey": {
+        "path": "/",
+        "title": "Danial Endrawes | From first sketch to final cut",
+        "ogTitle": "Danial Endrawes",
+        "description": "I’m Danial Endrawes, a designer who takes an idea from first sketch to final cut, and everything in between. Follow my journey map, dig up my case studies and see the rest of my work.",
+        "person": true
+      },
+      "case-studies": {
+        "path": "/case-studies/",
+        "title": "Case studies | Danial Endrawes",
+        "description": "Seven of my projects, dug up layer by layer: the brief, the drafts and the finished work, in my own words."
+      },
+      "work": {
+        "path": "/work/",
+        "title": "Work | Danial Endrawes",
+        "description": "Everything else I’ve made, charted on a compass of print, video, motion and screen."
+      }
+    },
+    "notFound": {
+      "from": "launch/404.html",
+      "to": "site/404.html"
+    },
+    "robots": "site/robots.txt",
+    "sitemap": "site/sitemap.xml"
+  }
 }

@@ -22,7 +22,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
 const PREVIEW = build.cover.preview, ROUTES = build.cover.routes;
 const pageRoute = (p, review = false) => (p.key === 'journey' ? (review ? 'review' : '') : p.key + (review ? '-review' : ''));
 // Dan's own (12-04): the email and the LinkedIn address the site shows, and the handle shown for it.
-const EMAIL = 'danialendrawes@gmail.com', LINKEDIN = 'https://www.linkedin.com/in/danialend/', LINKEDIN_SHORT = 'in/danialend';
+const LINKEDIN ='https://www.linkedin.com/in/danialend/', LINKEDIN_SHORT = 'in/danialend';
 // Every LinkedIn link in the open panel: [href, the words shown].
 const panelLinkedIn = page => page.evaluate(() => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('a[href*="linkedin"]')]
   .map(a => [a.getAttribute('href'), [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), a.target, a.rel]));
@@ -31,6 +31,10 @@ const RESUME_FILE = (cfg.files || []).find(f => /Resume\.pdf$/.test(f.to)), RESU
 const panelResume = page => page.evaluate(() => [...document.getElementById('stg-panel').shadowRoot.querySelectorAll('a[href$=".pdf"]')]
   .map(a => [a.href, [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), a.target, a.rel, (a.querySelector('.sr') || {}).textContent]));
 const isResume = (links, words) => links.length === 1 && links.every(([h, t, target, rel]) => h === RESUME_URL && t === words && target === '_blank' && /noopener/.test(rel));
+// The address is whatever the card shows (its field, its line, or the full-screen one split in two), read from the page:
+// the kit's source is the one place that holds it. Copy must put exactly that on the clipboard.
+const ADDR = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+const panelAddr = page => page.evaluate(() => { const a = document.getElementById('stg-panel').shadowRoot.querySelector('.addr'); return a ? (a.tagName === 'INPUT' ? a.value : a.textContent).replace(/\s+/g, '') : ''; });
 const isLinkedIn = (links, words) => links.length > 0 && links.every(([h, t, target, rel]) => h === LINKEDIN && t === words && target === '_blank' && /noopener/.test(rel));
 const results = [];
 const ok = (area, name, pass, detail = '') => { results.push({ area, name, pass: !!pass, detail }); console.log(`${pass ? 'ok  ' : 'FAIL'} ${area}: ${name}${detail ? ` (${detail})` : ''}`); };
@@ -221,7 +225,7 @@ async function checkPanel(s, opener, area, { underneath, keys = ['ArrowDown', 'P
   await page.waitForTimeout(700);
   let p = await panel(page);
   const take = p.take;
-  ok(area, `Contact opens the Let’s talk panel (take ${(take || '?').toUpperCase()}) as a modal dialog`, p.open && p.view === 'talk' && p.modal, JSON.stringify(p));
+  ok(area, `Contact opens the Let’s chat panel (take ${(take || '?').toUpperCase()}) as a modal dialog`, p.open && p.view === 'talk' && p.modal, JSON.stringify(p));
   ok(area, 'focus moves to the panel title', p.focus === 'stg-t', p.focus);
   await shot(page, `${area}-panel`);
   for (const k of keys) { await page.keyboard.press(k); await page.waitForTimeout(250); }
@@ -244,7 +248,8 @@ async function checkPanel(s, opener, area, { underneath, keys = ['ArrowDown', 'P
   await clickHandle(page, copy.asElement()); await page.waitForTimeout(300);
   const copied = await page.evaluate(() => { const r = document.getElementById('stg-panel').shadowRoot; return ((r.querySelector('.pill[data-act="copy"]') || r.querySelector('.hint') || {}).textContent || '').trim(); });
   const clip = await page.evaluate(() => navigator.clipboard.readText().catch(e => 'read failed: ' + e.message));
-  ok(area, 'Copy puts the email on the clipboard and says so', /^Copied/.test(copied) && clip === EMAIL, `${copied}, clipboard "${clip}"`);
+  const shownAddr = await panelAddr(page);
+  ok(area, 'Copy puts the shown address on the clipboard and says so', /^Copied/.test(copied) && ADDR.test(clip) && clip === shownAddr, `${copied}, clipboard matches the card: ${clip === shownAddr}`);
   await page.keyboard.press('Escape'); await page.waitForTimeout(600);
   p = await panel(page);
   const back = await activeText(page);
@@ -364,7 +369,7 @@ async function checkCover() {
       ok('cover', 'it shows a picture of every sketch', imgs.length === 8 && imgs.every(Boolean), `${imgs.filter(Boolean).length} of ${imgs.length}`);
       const picks = await s.page.$$eval('.take h4', hs => hs.filter(h => h.querySelector('.now')).map(h => h.textContent.trim()));
       const P = cfg.pick || {};
-      ok('cover', `your picks are marked: Let’s talk ${String(P.talk).toUpperCase()} and the menu ${String(P.menu).toUpperCase()}`, picks.length === 2 && picks[0].startsWith(String(P.talk).toUpperCase()) && picks[1].startsWith(String(P.menu).toUpperCase()) && picks.every(t => /Your pick$/.test(t)), picks.join(' | '));
+      ok('cover', `your picks are marked: Let’s chat ${String(P.talk).toUpperCase()} and the menu ${String(P.menu).toUpperCase()}`, picks.length === 2 && picks[0].startsWith(String(P.talk).toUpperCase()) && picks[1].startsWith(String(P.menu).toUpperCase()) && picks.every(t => /Your pick$/.test(t)), picks.join(' | '));
       const tries = await s.page.$$eval('.take .ways a', as => as.map(a => a.getAttribute('href')));
       ok('cover', 'each take opens the preview where it is tried', tries.join('|') === ['talk-a', 'talk-b', 'menu-a', 'menu-b'].map(at).join('|'), tries.join(' | '));
       await s.page.$eval('#mix', el => el.scrollIntoView({ block: 'center' })); await s.page.waitForTimeout(200);
@@ -379,8 +384,8 @@ async function checkCover() {
 }
 
 // ---------- The phone menu, in the take the site uses ----------
-// Menu opens it; it lists the three pages with this one current; the way to Let's talk is in it (Contact in the
-// stand-in, a Let's talk button in A, the address with Copy and LinkedIn in B); Escape closes it and gives focus
+// Menu opens it; it lists the three pages with this one current; the way to Let's chat is in it (Contact in the
+// stand-in, a Let's chat button in A, the address with Copy and LinkedIn in B); Escape closes it and gives focus
 // back to Menu.
 async function phoneMenu(s, area, here, root, { follow: go = ['Journey', '/site/'] } = {}) {
   const menu = await visible(s.page, '[data-stg-links] > *', { text: 'Menu' });
@@ -399,7 +404,7 @@ async function phoneMenu(s, area, here, root, { follow: go = ['Journey', '/site/
   ok(area, `menu ${word} opens ${expect}`, (await follow(s, j.asElement())) === expect);
   if (take === 'b') {
     const ct = await s.page.evaluate(() => { const r = document.getElementById('stg-panel').shadowRoot; return [!!r.querySelector('.ct .pill[data-act="copy"]'), (r.querySelector('.ct .addr') || {}).textContent, !!r.querySelector('.ct a[href*="linkedin"]')]; });
-    ok(area, 'the menu holds the address with Copy, and LinkedIn', ct[0] && ct[1] === EMAIL && ct[2], ct.join(' '));
+    ok(area, 'the menu holds the address with Copy, and LinkedIn', ct[0] && ADDR.test((ct[1] || '').trim()) && ct[2], `copy ${ct[0]}, address ${ADDR.test((ct[1] || '').trim())}, LinkedIn ${ct[2]}`);
     const li = await panelLinkedIn(s.page);
     ok(area, `the menu's LinkedIn reads ${LINKEDIN_SHORT} and leads to ${LINKEDIN} in a new tab`, isLinkedIn(li, LINKEDIN_SHORT), li.map(x => x.slice(0, 2).join(' ')).join(' | '));
     const cv = await panelResume(s.page);
@@ -409,7 +414,7 @@ async function phoneMenu(s, area, here, root, { follow: go = ['Journey', '/site/
   } else {
     const c = await s.page.evaluateHandle(() => document.getElementById('stg-panel').shadowRoot.querySelector('[data-act="talk"]'));
     await clickHandle(s.page, c.asElement()); await s.page.waitForTimeout(500);
-    ok(area, `menu ${take === 'a' ? 'Let’s talk' : 'Contact'} turns it into Let’s talk`, (await panel(s.page)).view === 'talk');
+    ok(area, `menu ${take === 'a' ? 'Let’s chat' : 'Contact'} turns it into Let’s chat`, (await panel(s.page)).view === 'talk');
   }
   await s.page.keyboard.press('Escape'); await s.page.waitForTimeout(600);
   const y = await xState(s.page);
@@ -827,7 +832,7 @@ async function checkMap() {
     await page.waitForTimeout(800);
     ok(area, 'end Resume opens your resume (the PDF) in a new tab, the map staying put', !!cvEnd && s.outward.some(u => u === RESUME_URL) && !!(await visible(page, 'button.ft-talk')), s.outward.join(' ') || (cvEnd ? 'nothing opened' : 'no Resume link'));
     const email = await visible(page, '.ft-small .ft-link', { text: 'Email' });
-    if (email) { await clickHandle(page, email); await page.waitForTimeout(400); const p = await panel(page); ok(area, 'end Email opens the Let’s talk panel', p.open && p.view === 'talk'); await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+    if (email) { await clickHandle(page, email); await page.waitForTimeout(400); const p = await panel(page); ok(area, 'end Email opens the Let’s chat panel', p.open && p.view === 'talk'); await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
     talk = await visible(page, 'button.ft-talk');
     // At the end, only keys that step back could move the map; the footer would fade if one got through.
     const endState = () => page.evaluate(() => { const t = document.querySelector('button.ft-talk'); let op = 1; for (let e = t; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; return [document.documentElement.className, getComputedStyle(t).visibility, op > 0.5]; });
@@ -936,8 +941,8 @@ async function checkCases() {
       const work = await visible(s.page, 'button.a-stub', { text: 'Work' });
       ok(area, 'bedrock Work opens /site/work/', work && (await follow(s, work)) === '/site/work/');
       const talk = await visible(s.page, 'button.a-stub', { text: 'Let' });
-      if (talk) { await clickHandle(s.page, talk); await s.page.waitForTimeout(400); const p = await panel(s.page); ok(area, 'bedrock Let’s talk opens the panel', p.open && p.view === 'talk'); await s.page.keyboard.press('Escape'); }
-      else ok(area, 'bedrock Let’s talk opens the panel', false, 'not visible');
+      if (talk) { await clickHandle(s.page, talk); await s.page.waitForTimeout(400); const p = await panel(s.page); ok(area, 'bedrock Let’s chat opens the panel', p.open && p.view === 'talk'); await s.page.keyboard.press('Escape'); }
+      else ok(area, 'bedrock Let’s chat opens the panel', false, 'not visible');
     } else ok(area, 'bedrock stubs found', false);
     ok(area, 'no console errors', !s.errors.length, s.errors.slice(0, 3).join(' | '));
     await s.ctx.close();
@@ -1803,7 +1808,8 @@ async function tryCopy(s, area, sel, said) {
   await clickHandle(s.page, btn); await s.page.waitForTimeout(300);
   const shown = await s.page.evaluate(said => { const r = document.getElementById('stg-panel').shadowRoot; return (r.querySelector(said) || {}).textContent || ''; }, said);
   const clip = await s.page.evaluate(() => navigator.clipboard.readText().catch(e => 'read failed: ' + e.message));
-  ok(area, 'Copy puts the email on the clipboard and says so', /^Copied/.test(shown) && clip === EMAIL, `${shown}, clipboard "${clip}"`);
+  const shownAddr = await panelAddr(s.page);
+  ok(area, 'Copy puts the shown address on the clipboard and says so', /^Copied/.test(shown) && ADDR.test(clip) && clip === shownAddr, `${shown}, clipboard matches the card: ${clip === shownAddr}`);
 }
 async function tabInside(s, area) {
   await s.page.evaluate(() => document.getElementById('stg-panel').shadowRoot.getElementById('stg-t').focus());
@@ -1826,7 +1832,7 @@ async function checkTakes() {
     const area = `talk ${take.toUpperCase()} ${w}`;
     // On a phone the header holds Menu, and Contact is in the menu.
     const phone = w < 720, word = phone ? 'Menu' : 'Contact';
-    // menu A leads to Let's talk on a phone (B holds the address itself).
+    // menu A leads to Let's chat on a phone (B holds the address itself).
     const s = await open(`site/?talk=${take}${phone ? '&menu=a' : ''}`, { w, h, ctxOpts: { ...perms, ...(phone ? { isMobile: true, hasTouch: true } : {}) } });
     await heroReady(s.page);
     const opener = await visible(s.page, '.hero-links > *', { text: word });
@@ -1904,7 +1910,7 @@ async function checkTakes() {
     if (take === 'a') {
       await clickHandle(s.page, await inPanel(s.page, '.mtalk')); await s.page.waitForTimeout(500);
       const p = await panel(s.page);
-      ok(area, 'Let’s talk turns the sheet into the Let’s talk panel', p.open && p.view === 'talk', JSON.stringify(p));
+      ok(area, 'Let’s chat turns the sheet into the Let’s chat panel', p.open && p.view === 'talk', JSON.stringify(p));
       await escapeBack(s, area, menu, 'Menu');
       await clickHandle(s.page, menu); await s.page.waitForTimeout(700);
       await xFrames(s.page, 900);
@@ -1965,6 +1971,178 @@ async function checkTakes() {
   await q.ctx.close();
 }
 
+// ---------- Let's chat (Dan, 12-08: "wherever it says lets talk, change it to lets chat") ----------
+// Nowhere in what the site serves (the pages and the kit), and in every place the words show: the card's heading, the
+// phone menu's line above the address, the journey's end button and the bottom of the case studies dig.
+async function checkChat() {
+  const area = 'chat', TALK = /let(?:'|’|\\u2019)s talk/i, CHAT = /let(?:'|’|\\u2019)s chat/i;
+  for (const [name, file] of [...build.pages.map(p => [p.name, p.out]), ['The staging kit', 'site/staging-kit/joins.js']]) {
+    const t = fs.readFileSync(path.join(PUB, file), 'utf8');
+    ok(area, `${name}: no “Let’s talk” anywhere in what it serves`, !TALK.test(t), (t.match(TALK) || [''])[0]);
+  }
+  for (const k of ['journey', 'case-studies']) { const p = build.pages.find(x => x.key === k); ok(area, `${p.name}: its own words say “Let’s chat”`, CHAT.test(fs.readFileSync(path.join(PUB, p.out), 'utf8'))); }
+  // The card from Contact on a laptop, and the phone menu (B) with its line above the address.
+  for (const [url, name] of [['site/', 'Journey'], ['site/case-studies/', 'Case studies'], ['site/work/', 'Work']]) {
+    const s = await open(url); await s.page.waitForTimeout(3500);
+    if (name === 'Journey') await heroReady(s.page);
+    const c = await visible(s.page, '[data-stg-links] > *', { text: 'Contact' });
+    if (c) { await clickHandle(s.page, c); await s.page.waitForTimeout(600); }
+    const h = await s.page.evaluate(() => { const r = document.getElementById('stg-panel'); const t = r && r.shadowRoot.getElementById('stg-t'); return t ? t.textContent.trim() : ''; });
+    ok(area, `${name}: Contact opens the card headed “Let’s chat”`, h === 'Let’s chat', h);
+    await s.ctx.close();
+    const m = await open(url, { w: 390, h: 844, ctxOpts: { isMobile: true, hasTouch: true } }); await m.page.waitForTimeout(3500);
+    if (name === 'Journey') await heroReady(m.page);
+    const menu = await visible(m.page, '[data-stg-links] > *', { text: 'Menu' });
+    if (menu) { await clickHandle(m.page, menu); await m.page.waitForTimeout(800); }
+    const k = await m.page.evaluate(() => { const r = document.getElementById('stg-panel'); const t = r && r.shadowRoot.getElementById('stg-ek'); return t ? t.textContent.trim() : ''; });
+    ok(area, `${name} on a phone: the menu’s line above your address reads “Let’s chat”`, k === 'Let’s chat', k);
+    await m.ctx.close();
+  }
+  const j = await open('site/'); await j.page.waitForTimeout(3000);
+  const ft = await j.page.evaluate(() => [...document.querySelectorAll('button.ft-talk')].map(b => b.textContent.trim()));
+  ok(area, 'the journey’s end button reads “Let’s chat”', ft.length === 1 && ft[0] === 'Let’s chat' || ft.length === 1 && ft[0] === "Let's chat", JSON.stringify(ft));
+  await j.ctx.close();
+  const c = await open('site/case-studies/'); await c.page.waitForTimeout(3000);
+  const st = await c.page.evaluate(() => [...document.querySelectorAll('button.a-stub')].map(b => b.textContent.trim()).filter(t => /^let/i.test(t)));
+  ok(area, 'the bedrock button at the bottom of the dig reads “Let’s chat”', st.length === 1 && /^Let’s chat/.test(st[0]), JSON.stringify(st));
+  await c.ctx.close();
+}
+
+// ---------- What the site says about itself (site.json head; the jury's fix 4, Dan's yes 12-08) ----------
+async function checkHead() {
+  const area = 'head', H = cfg.head;
+  const attrs = (html, re) => [...html.matchAll(re)].map(m => m[1]);
+  const dec = v => v.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  for (const p of build.pages) {
+    const want = H.pages[p.key], html = fs.readFileSync(path.join(PUB, p.out), 'utf8'), head = html.slice(0, html.indexOf('</head>'));
+    const meta = (k, a = 'property') => attrs(head, new RegExp(`<meta ${a}="${k.replace(/[:]/g, '\\:')}" content="([^"]*)">`, 'g')).map(dec);
+    const url = H.origin + want.path, img = H.origin + H.image.path, title = want.ogTitle || want.title;
+    const found = {
+      description: meta('description', 'name'), canonical: attrs(head, /<link rel="canonical" href="([^"]*)">/g), 'og:url': meta('og:url'), 'og:title': meta('og:title'),
+      'og:description': meta('og:description'), 'og:image': meta('og:image'), 'og:image:width': meta('og:image:width'), 'og:image:height': meta('og:image:height'), 'og:image:alt': meta('og:image:alt'),
+      'twitter:card': meta('twitter:card', 'name'), 'twitter:image': meta('twitter:image', 'name'), 'twitter:title': meta('twitter:title', 'name'),
+    };
+    const expect = { description: [want.description], canonical: [url], 'og:url': [url], 'og:title': [title], 'og:description': [want.ogDescription || want.description], 'og:image': [img],
+      'og:image:width': [String(H.image.width)], 'og:image:height': [String(H.image.height)], 'og:image:alt': [H.image.alt], 'twitter:card': ['summary_large_image'], 'twitter:image': [img], 'twitter:title': [title] };
+    const bad = Object.keys(expect).filter(k => JSON.stringify(found[k]) !== JSON.stringify(expect[k]));
+    ok(area, `${p.name}: in its head, once each, a description, its address (${want.path}), and the link preview's title, words and picture`, !bad.length, bad.map(k => `${k}: ${JSON.stringify(found[k])}`).join('; '));
+    const icons = attrs(head, /<link rel="(?:icon|apple-touch-icon)"[^>]* href="([^"]*)">/g);
+    const iconFiles = icons.map(h => path.join(path.dirname(path.join(PUB, p.out)), h));
+    ok(area, `${p.name}: its tab icon links (${icons.length}) each reach the icon file`, icons.length === 3 && iconFiles.every(f => fs.existsSync(f)), icons.join(', '));
+    const ld = attrs(head, /<script type="application\/ld\+json">(.*?)<\/script>/g);
+    let person = null; try { person = ld.length ? JSON.parse(ld[0]) : null; } catch (_) {}
+    if (want.person) ok(area, `${p.name}: says who the site is about (Person: ${H.person.name}, ${H.person.sameAs.join(', ')})`, ld.length === 1 && person && person['@type'] === 'Person' && person.name === H.person.name && person.url === H.origin + '/' && JSON.stringify(person.sameAs) === JSON.stringify(H.person.sameAs), ld.join(''));
+    else ok(area, `${p.name}: no Person line of its own (the journey has it)`, !ld.length);
+    const served = (html.match(/<title>([^<]*)<\/title>/g) || []);
+    ok(area, `${p.name}: one served title, “${want.title}”`, served.length === 1 && served[0] === `<title>${want.title}</title>`, served.join(' '));
+    ok(area, `${p.name}: nothing hides it from search engines`, !/<meta name="robots"[^>]*noindex/i.test(html));
+  }
+  // The titles the pages set themselves, as a visitor's tab shows them.
+  for (const [url, want] of [['site/', H.pages.journey.title], ['site/case-studies/', H.pages['case-studies'].title], ['site/work/', H.pages.work.title], ['site/work/#print', 'Print | Work | Danial Endrawes'], ['site/work/#print/1king-1', / \| Danial Endrawes$/]]) {
+    const s = await open(url); await s.page.waitForTimeout(4000);
+    const t = await s.page.title();
+    ok(area, `the tab at /${url} reads ${want instanceof RegExp ? 'a piece’s name, then “| Danial Endrawes”' : `“${want}”`}`, want instanceof RegExp ? want.test(t) && !/\| Work \| Danial/.test(t) : t === want, t);
+    await s.ctx.close();
+  }
+  // The files the domain serves for itself.
+  for (const f of (cfg.files || []).filter(f => f.git)) {
+    const b = fs.readFileSync(path.join(PUB, f.to));
+    ok(area, `${f.to} is ${f.git.split(':')[1]} at ${f.git.slice(0, 7)}, byte for byte`, sha(b) === f.sha256 && !b.includes(Buffer.from('com.anthropic.claude')));
+  }
+  const robots = fs.readFileSync(path.join(PUB, H.robots), 'utf8');
+  ok(area, 'robots.txt lets every search engine in and names the sitemap', robots === `User-agent: *\nAllow: /\n\nSitemap: ${H.origin}/sitemap.xml\n`, JSON.stringify(robots));
+  const map = fs.readFileSync(path.join(PUB, H.sitemap), 'utf8'), locs = attrs(map, /<loc>([^<]*)<\/loc>/g);
+  ok(area, 'the sitemap lists the three pages at their domain addresses', JSON.stringify(locs) === JSON.stringify(Object.values(H.pages).map(p => H.origin + p.path)) && /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/.test(map), locs.join(' '));
+  ok(area, `the preview’s front page opens the 404 page at #not-found`, ROUTES['not-found'] === H.notFound.to, ROUTES['not-found']);
+  // The page a wrong address lands on: the site's look, its words, and every way out reaching a page.
+  for (const [w, h, phone] of [[1440, 900, false], [390, 844, true], [360, 640, true]]) {
+    const s = await open(H.notFound.to, { w, h, ctxOpts: phone ? { isMobile: true, hasTouch: true } : {} }); await s.page.waitForTimeout(1200);
+    const r = await s.page.evaluate(() => {
+      const pill = document.querySelector('.pill'), b = pill.getBoundingClientRect();
+      return { lang: document.documentElement.lang, title: document.title, h1: [...document.querySelectorAll('h1')].map(x => x.textContent), font: document.fonts.check('800 48px Outfit'),
+        links: [...document.querySelectorAll('a')].map(a => a.href), pill: [b.width, b.height], over: document.documentElement.scrollWidth - innerWidth, nav: getComputedStyle(document.querySelector('nav')).display,
+        ink: getComputedStyle(document.body).backgroundColor };
+    });
+    const pages = r.links.map(u => u.replace(BASE, '/')), allPages = pages.every(u => ['/site/', '/site/case-studies/', '/site/work/'].includes(u));
+    ok(area, `404 page at ${w}x${h}: lang en, “Off the map | Danial Endrawes”, one heading “Off the map.”, Outfit, the site’s Ink`, r.lang === 'en' && r.title === 'Off the map | Danial Endrawes' && JSON.stringify(r.h1) === '["Off the map."]' && r.font && r.ink === 'rgb(21, 19, 20)', JSON.stringify([r.lang, r.title, r.h1, r.font, r.ink]));
+    ok(area, `404 page at ${w}x${h}: every link reaches one of the three pages; the pill is ${phone ? '200 x 48' : '328 x 46'}; nothing runs off the side`, allPages && r.pill[0] === (phone ? 200 : 328) && r.pill[1] === (phone ? 48 : 46) && r.over <= 0 && r.nav === (phone ? 'none' : 'flex'), JSON.stringify({ pages, pill: r.pill, over: r.over, nav: r.nav }));
+    if (!phone) {
+      const pill = await s.page.$('.pill');
+      ok(area, '404 page: Back to the trail leads to the journey', (await follow(s, pill)) === '/site/');
+    }
+    ok(area, `404 page at ${w}x${h}: no errors`, !s.errors.length, s.errors.join(' | '));
+    await shot(s.page, `head-404-${w}x${h}`);
+    await s.ctx.close();
+  }
+}
+
+// ---------- The header answers a pointer; Skip to content (the jury's fixes 1 and 6, Dan's yes 12-08) ----------
+async function checkHover() {
+  const area = 'hover';
+  const rule = (page, el) => page.evaluate(e => getComputedStyle(e, '::before').transform, el);
+  // The parting is the paths' translate; their transform is the page's own (the journey's letters drop and rise with it).
+  const paths = page => page.evaluate(() => [...document.querySelector('[data-stg-mark] svg').children].map(e => getComputedStyle(e).translate));
+  const eases = page => page.evaluate(() => [...document.querySelector('[data-stg-mark] svg').children].map(e => getComputedStyle(e).transitionProperty));
+  for (const [url, name] of [['site/', 'Journey'], ['site/case-studies/', 'Case studies'], ['site/work/', 'Work']]) {
+    const s = await open(url); await s.page.waitForTimeout(4000);
+    if (name === 'Journey') await heroReady(s.page);
+    const tp = await eases(s.page);
+    ok(area, `${name}: the mark eases only its parting (translate), never the page’s own moves (transform)`, tp.every(t => t === 'translate'), JSON.stringify(tp));
+    const other = await s.page.evaluateHandle(() => [...document.querySelectorAll('[data-stg-links] > :not([aria-current]):not(.stg-burger-btn)')].find(e => e.getClientRects().length && getComputedStyle(e).display !== 'none'));
+    const here = await s.page.evaluateHandle(() => document.querySelector('[data-stg-links] > [aria-current]'));
+    const rest = await rule(s.page, other);
+    const b = await other.asElement().boundingBox(); await s.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await s.page.waitForTimeout(500);
+    const on = await rule(s.page, other), word = await s.page.evaluate(e => getComputedStyle(e).color, other);
+    const hb = await here.asElement().boundingBox(); await s.page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await s.page.waitForTimeout(500);
+    const onHere = await rule(s.page, here);
+    ok(area, `${name}: a link draws its red rule in under a pointer and turns Paper; the page you are on keeps no rule`, rest === 'matrix(0, 0, 0, 1, 0, 0)' && on === 'matrix(1, 0, 0, 1, 0, 0)' && word === 'rgb(247, 246, 243)' && onHere === 'matrix(0, 0, 0, 1, 0, 0)', JSON.stringify({ rest, on, word, onHere }));
+    await s.page.mouse.move(2, 400); await s.page.waitForTimeout(400);
+    const p0 = await paths(s.page);
+    const mk = await s.page.$('[data-stg-mark]'), mb = await mk.boundingBox(); await s.page.mouse.move(mb.x + mb.width / 2, mb.y + mb.height / 2); await s.page.waitForTimeout(600);
+    const p1 = await paths(s.page);
+    ok(area, `${name}: under a pointer the mark’s D moves 2 px left and the G 2 px right, and back`, p0.every(t => t === 'none') && p1.length === 3 && p1[2] === '-36px' && p1[0] === '36px' && p1[1] === '36px', JSON.stringify({ p0, p1 }));
+    // The keyboard, as the page opened it (case studies has focus on its scroll area): Skip to content comes first,
+    // shows, and takes focus past the header.
+    await s.page.mouse.move(2, 400);
+    await s.page.keyboard.press('Tab'); await s.page.waitForTimeout(200);
+    const k = await s.page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return { cls: a.className, text: a.textContent.trim(), top: r.top, left: r.left, h: r.height }; });
+    ok(area, `${name}: the first Tab lands on Skip to content, in view`, k.cls === 'stg-skip' && k.text === 'Skip to content' && k.top >= 0 && k.left >= 0 && k.h >= 36, JSON.stringify(k));
+    await s.page.keyboard.press('Enter'); await s.page.waitForTimeout(300);
+    const after = await s.page.evaluate(() => { const a = document.activeElement, head = document.querySelector('[data-stg-head]'); return { tag: a.tagName, text: (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 40), inHead: !!(head && head.contains(a)), after: !!(head && (head.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING)), url: location.href }; });
+    ok(area, `${name}: Skip to content moves focus to the first control after the header, the address unchanged`, after.tag !== 'BODY' && !after.inHead && after.after && !/#stg-content/.test(after.url), JSON.stringify(after));
+    ok(area, `${name}: no errors`, !s.errors.length, s.errors.join(' | '));
+    await s.ctx.close();
+    // A phone: no rule and no parting after a tap (no hover there).
+    const m = await open(url, { w: 390, h: 844, ctxOpts: { isMobile: true, hasTouch: true } }); await m.page.waitForTimeout(3500);
+    if (name === 'Journey') await heroReady(m.page);
+    const fine = await m.page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+    const rules = await m.page.evaluate(() => [...document.querySelectorAll('[data-stg-links] > :not(.stg-burger-btn)')].filter(e => e.getClientRects().length).map(e => getComputedStyle(e, '::before').transform));
+    const mp = await paths(m.page);
+    ok(area, `${name} on a phone: the header has no hover look to stick after a tap`, !fine && rules.every(t => t === 'matrix(0, 0, 0, 1, 0, 0)') && mp.every(t => t === 'none'), JSON.stringify({ fine, rules, mp }));
+    await m.ctx.close();
+  }
+}
+
+// ---------- Work: the Lennard homepage video (0a24e7c, 12-08) ----------
+async function checkLHome() {
+  const area = 'lhome';
+  const s = await open('site/work/#video/lennard-home-1'); await s.page.waitForTimeout(4000);
+  const a = await s.page.evaluate(() => { const o = document.querySelector('.wk-open'); return o ? { h: [...o.querySelectorAll('h1,h2,h3')].map(h => h.textContent.trim()), img: [...o.querySelectorAll('img')].map(i => i.getAttribute('src')), done: [...o.querySelectorAll('img')].every(i => i.complete && i.naturalWidth > 0) } : null; });
+  ok(area, 'the piece opens with its own thumbnail', a && a.h[0] === 'Lennard homepage video' && a.img.includes('media/v-lennard-home.webp') && a.done, JSON.stringify(a));
+  const play = await visible(s.page, '.wk-open button.wk-video-button');
+  if (play) { await clickHandle(s.page, play); await s.page.waitForTimeout(2500); }
+  const v = await s.page.evaluate(() => [...document.querySelectorAll('.wk-open video')].map(v => ({ src: (v.currentSrc || '').split('/').pop(), muted: v.muted, loop: v.loop, paused: v.paused, t: v.currentTime, w: v.videoWidth })));
+  ok(area, 'Play plays it from its own file, muted and looping (the preview’s lighter copy, 1920 wide)', v.length === 1 && v[0].src === 'lennard-home.mp4' && v[0].muted && v[0].loop && !v[0].paused && v[0].t > 0.3 && v[0].w === 1920, JSON.stringify(v));
+  ok(area, 'no errors', !s.errors.length, s.errors.join(' | '));
+  await s.ctx.close();
+  const r = await open('site/work/#video'); await r.page.waitForTimeout(4000);
+  // On its own road the sign drops its name, so the road's subtitle says the count.
+  const sign = await r.page.evaluate(() => [...document.querySelectorAll('.w-road-subtitle')].filter(e => e.getClientRects().length).map(e => e.textContent.replace(/\s+/g, ' ').trim()));
+  const card = await r.page.evaluate(() => !!document.querySelector('button.w-card[aria-label^="Lennard homepage video - "]'));
+  ok(area, 'the Video road counts 8 pieces and has the new card', sign.length === 1 && sign[0] === '8 pieces' && card, JSON.stringify({ sign, card }));
+  await r.ctx.close();
+}
+
 (async () => {
   const server = spawn(process.execPath, [path.join(__dirname, 'serve.cjs'), String(PORT)], { stdio: 'ignore' });
   const viewer = want('back') ? spawn(process.execPath, [path.join(__dirname, 'serve.cjs'), String(PORT + 1), '--no-referrer'], { stdio: 'ignore' }) : null;
@@ -1989,6 +2167,10 @@ async function checkTakes() {
     if (want('ash')) await checkAsh();
     if (want('finds')) await checkFinds();
     if (want('dig')) await checkDig();
+    if (want('chat')) await checkChat();
+    if (want('head')) await checkHead();
+    if (want('hover')) await checkHover();
+    if (want('lhome')) await checkLHome();
   } catch (e) { ok('run', 'checks ran to the end', false, e.stack.split('\n').slice(0, 3).join(' ')); }
   finally { if (browser) await browser.close(); server.kill(); if (viewer) viewer.kill(); }
   const failed = results.filter(r => !r.pass);

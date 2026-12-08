@@ -104,7 +104,7 @@ function take(page) {
 }
 
 
-// The takes of the Let's talk panel and the phone menu in use: a or b (s, the first build's plain stand-in).
+// The takes of the Let's chat panel and the phone menu in use: a or b (s, the first build's plain stand-in).
 const PICK = { talk: 's', menu: 's', state: 'stand-in', ...(cfg.pick || {}) };
 for (const k of ['talk', 'menu']) if (!['a', 'b', 's'].includes(PICK[k])) fail(`site.json pick.${k} is "${PICK[k]}", not a, b or s`);
 
@@ -130,6 +130,38 @@ function shareFont(html, page) {
   return { html: Buffer.concat(parts), shared, saved };
 }
 
+// What the site says about itself (site.json head), on the same line as the kit: the description, the address each
+// page counts under, the link preview's title, words and picture, the tab icon, and on the journey who the site is
+// about. The titles stay each page's own (a staging patch until its thread has the words). Addresses are the domain's,
+// so the line is the same at launch; the icon's is relative, so it works in the preview and on the domain alike.
+const escAttr = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function headTags(page) {
+  const H = cfg.head;
+  if (!H) return '';
+  const p = H.pages && H.pages[page.key];
+  if (!p) fail(`${page.key}: site.json head.pages has no entry for it`);
+  const up = '../'.repeat(page.out.split('/').length - 2), url = H.origin + p.path, img = H.origin + H.image.path;
+  const meta = (k, v, attr = 'property') => `<meta ${attr}="${k}" content="${escAttr(v)}">`;
+  const tags = [
+    meta('description', p.description, 'name'),
+    `<link rel="canonical" href="${escAttr(url)}">`,
+    meta('theme-color', H.themeColor, 'name'),
+    `<link rel="icon" type="image/svg+xml" href="${up}${H.icons.svg}">`,
+    `<link rel="icon" type="image/png" href="${up}${H.icons.png}">`,
+    `<link rel="apple-touch-icon" href="${up}${H.icons.png}">`,
+    meta('og:site_name', H.siteName), meta('og:type', 'website'), meta('og:url', url),
+    meta('og:title', p.ogTitle || p.title), meta('og:description', p.ogDescription || p.description),
+    meta('og:image', img), meta('og:image:width', H.image.width), meta('og:image:height', H.image.height), meta('og:image:alt', H.image.alt),
+    meta('twitter:card', 'summary_large_image', 'name'), meta('twitter:title', p.ogTitle || p.title, 'name'),
+    meta('twitter:description', p.ogDescription || p.description, 'name'), meta('twitter:image', img, 'name'), meta('twitter:image:alt', H.image.alt, 'name'),
+  ];
+  if (p.person && H.person) {
+    const ld = { '@context': 'https://schema.org', '@type': 'Person', name: H.person.name, url: H.origin + '/', sameAs: H.person.sameAs };
+    tags.push(`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`);
+  }
+  return tags.join('');
+}
+
 // One line in: the kit's script, right after <meta charset>, so its listeners register before the page's own,
 // and (where the page shares the font) a preload, so the font file is on its way before the page's styles ask.
 // Found and spliced on the raw bytes, so the rest of the page is untouched.
@@ -139,9 +171,10 @@ function inject(html, page, preload) {
   if (!m) fail(`${page.key}: no <meta charset="utf-8"> to put the kit after`);
   if (s.includes('staging-kit/joins.js')) fail(`${page.key}: already carries the staging kit`);
   const depth = page.out.split('/').length - 2; // site/index.html -> 0, site/work/index.html -> 1
-  // The Let's talk panel and the phone menu the site uses (site.json "pick"), for the kit to read.
+  // The Let's chat panel and the phone menu the site uses (site.json "pick"), for the kit to read.
   const line = `<script src="${'../'.repeat(depth)}staging-kit/joins.js" data-page="${page.key}" data-talk="${PICK.talk}" data-menu="${PICK.menu}"></script>`
-    + (preload ? `<link rel="preload" href="${fontUrl(page)}" as="font" type="font/woff2" crossorigin>` : '');
+    + (preload ? `<link rel="preload" href="${fontUrl(page)}" as="font" type="font/woff2" crossorigin>` : '')
+    + headTags(page);
   const at = m.index + m[0].length;
   return { out: Buffer.concat([html.subarray(0, at), Buffer.from(line), html.subarray(at)]), at, line };
 }
@@ -291,12 +324,38 @@ fs.copyFileSync(FONT_FILE, path.join(KIT, 'fonts', path.basename(FONT_FILE)));
 
 // Files the site links to that no page carries, each pinned by md5 (site.json files): Dan's resume, the public PDF.
 // The copy with his referees' details never goes in, whatever the pin says.
+// A file kept in git (git: "<commit>:<path>", pinned by sha256) is read from that commit: the site's icon and its
+// link preview picture, both label-free as git files are.
 for (const f of cfg.files || []) {
-  if (/referen/i.test(f.to + ' ' + f.from)) fail(`${f.to}: a file with references stays off the site`);
-  const b = fs.readFileSync(f.from);
-  if (md5(b) !== f.md5) fail(`${f.to}: ${f.from} is not the approved file (md5 ${md5(b)}, expected ${f.md5})`);
+  if (/referen/i.test(f.to + ' ' + (f.from || f.git))) fail(`${f.to}: a file with references stays off the site`);
+  let b;
+  if (f.git) {
+    b = git(cfg.repo, 'show', f.git);
+    if (sha256(b) !== f.sha256) fail(`${f.to}: ${f.git} is not the approved file (sha256 ${sha256(b)}, expected ${f.sha256})`);
+  } else {
+    b = fs.readFileSync(f.from);
+    if (md5(b) !== f.md5) fail(`${f.to}: ${f.from} is not the approved file (md5 ${md5(b)}, expected ${f.md5})`);
+  }
   fs.mkdirSync(path.dirname(path.join(PUB, f.to)), { recursive: true });
   fs.writeFileSync(path.join(PUB, f.to), b);
+}
+
+// The domain's own files (site.json head): the page a wrong address lands on, robots.txt and the sitemap. The 404
+// page's addresses start at the site's root ({{root}}): "./" here, as the preview serves it at site/404.html, and "/"
+// at launch, where GitHub Pages serves it for any address it doesn't have.
+const launchFiles = [];
+if (cfg.head) {
+  const H = cfg.head, put = (to, body) => { fs.mkdirSync(path.dirname(path.join(PUB, to)), { recursive: true }); fs.writeFileSync(path.join(PUB, to), body); launchFiles.push(to); };
+  if (H.notFound) {
+    const src = fs.readFileSync(path.join(SITE, H.notFound.from), 'utf8');
+    if (!src.includes('{{root}}')) fail(`${H.notFound.from}: no {{root}} in it`);
+    put(H.notFound.to, src.replaceAll('{{root}}', './'));
+  }
+  if (H.robots) put(H.robots, `User-agent: *\nAllow: /\n\nSitemap: ${H.origin}/sitemap.xml\n`);
+  if (H.sitemap) {
+    const urls = Object.values(H.pages).map(p => `  <url><loc>${escAttr(H.origin + p.path)}</loc></url>`).join('\n');
+    put(H.sitemap, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+  }
 }
 
 // ---------- The cover's pictures of the sketches (taken by tools/shots.cjs, kept outside the repo) ----------
@@ -342,7 +401,7 @@ if (last) {
     if (!before) changes.push(`${p.name} joined the site.`);
     else if (before.sha256 !== p.sha256) changes.push(`${p.name}: ${before.label} became ${p.label} (${pinText(before.pin)} to ${pinText(p.pin)}).`);
   }
-  if (last.kit !== sha256(fs.readFileSync(path.join(SITE, 'staging-kit', 'joins.js')))) changes.push('The staging kit changed (the joins, the header, the Let’s talk panel or the menu).');
+  if (last.kit !== sha256(fs.readFileSync(path.join(SITE, 'staging-kit', 'joins.js')))) changes.push('The staging kit changed (the joins, the header, the Let’s chat panel or the menu).');
 }
 const notes = [...(cfg.notes || []), COLOUR_NOTE, ...changes];
 
@@ -354,6 +413,7 @@ const LINKS_FILE = cfg.cover && cfg.cover.links;
 if (!LINKS_FILE || !fs.existsSync(LINKS_FILE)) fail(`the site preview's link is kept outside the repo, in ${LINKS_FILE || '(site.json cover.links)'}: write {"preview": "https://claude.ai/artifact/..."} there`);
 const LINKS = JSON.parse(fs.readFileSync(LINKS_FILE, 'utf8'));
 const ROUTES = routes(cfg.pages);
+if (cfg.head && cfg.head.notFound) ROUTES['not-found'] = cfg.head.notFound.to;
 fs.writeFileSync(path.join(PUB, 'index.html'), renderFront(ROUTES));
 const launch = cfg.launch.map(it => ({ ...it, state: it.state.replace('{labelled}', `${labelled.files} of ${labelled.of} files still carry it`) }));
 const cover = renderCover({ number, et, pages, notes, standIns: cfg.standIns, launch, kinds: cfg.kinds, shots, pick: PICK, controls, preview: LINKS.preview });

@@ -140,7 +140,7 @@ const TAKES = {
     ['b', 'Full screen', 'Contact fills the screen with your address, set big across two lines. One press copies it. LinkedIn and your resume sit underneath, and Close takes the place of the word that opened it.'],
   ],
   menu: [
-    ['a', 'Drop-down', 'The menu drops as a sheet under the header: the three pages, the one you’re on in red, and a Let’s talk button. The page stays dimmed below it.'],
+    ['a', 'Drop-down', 'The menu drops as a sheet under the header: the three pages, the one you’re on in red, and a Let’s chat button. The page stays dimmed below it.'],
     ['b', 'Full-screen index', 'The menu fills the screen with the three pages set big and numbered, and your email, LinkedIn and resume at the bottom, so contact is one press away.'],
   ],
 };
@@ -167,7 +167,7 @@ ${pic([[`talk-${k}-desk`, 'd', 1440, 900], [`talk-${k}-phone`, 'p', 540, 1169]])
 <h4><span class="ltr">${k.toUpperCase()}</span>${esc(name)}${now('talk', k)}</h4>
 <p class="what">${esc(what)}</p>
 <p class="ways"><a href="${go(`talk-${k}`)}" target="_blank" rel="noopener">Try it on the journey: press Contact${ARROW}</a></p>
-<p class="note">On a phone, open the menu, then press Let’s talk.</p>
+<p class="note">On a phone, open the menu, then press Let’s chat.</p>
 </li>`;
   const menu = ([k, name, what]) => `<li class="take">
 ${pic([['menu-closed-phone', 'p', 540, 1169], [`menu-${k}-phone`, 'p', 540, 1169]], 'menu')}
@@ -180,19 +180,19 @@ ${pic([['menu-closed-phone', 'p', 540, 1169], [`menu-${k}-phone`, 'p', 540, 1169
   // The pair picker starts on the pair in use.
   const on = { talk: pick.talk === 'b' ? 'b' : 'a', menu: pick.menu === 'b' ? 'b' : 'a' };
   return `<section class="band sec" aria-labelledby="pick"><div class="wrap">
-<h2 id="pick">Pick the Let’s talk panel and the phone menu</h2>
+<h2 id="pick">Pick the Let’s chat panel and the phone menu</h2>
 <p class="sub">${pick.state === 'picked'
     ? `You picked ${pick.talk.toUpperCase()} and ${pick.menu.toUpperCase()}, and the site uses them on every page. The other takes stay here to try.`
     : pick.state === 'recommended'
       ? `Two takes of each, working on the real pages. Until you pick, the site uses ${pick.talk.toUpperCase()} and ${pick.menu.toUpperCase()}, my recommendation. Try them all, then tell me a letter for each, like “A and B”.`
       : 'Two takes of each, working on the real pages. Try them, then send me a letter for each, like “A and B”. The pair you pick replaces the stand-ins on every page.'}</p>
-<h3 class="grp">Let’s talk<span>Opens from Contact on every page, and from the menu on a phone</span></h3>
+<h3 class="grp">Let’s chat<span>Opens from Contact on every page, and from the menu on a phone</span></h3>
 <ul class="takes">${TAKES.talk.map(talk).join('\n')}</ul>
 <h3 class="grp">Phone menu<span>Opens from the menu button on a phone</span></h3>
 <ul class="takes">${TAKES.menu.map(menu).join('\n')}</ul>
 <div class="mix" id="mix">
 <p class="mix-t">Try a pair</p>
-<fieldset><legend>Let’s talk</legend>${seg('talk', 'a', on.talk === 'a')}${seg('talk', 'b', on.talk === 'b')}</fieldset>
+<fieldset><legend>Let’s chat</legend>${seg('talk', 'a', on.talk === 'a')}${seg('talk', 'b', on.talk === 'b')}</fieldset>
 <fieldset><legend>Menu</legend>${seg('menu', 'a', on.menu === 'a')}${seg('menu', 'b', on.menu === 'b')}</fieldset>
 <a class="door" id="pair" href="${go(`pair-${on.talk}-${on.menu}`)}" target="_blank" rel="noopener" data-to="${go('pair-')}">Open Case studies with both${ARROW}</a>
 </div>

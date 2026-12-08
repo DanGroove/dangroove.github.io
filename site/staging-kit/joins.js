@@ -1,4 +1,4 @@
-/* Staging only. Joins the three pages of the site, gives them one header, and adds the Let's talk panel and the
+/* Staging only. Joins the three pages of the site, gives them one header, and adds the Let's chat panel and the
    phone menu. site/tools/assemble.mjs injects this file right after each page's <meta charset>, so its window
    listeners register before the page's own. It never changes a page's file, only a few known controls at run time
    (the assembler alone points each page's packed Outfit at the shared font file).
@@ -11,7 +11,7 @@
   const ROOT = PAGE === 'journey' ? './' : '../';
   const QS = new URLSearchParams(location.search);
   const REVIEW = QS.has('review');
-  // The Let's talk panel and the phone menu the site uses, named on this script's line by the assembler (site.json
+  // The Let's chat panel and the phone menu the site uses, named on this script's line by the assembler (site.json
   // "pick"). Another take named in the address (talk=a|b, menu=a|b; s for the first build's plain stand-in) rides
   // along every join, like the review flag.
   const isTake = v => v === 'a' || v === 'b' || v === 's';
@@ -141,6 +141,29 @@ html body [data-stg-head] :is([data-stg-mark], [data-stg-links] > *):focus-visib
 [data-stg-links] .stg-burger i:nth-child(2) { top: 6.25px !important; }
 [data-stg-links] .stg-burger i:nth-child(3) { top: 12.25px !important; }
 html body [data-stg-links] > .stg-under { visibility: hidden !important; }
+/* The header answers a pointer (the jury's fix 1, Dan's yes on 12-08): a red rule draws in under a link's word as
+   it turns Paper, and the mark's D and G part 2 px. Only for a real pointer, so nothing stays lit after a tap; the
+   page you are on keeps its red word and no rule. ::after is the press area, so the rule is ::before. */
+[data-stg-links] > :is(a, button):not(.stg-burger-btn)::before { content: "" !important; position: absolute !important; left: 0 !important; right: .12em !important;
+  top: auto !important; bottom: -6px !important; width: auto !important; height: 1.5px !important; margin: 0 !important; padding: 0 !important; border: 0 !important;
+  border-radius: 1px !important; background: #F0484F !important; opacity: 1 !important; transform: scaleX(0) !important; transform-origin: 0 50% !important;
+  pointer-events: none !important; transition: transform .28s cubic-bezier(.2, .8, .2, 1) !important; }
+/* The parting uses translate, never transform: the journey moves the mark's paths with transform as its hero enters,
+   and a transition there would slow its letters' drop and rise. */
+[data-stg-mark] svg > path { transition: translate .3s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: hover) and (pointer: fine) {
+  [data-stg-links] > :is(a, button):not([aria-current]):not(.stg-burger-btn):hover::before { transform: scaleX(1) !important; }
+  /* In the mark's own units: 36 of its 797 tall is 2 px at the 44 px mark. The D is drawn last. */
+  [data-stg-mark]:hover svg > path:last-child { translate: -36px 0; }
+  [data-stg-mark]:hover svg > path:not(:last-child) { translate: 36px 0; }
+}
+@media (prefers-reduced-motion: reduce) { [data-stg-links] > :is(a, button)::before, [data-stg-mark] svg > path { transition: none !important; } }
+/* Skip to content (the jury's fix 6): the first stop for the keyboard, out of sight until it has focus. */
+.stg-skip { position: fixed !important; z-index: 2147483000 !important; left: max(16px, env(safe-area-inset-left, 0px)) !important; top: 12px !important;
+  transform: translateY(calc(-100% - 24px)) !important; margin: 0 !important; padding: 11px 18px !important; border-radius: 999px !important; background: #F7F6F3 !important;
+  color: #151314 !important; font: 700 14px/1.2 Outfit, "Staging Outfit", system-ui, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important;
+  text-decoration: none !important; white-space: nowrap !important; }
+.stg-skip:focus { transform: none !important; outline: 2px solid #F0484F !important; outline-offset: 2px !important; }
 .stg-sr { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important;
   overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
 /* The hero hides its header's links until its entrance raises them; Menu is a button, so it is named here. */
@@ -355,7 +378,7 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
     for (const b of root.querySelectorAll('button.a-stub:not([data-stg])')) {
       const w = norm(b.textContent);
       if (w.startsWith('work')) mark(b, 'go', { stgHref: to('work') });
-      else if (w.startsWith("let's talk")) { mark(b, 'talk'); b.setAttribute('aria-haspopup', 'dialog'); }
+      else if (/^let's (talk|chat)\b/.test(w)) { mark(b, 'talk'); b.setAttribute('aria-haspopup', 'dialog'); }
     }
   };
 
@@ -390,7 +413,31 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
 
   const UPGRADE = { journey: upgradeJourney, 'case-studies': upgradeCases, work: upgradeWork }[PAGE];
   let queued = false;
-  const upgrade = () => { queued = false; if (UPGRADE && document.body) UPGRADE(document); };
+  // Skip to content: moves focus past the header to the page's first control after it. Its own press, so the pages'
+  // routes by address (case studies, Work) never see a #.
+  const skip = () => {
+    if (!document.body || document.querySelector('.stg-skip')) return;
+    const a = document.createElement('a');
+    a.className = 'stg-skip'; a.href = '#stg-content'; a.textContent = 'Skip to content';
+    a.addEventListener('click', e => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const head = document.querySelector('[data-stg-head]');
+      const after = el => !head || (!head.contains(el) && (head.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+      const t = [...document.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .find(el => el !== a && after(el) && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert], [aria-hidden="true"], dialog:not([open])'));
+      if (t) t.focus();
+    });
+    document.body.prepend(a);
+    // Case studies puts focus on its scroll area as it opens, and that area holds the header, so a first Tab would go
+    // to the mark, past this link. While focus rests on such an area (not a control), Tab comes here first.
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Tab' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+      const f = document.activeElement, head = document.querySelector('[data-stg-head]');
+      if (!f || f === document.body || f === a || !head || f.tabIndex >= 0 || !f.contains(head) || !a.isConnected) return;
+      e.preventDefault(); a.focus();
+    }, true);
+  };
+  const upgrade = () => { queued = false; if (UPGRADE && document.body) { UPGRADE(document); skip(); } };
   const WATCH = { journey: 'a.hero-mark,.hero-links,button.c-btn,button.pop-link,.ft-links', 'case-studies': '.hdr,.hdr-mark,.hdr-links,button.a-stub', work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link' }[PAGE] || '*';
   // Also nodes added inside a watched element: while the page is parsed, a header arrives before its links.
   const relevant = n => n.nodeType === 1 && (n.closest(WATCH) || n.querySelector(WATCH));
@@ -451,12 +498,12 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
     }
   };
 
-  // ---------- The Let's talk panel and the phone menu ----------
+  // ---------- The Let's chat panel and the phone menu ----------
   // One modal dialog with two views, talk and menu, each in the take PICK names unless the address names another.
   // talk=a|b and menu=a|b in the address try the other sketches (s is the first build's plain stand-in):
   //   talk A  your card, handed over from Contact: a paper card under the link (a sheet from the bottom on phones)
   //   talk B  full screen: Ink over the page, the address set big (press it to copy), Close where Contact was
-  //   menu A  a sheet that drops under the header: the three pages and a Let's talk button
+  //   menu A  a sheet that drops under the header: the three pages and a Let's chat button
   //   menu B  a full-screen index: the three pages set big and numbered, the email and LinkedIn at the bottom
   // The sketches redraw the header's mark (and on phones the page's name) exactly where the page has them, so the
   // header seems to stay put while the panel opens over it.
@@ -680,7 +727,7 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     const mx = m ? m.left : gut, my = m ? m.top : (phone ? 16 : 32), mh = m ? m.height : (phone ? 32 : 44);
     st.setProperty('--mx', px(mx)); st.setProperty('--my', px(my)); st.setProperty('--mh', px(mh));
     st.setProperty('--hh', px(my + mh + (phone ? 16 : 20)));
-    // A press inside the panel (the menu's Let's talk) keeps the places worked out when it opened.
+    // A press inside the panel (the menu's Let's chat) keeps the places worked out when it opened.
     if (from && sheet.contains && sheet.contains(from)) return;
     const o = from && from.getBoundingClientRect ? from.getBoundingClientRect() : null;
     const inHead = shown(o) && o.top < (m ? m.bottom + 12 : 120);
@@ -720,20 +767,20 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   const views = {
     talk: {
       s: () => `<button class="x" type="button" data-act="close" aria-label="Close">${X}</button>
-<h2 id="stg-t" tabindex="-1">Let’s talk</h2>
+<h2 id="stg-t" tabindex="-1">Let’s chat</h2>
 <div class="row"><p class="k" id="stg-ek">Email</p><div class="v"><input class="addr" readonly value="${esc(EMAIL)}" aria-labelledby="stg-ek" size="${EMAIL.length}"><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div></div>
 <div class="row"><p class="k">LinkedIn</p><div class="v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a></div></div>
 <div class="row"><p class="k">Resume</p><div class="v">${cv('link', 'One-page PDF')}</div></div>`,
       a: () => `<div class="card">
 <div class="card-top"><span class="lock">${MARK}<span>Danial Endrawes</span></span><button class="x" type="button" data-act="close" aria-label="Close">${X}</button></div>
-<h2 id="stg-t" tabindex="-1">Let’s talk</h2>
+<h2 id="stg-t" tabindex="-1">Let’s chat</h2>
 <p class="line">Send me a note, or say hi on LinkedIn.</p>
 <div class="crow"><p class="k" id="stg-ek">Email</p><div class="v"><span class="addr">${esc(EMAIL)}</span><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div></div>
 <div class="crow"><p class="k">LinkedIn</p><div class="v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a></div></div>
 <div class="crow"><p class="k">Resume</p><div class="v">${cv('link', 'One-page PDF')}</div></div>
 </div>`,
       b: () => `${head(false)}<div class="full">
-<h2 id="stg-t" class="rise" style="--i:0" tabindex="-1">Let’s talk</h2>
+<h2 id="stg-t" class="rise" style="--i:0" tabindex="-1">Let’s chat</h2>
 <button class="big rise" style="--i:1" type="button" data-act="copy" aria-describedby="stg-hint"><span class="addr"><span class="l"><span class="u">${esc(EMAIL_USER)}</span></span><span class="l"><span class="u">${esc(EMAIL_HOST)}</span></span></span></button>
 <p class="hint rise" style="--i:2" id="stg-hint">Press to copy</p><span class="sr" role="status" aria-live="polite"></span>
 <p class="outs rise" style="--i:3">${out('link')}LinkedIn<span class="sr">, opens in a new tab</span>${UP}</a>${cv('link', 'Resume')}</p>
@@ -750,13 +797,13 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
         const item = (page, name, i) => `<li style="--i:${i}"><a href="${esc(to(page))}"${PAGE === page ? ' aria-current="page"' : ''}>${name}</a></li>`;
         return `<div class="mhead">${head(true)}</div><h2 id="stg-t" class="sr" tabindex="-1">Menu</h2>
 <nav aria-label="Site menu"><ul class="mlist">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}</ul></nav>
-<div class="mfoot" style="--i:3"><button class="mtalk" type="button" data-act="talk" aria-haspopup="dialog">Let’s talk</button></div>`;
+<div class="mfoot" style="--i:3"><button class="mtalk" type="button" data-act="talk" aria-haspopup="dialog">Let’s chat</button></div>`;
       },
       b: () => {
         const item = (page, name, i) => `<li><a style="--i:${i}" href="${esc(to(page))}"${PAGE === page ? ' aria-current="page"' : ''}><span class="n" aria-hidden="true">0${i + 1}</span><span class="w">${name}</span></a></li>`;
         return `<div class="ixw"><div class="mhead">${head(true)}</div><h2 id="stg-t" class="sr" tabindex="-1">Menu</h2>
 <nav aria-label="Site menu"><ol class="ix">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}</ol></nav>
-<div class="ct"><p class="k" id="stg-ek">Let’s talk</p>
+<div class="ct"><p class="k" id="stg-ek">Let’s chat</p>
 <div class="v"><span class="addr">${esc(EMAIL)}</span><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div>
 <div class="v outs-v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a>${cv('link', 'Resume')}</div></div></div>`;
       },
