@@ -50,7 +50,7 @@ W.open=(jobId,opts={})=>{
   column.append(W.apps(part.apps),W.crafts(job.crafts,{words:true}));
   if(job.caseStudy){const b=btn(W.word('caseStudy'),()=>W.toast(W.word('caseStub')),'wk-pill wk-case-link');b.prepend(W.chest(22));column.append(b);}
   if(opts.roads&&job.parts.some(p=>p.craft!==part.craft)){const roads=el('div','wk-roads');roads.append(el('h3','', W.word('otherRoads')));for(const p of job.parts.filter(p=>p.craft!==part.craft)){const b=btn('',async()=>{stopEmbedded();W.prefetchPart(p,'high');await W.ensureCards(W.firstPictures(p));if(!alive||closing)return;part=p;item={job:job.id,part:p.id};W.opened=item;const replacement=opts.onJump?.({...item});if(Array.isArray(replacement)){list=normalize(replacement);at=list.findIndex(x=>x.job===job.id&&(!x.part||x.part===part.id));if(at<0)at=list.findIndex(x=>x.job===job.id);}else{const found=list.findIndex(x=>x.job===job.id&&(!x.part||x.part===part.id));if(found>=0)at=found;}redraw(0);},'');b.append(el('span','',p.label),el('span','wk-eyebrow',p.craft));roads.append(b);}column.append(roads);}
-  if(job.placeholder){const n=el('p','wk-aside');n.append(infoMark(),el('span','d',job.placeholder));column.append(n);}
+  if(job.placeholder){const n=el('p','wk-aside');n.append(infoMark(),el('span',W.data.drafts?.jobs?.[job.id]?.placeholder?'d':'',job.placeholder));column.append(n);}
   alignAside();
  }
  // A note beside a piece: beside it, the bottom of its last line sits on the bottom edge of the piece's frame; stacked on phones, it follows the words.

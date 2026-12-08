@@ -80,6 +80,12 @@ def main():
         drafts.setdefault(job['id'], {k: True for k in ('words', 'role', 'note')})
         if 'short' in job or any('short' in p for p in job['parts']):
             drafts[job['id']]['short'] = True
+        if job.get('placeholder'):
+            drafts[job['id']]['placeholder'] = True
+    # A job's lines Dan has OK'd as written lose their draft flag (a placeholder note without its flag shows without the draft mark).
+    for job_id, keys in picks.get('final_job_lines', {}).items():
+        for key in keys:
+            drafts.get(job_id, {}).pop(key, None)
     index = json.loads((args.media / 'index.json').read_text())
     if args.books:
         for job in data['jobs']:

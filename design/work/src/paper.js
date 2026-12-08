@@ -90,56 +90,25 @@ W._paperTurn=async function(root,oldSheet,newSheet,part,from,to){
  try{await W._track(animations[0].finished.catch(()=>{}));}finally{newSheet.style.visibility='';oldSheet.style.visibility='';overlay.remove();W._resumeFull(newSheet);W._resumeFull(oldSheet);animations.forEach(a=>a.cancel());}
 };
 
-// A cubic-bezier easing as a function, to tell where an eased animation is at a given moment.
-const bezier=(x1,y1,x2,y2)=>t=>{let lo=0,hi=1;for(let i=0;i<32;i++){const u=(lo+hi)/2;if(3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u<t)lo=u;else hi=u;}const u=(lo+hi)/2;return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u;};
-// The view for a coil turn rides one bump over the turn: it eases up from 0 to 1 in a half cosine, may hold, and eases back down to 0 in another, so it starts and stops without a jolt. The scale drops by A times the bump and the stack slides right by B times it, so the zoom and the slide move together as one camera.
-// moments: {t, left, fit} at even times from 0 to 1 (left: how far the sheet reaches left of the coil; fit: the largest scale at which the sheet and the stack fit in the reading area then).
-// Of the bumps that keep everything in the reading area, it takes the one whose stack corners move slowest at their fastest, zooming out at most a fiftieth more than the widest moment needs (or any amount, when that can't be done).
-const coilCamera=(moments,{P,h,lead,spare})=>{
- const n=moments.length,N=40,need=moments.map(o=>1-o.fit),most=Math.max(0,...need),far=moments.map(o=>o.left);
- // ramp[i][j]: how far a half-cosine ramp i/N long has got by the j-th moment (counted from the start; from the end for the way down).
- const ramp=Array.from({length:N},(_,i)=>i?moments.map(o=>o.t>=i/N?1:(1-Math.cos(Math.PI*o.t*N/i))/2):null),bumpAt=(i,k,j)=>moments[j].t<i/N?ramp[i][j]:moments[j].t<=k/N?1:ramp[N-k][n-1-j];
- const plan=cap=>{let best=null;
-  for(let i=1;i<N;i++)for(let k=i;k<N;k++){
-   const speed=Math.max(N/i,N/(N-k));let A=0,B=0;
-   for(let j=1;j<n-1&&A<=cap;j++)if(need[j]>0){const v=bumpAt(i,k,j);A=v>0?Math.max(A,need[j]/v):Infinity;}
-   if(!(A<=cap)||best&&speed*A*Math.max(P,h)/2>=best.cost)continue;
-   for(let j=1;j<n-1;j++){const v=bumpAt(i,k,j),lo=lead+(1-A*v)*far[j];if(lo>0)B=v>0?Math.max(B,lo/v):Infinity;}
-   const cost=speed*Math.max(Math.hypot(B,A*h/2),Math.hypot(B-A*P,A*h/2));
-   if(!isFinite(cost)||best&&cost>=best.cost)continue;
-   let fits=true;for(let j=1;j<n-1&&fits;j++){const v=bumpAt(i,k,j);fits=B*v<=spare+A*v*P+.5;}
-   if(fits)best={cost,A,B,i,k};
-  }
-  return best;};
- const best=plan(most*1.02+.002)||plan(Infinity);
- if(best)return moments.map((o,j)=>{const v=j&&j<n-1?bumpAt(best.i,best.k,j):0;return {offset:o.t,s:1-best.A*v,tx:best.B*v};});
- return moments.map(o=>{const s=o.fit;return {offset:o.t,s,tx:Math.min(Math.max(0,lead+s*o.left),spare+(1-s)*P)};});
-};
-const turnEase=[.45,0,.25,1];
-
-// A coil-bound stack of loose sheets turns the way a real one does: the top sheet lifts off the stack, swings over the coil and on round to the back, where the stack hides it; going back, the sheet before it comes round from behind the stack and lands on top. While the sheet is out to the side the view pulls back, about as far as it takes to keep the whole sheet in the reading area, easing out from the start of the turn and back in by its end.
+// A coil-bound stack of loose sheets turns the way a real one does: the top sheet lifts off the stack, swings over the coil and on round to the back, where the stack hides it; going back, the sheet before it comes round from behind the stack and lands on top. The book stays put and full size: out past the coil the sheet runs off the edge of the screen and is cut off there.
 W._coilFlip=async function(root,oldSheet,newSheet,part,from,to){
  if(!W._drawn(oldSheet)||!W._drawn(newSheet)){await W.idle();if(!W._drawn(oldSheet)||!W._drawn(newSheet))return;}
  const forward=to>from,turning=forward?from:to,moving=forward?oldSheet:newSheet,stack=forward?newSheet:oldSheet,b=W._viewBox(root,part,turning),P=b.P,h=b.h,D=P*5,ox=P/2,oy=h/2;
  const overlay=el('div','wk-turn wk-turn-coil'),clip=el('div','wk-turn-clip'),scene=el('div','wk-turn-book'),leaf=el('div','wk-turn-leaf'),cast=el('div','wk-turn-cast');
- Object.assign(overlay.style,{left:b.left+'px',top:b.top+'px',width:P+'px',height:h+'px',transformOrigin:'0 50%'});Object.assign(clip.style,{perspective:D+'px',perspectiveOrigin:ox+'px '+oy+'px'});clip.append(scene);scene.append(cast,leaf);overlay.append(clip);
+ Object.assign(overlay.style,{left:b.left+'px',top:b.top+'px',width:P+'px',height:h+'px'});Object.assign(clip.style,{perspective:D+'px',perspectiveOrigin:ox+'px '+oy+'px'});clip.append(scene);scene.append(cast,leaf);overlay.append(clip);
  // Seen nearly edge-on, a sheet squeezes its strips thin, so they overlap by more.
  const parts=leafOf(leaf,P,{make:()=>layer(part,turning,b,moving),offset:0},{make:()=>blank(part,b),offset:0},3);
- const poses=posesOf({forward,xs:parts.xs,strips:parts.strips,P,distance:D,sweep:285,bendAt:p=>22*Math.sin(2*Math.PI*p)});
+ const poses=posesOf({forward,xs:parts.xs,strips:parts.strips,P,distance:D,sweep:268,bendAt:p=>22*Math.sin(2*Math.PI*p)});
  const art=wires(part,h,{left:true});art.style.left='0px';overlay.append(art);const ready=decoded(overlay);
- // Where each pose draws, as the eye sees it: the free edge, how far the sheet reaches left of the coil and how much taller its near end looks.
- const c=coilSpec(part,h),wire=c.d+c.wire*2,shapeOf=angles=>{let x=0,z=0,edge=0,left=wire,tall=1;for(const [j,a] of angles.entries()){const s=parts.xs[j+1]-parts.xs[j];x+=s*Math.cos(a*Math.PI/180);z-=s*Math.sin(a*Math.PI/180);const k=D/(D-z);edge=ox+(x-ox)*k;left=Math.max(left,-edge);tall=Math.max(tall,k);}return {edge,left,tall,lift:clamp(z/P)};},shapes=poses.map(p=>shapeOf(p.angles));
- // The view runs on the clock, not on the sheet's easing: it eases out from the moment the turn starts and back in until it ends, so it never has to rush to keep up with the sheet's fastest stretch. At every moment the sheet and the stack stay inside the reading area.
- const r=root.getBoundingClientRect(),m=8,roomW=Math.max(r.width-2*m,P+wire),roomH=Math.max(r.height-2*m,h),from0=Math.min(m,b.left-wire),to0=Math.max(r.width-m,b.left+P),eased=bezier(...turnEase);
- const clock=Array.from({length:116},(_,k)=>{const f=eased(k/115)*60,i=Math.min(59,Math.floor(f)),o=shapeOf(poses[i].angles.map((a,j)=>a+(poses[i+1].angles[j]-a)*(f-i)));return {t:k/115,left:o.left,fit:Math.min(1,roomW/(o.left+P),roomH/(h*o.tall))};});
- const camera=coilCamera(clock,{P,h,lead:from0-b.left,spare:to0-b.left-P}).map(o=>({offset:o.offset,transform:`translateX(${n2(o.tx)}px) scale(${Math.round(o.s*1e4)/1e4})`}));
- // Once the sheet is past the coil's far side it is behind the stack, so only what shows beside the coil is drawn; just past three quarters of the way round it is out of sight, and the turn ends there.
- const far=4*Math.max(P,h),all=`polygon(${-far}px ${-far}px,${far}px ${-far}px,${far}px ${far}px,${-far}px ${far}px)`,beside=`polygon(${-far}px ${-far}px,0px ${-far}px,0px ${far}px,${-far}px ${far}px)`;
+ // Where each pose draws, as the eye sees it: the free edge, and how far the sheet has lifted toward the eye.
+ const shapes=poses.map(p=>{let x=0,z=0,edge=0;for(const [j,a] of p.angles.entries()){const s=parts.xs[j+1]-parts.xs[j];x+=s*Math.cos(a*Math.PI/180);z-=s*Math.sin(a*Math.PI/180);edge=ox+(x-ox)*D/(D-z);}return {edge,lift:clamp(z/P)};});
+ // What of the sheet is drawn: everything up to the screen's edge on the left (the open piece fills the screen), and never above or below the reading area, so the sheet can't grow over the page arrows as it lifts toward the eye. Once it is past the coil's far side it is behind the stack, so only what shows beside the coil is drawn; about three quarters of the way round it is out of sight, and the turn ends there, so a turn back shows the sheet coming round at once.
+ const r=root.getBoundingClientRect(),pane=root.closest('.wk-open')?.getBoundingClientRect(),far=4*Math.max(P,h),x0=(pane?pane.left-r.left:-far)-b.left,y0=-b.top,y1=r.height-b.top,box=x1=>`polygon(${n2(x0)}px ${n2(y0)}px,${n2(x1)}px ${n2(y0)}px,${n2(x1)}px ${n2(y1)}px,${n2(x0)}px ${n2(y1)}px)`,all=box(far),beside=box(0);
  await ready;if(!root.isConnected)return;
- const stackArt=stack.querySelector('.wk-coil');moving.style.visibility='hidden';if(stackArt)stackArt.style.visibility='hidden';stack.style.transformOrigin='0 50%';root.append(overlay);
- const animations=[],timing={duration:1150,easing:`cubic-bezier(${turnEase})`,fill:'both'},motion=(n,k,how=timing)=>{const a=n.animate(k,how);animations.push(a);return a;},clocked={...timing,easing:'linear'};
- animateLeaf(motion,parts,poses);motion(overlay,camera,clocked);motion(stack,camera,clocked);motion(clip,poses.map(p=>({offset:p.q,clipPath:p.angles[0]<-180?beside:all})));
+ const stackArt=stack.querySelector('.wk-coil');moving.style.visibility='hidden';if(stackArt)stackArt.style.visibility='hidden';root.append(overlay);
+ const animations=[],timing={duration:1150,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'},motion=(n,k)=>{const a=n.animate(k,timing);animations.push(a);return a;};
+ animateLeaf(motion,parts,poses);motion(clip,poses.map(p=>({offset:p.q,clipPath:p.angles[0]<-180?beside:all})));
  cast.style.width=P*.1+'px';motion(cast,poses.map((p,i)=>{const th=-p.angles[0],o=shapes[i];return {offset:p.q,transform:`translateX(${n2(Math.max(0,o.edge)-P*.05)}px) scaleX(${.6+2.4*o.lift})`,opacity:th>0&&th<90?.38*Math.sin(Math.PI*th/90)*(1-.65*o.lift):0};}));
- try{await W._track(animations[0].finished.catch(()=>{}));}finally{moving.style.visibility='';if(stackArt)stackArt.style.visibility='';stack.style.transformOrigin='';overlay.remove();W._resumeFull(newSheet);W._resumeFull(oldSheet);animations.forEach(a=>a.cancel());}
+ try{await W._track(animations[0].finished.catch(()=>{}));}finally{moving.style.visibility='';if(stackArt)stackArt.style.visibility='';overlay.remove();W._resumeFull(newSheet);W._resumeFull(oldSheet);animations.forEach(a=>a.cancel());}
 };
 })();
