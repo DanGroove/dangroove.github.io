@@ -11,7 +11,9 @@ const FT = { items: [], name: null, el: null, rule: null, rm: false, clock: 0, s
 const upRight = '<svg class="ne" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 8.5L8.5 1.5M3 1.5H8.5V7"/></svg>';
 const arrowR = '<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4l-4 4"/></svg>';
 
-const xStroke = rot => `<g class="fx-s" transform="rotate(${rot})"><path class="fx-red" d="M-12.7 0H12.7" stroke="${C.red}" stroke-width="3.6" stroke-linecap="round" fill="none" filter="url(#rough)"/></g>`;
+// 2026-12-08: the X's stroke at the X beat, also what a hand-off of the X at the end gives it (footerHandX).
+const FT_X_WIDTH = 3.6;
+const xStroke = rot => `<g class="fx-s" transform="rotate(${rot})"><path class="fx-red" d="M-12.7 0H12.7" stroke="${C.red}" stroke-width="${FT_X_WIDTH}" stroke-linecap="round" fill="none" filter="url(#rough)"/></g>`;
 
 export function footerBuildX(g, rm = false, canvas = null, hit = null) {
   FT.rm = rm; FT.x = g; FT.canvas = canvas; FT.ctx = !rm && canvas ? canvas.getContext('2d') : null; FT.hit = rm ? null : hit;
@@ -33,6 +35,11 @@ export function footerBuildX(g, rm = false, canvas = null, hit = null) {
   }
   footerConfigure();
 }
+
+// 2026-12-08 (staging, the jury's fix 7; handoff.mjs): which X a hand-off takes. The map's own while it shows (no rush, blast,
+// settle or explore draws in its place), or, once the supernova has settled there, the X as it looked at the X beat: its full
+// stroke, at the star's centre. Null while the rush, the blast or the settle runs.
+export function footerHandX() { return FT.rm || !FT.drawing ? { star: false } : FT.settled ? { star: true, width: FT_X_WIDTH } : null; }
 
 export function footerBuild(el, rm = false) {
   const f = COPY.footer; FT.el = el; FT.rm = rm;
@@ -179,7 +186,8 @@ function footerExact(st) {
   img.onload = () => {
     if (FT.exactPending !== pending) return;
     if (!FT.native) {
-      const cv = FT.native = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
+      // 2026-12-08: an id, so a hand-off of the X (handoff.mjs, map.css) hides this copy of it too.
+      const cv = FT.native = document.createElement('canvas'); cv.id = 'nova-exact'; cv.setAttribute('aria-hidden', 'true');
       cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none'; footerStyle(cv, 'visibility', 'hidden');
       FT.canvas.after?.(cv);
     }

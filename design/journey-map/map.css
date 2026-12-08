@@ -862,3 +862,8 @@ html:not(.rm) .tl-ticks { transform: translateZ(0); }
 .jm-opening #jm{opacity:0}
 .jm-opened #jm{transition:opacity .4s ease}
 @media (prefers-reduced-motion:reduce){.jm-opened #jm{transition:none}}
+/* 2026-12-08 (staging, the jury's fix 7, Dan's pick "Before launch"): what window.__jm.handOff hands to the next page leaves
+   this one: the X (the map's and its hand-over sprite) or the compass (its rings in the finds layer, its needle, arms and runes
+   in their own layer, wherever they are drawn). Its words, marker and lines stay. Back from the next page shows it again. */
+.jm-hand-x :is(#fxg, #fxg *, #nova-exact) { visibility: hidden !important; }
+.jm-hand-compass :is(#f-wayfinder > g, #f-wayfinder > g *, [data-anim-source="f-wayfinder"], [data-anim-source="f-wayfinder"] *) { visibility: hidden !important; }

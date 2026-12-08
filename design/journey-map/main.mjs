@@ -12,10 +12,14 @@ import { JOURNEY, stepsBuild, stepsBootStyles, stepsFrame, stepsResize, stepsPro
 import { depthBuild, depthBuildSteps, depthBootStyles, depthResize, depthFrame, depthLook, depthInvalidate, novaPress } from './depth.mjs';
 import { exploreBuild, exploreResize, exploreApply, exploreActive, exploreReduced } from './explore.mjs';
 import { keepBeat, keepRestore, keepStart, keepReset } from './keep.mjs';
+import { handOff } from './handoff.mjs';
 
 // Set by join.mjs on the joined page only (the real hero in the stage): frame(st, moved, P) returns false to leave the star
 // canvas alone, options for starsFrame, or nothing for the map's own rule; resize(w, h) follows the map's resize.
 export const JOIN = { leave: null, frame: null, resize: null, reduce: null, heroStart: false, finish: null };
+// 2026-12-08 (staging, the jury's fix 7, Dan's pick "Before launch"): window.__jm.handOff hands the X or the compass to the
+// next page as this one is left (handoff.mjs).
+JOURNEY.handOff = handOff;
 // Build the shell before join places the hero and boot first yields.
 function* mainBuild() {
 // The walked trail is built once; only its current short piece is dashed.
