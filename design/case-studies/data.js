@@ -163,7 +163,7 @@ const DATA = {
     "postNotifications": "Notifications",
     "postJobs": "Jobs",
 
-    "title": "Case studies",
+    "title": "Case studies | Danial Endrawes",
     "mark": "Dan",
     "siteMenu": "Site menu, a stand-in here",
     "journey": "Journey",
