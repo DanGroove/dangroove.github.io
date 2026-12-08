@@ -68,6 +68,10 @@ export function findBeacon(svg) {
   el.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key))return;e.preventDefault();if(o.fire===notes.length)return;o.head+=FIND_PLAY.beacon.arrow*(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);o.snap=null;o.manualTs=FD.now;found(o.id);opened(o);});
   o.reduce=()=>{const B=FIND_PLAY.beacon;if(o.snap){o.head=o.snap.to;o.snap=null;}const O=origin();if(o.drag||FD.now-o.manualTs<B.manual)notes.forEach((n,i)=>{const angle=Math.atan2(n.d.y-O[1],n.d.x-O[0])*180/Math.PI;if(Math.abs(findAngleDelta(o.head,angle))<FIND_TIMING.beamCone/2)read(n,i);});o.level=o.fire;o.embers.forEach(e=>{e.done=true;attr(e.el,'opacity',0);});if(o.fire===notes.length){o.finalDone=true;o.beamTurns=1;o.head=B.baseAngle;}attr(ring,'opacity',0);};
   o.undo=()=>{o.manualTs=-Infinity;o.drag=false;};o.hear=()=>o.hearTs=FD.now;
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves the notes read; a beacon with all three is lit and
+  // already turning on the next visit, its read notes shown.
+  o.keep=()=>o.fire?{r:o.read.map(v=>v?1:0).join('')}:null;
+  o.restore=d=>{const B=FIND_PLAY.beacon;String(d.r||'').split('').forEach((v,i)=>{const n=notes[i];if(v!=='1'||!n||n.read)return;n.read=o.read[i]=true;n.ev=1;o.fire++;});if(!o.fire)return;o.kept=true;o.level=o.fire;const lit=o.fire===notes.length;notes.forEach(n=>{if(n.read)n.v=lit?1:B.rest;});if(lit){o.finalDone=true;o.beamTurns=1;o.head=o.spinFrom=B.baseAngle;o.spinTime=1;}};
   const flameAt=idle=>{const B=FIND_PLAY.beacon,F=B.flicker,foot=B.flameFoot,wide=o.flameWide,size=o.flameSize,sx=FD.rm?wide:wide*(1+F[0]*Math.sin(F[1]*idle)+F[2]*Math.sin(F[3]*idle)),sy=FD.rm?size:size*(1+F[4]*Math.sin(F[5]*idle));attr(flame,'transform','translate('+foot.join(' ')+') scale('+sx+' '+(sy*o.flameHear)+') translate('+(-foot[0])+' '+(-foot[1])+')');};
   // 2026-12-07, NOTES-1207B N6: a move draws the flame's flicker and the unlit beam's sweep only.
   o.live=t=>{const B=FIND_PLAY.beacon;if(o.flameSize!==undefined)flameAt(findIdleTime(flame));if(o.fire<notes.length&&!FD.rm&&!o.drag&&!o.snap&&t-o.manualTs>=B.manual){o.head=B.baseAngle+B.sweep*Math.sin(findIdleTime(beam)*FIND_TIMING.beamSweep);attr(beam,'transform','translate('+B.origin.join(' ')+') rotate('+(o.head-180)+') scale(1)');}};
@@ -182,6 +186,9 @@ export function findRune(svg) {
   o.onSheetClose = () => { clearTimeout(o.faceTimer);o.flipToken=null; o.stage = 'rest'; o.rubDown = false; trace.classList.remove('red'); trace.style.opacity = 0; trace.getAnimations().forEach(a => a.cancel()); };
   o.undo = () => { if (FD.sheetOwner === o) closeSheet(); };
   o.onEscape = () => { if (o.stage === 'trace') { o.stage = 'rest'; trace.classList.remove('red'); } };
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves a read stone and its stamp; it stays carved.
+  o.keep = () => o.read ? { s: o.stamped ? 1 : 0 } : null;
+  o.restore = d => { o.read = o.kept = true; o.stamped = !!d.s; el.classList.add('rune-kept'); };
   o.tick = t => {
     const R = FIND_PLAY.rune, idle=findIdleTime(trace);
     if (o.stage === 'rest' && o.awake && !FD.rm && idle - (o.idleDashTs??-Infinity) >= R.dashTime) { o.idleDashTs = idle; queueMicrotask(() => dash(false)); }

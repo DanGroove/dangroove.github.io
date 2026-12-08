@@ -29,5 +29,8 @@ export function findCity(svg) {
     o.playing = !FD.rm && (age < Math.max(G.time, T.scatter[1] + T.fade) || r < R.spread + R.time);
   };
   o.live = o.tick; // N6: all lights, in their own layer, so they keep going in a move.
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves a lit city; it is lit again, settled, on the next visit.
+  o.keep = () => o.lit ? { lit: 1 } : null;
+  o.restore = () => { o.lit = o.kept = true; o.stage = 'lit'; o.litTs = -Infinity; o.playing = false; };
   return o;
 }

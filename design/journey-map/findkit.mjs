@@ -234,6 +234,8 @@ export function findLife(o, x, y, rad, reach = rad) {
   }
 }
 export function found(id, atId = id) {
+  // 2026-12-08: any find's progress (a later chest, a leaf, a poke) is saved soon after (keep.mjs).
+  FD.keep?.();
   if (FD.found.has(id)) return;
   FD.found.add(id); (FD.svg.querySelector('#mk-' + id) || document.getElementById('mk-' + id))?.classList.add('found');
   if (FD.rm) { FD.landed = FD.found.size; findLandCount(); return; }

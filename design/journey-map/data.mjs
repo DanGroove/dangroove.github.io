@@ -71,7 +71,8 @@ export const MAP = {
 
 // Copy outside the cards
 export const COPY = {
-  docTitle: 'The saga so far: journey map prototype',
+  // 2026-12-08 (staging, for launch): the tab's words, also the joined page's served title (tools/pack-joined.mjs).
+  docTitle: 'Danial Endrawes | From first sketch to final cut',
   heroCaption: 'The hero goes here',
   title: 'The saga so far',
   kicker: 'A MAP OF HOW I GOT HERE, 2016 TO NOW',
@@ -123,12 +124,14 @@ export const COPY = {
   },
   explore: { button: 'Explore the map', back: 'Back to the end', hint: 'Scroll to zoom. Drag to look around.',
     hintPhone: 'Pinch to zoom. Drag to look around.', say: 'Exploring the map. Back returns to the end.' },
+  // 2026-12-08 (Dan: "there should be a reset map button"): in the found count, with a confirm step (keep.mjs).
+  reset: { label: 'Reset map', ask: 'Reset map?', yes: 'Reset', no: 'Cancel' },
   cardClose: 'Close the {name} card',
   cardOpen: 'Open the {name} card',
   footer: {
     label: 'Footer',
     cta: 'Got an idea that needs carrying to the final cut?',
-    talk: "Let's talk",
+    talk: "Let's chat",
     name: 'Danial Endrawes',
     tagline: 'From first sketch to final cut, and everything in between.',
     links: ['Case studies', 'Work'],

@@ -28,6 +28,7 @@ export function tlBuild(el, hooks, rm) {
   TL.fades = [...el.querySelectorAll('.tl-f')]; TL.tip = el.querySelector('.tl-tip'); TL.count = el.querySelector('.tl-count');
   TL.countHome = el.closest?.('.ov');
   if (TL.countHome) { TL.countSpace = document.createElement('span'); TL.countSpace.className = 'tl-count-space'; TL.countSpace.setAttribute('aria-hidden','true'); el.insertBefore(TL.countSpace, TL.count); TL.countHome.appendChild(TL.count); TL.count.classList.add('tl-count-screen'); }
+  if (hooks.reset) tlResetWire();
   TL.say = document.createElement?.('span'); if (TL.say && el.after) { TL.say.className = 'sr'; TL.say.setAttribute('aria-live', 'polite'); el.after(TL.say); }
   TL.blocks = [...el.querySelectorAll('.tl-blk')].map(b => ({ el: b, em: b.firstChild, i: +b.dataset.i }));
   TL.view = el.querySelector('.tl-view'); TL.base = el.querySelector('.tl-base');
@@ -87,8 +88,42 @@ export function tlSetCount(n, t, chests = TL.chests || 0) {
   TL.found = n; TL.total = t; TL.chests = chests;
   // 2026-12-06, NOTES-1206 N3: the tenth find already needs the extra digit's phone clearance.
   TL.count.classList.toggle('tl-count-wide', n >= 10);
-  TL.count.innerHTML = `<span class="tl-count-group"><svg viewBox="-8 -8 16 16"><path d="M0 -7Q0 0 7 0Q0 0 0 7Q0 0 -7 0Q0 0 0 -7Z"/></svg><span class="${n === t ? 'complete' : ''}">${n}/${t}</span></span><span class="tl-count-group"><svg viewBox="0 0 16 14"><path d="M1 6V4Q1 1 4 1H12Q15 1 15 4V6ZM1 6H15V13H1ZM5 1V13M11 1V13M7 6V9H9V6"/></svg><span class="${chests === 5 ? 'complete' : ''}">${chests}/5</span></span>`;
+  tlCountPaint();
   if (TL.say) TL.say.textContent = fmt(n === t ? COPY.countAllSpoken : COPY.countSpoken, {n,t}) + ' ' + fmt(chests === 5 ? COPY.chestCountAll : COPY.chestCount, {n:chests,t:5});
+}
+// 2026-12-08 (Dan: "there should be a reset map button"): Reset map sits in the count once something is found (keep.mjs
+// does the reset). A press asks first, Cancel focused; Escape, Cancel or a press anywhere else puts the count back.
+const TL_RESET_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.6 9.6A4.6 4.6 0 1 0 4.9 4.6"/><path d="M4.7 1.9V4.8H7.6"/></svg>';
+function tlCountPaint() {
+  const n = TL.found || 0, t = TL.total || FINDS.length, chests = TL.chests || 0, reset = !!TL.hooks?.reset && (n > 0 || chests > 0);
+  // An open question stays open (and keeps its focus) through a count that changes under it.
+  const pop = TL.asking && reset ? TL.count.querySelector('.tl-ask-pop') : null, held = pop?.contains(document.activeElement) ? document.activeElement : null;
+  TL.count.classList.toggle('tl-count-reset', reset);
+  TL.count.innerHTML =`<span class="tl-count-group"><svg viewBox="-8 -8 16 16"><path d="M0 -7Q0 0 7 0Q0 0 0 7Q0 0 -7 0Q0 0 0 -7Z"/></svg><span class="${n === t ? 'complete' : ''}">${n}/${t}</span></span><span class="tl-count-group"><svg viewBox="0 0 16 14"><path d="M1 6V4Q1 1 4 1H12Q15 1 15 4V6ZM1 6H15V13H1ZM5 1V13M11 1V13M7 6V9H9V6"/></svg><span class="${chests === 5 ? 'complete' : ''}">${chests}/5</span></span>`
+    + (reset ? `<button class="tl-reset" type="button" aria-label="${COPY.reset.label}" title="${COPY.reset.label}">${TL_RESET_ICON}</button>` : '');
+  if (pop) { TL.count.appendChild(pop); held?.focus({ preventScroll: true }); } else { TL.asking = false; TL.count.classList.remove('tl-asking'); }
+}
+// The question is a small bubble above the count (below it on a phone while the count sits at the top), so it covers no
+// part of the timeline and the count does not change width.
+function tlAsk(on) {
+  const pop = TL.count.querySelector('.tl-ask-pop');
+  if (!on) { pop?.remove(); TL.asking = false; TL.count.classList.remove('tl-asking'); return; }
+  if (pop) return;
+  const R = COPY.reset; TL.asking = true; TL.count.classList.add('tl-asking');
+  TL.count.insertAdjacentHTML('beforeend', `<span class="tl-ask-pop" role="group" aria-labelledby="tl-ask"><span class="tl-ask" id="tl-ask">${R.ask}</span><button class="tl-ask-btn tl-ask-yes" type="button" data-reset="yes">${R.yes}</button><button class="tl-ask-btn" type="button" data-reset="no">${R.no}</button></span>`);
+  TL.count.querySelector('[data-reset="no"]').focus({ preventScroll: true });
+}
+function tlResetWire() {
+  const back = () => { tlAsk(false); TL.count.querySelector('.tl-reset')?.focus({ preventScroll: true }); };
+  TL.count.addEventListener('click', e => {
+    const b = e.target.closest?.('button'); if (!b || !TL.count.contains(b)) return;
+    e.stopPropagation();
+    if (b.classList.contains('tl-reset')) { if (TL.asking) back(); else tlAsk(true); } else if (b.dataset.reset === 'yes') TL.hooks.reset(); else if (b.dataset.reset === 'no') back();
+  });
+  TL.count.addEventListener('keydown', e => { if (e.key === 'Escape' && TL.asking) { e.preventDefault(); e.stopPropagation(); back(); } });
+  // A press anywhere else, or a move to another beat, puts the question away.
+  window.addEventListener('pointerdown', e => { if (TL.asking && !TL.count.contains(e.target)) tlAsk(false); }, true);
+  window.addEventListener('jm-destination', () => { if (TL.asking) tlAsk(false); });
 }
 // 2026-12-07, NOTES-1207B N7: before the first count, the total is the finds' own (twelve).
 export const tlSetChests = n => tlSetCount(TL.found || 0, TL.total || FINDS.length, n);

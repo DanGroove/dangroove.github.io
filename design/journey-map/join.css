@@ -56,3 +56,5 @@
 
 /* Part 17s-b: the first map raster sees the complete hidden frame. */
 #jm[data-building] .map { opacity: 0 !important; }
+/* 2026-12-08: and nothing of the map shows until the hero's art covers it (join.mjs, data-under). */
+#jm[data-under] :is(.map, #compass-words, #nova) { opacity: 0 !important; }

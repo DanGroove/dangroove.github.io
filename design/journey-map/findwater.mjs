@@ -47,6 +47,14 @@ export function findMist(svg) {
   o.reduce=()=>{if(o.lifted){o.sweep?.cancel();attr(drift,'opacity',0);o.stage='lifted';}};
   o.hear = () => { if (!FD.rm&&!o.lifted) { o.hearTs = FD.now; o.hearing = true; } };
   o.onEscape = () => o.down = false;
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves the cleared cells and the lift: a lifted bank stays
+  // lifted, a cleared cell stays clear (painted at its centre, without wisps).
+  o.keep = () => o.lifted ? { l: 1 } : o.cleared.some(Boolean) ? { c: o.cleared.map(v => v ? 1 : 0).join('') } : null;
+  o.restore = d => {
+    const Q = FIND_PLAY.mist;
+    if (d.l) { o.lifted = o.kept = true; o.liftTs = -Infinity; o.stage = 'lifted'; attr(drift, 'opacity', 0); el.setAttribute('aria-label', Q.doneHint); return; }
+    const cells = centres(); String(d.c || '').split('').forEach((v, i) => { if (v !== '1' || !cells[i] || o.cleared[i]) return; o.cleared[i] = true; wipes.appendChild(findSvg('circle', { cx: cells[i][0], cy: cells[i][1], r: Q.finger * Q.soft[0], fill: 'url(#find-mist-wipe)' })); });
+  };
   // Every frame from findsFrame, even while a moving camera pauses the finds.
   o.travel = () => {
     const Q = FIND_PLAY.mist, b = Q.box, p = FD.st?.trav;
@@ -86,6 +94,10 @@ export function findAsh(svg) {
   press(el,()=>{if(!FD.rm&&crown.parentElement!==crownSurface)crownSurface.appendChild(crown);opened(o);found(o.id);closePop();o.shakeTs=FD.now;o.playing=!FD.rm;
     const leaf=leaves[o.presses];if(!leaf)return;const i=o.presses++;o.leaves.push({stop:STOPS[i].id,at:leaf.d.at});leaf.ts=FD.now;attr(leaf.el,'opacity',1);if(FD.rm)land(leaf,i);else pose(leaf,leaf.d.from,0);
   });
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves the fallen leaves; they lie where they landed on the
+  // next visit, without their popups.
+  o.keep=()=>o.presses?{n:o.presses}:null;
+  o.restore=d=>{const n=Math.max(0,Math.min(leaves.length,d.n|0));for(let i=0;i<n;i++){const leaf=leaves[i];leaf.ts=-Infinity;leaf.landed=leaf.bobDone=true;attr(leaf.el,'opacity',1);pose(leaf,leaf.d.at,leaf.d.angle);o.leaves.push({stop:STOPS[i].id,at:leaf.d.at});}o.presses=o.fallen=n;o.kept=n>0;};
   o.reduce=()=>{leaves.forEach((l,i)=>{if(l.ts!==undefined)land(l,i);});attr(crown,'transform','rotate(0 0 -30)');attr(arc,'opacity',0);if(crown.parentElement===crownSurface)crownHome.appendChild(crown);o.playing=false;};
   const eagle = svg.querySelector('.yg-eagle'), wings = svg.querySelector('.yg-wings'), rat = svg.querySelector('.yg-rat'), tail = svg.querySelector('.yg-tail');
   const treeRandom = rnd(YGG.life.seed), treeInterval = pair => lerp(pair[0], pair[1], treeRandom());
@@ -142,6 +154,9 @@ export function findShip(svg) {
     showPop(o, () => { const here = findPlace(o.id); return [here[0] + FIND_PLAY.ship.anchor[0], here[1] + FIND_PLAY.ship.anchor[1]]; }, `<p class="pop-k">${fEsc(FIND_COPY.shipLog)}</p>${findSlot(FIND_COPY.longship)}`);
   });
   o.hear = () => { if (!FD.rm) { o.hearTs = FD.now; o.hearing = true; } };
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves a raised pennant; it flies, settled, on the next visit.
+  o.keep = () => o.pennant ? { p: 1 } : null;
+  o.restore = () => { o.pennant = o.kept = true; o.pennantTs = -Infinity; };
   // 2026-12-07, NOTES-1207B N6: the lamp's own clock keeps it twinkling in a move (o.live); the ship holds still.
   o.lampTime = 0; const lampAt = () => { const S = FIND_PLAY.ship; o.lampTime += FD.dt; attr(lamp, 'opacity', o.lamp ? FD.rm ? 1 : lerp(S.twinkle[0], S.twinkle[1], (1 + Math.sin(S.twinkle[2] * o.lampTime)) / 2) : 0); };
   o.live = lampAt;

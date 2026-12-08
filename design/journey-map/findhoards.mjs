@@ -106,6 +106,10 @@ export function findWay(svg) {
     if (FD.rm && !mask) { veil.style.visibility='hidden'; veil.style.willChange=svg.style.willChange; }
     // Part 17f: the lines are drawn in the veil's canvas (tripVeil), so they show, fade and hide with it.
   };
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves the crafts picked; all four keeps its ring and the
+  // "all four" pick. The compass itself opens at rest.
+  o.keep = () => o.picked.length ? { p: o.picked.slice() } : null;
+  o.restore = d => { o.picked = (Array.isArray(d.p) ? d.p : []).filter((i, k, a) => Number.isInteger(i) && i >= 0 && i < CRAFTS.length && a.indexOf(i) === k); o.kept = o.picked.length > 0; o.unlocked = o.picked.length === CRAFTS.length && wayAllStops().some(Boolean); o.ringTs = -Infinity; };
   const wayResultView = mask => { const points = [[f.x - 70, f.y - 60], [f.x + 70, f.y + 105], ...STOPS.filter((s,i) => mask[i]).map(s => MAP.waypoints[s.w])], xs = points.map(p=>p[0]), ys = points.map(p=>p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); return [(x0+x1)/2, (y0+y1)/2, Math.max(x1-x0,y1-y0)/2+40, 0]; };
   const startLines = () => { o.lineTs = FD.now; o.linePhase = 'grow'; o.lines.forEach((l, i) => { l.lit = !!o.mask?.[i]; l.arrived = false; attr(l.line, 'stroke-dasharray', o.craft === CRAFTS.length ? 'none' : FIND_PLAY.way.dash.join(' ')); }); };
   const set = i => {
@@ -260,6 +264,20 @@ export function findHoards(svg) {
       attr(h.chest,'transform','translate(0 '+h.y+')'); paintLid(); stage(h.open ? 'open' : h.digs === H.hole.length ? 'out' : 'buried');
     };
     h.undo = () => { if (FD.popOwner === h) closePop(); };
+    // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves each chest's digs and opening: a dug chest stays
+    // dug, an opened one stays open with its number.
+    h.keep = () => h.digs || h.open ? { d: h.digs, o: h.open ? 1 : 0, n: h.number || 0 } : null;
+    h.restore = q => {
+      h.digs = Math.max(0, Math.min(H.hole.length, q.d | 0));
+      if (h.digs) {
+        const rx = H.hole[h.digs - 1], ry = rx * H.holeRatio;
+        for (const hole of [h.hole, h.clipHole]) { attr(hole, 'rx', rx); attr(hole, 'ry', ry); }
+        attr(h.rim, 'transform', 'scale(' + rx + ' ' + ry + ')'); attr(h.pile, 'opacity', 1); attr(h.pile, 'transform', 'scale(' + H.pile[h.digs - 1] + ')'); attr(h.scratch, 'opacity', 0);
+        h.lift = H.lift[h.digs - 1]; h.y = H.travel * (1 - h.lift); attr(h.chest, 'transform', 'translate(0 ' + h.y + ')');
+      }
+      if (q.o && h.digs === H.hole.length) { h.open = h.kept = o.kept = true; h.number = Math.max(1, q.n | 0); h.openTs = -Infinity; h.lidAngle = H.lidRest; paintLid(); stage('open'); }
+      else stage(h.digs === H.hole.length ? 'out' : 'buried');
+    };
     h.hear = () => { if (!h.open) h.glintTs = h.hearTs = FD.now; };
     h.tick = (t, dt) => {
       const idle=findIdleTime(h.glint);

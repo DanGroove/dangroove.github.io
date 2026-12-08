@@ -165,6 +165,9 @@ export function findHammer(svg) {
   press(el, () => findWhenReady(o, sheet));
   o.onSheetClose = () => { if (o.game && o.game.phase !== 'end') o.game.paused = true; clearInput(); o.canvas = o.ctx = null; o.stage = 'rest'; };
   o.hear = () => { if (!FD.rm) o.hearTs = FD.now; };
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves an opened game; its rune stays carved on the stone.
+  o.keep = () => FD.found.has(o.id) ? { k: 1 } : null;
+  o.restore = () => attr(el.querySelector('.hm-kept'), 'opacity', 1);
   window.addEventListener('resize', () => requestAnimationFrame(measure));
   window.addEventListener('blur', pause);
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });

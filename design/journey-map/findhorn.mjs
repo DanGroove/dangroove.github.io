@@ -39,6 +39,10 @@ export function findHorn(svg) {
   o.onPopClose = () => { if (o.stage === 'raised') { o.up = 0; o.stage = 'rest'; o.hold = false; } };
   o.onEscape = () => { o.hold = false; if (o.stage === 'raised') { o.up = 0; o.stage = 'rest'; } };
   o.hear = () => { if (!FD.rm) { o.hearTs = FD.now; o.hearing = true; } };
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves the clinks: the foam they spilled stays on the cups,
+  // and the next raise reads the next quote.
+  o.keep = () => o.sounded ? { s: o.sounded } : null;
+  o.restore = d => { o.sounded = Math.max(0, d.s | 0); if (o.sounded) { o.kept = true; spill(); } };
   o.tick = (t, dt) => {
     const H = FIND_PLAY.horn;
     o.hearing = !FD.rm && t - o.hearTs < H.raise;

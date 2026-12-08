@@ -85,6 +85,10 @@ export function findAll(svg) {
     if (e.type !== 'pointerdown' && JOURNEY.focus === 'all-found') setTimeout(() => { if (JOURNEY.focus === 'all-found') stepsRelease(); });
   };
   for (const type of ['pointerdown', 'click', 'wheel', 'keydown', 'resize']) window.addEventListener(type, hand, { capture: true, passive: true });
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves the laps run: the first leaves the brighter frame,
+  // the chests' lap the inverted knots, and neither runs again.
+  o.keep = () => o.done ? { k: o.knotAt ? 1 : 0 } : null;
+  o.restore = d => { o.done = true; attr(frame, 'stroke-opacity', A.frameAlpha); if (d.k) { o.knotAt = knots.map(() => 0); knots.forEach(k => { k.inv = true; k.classList.add('knot-inv'); }); o.inv = knots.length; } };
   o.tick = t => {
     if (o.knotAt && o.inv < knots.length) knots.forEach((k, i) => { if (!k.inv && t >= o.knotAt[i]) { k.inv = true; o.inv++; k.classList.add('knot-inv'); } });
     if (o.ts === null || FD.rm) return;

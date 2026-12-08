@@ -52,13 +52,14 @@ if (!/data-hero/.test(heroSection)) throw new Error('hero section not found in p
 const HERO_CSS = 'hero-copy/public/journey/journey.css', TAKE_CSS = 'hero-copy/design/journey-hero/take-2/take-2.css';
 const HERO_JS = 'hero-copy/design/journey-hero/take-2/play.mjs';
 
+// 2026-12-08 (staging, for launch): the journey is the site's first page, so it is findable (no noindex) and its tab says
+// Dan's name (the same words as COPY.docTitle); the description, share tags and icon come from staging's head line.
 const page = (head, body) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Journey map, joined</title>
+<title>Danial Endrawes | From first sketch to final cut</title>
 ${head}
 </head>
 <body>

@@ -11,6 +11,7 @@ import { FD, findIdleBox } from './findkit.mjs';
 import { JOURNEY, stepsBuild, stepsBootStyles, stepsFrame, stepsResize, stepsProgress, stepsPause, stepsFocusNow, stepsReduced, stepsScrub, stepsScrubEnd } from './steps.mjs';
 import { depthBuild, depthBuildSteps, depthBootStyles, depthResize, depthFrame, depthLook, depthInvalidate, novaPress } from './depth.mjs';
 import { exploreBuild, exploreResize, exploreApply, exploreActive, exploreReduced } from './explore.mjs';
+import { keepBeat, keepRestore, keepStart, keepReset } from './keep.mjs';
 
 // Set by join.mjs on the joined page only (the real hero in the stage): frame(st, moved, P) returns false to leave the star
 // canvas alone, options for starsFrame, or nothing for the map's own rule; resize(w, h) follows the map's resize.
@@ -95,6 +96,8 @@ const FTWORLD = document.createElement('div'); FTWORLD.id = 'ft-world'; $('stage
 let P = 0, dirty = true;
 let mainCurrent = 0, mainModeVersion = 0;
 const mainHeroEnd = SEQ.find(s=>s.kind==='handoff').a, mainMapStart = SEQ.find(s=>s.kind==='overview').a;
+// 2026-12-08: the beat to keep (keep.mjs): the steps' resting beat, or in reduced motion the part of the page in view.
+const mainBeat = () => !RM ? ROOT.dataset.beat || null : JOIN.heroStart && scrollY / VIEW.unit < mainHeroEnd ? 'top' : mainCurrent === -1 ? 'map' : mainCurrent >= STOPS.length ? 'end' : STOPS[mainCurrent]?.id || null;
 const goStop = i => { mainCurrent = i; tlCurrent(Math.min(i, STOPS.length - 1), true); if (RM) { if (i < 0) { window.scrollTo({top:(JOIN.heroStart ? mainMapStart : 0)*VIEW.unit,behavior:'instant'}); return; } if (i >= STOPS.length) { $('ft').scrollIntoView({behavior:'auto',block:'start'}); return; } cardsList()[i].el.scrollIntoView({ behavior: 'auto', block: 'start' }); return; } JOURNEY.go(STOPS[i].id, { jump: exploreActive() }); };
 
 yield;
@@ -129,12 +132,14 @@ yield; starsBuild(CANVAS); yield;
 yield* depthBuildSteps($('deep'), $('air'), $('sky'), RM);
 yield* cardsBuildSteps($('cards'), goStop, false);
 cardsList().forEach(c => c.el.querySelectorAll('img').forEach(img => img.addEventListener('load', () => { if (!RM) { cardsResize(true); dirty = true; } })));
-yield; tlBuild(TLEL, { jump: goStop, scrub: stepsScrub, scrubEnd: stepsScrubEnd, moving: () => JOURNEY.moving }, false);
+yield; tlBuild(TLEL, { jump: goStop, scrub: stepsScrub, scrubEnd: stepsScrubEnd, moving: () => JOURNEY.moving, reset: keepReset }, false);
 yield; footerBuild($('ft'), false); yield; footerBuildX($('fxg'), false, $('nova'), $('nova-hit'));
 const mainXStrokes = [...SVG.querySelectorAll('.fx-red')];
 
-yield; stepsBuild({ stage: $('stage'), rm: false, resize, joinedTop: () => JOIN.heroStart, reducedGo: id => { if (id === 'top') window.scrollTo({top:0,behavior:'instant'}); else goStop(id === 'map' ? -1 : id === 'end' ? STOPS.length : STOPS.findIndex(s=>s.id===id)); } });
+yield; stepsBuild({ stage: $('stage'), rm: false, resize, joinedTop: () => JOIN.heroStart, kept: keepBeat(), reducedGo: id => { if (id === 'top') window.scrollTo({top:0,behavior:'instant'}); else goStop(id === 'map' ? -1 : id === 'end' ? STOPS.length : STOPS.findIndex(s=>s.id===id)); } });
 yield; yield* findsBuildSteps(SVG, $('pop'), $('sheet'), { style: { set opacity(v) { $('b-all').style.opacity = v; $('b-rest').style.opacity = v; const live = $('live-rest'); if (live) live.style.opacity = v; } } }, RM);
+// 2026-12-08: the saved finds come back before the first frame (keep.mjs); saving follows the beat the map rests at.
+keepRestore(); keepStart(mainBeat);
 // The same six markers move in screen space, so their type never needs to be
 // resized and rasterized on every camera frame. No marker is copied.
 // Part 17c: 96 px marker svgs, viewBox centred on the map spot, moved by CSS in an HTML layer (no SVG layout per move).
@@ -386,7 +391,8 @@ if (mainSliced) {
   const stamp = yield new Promise(resolve => requestAnimationFrame(resolve));
   yield* mainFrameSteps(stamp ?? performance.now(), true);
 } else {
-  const start = () => { if (RM) mainReduced(true, true); resize(); raf = requestAnimationFrame(frame); };
+  // 2026-12-08: reduced motion scrolls to the kept beat after its first layout (keep.mjs).
+  const start = () => { if (RM) mainReduced(true, true); resize(); raf = requestAnimationFrame(frame); const kept = RM && keepBeat(); if (kept) requestAnimationFrame(() => { if (RM) goStop(kept === 'map' ? -1 : kept === 'x' || kept === 'end' ? STOPS.length : Math.max(-1, STOPS.findIndex(s => s.id === kept))); mainOpened(); }); };
   if (document.fonts?.ready) document.fonts.ready.then(start); else start();
 }
 
@@ -422,6 +428,11 @@ function mainUnhide() {
   for (const e of mainBoot.events) window.removeEventListener(e, mainFinish, true);
   const el = document.querySelector('#stage > .ov'); el.style.visibility = '';
   if (!el.getAttribute('style')) el.removeAttribute('style');
+  if (mainSliced) mainOpened();
+}
+function mainOpened() {
+  const root = document.documentElement; if (!root.classList.contains('jm-opening')) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => { root.classList.add('jm-opened'); root.classList.remove('jm-opening'); setTimeout(() => root.classList.remove('jm-opened'), 500); }));
 }
 function mainFinish() {
   if (mainBoot.done) return;
@@ -433,6 +444,11 @@ function mainFinish() {
 }
 JOIN.finish = mainFinish;
 const mainSliced = !!document.querySelector('[data-hero]') && !new URLSearchParams(location.search).has('t') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 2026-12-08: opened at a saved stop (keep.mjs) or one the address names, no hero covers the map while its slices are
+// built, and its markers, trail and buttons showed for about 0.2 s before the island. The page now waits unseen until the
+// map is built and drawn there, then fades in whole; reduced motion shows it at once, after its scroll to that stop.
+{ const q = new URLSearchParams(location.search), b = mainSliced && q.has('beat') ? q.get('beat') : keepBeat();
+  if ((mainSliced || matchMedia('(prefers-reduced-motion: reduce)').matches) && b && b !== 'top' && JOURNEY.beats.some(x => x.id === b)) document.documentElement.classList.add('jm-opening'); }
 mainBoot.it.next();
 if (!mainSliced) mainFinish();
 else {

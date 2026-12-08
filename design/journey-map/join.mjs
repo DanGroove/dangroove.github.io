@@ -30,6 +30,16 @@ if (JN.ov.style.visibility === 'hidden') {
   });
   mask.observe(JN.ov, { attributes: true, attributeFilter: ['style'] });
 }
+// 2026-12-08 (Dan: "some map elements pop in and out when clicking on journey"): the map stays unseen until the hero's art
+// covers it. Back from another page the hero skips its loader and its art waits unseen, then fades in; the map's finds,
+// lights and compass showed through that wait for about 2.5 s and faded out under the art. Starting the journey (or 15 s)
+// lets the map show at once.
+if (!new URLSearchParams(location.search).has('t')) {
+  const root = document.getElementById('jm'), art = JN.hero.querySelector('.hero-art'), t0 = performance.now();
+  const up = () => !art || JN.lift > 0 || !!JN.away || performance.now() - t0 > 15000 || !!JN.api && getComputedStyle(art).opacity === '1';
+  const lift = () => { if (up()) root.removeAttribute('data-under'); else requestAnimationFrame(lift); };
+  root.setAttribute('data-under', ''); requestAnimationFrame(lift);
+}
 JOIN.reduce = on => { JN.rm = on; JN.dirty = true; };
 // Nothing leaves the hero while its loader runs: input at the top waits for the hero (its handle, then the end of its loader).
 // If the hero never answers, input is let through after 15 s rather than held for good.

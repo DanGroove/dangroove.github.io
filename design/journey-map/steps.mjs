@@ -477,14 +477,15 @@ export function stepsBootStyles(root, size = null) {
   if (size && size[0] <= CAMERA.phoneMax) { const boxes = stepsExploreBoxes(...size); root.style.setProperty('--phone-exploreTop', (boxes.top[2] - boxes.top[0]) + 'px'); }
   root.classList.add('jm-steps');
 }
-export function stepsBuild({ stage, rm, joinedTop, reducedGo = null }) {
+// 2026-12-08: kept, the saved beat (keep.mjs), opens the map there when the address names none.
+export function stepsBuild({ stage, rm, joinedTop, reducedGo = null, kept = null }) {
   SC.root = document.documentElement; SC.rm = rm; SC.joinedTop = joinedTop; SC.reducedGo = reducedGo;
   VIEW.depth = new URLSearchParams(window.location.search).get('depth') === '0' ? 0 : 1;
   window.__jm = JOURNEY;
   window.addEventListener('scroll', () => { if (SC.rm) stepsReadScroll(); }, { passive: true });
   if (rm) { SC.mode = 'scroll'; return; }
   const params = new URLSearchParams(window.location.search); SC.mode = 'steps';
-  const beat = BEATS.find(b => b.id === params.get('beat'));
+  const beat = BEATS.find(b => b.id === (params.has('beat') ? params.get('beat') : kept));
   SC.P = beat ? beat.P : 0;
   SC.scrollLive = SC.P <= stepsMap; SC.scroll = null; SC.touch = null;
   SC.restoreP = SC.P;

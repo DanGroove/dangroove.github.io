@@ -820,3 +820,21 @@ html:not(.rm) .tl-ticks { transform: translateZ(0); }
 .poster-back .pz-stamp{bottom:calc(10.6px + 11.4px * var(--sheet-unit,1));right:6px;width:46px;height:46px}
 /* 2026-12-06, NOTES-1206 N10: markers under the sky's creatures, under the overlay. */
 .jm-steps .marker-layer{z-index:2}.jm-steps #sky>svg{z-index:3}.jm-steps .ov{z-index:4}.jm-steps .jm-cut{z-index:5}.jm-steps .go{z-index:6}
+/* 2026-12-08 (Dan: "there should be a reset map button"): Reset map in the found count, its question, and the fade to a reload (timeline.mjs, keep.mjs). */
+.tl-reset{position:relative;display:inline-grid;place-items:center;width:16px;height:16px;margin:-3px -3px -3px -4px;padding:0;border:0;border-radius:50%;background:none;color:var(--dim);cursor:pointer}
+.tl-reset::before{content:'';position:absolute;inset:-12px -8px}
+.tl-reset svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.tl-ask-pop{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--ink);font-size:12px;line-height:1;white-space:nowrap;color:var(--dim)}
+@media (max-width:640px){html:has(.stop[data-state="open"],.stop[data-state="moving"]) .tl-count-screen .tl-ask-pop,html.jm-moving .tl-count-screen .tl-ask-pop{bottom:auto;top:calc(100% + 8px)}}
+.tl-ask{color:var(--paper)}
+.tl-ask-btn{position:relative;margin:-6px -2px;padding:6px 2px;border:0;background:none;color:var(--dim);font:inherit;line-height:1;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.tl-ask-btn::before{content:'';position:absolute;inset:-6px -4px}
+.tl-ask-yes{color:var(--paper)}
+.tl-reset:focus-visible,.tl-ask-btn:focus-visible{outline:1.5px solid var(--paper);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.tl-reset:hover,.tl-ask-btn:hover{color:var(--paper)}}
+.jm-reset-veil{position:fixed;inset:0;z-index:2147483647;background:var(--ink);opacity:0;transition:opacity .28s ease}
+.jm-reset-veil.on{opacity:1}
+/* 2026-12-08: opened at a saved stop, the page waits unseen until the map is built and drawn there, then fades in whole (main.mjs). */
+.jm-opening #jm{opacity:0}
+.jm-opened #jm{transition:opacity .4s ease}
+@media (prefers-reduced-motion:reduce){.jm-opened #jm{transition:none}}

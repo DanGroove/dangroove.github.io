@@ -52,6 +52,10 @@ export function findRavens(svg) {
     birds.forEach(b => { b.done = true; b.shy = b.shyTo = b.shyFrom = 0; b.face = b.mirror = b.want = b.side; b.lockedXY = null; b.giftDown = false; attr(b.item,'opacity',0); });
   };
   o.hear = () => { if (FD.rm) return; if (o.stage === 'rest') start('hear', 0); else o.hearPending = true; };
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves the thoughts brought back (the tally on the tree) and
+  // which raven flies next.
+  o.keep = () => o.thoughts || o.next ? { t: o.thoughts, n: o.next } : null;
+  o.restore = d => { o.thoughts = Math.max(0, d.t | 0); o.tally = Math.min(STOPS.length, o.thoughts); o.kept = o.thoughts > 0; o.next = d.n ? 1 : 0; scratches.forEach((s, i) => attr(s, 'opacity', i < o.tally ? R.tallyAlpha : 0)); };
   // Seed the first painted Close and restore the fit for the next sheet.
   const reelUnit=k=>{FD.sheetFit=k;findStyle(FD.sheet,'--sheet-unit',1/k);};
   // G1: normalize swaps; re-aim at layout and close.
@@ -269,6 +273,14 @@ export function findSerpent(svg) {
     else if (['bite','lap','spit','typing'].includes(o.stage)) { o.stage = 'ready'; o.openAmount = o.tailOut = 0; rename(o.pokes); }
   };
   o.hear = () => { if (!FD.rm) { o.hearTs = FD.now; swell(S.hear[2], true); o.playing = true; } };
+  // 2026-12-08 (Dan: "the map should remember progress"): keep.mjs saves the rounds and pokes: a shipped file stays shipped
+  // (he sleeps), a renamed one keeps its name.
+  o.keep = () => o.round || o.pokes ? { r: o.round, p: o.pokes, s: ['opening', 'asleep'].includes(o.stage) ? 1 : 0 } : null;
+  o.restore = d => {
+    const N = FIND_COPY.serpentNames.length; o.round = Math.max(0, d.r | 0);
+    if (d.s) { o.pokes = N; rename(N - 1); o.stage = 'asleep'; o.kept = o.stamped = true; o.openAmount = o.tailOut = 1; o.shippedAt = -Infinity; }
+    else { o.pokes = Math.max(0, Math.min(N - 1, d.p | 0)); rename(o.pokes); o.stage = 'ready'; }
+  };
   const lapPlace = q => {
     const X = S.lapStops, Y = S.lapPlaces, M = S.lapSlopes; let i = 0; while (i < X.length - 2 && q > X[i + 1]) i++;
     const width = X[i + 1] - X[i], t = (q - X[i]) / width;
