@@ -1,6 +1,7 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
+    "From the Safari test on your PC (Safari’s engine, WebKit): on the case studies page, some pieces ran out of their dark box when the window is short (LennieTV, the building series, the HMC report, 39 Spadina’s web listing and gallery, OneBurlington’s first drafts). Each piece is now held inside its box the same way in every browser, and Chrome looks exactly as before. The PC test checks Safari’s engine again on this build.",
     "Launch prep you shouldn’t see: the case studies’ 52 pictures and clips that carried the hidden preview label are made again from your originals without it, at the same sizes and lengths, so no file in this build carries it. 39 Spadina’s opening phone now loads a light top crop of the email (215 KB) in place of the 952 KB capture. Three of the Spadina spreads are a touch sharper, so all six in the flip book match, and episode 4’s clip no longer shows its first frame twice.",
     "From your note about small screens: the Work chart now shows on upright phones 320 to 390 wide from 400 to 580 tall, and on phones held sideways from about 255 to 260 tall, where it used to ask for a taller window. Sizes that already fit keep exactly the same layout. On a phone held sideways, Try it on the Lennard office map gives the live map the stage’s whole width (444 px at 844 x 390, was 192). In Firefox, Try it should now take about 2 seconds instead of 6; the PC tests will confirm that.",
     "From your map comment on the before and after page: once all twelve finds and all five chests are found, the map glides all the way out until the whole frame and its four corner knots show, the comet runs round turning each knot, then the map glides back to exactly where you were. A press, drag, scroll or key during it hands the map straight back to you. An open stop card folds away first and opens again once the map is back. Toronto’s label now has your words: “Toronto. Press to light it up.”",
@@ -36,11 +37,11 @@
       "key": "case-studies",
       "name": "Case studies",
       "out": "site/case-studies/index.html",
-      "label": "Case studies branch 471e4a9: your seven notes from the before and after page and all your Words answers: OneBurlington top to bottom The rounds, First drafts, The new mark, From old to new; LennieTV’s note says why (confidentiality); the series graphics end with the outro card in place of the fact list; the full-series line links to Ethan’s LinkedIn; the Next chest button is white on all seven; a note under the thumbnails about episode 6’s building (The Well); your line in The intro, frame by frame; every line you OK’d or rewrote is final, the two notes you OK’d on the before and after page included; 39 Spadina’s flyer is 22 pages in all three places; and every picture and clip made again from your originals without the preview label, with 39 Spadina’s opening phone on a light top crop of the email",
+      "label": "Case studies branch e33ad50: your seven notes from the before and after page and all your Words answers: OneBurlington top to bottom The rounds, First drafts, The new mark, From old to new; LennieTV’s note says why (confidentiality); the series graphics end with the outro card in place of the fact list; the full-series line links to Ethan’s LinkedIn; the Next chest button is white on all seven; a note under the thumbnails about episode 6’s building (The Well); your line in The intro, frame by frame; every line you OK’d or rewrote is final, the two notes you OK’d on the before and after page included; 39 Spadina’s flyer is 22 pages in all three places; and every picture and clip made again from your originals without the preview label, with 39 Spadina’s opening phone on a light top crop of the email; and every piece held inside its dark box in Safari too",
       "recipe": {
         "kind": "git-pack",
         "branch": "claude/project-thread-0s1ggn",
-        "commit": "471e4a9a8fba1524b12d0e29ae8cb8cc54ae236e",
+        "commit": "e33ad5091661c07405a3329fa026c21bdb4b79f8",
         "extract": [
           "design/case-studies",
           "public/holding/fonts"
@@ -203,8 +204,8 @@
     {
       "text": "The whole site has been through Safari, an iPhone and Firefox.",
       "owner": "PC test thread, on your PC",
-      "state": "Your call (Dec 8): with no iPhone or Mac, Safari’s engine (WebKit) is tested on your PC; not run yet",
-      "kind": "todo"
+      "state": "Safari’s engine (WebKit) on your PC found case studies pieces running out of their boxes in short windows (Dec 8); fixed in this build, and the PC test checks again",
+      "kind": "going"
     },
     {
       "text": "Each page loads quickly on a first visit from the live host.",
