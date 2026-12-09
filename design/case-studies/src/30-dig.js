@@ -731,7 +731,9 @@ function makeDig() {
       const end=Math.abs(dy)>.5?{...r1,y:r1.y+dy,corners:r1.corners.map(p=>({...p,y:p.y+dy}))}:r1;
       fly(a,inner,r0,end);
     }
-    const home=returning&&cv?idx.items.find(it=>it.id===cv.id):null;
+    // Back to the row, its chest takes the focus. Back to a landing that was never dug (the case opened from a card under
+    // it), the landing stays as it was: no glide down to the row.
+    const home=returning&&cv&&idx.dug?idx.items.find(it=>it.id===cv.id):null;
     if(home){focusRestoring=true;$('.pill',home.el).focus({preventScroll:true});focusRestoring=false;focusChest(rowIndex);}else to.el.focus({preventScroll:true});
   }
   // Recover the painted picture plane, including contain letterboxes and every ancestor's turn/scale.
