@@ -155,3 +155,9 @@ html body .c-winds .w-point:focus-visible .w-point-word{outline:2px solid var(--
 .c-winds:not(.w-short) .w-sign-kinds{line-height:1.25;letter-spacing:.02em}
 .c-winds:not(.w-short) .w-more-compact,.c-winds:not(.w-short) .w-more-compact>span{width:36px!important}
 }
+
+/* The key's icons sit on the middle of their words' capitals at every size (12-08): each label's box is trimmed to its
+   capitals, so the row's centring lines the icons up with them, and the chest, drawn low in its viewBox, lifts by that
+   much (5.5 of its 64 units). Without text-box support the ring and star sit as before. */
+.c-winds .w-key-item .d{text-box:trim-both cap alphabetic}
+.c-winds .w-key .wk-chest{translate:0 -8.59%}
