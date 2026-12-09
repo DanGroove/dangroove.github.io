@@ -1,4 +1,5 @@
-// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,wknotes,review,takes,map,mini,timeline,zoom,ash,finds,dig]
+// Staging checks, after assemble: node site/tools/check.cjs [--only=files,cover,hero,header,back,cases,work,wknotes,review,takes,map,mini,timeline,pause,zoom,ash,finds,dig]
+// pause: the first screen's Pause and Play under a held mouse press and a held tap (Dan 12-09, live).
 // timeline: the journey's red star at every stop and on the way (Dan 12-07). zoom: Look closer's arrows stay put (Dan 12-07).
 // mini: the journey's minimap box, every frame through the stops at 1920x890 (2x) and 1440x900.
 // cover: the site preview's front page (each #name it knows opens its site address) and the staging cover, an
@@ -1011,6 +1012,53 @@ async function checkCases() {
 // Dan 12-07: "where the red star is isnt accurate at times". Pressing Next from the map, the red star rests inside one of
 // that stop's own bars at every stop, and on the way it never moves back in time. Its date is read off the year ticks in
 // the same frame, so the bar sliding under it on a phone does not count as a move.
+// ---------- Pause and Play on the journey's first screen ----------
+// Dan 12-09 on the live site: "pause and play on the home page dont work". A real mouse holds the button down for a moment,
+// and the hero wrote Pause's word again on every frame; Chrome sends no click when a button's words are replaced between
+// press and release, so a mouse never paused it, while taps and instant clicks got through (map 0c30f62). So the pointer
+// rests on the button and presses for 0, 120 and 250 ms, by mouse at 1440, 1024 and 640 wide and by touch at 390: Pause
+// must stop the show (its time, __hero.t, stands still) and Play start it again. Build 54 (live then) fails every mouse press.
+async function checkPause() {
+  const area = 'pause';
+  for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [640, 800, false], [390, 844, true]]) {
+    const s = await open('site/', { w, h, ctxOpts: touch ? { hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : {} }), { page } = s, size = `${w}x${h} by ${touch ? 'touch' : 'mouse'}`;
+    const word = () => page.evaluate(() => { const b = document.querySelector('button.hero-pause'); return b ? b.textContent.trim() : ''; });
+    const moved = () => page.evaluate(() => new Promise(r => { const a = window.__hero.t; setTimeout(() => r(Math.round(Math.abs(window.__hero.t - a) * 1000) / 1000), 700); }));
+    const btn = await page.waitForSelector('button.hero-pause', { state: 'visible', timeout: 30000 }).catch(() => null);
+    let ready = false;
+    for (let i = 0; i < 80 && btn && !ready; i++) {
+      ready = await page.evaluate(() => !!window.__hero && window.__hero.loading === false && !window.__hero.entering) && (await word()) === 'Pause' && (await moved()) > 0;
+      if (!ready) await page.waitForTimeout(500);
+    }
+    await page.waitForTimeout(800);
+    const press = async hold => {
+      const b = await btn.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+      if (touch) {
+        const cdp = await s.ctx.newCDPSession(page);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        await page.waitForTimeout(hold);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await cdp.detach();
+      } else {
+        await page.mouse.move(x, y); await page.waitForTimeout(300);
+        await page.mouse.down(); await page.waitForTimeout(hold); await page.mouse.up();
+      }
+      await page.waitForTimeout(600);
+      if (!touch) { await page.mouse.move(w - 3, Math.round(h / 2)); await page.waitForTimeout(200); }
+    };
+    const rows = [];
+    if (ready) for (const hold of [0, 120, 250]) {
+      const before = await word(); await press(hold);
+      const paused = await word(), still = await moved(); await press(hold);
+      const played = await word(), run = await moved();
+      rows.push({ hold, before, paused, still, played, run });
+    }
+    ok(area, `${size}: a held press on Pause stops the show and on Play starts it again (pressed 0, 120 and 250 ms)`, ready && rows.length === 3 && rows.every(r => r.before === 'Pause' && r.paused === 'Play' && r.still === 0 && r.played === 'Pause' && r.run > 0), ready ? rows.map(r => `${r.hold} ms: ${r.before} > ${r.paused} (show moved ${r.still}) > ${r.played} (moved ${r.run})`).join('; ') : 'the hero never got ready');
+    ok(area, `${size}: no console errors`, !s.errors.length, s.errors.slice(0, 3).join(' | '));
+    await s.ctx.close();
+  }
+}
+
 async function checkTimeline() {
   for (const [w, h] of [[1440, 900], [390, 844]]) {
     const area = `timeline ${w}`;
@@ -2380,6 +2428,7 @@ async function checkHand() {
     if (want('map')) await checkMap();
     if (want('mini')) await checkMini();
     if (want('timeline')) await checkTimeline();
+    if (want('pause')) await checkPause();
     if (want('zoom')) await checkZoom();
     if (want('ash')) await checkAsh();
     if (want('finds')) await checkFinds();
