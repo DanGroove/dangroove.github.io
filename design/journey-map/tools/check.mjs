@@ -342,7 +342,8 @@ console.log(`gzip: hammer ${hammerKB.toFixed(2)} KB / 30; all map modules + CSS 
 // the words at once: the head's return mark, the script after the hero that measures the words' place, their rules and the hero's
 // own end of a return's loading (641.18 KB); the map page is unchanged.
 // 2026-12-09, minimap view box at 125%: map page and joined +0.10 KB each (see RUNTIME_KB).
-for (const [file, budget] of [['dist/journey-map.html', 387.05], ['dist/journey-joined.html', 641.40]]) {
+// 2026-12-09, Pause and Play (Dan: "pause and play on the home page dont work"): the hero writes Pause's word only on a change; joined +0.10 KB (641.41 KB).
+for (const [file, budget] of [['dist/journey-map.html', 387.05], ['dist/journey-joined.html', 641.50]]) {
   if (!existsSync(join(ROOT, file))) continue;
   const kb = gzipKB(readLF(file)); ok(kb <= budget, `${file}: exceeds ${budget} KB gzip`); console.log(`gzip: ${file} ${kb.toFixed(2)} KB / ${budget}`);
 }

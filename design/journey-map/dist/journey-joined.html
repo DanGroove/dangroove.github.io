@@ -16479,7 +16479,9 @@ function draw() {
   const { scene } = sceneAt(t);
   crafts.forEach((c, i) => i === scene.craft ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current'));
   craftWipe.follow(scene.craft, { cut: !!intro });
-  pause.textContent = stopped || reduced.matches ? 'Play' : 'Pause';
+  // LIVE (2026-12-09): written only on a change; rewritten every frame, it lost held mouse clicks (CHANGES.md).
+  const word = stopped || reduced.matches ? 'Play' : 'Pause';
+  if (pause.textContent !== word) pause.textContent = word;
   const at = [BLOCK.x0, BLOCK.x1].flatMap(x => [BLOCK.z0, BLOCK.z1].flatMap(z => [0, BLOCK.up].map(y => [h.left + view.cx + view.S * dot(view.cam.r, [x, y, z]), h.top + view.cy - view.S * dot(view.cam.u, [x, y, z])])));
   const lay = [Math.min(...at.map(p => p[0])), Math.min(...at.map(p => p[1])), Math.max(...at.map(p => p[0])), Math.max(...at.map(p => p[1]))].map(Math.round);
   window.__need = { ...need, S: view.S, box: [Math.round(b.width), Math.round(b.height)], lay };

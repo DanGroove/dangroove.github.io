@@ -79,3 +79,11 @@ The build 50 jury's second fix for the home: coming back to the journey from ano
 | --- | --- | --- |
 | `design/journey-hero/take-2/page-layout.mjs` | `createPageLayout` reuses the name's `.name-line` spans when they are already there, and only splits the name at its `<br>` when they are not. | The early script has split the painted name already; splitting it again would put its markup into the name as text. |
 | `design/journey-hero/take-2/play.mjs` | `backTop` (the root has `jm-back-top`): the boot does not measure the entrance (it would wrap the crafts in masks for the boot's last frames), and when the hero is ready it takes `name-first` (if the early script could not) and ends its hidden loader itself (`endEntrance`), just before `window.__ready`. | No entrance is ever shown on such a return; the kit's own call at `__ready` finds the loading already over. |
+
+## Pause and Play answer a real click (2026-12-09)
+
+On the live site Dan found that Pause and Play did nothing ("pause and play on the home page dont work"). `draw()` wrote Pause's word on every frame (`pause.textContent = ...`), which replaced the button's text node 60 to 240 times a second. With the button's press area (its `::after`, absolutely placed over the word) under the pointer, Chrome then never sent the click of a mouse press that lasted longer than one frame, and a real click always does. A tap on a phone, and the tests' instant clicks (press and release in the same frame), still got through, which is why no test caught it. The change is marked `// LIVE (2026-12-09)`.
+
+| File | Change | Purpose |
+| --- | --- | --- |
+| `design/journey-hero/take-2/play.mjs` | `draw()` writes Pause's word only when it differs from the word shown. | The button's text stays the same node between frames, so a held mouse press clicks. Nothing else in the hero rewrites a control's contents per frame (checked on the first screen, at the first stop and while moving). |
