@@ -314,6 +314,8 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
   :root:not(.jm-moving):not(.jm-flying) .go-next:not(:disabled):hover .arr, .ft-talk:hover .arr { transform: translateX(6px); }
   :root:not(.jm-moving):not(.jm-flying) :is(.go-back, .go-top):not(:disabled):hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
   :root:not(.jm-moving):not(.jm-flying) .hero .jm-start:hover { color: var(--paper); }
+  /* 2026-12-08, the jury's first screen: as the cream pill under the intro it floods red like Next. */
+  :root:not(.jm-moving):not(.jm-flying) .hero .jm-start-row .jm-start:hover { background: var(--posterRed); }
   :root:not(.jm-moving):not(.jm-flying) .hero .jm-start:hover .arr { transform: translateX(6px); }
   /* The fix 5 button is red already: it deepens toward Ink and its arrow moves 6 px. */
   :root:not(.jm-moving):not(.jm-flying) .c-btn:hover { background: color-mix(in srgb, var(--posterRed) 82%, var(--ink)); }
@@ -1455,6 +1457,47 @@ body {
 
 /* Start keeps a 44 px hit area while its words stay on the hero's left edge. */
 .jm-start { min-height: 44px; display: inline-flex; align-items: center; gap: 12px; padding: 0 12px; margin-left: -12px; }
+
+/* 2026-12-08, the build 50 jury's first screen (Dan: "ok approved", 23:41Z): Start the journey is the map's own cream pill,
+   as Next draws it (Paper, Ink words, 14 px bold, 44 tall and at least 230 wide; 48 by 200 on a phone), 26 px under the
+   intro (18 px below 720 px wide), and the map's dotted trail runs along the hero's lower edge to its red X; the corner
+   keeps no words. Both are in the markup from the first byte (pack-joined.mjs), so these rules need no class a module sets;
+   the hero's entrance raises the pill after the intro and wipes the trail in with the foot (entrance.mjs, JURY). Reduced
+   motion, which scrolls and has no step control, keeps the corner's words and shows neither. */
+.hero .jm-start-row { margin: 26px 0 0; }
+.hero .jm-start-row .jm-start { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 230px; min-height: 0;
+  height: 44px; margin: 0; padding: 0 44px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink);
+  font: 700 14px/1 Outfit, system-ui, sans-serif; letter-spacing: 0; text-transform: none; white-space: nowrap; cursor: pointer;
+  transition: background-color .2s cubic-bezier(0, 0, .2, 1), color .2s cubic-bezier(0, 0, .2, 1); }
+.hero .jm-start-row .jm-start .arr { position: absolute; right: 20px; }
+.hero .jm-start-row .jm-start:active { transform: scale(.97); }
+/* The corner's words stand down under motion but keep the 44 px row the corner button gave the foot, so Pause stays put. */
+@media (prefers-reduced-motion: no-preference) { .hero:has(.jm-start-row) .hero-foot [data-cue] { visibility: hidden; min-height: 44px; } }
+.hero .jm-trail { position: absolute; left: 0; bottom: 0; width: 100%; height: 84px; pointer-events: none; overflow: visible; }
+.jm-trail-dots { fill: none; stroke: var(--paper); stroke-opacity: .55; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 1 6; }
+.jm-trail-x { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; }
+.jm-joined .hero .jm-trail { translate: 0 calc(-1 * var(--leave, 0px)); }
+/* Never across the crafts or the pill: join.mjs stands the trail down where it cannot pass below them. */
+.hero .jm-trail.is-off { display: none; }
+@media (max-width: 719px) { .hero .jm-start-row { margin-top: 18px; } .hero .jm-trail { height: 64px; } }
+@media (max-width: 640px) { .hero .jm-start-row .jm-start { min-width: 0; width: 200px; height: 48px; padding: 0 40px; } }
+/* Where the pill under the intro would push the crafts or Pause off the first screen (a landscape phone; a phone under 630 px
+   tall), it takes the corner's place in the foot row instead, beside Pause, as the corner's words did; the crafts keep their
+   own place. The row is the foot's 44 px; a 48 px phone pill stands centred in it. The foot, drawn over it, lets presses
+   through to it (Pause keeps its own). */
+@media (max-height: 679px) and (orientation: landscape) {
+  .jm-joined .hero .hero-say { bottom: 12px; }
+  .jm-joined .hero .jm-start-row { position: absolute; left: 0; bottom: 0; height: 44px; margin: 0; display: flex; align-items: center; }
+  .jm-joined .hero:has(.jm-start-row) .hero-foot { pointer-events: none; } .jm-joined .hero .hero-pause { pointer-events: auto; }
+}
+/* At the very shortest (up to 369 px tall) the crafts reach down into that row, so the pill moves along it to stand under the
+   picture, whose column starts at 52% (the say block's own left is the hero's edge, --gl, in from the screen's). */
+@media (max-height: 369px) and (orientation: landscape) { .jm-joined .hero .jm-start-row { left: calc(52vw - var(--gl)); } }
+@media (max-width: 719px) and (max-height: 629px) and (orientation: portrait) {
+  .jm-joined .hero .jm-start-row { position: absolute; left: var(--gl); top: 100%; height: 44px; margin: 0; display: flex; align-items: center; }
+  .jm-joined .hero:has(.jm-start-row) .hero-foot { pointer-events: none; } .jm-joined .hero .hero-pause { pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .hero .jm-start-row, .hero .jm-trail { display: none; } }
 /* Phones: the foot stays in the hero's column (never over the crafts), 24 px clear of the gesture bar; on short
    screens the hero's picture gives up the room so the foot stays on screen. */
 @media (max-width: 719px) {
@@ -1550,6 +1593,7 @@ html:not(.skip-loader) .hero.is-loading:not(.is-bursting) > :not(.hero-loader) {
           <p class="hero-lede" data-lede>
             Hey, I&rsquo;m Dan! <span class="hero-lede-more">Welcome to my portfolio, where I show how I go from first sketch to final cut, and everything in between.</span>
           </p>
+        <div class="jm-start-row" data-start><button type="button" class="jm-start">Start the journey<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4l-4 4"/></svg></button></div>
           <ol class="hero-crafts label" data-crafts>
             <li>
               <button type="button" data-craft="0">
@@ -1578,6 +1622,7 @@ html:not(.skip-loader) .hero.is-loading:not(.is-bursting) > :not(.hero-loader) {
           <p data-cue>Scroll for the journey</p>
           <button class="hero-pause" type="button" data-pause>Pause</button>
         </footer>
+      <svg class="jm-trail" data-trail aria-hidden="true" focusable="false"></svg>
       </section>
 <script>(function(){
 function loaderCore(){
@@ -10011,12 +10056,53 @@ stepsHoldTop(() => { const held = JN.api ? window.__hero?.loading === true : per
 // Run before the hero's own entry script, without changing the copied hero files.
 // Replace the hero's scroll cue before its entry runs.
 JN.cue = JN.hero.querySelector('[data-cue]');
+// 2026-12-08, the build 50 jury's first screen (Dan: "ok approved", 23:41Z): the page's own pill under the intro
+// (pack-joined.mjs) is the way in, the map's cream pill; reduced motion, which scrolls, keeps the corner's words instead
+// (join.css). A page without the pill keeps the corner button.
+JN.pill = JN.hero.querySelector('[data-start] .jm-start');
 function joinStart() {
+  if (JN.pill) { if (!JN.pill.dataset.wired) { JN.pill.dataset.wired = '1'; JN.pill.addEventListener('click', () => JOURNEY.next()); } return; }
   if (JN.rm || !JN.cue) return;
   const button = document.createElement('button'); button.type = 'button'; button.className = 'jm-start'; button.innerHTML = COPY.steps.start + '<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4l-4 4"/></svg>';
   button.addEventListener('click', () => JOURNEY.next()); JN.cue.replaceChildren(button);
 }
 joinStart();
+// The map's trail along the hero's lower edge, dotted like the walked trail, ending at its red X short of Pause; drawn for
+// the hero's width (each resize) and wiped in with the foot by the hero's entrance.
+JN.trail = JN.hero.querySelector('[data-trail]');
+JN.crafts = JN.hero.querySelector('[data-crafts]');
+function joinTrail() {
+  const W = Math.round(JN.hero.getBoundingClientRect().width);
+  if (!JN.trail || !W) return;
+  if (W !== JN.trailW) {
+    JN.trailW = W;
+    const phone = W < 720, H = phone ? 64 : 84, y = H - (phone ? 26 : 34), end = W - (phone ? 110 : 280), a = phone ? 70 : 140, b = phone ? 31 : 53;
+    JN.trailPts = [];
+    for (let x = -10; x <= end; x += 8) JN.trailPts.push([x, +(y - 10 * Math.sin(x / a) - 6 * Math.sin(x / b)).toFixed(1)]);
+    const [ex, ey] = JN.trailPts.at(-1);
+    JN.trail.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    JN.trail.innerHTML = `<path class="jm-trail-dots" d="M${JN.trailPts.map(p => p.join(' ')).join('L')}"/><path class="jm-trail-x" d="M${ex + 10} ${+(ey - 8).toFixed(1)}l16 16m0 -16l-16 16"/>`;
+  }
+  // 2026-12-08: never across the crafts or the pill. Where the hero is too short for the trail to pass at least 8 px below the
+  // crafts (their closing rule on a wide screen, their last row's words on a phone, where the rows have no rules) and the pill,
+  // it stands down: a landscape phone or the smallest phone, where the pill sits in the foot row. Measured in the trail's own
+  // units (one per pixel), which share the say block's lift.
+  const li = JN.crafts?.lastElementChild, button = li?.querySelector('button');
+  JN.trail.classList.remove('is-off');
+  const r = JN.crafts?.getBoundingClientRect(), t = JN.trail.getBoundingClientRect(), pill = JN.pill?.getBoundingClientRect();
+  if (!button || !t.height) return; // reduced motion draws no trail; a switch to motion measures again
+  const [ex, ey] = JN.trailPts.at(-1);
+  const clear = (box, ink) => {
+    const left = box.left - t.left - 8, right = box.right - t.left + 8;
+    let top = ex + 26 >= left && ex + 10 <= right ? ey - 8 : Infinity;
+    for (const [x, y] of JN.trailPts) if (x >= left && x <= right) top = Math.min(top, y);
+    return t.top + top - 8 >= ink;
+  };
+  const words = r.bottom - (parseFloat(getComputedStyle(li).borderBottomWidth) ? 0 : parseFloat(getComputedStyle(button).paddingBottom));
+  JN.trail.classList.toggle('is-off', !clear(r, words) || !!pill?.height && !clear(pill, pill.bottom));
+}
+joinTrail();
+if (JN.trail) { const watch = new ResizeObserver(joinTrail); watch.observe(JN.hero); watch.observe(JN.hero.querySelector('.hero-say')); }
 
 const unit = () => window.innerHeight / 100;
 // The hero is present until the end of the leave, away from then on. Present, it takes every pointer and key and the map
@@ -10068,7 +10154,7 @@ JOIN.resize = (w, h) => {
   if (JN.rm) document.getElementById('trip').style.height = ((ACTS.hero + ACTS.handoff) * h / 100 + h) + 'px';
   JN.dirty = true; place();
 };
-window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { JN.rm = e.matches; JN.dirty = true; if (!JN.rm && !JN.cue?.querySelector('.jm-start')) joinStart(); JOIN.resize(window.innerWidth, window.innerHeight); });
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { JN.rm = e.matches; JN.dirty = true; if (!JN.rm && !JN.pill && !JN.cue?.querySelector('.jm-start')) joinStart(); joinTrail(); JOIN.resize(window.innerWidth, window.innerHeight); });
 window.addEventListener('scroll', () => { if (JN.rm) place(); }, { passive: true });
 place();
 
@@ -14948,6 +15034,11 @@ const ENTRANCE = {
   camera: [1.9, 3.9],
   turn: { yaw: 12, pitch: 5, scale: 0.88 },
   foot: [[3.95, 4.5], [4.03, 4.58]],
+  // JURY (2026-12-08, the build 50 jury's first screen, Dan: "ok approved"): the joined page's Start the journey pill rises
+  // into place under the intro once its words have landed, before the crafts; the map's trail with its red X wipes in along
+  // the lower edge with the foot. Both are optional ([data-start], [data-trail]); the hero's own page has neither.
+  start: [2.75, 3.35],
+  trail: [3.95, 4.55],
 };
 
 const linear = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -15025,6 +15116,8 @@ function entranceAt(time) {
     screen: quartOut(linear(time, ...E.screen)),
     camera: quartOut(linear(time, ...E.camera)),
     foot: E.foot.map(span => riseAt(time, span).reveal),
+    start: riseAt(time, E.start).reveal, // JURY
+    trail: wipe(time, ...E.trail), // JURY
     hover: time >= E.floor[1],
     loop: loopAt(time),
   };
@@ -15076,6 +15169,7 @@ function createEntranceView(hero, { shown = () => false } = {}) {
   const nav = q('[data-nav]'), links = [...nav.querySelectorAll('a')], lede = q('[data-lede]');
   const rows = [...hero.querySelectorAll('[data-crafts] li')], buttons = rows.map(li => li.querySelector('button'));
   const footer = q('[data-foot]'), foot = [q('[data-cue]'), q('[data-pause]')];
+  const start = q('[data-start]'), startButton = start?.querySelector('button'), trail = q('[data-trail]'); // JURY: optional
   let lines = [], geo = null, made = [], craftMasks = [];
   const layer = className => {
     const el = doc.createElement('span'); el.className = className;
@@ -15146,6 +15240,7 @@ function createEntranceView(hero, { shown = () => false } = {}) {
     geo = { name, ledeWords, masks, ledeLines: ledeLines.length, ledeLanded: skip /* JURY */, crafts,
       navDrop: links.map(a => nb.bottom - a.getBoundingClientRect().top + 6),
       footDrop: foot.map(el => fb.bottom - el.getBoundingClientRect().top + 6),
+      startDrop: startButton ? startButton.getBoundingClientRect().height + 6 : 0, // JURY
       paths: paths.map(el => ({ el, index: el.getAttribute('fill') === '#C0262E' ? 0 : 1 })),
       craftSpans: rows.map((_, i) => craftSpan(i)),
     };
@@ -15188,14 +15283,17 @@ function createEntranceView(hero, { shown = () => false } = {}) {
     });
     footer.style.clipPath = s.foot.every(p => p >= 1) ? '' : 'inset(0 -40px)';
     foot.forEach((el, i) => up(el, (1 - s.foot[i]) * geo.footDrop[i]));
+    // JURY: the pill rises inside its own row, which clips it until it lands; the trail is uncovered from the left.
+    if (startButton) { start.style.clipPath = s.start >= 1 ? '' : 'inset(0 -40px)'; up(startButton, (1 - s.start) * geo.startDrop); }
+    if (trail) trail.style.clipPath = s.trail >= 1 ? '' : `inset(0 ${((1 - s.trail) * 100).toFixed(3)}% 0 0)`;
   }
   function clear() {
     for (const { mask, button } of craftMasks) mask.replaceWith(button); craftMasks = [];
     for (const el of made) el.remove(); made = [];
     for (const line of lines) { line.style.clipPath = ''; line.classList.remove('has-entrance'); }
     lede.classList.remove('has-entrance');
-    for (const el of [mark, nav, footer, ...rows]) el.style.clipPath = '';
-    for (const el of [...paths, ...links, ...foot, ...buttons]) el.style.transform = '';
+    for (const el of [mark, nav, footer, ...rows, start, trail]) if (el) el.style.clipPath = ''; // JURY: start, trail
+    for (const el of [...paths, ...links, ...foot, ...buttons, startButton]) if (el) el.style.transform = '';
     geo = null;
   }
   return { measure, apply, clear, get lines() { return geo ? geo.ledeLines : 0; } };

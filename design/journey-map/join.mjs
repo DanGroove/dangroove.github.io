@@ -48,12 +48,53 @@ stepsHoldTop(() => { const held = JN.api ? window.__hero?.loading === true : per
 // Run before the hero's own entry script, without changing the copied hero files.
 // Replace the hero's scroll cue before its entry runs.
 JN.cue = JN.hero.querySelector('[data-cue]');
+// 2026-12-08, the build 50 jury's first screen (Dan: "ok approved", 23:41Z): the page's own pill under the intro
+// (pack-joined.mjs) is the way in, the map's cream pill; reduced motion, which scrolls, keeps the corner's words instead
+// (join.css). A page without the pill keeps the corner button.
+JN.pill = JN.hero.querySelector('[data-start] .jm-start');
 function joinStart() {
+  if (JN.pill) { if (!JN.pill.dataset.wired) { JN.pill.dataset.wired = '1'; JN.pill.addEventListener('click', () => JOURNEY.next()); } return; }
   if (JN.rm || !JN.cue) return;
   const button = document.createElement('button'); button.type = 'button'; button.className = 'jm-start'; button.innerHTML = COPY.steps.start + '<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4l-4 4"/></svg>';
   button.addEventListener('click', () => JOURNEY.next()); JN.cue.replaceChildren(button);
 }
 joinStart();
+// The map's trail along the hero's lower edge, dotted like the walked trail, ending at its red X short of Pause; drawn for
+// the hero's width (each resize) and wiped in with the foot by the hero's entrance.
+JN.trail = JN.hero.querySelector('[data-trail]');
+JN.crafts = JN.hero.querySelector('[data-crafts]');
+function joinTrail() {
+  const W = Math.round(JN.hero.getBoundingClientRect().width);
+  if (!JN.trail || !W) return;
+  if (W !== JN.trailW) {
+    JN.trailW = W;
+    const phone = W < 720, H = phone ? 64 : 84, y = H - (phone ? 26 : 34), end = W - (phone ? 110 : 280), a = phone ? 70 : 140, b = phone ? 31 : 53;
+    JN.trailPts = [];
+    for (let x = -10; x <= end; x += 8) JN.trailPts.push([x, +(y - 10 * Math.sin(x / a) - 6 * Math.sin(x / b)).toFixed(1)]);
+    const [ex, ey] = JN.trailPts.at(-1);
+    JN.trail.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    JN.trail.innerHTML = `<path class="jm-trail-dots" d="M${JN.trailPts.map(p => p.join(' ')).join('L')}"/><path class="jm-trail-x" d="M${ex + 10} ${+(ey - 8).toFixed(1)}l16 16m0 -16l-16 16"/>`;
+  }
+  // 2026-12-08: never across the crafts or the pill. Where the hero is too short for the trail to pass at least 8 px below the
+  // crafts (their closing rule on a wide screen, their last row's words on a phone, where the rows have no rules) and the pill,
+  // it stands down: a landscape phone or the smallest phone, where the pill sits in the foot row. Measured in the trail's own
+  // units (one per pixel), which share the say block's lift.
+  const li = JN.crafts?.lastElementChild, button = li?.querySelector('button');
+  JN.trail.classList.remove('is-off');
+  const r = JN.crafts?.getBoundingClientRect(), t = JN.trail.getBoundingClientRect(), pill = JN.pill?.getBoundingClientRect();
+  if (!button || !t.height) return; // reduced motion draws no trail; a switch to motion measures again
+  const [ex, ey] = JN.trailPts.at(-1);
+  const clear = (box, ink) => {
+    const left = box.left - t.left - 8, right = box.right - t.left + 8;
+    let top = ex + 26 >= left && ex + 10 <= right ? ey - 8 : Infinity;
+    for (const [x, y] of JN.trailPts) if (x >= left && x <= right) top = Math.min(top, y);
+    return t.top + top - 8 >= ink;
+  };
+  const words = r.bottom - (parseFloat(getComputedStyle(li).borderBottomWidth) ? 0 : parseFloat(getComputedStyle(button).paddingBottom));
+  JN.trail.classList.toggle('is-off', !clear(r, words) || !!pill?.height && !clear(pill, pill.bottom));
+}
+joinTrail();
+if (JN.trail) { const watch = new ResizeObserver(joinTrail); watch.observe(JN.hero); watch.observe(JN.hero.querySelector('.hero-say')); }
 
 const unit = () => window.innerHeight / 100;
 // The hero is present until the end of the leave, away from then on. Present, it takes every pointer and key and the map
@@ -105,7 +146,7 @@ JOIN.resize = (w, h) => {
   if (JN.rm) document.getElementById('trip').style.height = ((ACTS.hero + ACTS.handoff) * h / 100 + h) + 'px';
   JN.dirty = true; place();
 };
-window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { JN.rm = e.matches; JN.dirty = true; if (!JN.rm && !JN.cue?.querySelector('.jm-start')) joinStart(); JOIN.resize(window.innerWidth, window.innerHeight); });
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { JN.rm = e.matches; JN.dirty = true; if (!JN.rm && !JN.pill && !JN.cue?.querySelector('.jm-start')) joinStart(); joinTrail(); JOIN.resize(window.innerWidth, window.innerHeight); });
 window.addEventListener('scroll', () => { if (JN.rm) place(); }, { passive: true });
 place();
 

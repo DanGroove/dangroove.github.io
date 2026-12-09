@@ -58,7 +58,15 @@ Dan asked why the loader takes so long to burst on a phone. On the slow phone te
 
 | File | Kept change | Purpose |
 | --- | --- | --- |
-| `design/journey-hero/take-2/play.mjs` | The boot's `yieldFrame` carries a `bite`: 16 ms while the loader's stars paint in their worker (`window.__loaderStars.mode === 'worker'`), else 3 ms (a main-thread painter, a return, a review time). | The main thread has nothing of its own to animate under the loader, so the boot can take bigger bites; each stays far below the 50 ms long-task line. |
+| `design/journey-hero/take-2/play.mjs` | The boot's `yieldFrame` carries a `bite`: 16 ms while the loader's stars paint in their worker (`window.__loaderStars.mode === 'worker'`), else 3 ms (a loader painted on the main thread, a review time with `?t`). A return from another page boots with the loader's worker too (hidden), so it takes 16 ms bites as well. | The main thread has nothing of its own to animate under the loader, so the boot can take bigger bites; each stays far below the 50 ms long-task line. |
 | `design/journey-hero/take-2/art.mjs` | `makeAtlas` slices by `options.yieldFrame.bite ?? 3`. | The atlas, the longest gate. |
 | `design/journey-hero/take-2/labels.mjs` | `measure` slices by `yieldFrame.bite ?? 3`. | The callouts' words before the first frame. |
 | `design/journey-hero/take-2/loader-stars.mjs` | `sampleMark` slices by `yieldFrame.bite ?? 3` (the inline loader calls it without a yield, as before). | The mark's samples before the atlas. |
+
+## The jury's first screen (2026-12-08)
+
+The build 50 jury's first fix for the home: the start button as the site's own pill under the intro, with the trail and red X along the hero's lower edge, instead of small grey caps in a corner. Dan approved it ("ok approved", 23:41Z). Under motion the pill enters with the intro after the loader, since Dan chose the name after the loader. Outside this folder, `design/journey-map/tools/pack-joined.mjs` adds a row holding the map's cream pill after the intro (`[data-start]`) and the map's dotted trail with its red X along the hero's lower edge (`[data-trail]`, drawn by `join.mjs`); `join.css` styles both and hides the corner's words under motion. The hero's own page has neither. These changes are marked `// JURY` as well.
+
+| File | Change | Purpose |
+| --- | --- | --- |
+| `design/journey-hero/take-2/entrance.mjs` | `ENTRANCE.start` (2.75 to 3.35 s) and `ENTRANCE.trail` (3.95 to 4.55 s); `entranceAt` returns `start` (a rise, like the foot's) and `trail` (a wipe); `createEntranceView` finds the optional `[data-start]` and `[data-trail]`; `apply` raises the pill inside its row, which clips it until it lands, and uncovers the trail from the left; `clear` resets both. | The pill arrives once the intro's words have landed and before the crafts; the trail with the foot. A page without them enters exactly as before. |

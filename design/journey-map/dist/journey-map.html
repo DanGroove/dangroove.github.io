@@ -315,6 +315,8 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
   :root:not(.jm-moving):not(.jm-flying) .go-next:not(:disabled):hover .arr, .ft-talk:hover .arr { transform: translateX(6px); }
   :root:not(.jm-moving):not(.jm-flying) :is(.go-back, .go-top):not(:disabled):hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
   :root:not(.jm-moving):not(.jm-flying) .hero .jm-start:hover { color: var(--paper); }
+  /* 2026-12-08, the jury's first screen: as the cream pill under the intro it floods red like Next. */
+  :root:not(.jm-moving):not(.jm-flying) .hero .jm-start-row .jm-start:hover { background: var(--posterRed); }
   :root:not(.jm-moving):not(.jm-flying) .hero .jm-start:hover .arr { transform: translateX(6px); }
   /* The fix 5 button is red already: it deepens toward Ink and its arrow moves 6 px. */
   :root:not(.jm-moving):not(.jm-flying) .c-btn:hover { background: color-mix(in srgb, var(--posterRed) 82%, var(--ink)); }

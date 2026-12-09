@@ -21,6 +21,11 @@ export const ENTRANCE = {
   camera: [1.9, 3.9],
   turn: { yaw: 12, pitch: 5, scale: 0.88 },
   foot: [[3.95, 4.5], [4.03, 4.58]],
+  // JURY (2026-12-08, the build 50 jury's first screen, Dan: "ok approved"): the joined page's Start the journey pill rises
+  // into place under the intro once its words have landed, before the crafts; the map's trail with its red X wipes in along
+  // the lower edge with the foot. Both are optional ([data-start], [data-trail]); the hero's own page has neither.
+  start: [2.75, 3.35],
+  trail: [3.95, 4.55],
 };
 
 const linear = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -98,6 +103,8 @@ export function entranceAt(time) {
     screen: quartOut(linear(time, ...E.screen)),
     camera: quartOut(linear(time, ...E.camera)),
     foot: E.foot.map(span => riseAt(time, span).reveal),
+    start: riseAt(time, E.start).reveal, // JURY
+    trail: wipe(time, ...E.trail), // JURY
     hover: time >= E.floor[1],
     loop: loopAt(time),
   };
@@ -149,6 +156,7 @@ export function createEntranceView(hero, { shown = () => false } = {}) {
   const nav = q('[data-nav]'), links = [...nav.querySelectorAll('a')], lede = q('[data-lede]');
   const rows = [...hero.querySelectorAll('[data-crafts] li')], buttons = rows.map(li => li.querySelector('button'));
   const footer = q('[data-foot]'), foot = [q('[data-cue]'), q('[data-pause]')];
+  const start = q('[data-start]'), startButton = start?.querySelector('button'), trail = q('[data-trail]'); // JURY: optional
   let lines = [], geo = null, made = [], craftMasks = [];
   const layer = className => {
     const el = doc.createElement('span'); el.className = className;
@@ -219,6 +227,7 @@ export function createEntranceView(hero, { shown = () => false } = {}) {
     geo = { name, ledeWords, masks, ledeLines: ledeLines.length, ledeLanded: skip /* JURY */, crafts,
       navDrop: links.map(a => nb.bottom - a.getBoundingClientRect().top + 6),
       footDrop: foot.map(el => fb.bottom - el.getBoundingClientRect().top + 6),
+      startDrop: startButton ? startButton.getBoundingClientRect().height + 6 : 0, // JURY
       paths: paths.map(el => ({ el, index: el.getAttribute('fill') === '#C0262E' ? 0 : 1 })),
       craftSpans: rows.map((_, i) => craftSpan(i)),
     };
@@ -261,14 +270,17 @@ export function createEntranceView(hero, { shown = () => false } = {}) {
     });
     footer.style.clipPath = s.foot.every(p => p >= 1) ? '' : 'inset(0 -40px)';
     foot.forEach((el, i) => up(el, (1 - s.foot[i]) * geo.footDrop[i]));
+    // JURY: the pill rises inside its own row, which clips it until it lands; the trail is uncovered from the left.
+    if (startButton) { start.style.clipPath = s.start >= 1 ? '' : 'inset(0 -40px)'; up(startButton, (1 - s.start) * geo.startDrop); }
+    if (trail) trail.style.clipPath = s.trail >= 1 ? '' : `inset(0 ${((1 - s.trail) * 100).toFixed(3)}% 0 0)`;
   }
   function clear() {
     for (const { mask, button } of craftMasks) mask.replaceWith(button); craftMasks = [];
     for (const el of made) el.remove(); made = [];
     for (const line of lines) { line.style.clipPath = ''; line.classList.remove('has-entrance'); }
     lede.classList.remove('has-entrance');
-    for (const el of [mark, nav, footer, ...rows]) el.style.clipPath = '';
-    for (const el of [...paths, ...links, ...foot, ...buttons]) el.style.transform = '';
+    for (const el of [mark, nav, footer, ...rows, start, trail]) if (el) el.style.clipPath = ''; // JURY: start, trail
+    for (const el of [...paths, ...links, ...foot, ...buttons, startButton]) if (el) el.style.transform = '';
     geo = null;
   }
   return { measure, apply, clear, get lines() { return geo ? geo.ledeLines : 0; } };

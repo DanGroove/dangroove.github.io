@@ -47,7 +47,18 @@ const OUTFIT = join(HERO_ROOT, 'public/holding/fonts/outfit-latin-wght-normal.wo
 // the hero section, exactly as the copy's page has it (with its loader inside it); the loader's style, skip switch and script
 // go where the copy's page puts them: the first two in the head, the script right before the hero's own.
 const heroPage = pageMarkup('play');
-const heroSection = heroPage.match(/<section class="hero[\s\S]*?<\/section>/)[0];
+// 2026-12-08, the build 50 jury's first screen (Dan: "ok approved", 23:41Z): Start the journey is the map's own cream pill under
+// the intro, and the map's trail with its red X runs along the hero's lower edge (join.css, join.mjs draws the trail). Both are
+// in the markup from the first byte, so the words are laid out where they end up before any script runs; the hero's entrance
+// raises the pill and wipes the trail in (entrance.mjs, JURY). The corner cue stays for reduced motion, which has neither.
+const START_ROW = `<div class="jm-start-row" data-start><button type="button" class="jm-start">${DATA.COPY.steps.start}<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4l-4 4"/></svg></button></div>`;
+const TRAIL = '<svg class="jm-trail" data-trail aria-hidden="true" focusable="false"></svg>';
+const firstScreen = section => {
+  const lede = section.match(/<p class="hero-lede" data-lede>[\s\S]*?<\/p>/), foot = section.match(/<footer class="hero-foot[^>]*>[\s\S]*?<\/footer>/);
+  if (!lede || !foot) throw new Error('first screen: the hero\'s intro or foot was not found');
+  return section.replace(lede[0], lede[0] + '\n        ' + START_ROW).replace(foot[0], foot[0] + '\n      ' + TRAIL);
+};
+const heroSection = firstScreen(heroPage.match(/<section class="hero[\s\S]*?<\/section>/)[0]);
 if (!/data-hero/.test(heroSection)) throw new Error('hero section not found in pageMarkup');
 const HERO_CSS = 'hero-copy/public/journey/journey.css', TAKE_CSS = 'hero-copy/design/journey-hero/take-2/take-2.css';
 const HERO_JS = 'hero-copy/design/journey-hero/take-2/play.mjs';

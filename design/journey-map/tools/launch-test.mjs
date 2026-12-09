@@ -3,8 +3,9 @@
 // L1: on a phone the back button and a 200 px pill float, centred, 14 px above the bottom edge, gap 12, round ends, no band;
 // the timeline sits 12 px above them (390x844, 360x640, 320x568; a stop and the map).
 // L2: a real pointer: the cream pill floods red (posterRed) with Paper words and its arrow moves 6 px; the round back button
-// and the outlined top pill fill Paper with Ink; Let's chat and Start the journey answer; leaving restores; a moving pill does
-// not answer; reduced motion keeps the colours and drops the move; a phone tap leaves no hover colour.
+// and the outlined top pill fill Paper with Ink; Let's chat and Start the journey answer (since the jury's first screen, Start
+// is a cream pill that floods red like Next); leaving restores; a moving pill does not answer; reduced motion keeps the
+// colours and drops the move; a phone tap leaves no hover colour.
 // L3: one h1 (the hero's name; the map's title is an h2), Pause's box at least 24 px tall with its word 8 px in, empty find
 // hints without height.
 // L4: reduced motion: no loader, the words shown from the start, no hidden texts and no h1 to spare once the page settles.
@@ -13,6 +14,14 @@
 // the name is whole, with no mask (1440x900 and 390x844).
 // L6: the hero's loop and stars draw nothing while the tab is hidden (played to the page: headless Chromium never hides a
 // page) or once the map is open, and draw again on return.
+// L7 (2026-12-08, the build 50 jury's first screen, Dan: "ok approved"): Start the journey is the cream pill under the intro
+// (26 px under it, 18 below 720 px wide; on its left edge; 230 x 44, 200 x 48 up to 640 px wide), before the crafts in the Tab
+// order, with a focus ring, and a press at its centre reaches it; on short screens (landscape up to 679 px tall, portrait
+// phones under 630) it stands in the foot row beside Pause instead, clear of the crafts (under the picture's column at 369 px
+// tall or less); the corner's words stand down but keep the foot's 44 px row, so Pause keeps its place; the dotted trail runs
+// along the lower edge to its red X and never within 8 px of the crafts (it stands down where it would be: the short
+// screens); held by the hero's entrance hold, the pill rises after the intro and the trail wipes in with the foot. Reduced
+// motion: neither, and the corner's words.
 // Usage: node tools/launch-test.mjs [dist folder]; ONLY=L1,L3 runs just those parts.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -109,7 +118,8 @@ if (want('L2')) {
     try {
       await p.waitForFunction(() => window.__hero && !window.__hero.loading && window.__hero.entering === null, null, { timeout: 90000 });
       await p.mouse.move(5, 450); const rest = await look(p, '.jm-start'); await p.mouse.move(...await centre(p, '.jm-start'), { steps: 3 }); const hover = await look(p, '.jm-start');
-      out.L2.start = { rest, hover }; check(hover.fg === PAPER && hover.dx === 6 && rest.dx === 0 && rest.fg !== PAPER, 'L2 Start the journey hover: ' + JSON.stringify({ rest, hover }));
+      // 2026-12-08, the jury's first screen: Start the journey is a cream pill now and floods red like Next.
+      out.L2.start = { rest, hover }; check(rest.bg === PAPER && rest.fg === INK && rest.dx === 0 && hover.bg === RED && hover.fg === PAPER && hover.dx === 6, 'L2 Start the journey hover: ' + JSON.stringify({ rest, hover }));
     } finally { await ctx.close(); } }
   { const { ctx, p } = await open(1440, 900, { rm: true });
     try {
@@ -229,8 +239,77 @@ if (want('L6')) {
   } finally { await ctx.close(); }
 }
 
+// L7. The jury's first screen.
+if (want('L7')) {
+  const sizes = [[1440, 900, 'on'], [1280, 720, 'any'], [390, 844, 'on'], [360, 640, 'any'], [844, 390, 'off'], [667, 340, 'off'], [320, 568, 'off']];
+  for (const [w, h, trailWant] of sizes) {
+    const { ctx, p, key } = await open(w, h);
+    try {
+      await p.waitForFunction(() => window.__hero && !window.__hero.loading && window.__hero.entering === null, null, { timeout: 90000 });
+      await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
+      const r = await p.evaluate(() => {
+        const q = s => document.querySelector(s), R = e => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+        const crafts = q('.hero-crafts'), li = crafts.lastElementChild, btn = li.querySelector('button'), cue = q('[data-cue]'), trail = q('.jm-trail');
+        const words = crafts.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(li).borderBottomWidth) ? 0 : parseFloat(getComputedStyle(btn).paddingBottom));
+        const shown = getComputedStyle(trail).display !== 'none', tb = trail.getBoundingClientRect(), k = shown ? tb.width / trail.viewBox.baseVal.width : 1;
+        const cr = crafts.getBoundingClientRect(), dots = (q('.jm-trail-dots')?.getAttribute('d') || '').slice(1).split('L').map(xy => xy.split(' ').map(Number));
+        const x = q('.jm-trail-x')?.getAttribute('d').match(/^M(-?[\d.]+) (-?[\d.]+)/)?.slice(1).map(Number);
+        let high = Infinity; // the trail's highest ink over the crafts, on screen
+        for (const [px, py] of dots) { const sx = tb.left + px * k; if (sx >= cr.left - 8 && sx <= cr.right + 8) high = Math.min(high, tb.top + py * k); }
+        if (x && tb.left + (x[0] + 16) * k >= cr.left - 8 && tb.left + (x[0] - 0) * k <= cr.right + 8) high = Math.min(high, tb.top + x[1] * k);
+        const hit = (b => { const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!e && q('.jm-start').contains(e); })(q('.jm-start').getBoundingClientRect());
+        return { lede: R(q('.hero-lede')), pill: R(q('.jm-start')), first: R(crafts.firstElementChild), crafts: R(crafts), box: R(q('.hero-box')), cue: { ...R(cue), vis: getComputedStyle(cue).visibility }, pause: R(q('.hero-pause')),
+          words, shown, high, hit, end: x ? tb.left + x[0] * k : null, pillStyle: (c => ({ bg: c.backgroundColor, fg: c.color, r: c.borderTopLeftRadius }))(getComputedStyle(q('.jm-start'))) };
+      });
+      out['L7 ' + key] = r;
+      const phone = w < 720, small = w <= 640, foot = (w > h && h <= 679) || (w < h && w <= 719 && h <= 629);
+      check(near(r.pill.h, small ? 48 : 44) && (small ? near(r.pill.w, 200) : r.pill.w >= 230 - 0.5) && r.hit, 'L7 ' + key + ' the pill size or a press misses it: ' + JSON.stringify(r.pill));
+      check(r.pillStyle.bg === PAPER && r.pillStyle.fg === INK, 'L7 ' + key + ' the pill colours: ' + JSON.stringify(r.pillStyle));
+      if (!foot) check(near(r.pill.l, r.lede.l, 1) && near(r.pill.t - r.lede.b, phone ? 18 : 26, 1) && r.pill.b <= r.first.t - 4, 'L7 ' + key + ' the pill under the intro: ' + JSON.stringify({ pill: r.pill, lede: r.lede, first: r.first }));
+      // Short screens: in the foot row beside Pause, clear of the crafts (under the picture's column at 369 px tall or less).
+      else check(near(r.pill.t + r.pill.h / 2, r.pause.t + r.pause.h / 2, 1) && r.pill.r <= r.pause.l - 6 && (r.pill.t >= r.words + 4 || r.pill.l >= r.crafts.r + 8) && near(r.pill.l, w > h && h <= 369 ? r.box.l : r.lede.l, 1),
+        'L7 ' + key + ' the pill in the foot row: ' + JSON.stringify({ pill: r.pill, pause: r.pause, words: r.words, crafts: r.crafts, box: r.box, lede: r.lede }));
+      check(r.cue.vis === 'hidden' && near(r.cue.h, 44) && near(r.cue.t + r.cue.h / 2, r.pause.t + r.pause.h / 2, 1), 'L7 ' + key + ' the foot row: ' + JSON.stringify({ cue: r.cue, pause: r.pause }));
+      check(trailWant === 'any' || r.shown === (trailWant === 'on'), 'L7 ' + key + ' the trail is ' + (r.shown ? 'shown' : 'off') + ', expected ' + trailWant);
+      check(!r.shown || r.high >= r.words + 8 - 0.5, 'L7 ' + key + ' the trail crosses the crafts: ' + JSON.stringify({ high: r.high, words: r.words }));
+      check(!r.shown || r.end < r.pause.l - 8, 'L7 ' + key + ' the X reaches Pause: ' + JSON.stringify({ end: r.end, pause: r.pause }));
+      if (w === 1440) {
+        // The Tab order: the pill after the hero's links and before the crafts, with a ring. The packed page strips the hero
+        // links' addresses (staging gives them back), so here the pill is the first stop: the links are checked by their place
+        // in the page instead, which is the order Tab follows once they have addresses.
+        await p.mouse.click(5, h / 2); const order = [];
+        for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); order.push(await p.evaluate(() => { const e = document.activeElement; return { c: String(e.className), craft: !!e.closest('.hero-crafts'), link: !!e.closest('.hero-nav'), ring: getComputedStyle(e).outlineStyle !== 'none' }; })); }
+        const at = order.findIndex(o => /jm-start/.test(o.c)), craft = order.findIndex(o => o.craft);
+        const afterNav = await p.evaluate(() => { const nav = document.querySelector('.hero-nav'), pill = document.querySelector('.jm-start'); return !!nav && !!(nav.compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING); });
+        out['L7 tab'] = { order, afterLinks: afterNav };
+        check(at >= 0 && order[at].ring && afterNav && !order.slice(0, at).some(o => o.craft) && craft === at + 1, 'L7 the Tab order or ring: ' + JSON.stringify({ order, afterLinks: afterNav }));
+        // The entrance held: the pill hidden until the intro has landed, the trail with the foot.
+        const held = [];
+        for (const t of [2.0, 2.7, 3.4, 3.9, 4.6]) {
+          await p.evaluate(t => window.__hero.entrance(t), t); await p.waitForTimeout(120);
+          held.push(await p.evaluate(t => { const row = document.querySelector('.jm-start-row').getBoundingClientRect(), b = document.querySelector('.jm-start').getBoundingClientRect(), tr = document.querySelector('.jm-trail');
+            return { t, below: b.top >= row.bottom - 0.5, landed: Math.abs(b.top - row.top) < 0.5, clip: tr.style.clipPath }; }, t));
+        }
+        await p.evaluate(() => window.__hero.entrance(null)); await p.waitForTimeout(120);
+        const after = await p.evaluate(() => ({ clip: document.querySelector('.jm-start-row').style.clipPath, tf: document.querySelector('.jm-start').style.transform, trail: document.querySelector('.jm-trail').style.clipPath }));
+        out['L7 held'] = { held, after };
+        check(held[0].below && held[1].below && held[2].landed && held[3].clip === 'inset(0px 100% 0px 0px)' && held[4].clip === '', 'L7 the entrance: ' + JSON.stringify(held));
+        check(!after.clip && !after.tf && !after.trail, 'L7 the entrance leaves styles: ' + JSON.stringify(after));
+      }
+    } finally { await ctx.close(); }
+  }
+  const { ctx, p } = await open(1440, 900, { rm: true });
+  try {
+    await p.waitForFunction(() => window.__ready, null, { timeout: 90000 }); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => ({ row: getComputedStyle(document.querySelector('.jm-start-row')).display, trail: getComputedStyle(document.querySelector('.jm-trail')).display,
+      cue: (e => ({ vis: getComputedStyle(e).visibility, text: e.textContent.trim(), h: e.getBoundingClientRect().height }))(document.querySelector('[data-cue]')) }));
+    out['L7 rm'] = r;
+    check(r.row === 'none' && r.trail === 'none' && r.cue.vis === 'visible' && r.cue.text.length > 0, 'L7 reduced motion: ' + JSON.stringify(r));
+  } finally { await ctx.close(); }
+}
+
 await browser.close();
 for (const e of errors) fails.push('error: ' + e);
 writeFileSync(join(O, 'result.json'), JSON.stringify({ fails, out }, null, 1));
 if (fails.length) { console.log('FAIL\n - ' + fails.join('\n - ')); process.exit(1); }
-console.log('ok: L1 phone control floats (200 px pill, 48 round back, gap 12, 14 px up, timeline 12 px above) at 390x844, 360x640, 320x568; L2 hovers by a real pointer (pill red with Paper and 6 px, back and top pill Paper with Ink, Let\'s chat, Start the journey, none while moving, reduced motion no move, no hover after a tap); L3 one h1, Pause 24 px with its word 8 px in, empty hints flat; L4 reduced motion: no loader, words at once, no hidden texts; L5 under motion the name waits behind the loader and types in after its burst (no name-first); L6 the hero rests while hidden or under the open map');
+console.log('ok: L1 phone control floats (200 px pill, 48 round back, gap 12, 14 px up, timeline 12 px above) at 390x844, 360x640, 320x568; L2 hovers by a real pointer (pill red with Paper and 6 px, back and top pill Paper with Ink, Let\'s chat, Start the journey, none while moving, reduced motion no move, no hover after a tap); L3 one h1, Pause 24 px with its word 8 px in, empty hints flat; L4 reduced motion: no loader, words at once, no hidden texts; L5 under motion the name waits behind the loader and types in after its burst (no name-first); L6 the hero rests while hidden or under the open map; L7 the jury\'s first screen: the pill under the intro, Tab order and ring, the foot row kept, the trail clear of the crafts (off on a landscape phone), the entrance held, reduced motion neither');
