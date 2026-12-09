@@ -3,10 +3,13 @@ import { centreScene, stageTarget } from './view.mjs';
 
 export function createPageLayout(hero, stage, callouts) {
   const doc = hero.ownerDocument, name = hero.querySelector('[data-name]');
-  const lines = name.innerHTML.split(/<br\s*\/?\s*>/i).map(text => {
+  // JURY (2026-12-08): back on the joined page from another page, its early script has split the name already (the jury's
+  // item 2, the words painted at once); its lines are reused, so the painted words are never replaced.
+  const made = [...name.querySelectorAll(':scope > .name-line')];
+  const lines = made.length ? made : name.innerHTML.split(/<br\s*\/?\s*>/i).map(text => {
     const line = doc.createElement('span'); line.className = 'name-line'; line.textContent = text.trim(); return line;
   });
-  name.replaceChildren(...lines);
+  if (!made.length) name.replaceChildren(...lines);
   const numbers = [...hero.querySelectorAll('.hero-crafts .n')];
   const context = doc.createElement('canvas').getContext('2d');
   let cached, target;

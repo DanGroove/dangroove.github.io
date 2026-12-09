@@ -3,6 +3,8 @@
 /* One rectangle: the hero's box is the stage's box (and so the star canvas's), at the stage's height. Below 640 px tall the
    hero is squeezed rather than given its own minimum. */
 .jm-joined .stage > .hero { position: absolute; inset: 0; height: 100%; min-height: 0 !important; z-index: 1; }
+/* 2026-12-08: the same box before join.mjs moves the hero into the stage, for a return that paints the words at once (below). */
+.jm-joined body > .hero { position: absolute; inset: 0 0 auto; height: 100vh; min-height: 0 !important; z-index: 1; }
 .jm-joined #stars { z-index: 2; opacity: 0; }
 .jm-joined #air, .jm-joined #sky { z-index: 2; }
 .jm-joined .ov { z-index: 3; }
@@ -117,3 +119,21 @@
   html:not(.skip-loader) .hero[data-hero].is-loading:not(.is-bursting) > :not(.hero-loader, .hero-art) { visibility: visible !important; }
   html:not(.skip-loader) .hero.is-loading:not(.name-first) .hero-say { -webkit-mask: linear-gradient(transparent, transparent); mask: linear-gradient(transparent, transparent); }
 }
+
+/* 2026-12-08, the build 50 jury's item 2 (Dan: "ok lets fix"; agreed with staging 22:54Z): back on the journey from another page
+   at the map's top (jm-back-top, from the page's head under the kit's skip-loader), the name, the intro, the pill, the crafts
+   and Pause are there from the first frame where they end up, with no loader, entrance or mask; only the picture waits (the
+   kit fades it in when the hero is ready) and the trail and the callouts fade in with it. The say block waits unseen until its place is
+   measured (name-first: at once from the script after the hero; under reduced motion, from the hero once the page has its
+   scroll bar). While the hero is entering under motion the pill and the trail wait as the other words do, so nothing shows
+   before its turn on a first visit, with ?t, or on a return to a kept stop. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero.is-entering .jm-start-row { visibility: hidden; }
+  .hero.is-entering .jm-trail { opacity: 0; }
+}
+html.skip-loader.jm-back-top .hero:not(.name-first) .hero-say { visibility: hidden; }
+html.skip-loader.jm-back-top .hero.is-entering.name-first :is(.hero-name, .hero-lede, .jm-start-row, .hero-crafts li) { visibility: visible; }
+html.skip-loader.jm-back-top .hero.is-entering [data-foot] { visibility: visible; }
+html.skip-loader.jm-back-top .hero :is(.jm-trail, [data-callouts]) { transition: opacity .28s cubic-bezier(0, 0, .2, 1); }
+/* The picture's callouts (labels.mjs) are part of it: their marks and words sit in the corner until the first draw places them. */
+html.skip-loader.jm-back-top .hero.is-entering > [data-callouts] { opacity: 0; transition: none; }

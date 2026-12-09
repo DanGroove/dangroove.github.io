@@ -37,6 +37,11 @@ let intro = null, held = false, first = false;
 // JOIN: lift is how far the map's scroll has carried the hero's content up (CSS px); away is set once the map has taken the stars.
 let lift = 0, away = false;
 const entrance = createEntranceView(hero, { shown: () => hero.classList.contains('name-first') }); // JURY: shown
+// JURY (2026-12-08, the jury's item 2, with staging): back from another page at the joined page's top, its head marks the return
+// jm-back-top (under the kit's skip-loader) and its early script paints the name, the intro and the crafts in place at once
+// (name-first). No entrance is shown then: it is neither measured (that would wrap the crafts in masks for the boot's last
+// frames) nor left to the kit; the hero ends its hidden loader itself when it is ready.
+const backTop = document.documentElement.classList.contains('jm-back-top');
 const loader = createLoaderView(hero, { sample: () => stars?.sample }), boot = {};
 let loading = !query.has('t');
 let loaderStart = null;
@@ -270,7 +275,7 @@ layout.measure({ callouts: false }); await yieldFrame();
 await callouts.measure({ yieldFrame }); await yieldFrame();
 loader.measure?.(layout.metrics.h); await yieldFrame();
 stars?.measure(layout.metrics.h); craftWipe.measure(); await yieldFrame();
-if (loading && !reduced.matches) { first = true; entrance.measure(layout.metrics.nameLines); }
+if (loading && !reduced.matches) { first = true; if (!backTop) entrance.measure(layout.metrics.nameLines); } // JURY: backTop
 if (loading && !reduced.matches && renderer.warm) {
   await yieldFrame();
   const h = layout.metrics.h, dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(5.2e6 / (h.width * h.height)));
@@ -282,6 +287,7 @@ ready = true;
 // A resize/scroll can arrive between boot slices while the normal observer is held back by !ready.
 const bootBox = hero.getBoundingClientRect();
 if (['left', 'top', 'width', 'height'].some(key => bootBox[key] !== layout.metrics.h[key])) measure();
+if (backTop) { hero.classList.add('name-first'); endEntrance(); } // JURY: placed by the boot's measure if the early script could not
 nameOn(); document.fonts.ready.then(() => nameReact.measure());
 draw(); window.__ready = true; schedule(); watchName();
 if (burstsLater) gatherBursts(); // JURY

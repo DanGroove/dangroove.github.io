@@ -337,7 +337,10 @@ console.log(`gzip: hammer ${hammerKB.toFixed(2)} KB / 30; all map modules + CSS 
 // 2026-12-08, NOTES-1208: standalone and joined +6 KB each (see RUNTIME_KB). Part 2: standalone +2 KB, joined +5 KB (see RUNTIME_KB). Part 3: +3.3 KB each (see RUNTIME_KB).
 // 2026-12-08, NOTES-1208 part 6 (the jury's first screen): joined +2.05 KB for the pill and trail in the markup, their rules (with
 // the short screens' foot-row place) and the hero's entrance for them (639.30 KB); the map page stays inside its own (386.83 KB).
-for (const [file, budget] of [['dist/journey-map.html', 386.95], ['dist/journey-joined.html', 639.40]]) {
+// 2026-12-08, NOTES-1208 part 7 (the build 50 jury's item 2, Dan: "ok lets fix"): joined +1.90 KB for the return that paints
+// the words at once: the head's return mark, the script after the hero that measures the words' place, their rules and the hero's
+// own end of a return's loading (641.18 KB); the map page is unchanged.
+for (const [file, budget] of [['dist/journey-map.html', 386.95], ['dist/journey-joined.html', 641.30]]) {
   if (!existsSync(join(ROOT, file))) continue;
   const kb = gzipKB(readLF(file)); ok(kb <= budget, `${file}: exceeds ${budget} KB gzip`); console.log(`gzip: ${file} ${kb.toFixed(2)} KB / ${budget}`);
 }

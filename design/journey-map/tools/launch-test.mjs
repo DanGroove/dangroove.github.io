@@ -22,6 +22,13 @@
 // along the lower edge to its red X and never within 8 px of the crafts (it stands down where it would be: the short
 // screens); held by the hero's entrance hold, the pill rises after the intro and the trail wipes in with the foot. Reduced
 // motion: neither, and the corner's words.
+// L8 (2026-12-08, the build 50 jury's item 2, Dan: "ok lets fix"; with staging): back on the journey from another page (the
+// staging kit's return switch as joins.js has it: skip-loader before the first paint and its __ready setter, with staging's
+// narrowed wait, only the picture unseen until ready), at the map's top: the name shows by the second frame that has the hero
+// (reduced motion: before ready), never hides again, and the name's lines, the intro, the pill, the crafts and Pause never
+// move, through the move into the stage, ready and the picture's fade; no entrance piece is ever made; the picture and the
+// trail are unseen until ready and whole after; the hero has ended its loading itself when the kit looks (1440x900, 390x844,
+// 844x390; reduced motion 1440x900). A return to a kept stop and a review time (?t) keep their own paths (no jm-back-top).
 // Usage: node tools/launch-test.mjs [dist folder]; ONLY=L1,L3 runs just those parts.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -37,12 +44,12 @@ const check = (v, m) => { if (!v) fails.push(m); };
 const near = (a, b, d = 0.6) => Math.abs(a - b) <= d;
 const ONLY = process.env.ONLY?.split(','), want = k => !ONLY || ONLY.includes(k);
 const browser = await chromium.launch({ timeout: 60000, args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
-async function open(w, h, { rm = false, query = '', init = null, phone = w < 641 } = {}) {
+async function open(w, h, { rm = false, query = '', init = null, phone = w < 641, page = file } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: phone, isMobile: phone, reducedMotion: rm ? 'reduce' : 'no-preference' });
   await ctx.route(/^https?:/, r => r.abort()); if (init) await ctx.addInitScript(init);
   const p = await ctx.newPage(), key = w + 'x' + h + (rm ? ' rm' : '');
   p.on('pageerror', e => errors.push(key + ' ' + e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(key + ' console ' + m.text()); });
-  await p.goto('file://' + file + query);
+  await p.goto('file://' + page + query);
   return { ctx, p, key };
 }
 const box = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if (!e || e.hidden || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, sel);
@@ -308,8 +315,81 @@ if (want('L7')) {
   } finally { await ctx.close(); }
 }
 
+// L8. Back from another page, at the map's top: the words at once.
+if (want('L8')) {
+  const KIT = `<script>(function () {
+  var root = document.documentElement, ready, shown = false;
+  root.classList.add('skip-loader', 'stg-back', 'stg-back-wait');
+  var show = function () { if (!shown) { shown = true; root.classList.remove('stg-back-wait'); } };
+  Object.defineProperty(window, '__ready', { configurable: true, enumerable: true, get: function () { return ready; }, set: function (v) {
+    ready = v; if (!v) return; window.__kitFound = !!(window.__hero && window.__hero.loading);
+    try { if (window.__hero && window.__hero.loading) window.__hero.entrance(null); } catch (e) {} show(); } });
+  setTimeout(show, 4000);
+  window.__frames = [];
+  var box = function (e) { if (!e) return null; var r = e.getBoundingClientRect(), op = 1; for (var a = e; a && a.nodeType === 1; a = a.parentElement) op *= +getComputedStyle(a).opacity;
+    return [r.left, r.top, r.width, r.height, getComputedStyle(e).visibility, op]; };
+  var rec = function () {
+    var h = document.querySelector('[data-hero]'), f = { hero: !!h, ready: !!ready };
+    if (h) { var all = function (s) { return [].slice.call(h.querySelectorAll(s)).map(box); };
+      f.name = box(h.querySelector('.hero-name')); f.lines = all('.name-line'); f.lede = box(h.querySelector('.hero-lede')); f.pill = box(h.querySelector('.jm-start'));
+      f.crafts = all('.hero-crafts li'); f.pause = box(h.querySelector('.hero-pause')); f.art = box(h.querySelector('.hero-art')); f.trail = box(h.querySelector('.jm-trail'));
+      f.pieces = h.querySelectorAll('.entrance-craft-mask, .entrance-letter, .entrance-word').length; f.top = root.classList.contains('jm-back-top'); }
+    window.__frames.push(f); requestAnimationFrame(rec);
+  };
+  requestAnimationFrame(rec);
+})();</script>
+<style>html.stg-back .hero > :is(.hero-art, .hero-box) { transition: opacity 280ms cubic-bezier(0, 0, .2, 1); }
+html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; transition: none !important; }
+html.stg-back .hero.is-entering :is(.hero-mark, .hero-links a) { visibility: visible !important; }</style>`;
+  const back = join(O, 'page-back.html');
+  writeFileSync(back, readFileSync(file, 'utf8').replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + KIT));
+  const shown = f => !!f.name && f.name[4] === 'visible' && f.name[5] === 1;
+  const moved = (a, b) => !a || !b ? (a === b ? 0 : Infinity) : Math.max(...[0, 1, 2, 3].map(i => Math.abs(a[i] - b[i])));
+  for (const [w, h, rm] of [[1440, 900], [390, 844], [844, 390], [1440, 900, true]]) {
+    const { ctx, p, key } = await open(w, h, { rm, page: back });
+    try {
+      await p.waitForFunction(() => window.__ready, null, { timeout: 90000, polling: 100 }); await p.waitForTimeout(1500);
+      const r = await p.evaluate(() => ({ frames: window.__frames, kitFound: window.__kitFound, loading: window.__hero.loading, first: document.querySelector('[data-hero]').classList.contains('name-first') }));
+      const F = r.frames, hero = F.findIndex(f => f.hero), at = F.findIndex(shown), ready = F.findIndex(f => f.ready), end = F.at(-1);
+      let move = 0, hidden = 0;
+      if (at >= 0) for (const f of F.slice(at)) {
+        if (!shown(f)) hidden++;
+        for (const k of ['name', 'lede', 'pill', 'pause']) move = Math.max(move, moved(F[at][k], f[k]));
+        for (const k of ['lines', 'crafts']) F[at][k].forEach((b, i) => { move = Math.max(move, moved(b, f[k][i])); });
+      }
+      const before = F.slice(hero, ready).filter(f => f.hero);
+      out['L8 ' + key] = { frames: F.length, hero, at, ready, move, hidden, kitFound: r.kitFound, loading: r.loading, at0: F[at], end };
+      check(F[hero]?.top && at >= 0 && (rm ? at < ready : at - hero <= 1), 'L8 ' + key + ' the name shows at once: ' + JSON.stringify({ hero, at, ready }));
+      check(hidden === 0 && move <= 0.01, 'L8 ' + key + ' the words hide again or move: ' + JSON.stringify({ hidden, move }));
+      check(!F.some(f => f.pieces), 'L8 ' + key + ' an entrance piece was made');
+      check(before.every(f => f.art[5] === 0 && (rm || f.trail[5] === 0)) && end.art[5] === 1 && (rm || end.trail[5] === 1), 'L8 ' + key + ' the picture or the trail: ' + JSON.stringify({ before: before.slice(-1), end: [end.art, end.trail] }));
+      check(r.kitFound === false && r.loading === false && r.first, 'L8 ' + key + ' the loading was not ended by the hero: ' + JSON.stringify({ kitFound: r.kitFound, loading: r.loading, first: r.first }));
+    } finally { await ctx.close(); }
+  }
+  // A return to a kept stop opens there, as before: no jm-back-top and no word of the hero shown.
+  {
+    const { ctx, p } = await open(1440, 900, { page: back, init: () => { try { localStorage.setItem('jm-progress', JSON.stringify({ v: 1, beat: 'laurier' })); } catch (e) {} } });
+    try {
+      await p.waitForFunction(() => window.__ready && window.__jm?.finds, null, { timeout: 90000, polling: 100 }); await p.waitForTimeout(1500);
+      const r = await p.evaluate(() => ({ top: window.__frames.some(f => f.top), shown: window.__frames.some(f => f.name && f.name[4] === 'visible' && f.name[5] === 1), beat: document.documentElement.dataset.beat }));
+      out['L8 kept'] = r;
+      check(!r.top && !r.shown && r.beat === 'laurier', 'L8 a return to a kept stop: ' + JSON.stringify(r));
+    } finally { await ctx.close(); }
+  }
+  // A review time keeps its own path: no jm-back-top, and the words wait for the boot as before.
+  {
+    const { ctx, p } = await open(1440, 900, { query: '?t=3' });
+    try {
+      await p.waitForFunction(() => window.__ready, null, { timeout: 90000, polling: 100 });
+      const r = await p.evaluate(() => ({ top: document.documentElement.classList.contains('jm-back-top'), first: document.querySelector('[data-hero]').classList.contains('name-first') }));
+      out['L8 t'] = r;
+      check(!r.top && !r.first, 'L8 a review time: ' + JSON.stringify(r));
+    } finally { await ctx.close(); }
+  }
+}
+
 await browser.close();
 for (const e of errors) fails.push('error: ' + e);
 writeFileSync(join(O, 'result.json'), JSON.stringify({ fails, out }, null, 1));
 if (fails.length) { console.log('FAIL\n - ' + fails.join('\n - ')); process.exit(1); }
-console.log('ok: L1 phone control floats (200 px pill, 48 round back, gap 12, 14 px up, timeline 12 px above) at 390x844, 360x640, 320x568; L2 hovers by a real pointer (pill red with Paper and 6 px, back and top pill Paper with Ink, Let\'s chat, Start the journey, none while moving, reduced motion no move, no hover after a tap); L3 one h1, Pause 24 px with its word 8 px in, empty hints flat; L4 reduced motion: no loader, words at once, no hidden texts; L5 under motion the name waits behind the loader and types in after its burst (no name-first); L6 the hero rests while hidden or under the open map; L7 the jury\'s first screen: the pill under the intro, Tab order and ring, the foot row kept, the trail clear of the crafts (off on a landscape phone), the entrance held, reduced motion neither');
+console.log('ok: L1 phone control floats (200 px pill, 48 round back, gap 12, 14 px up, timeline 12 px above) at 390x844, 360x640, 320x568; L2 hovers by a real pointer (pill red with Paper and 6 px, back and top pill Paper with Ink, Let\'s chat, Start the journey, none while moving, reduced motion no move, no hover after a tap); L3 one h1, Pause 24 px with its word 8 px in, empty hints flat; L4 reduced motion: no loader, words at once, no hidden texts; L5 under motion the name waits behind the loader and types in after its burst (no name-first); L6 the hero rests while hidden or under the open map; L7 the jury\'s first screen: the pill under the intro, Tab order and ring, the foot row kept, the trail clear of the crafts (off on a landscape phone), the entrance held, reduced motion neither; L8 back from another page at the top: the words at once and still, no entrance, the picture and trail after ready, kept stop and ?t unchanged');

@@ -1432,6 +1432,8 @@ body {
 /* One rectangle: the hero's box is the stage's box (and so the star canvas's), at the stage's height. Below 640 px tall the
    hero is squeezed rather than given its own minimum. */
 .jm-joined .stage > .hero { position: absolute; inset: 0; height: 100%; min-height: 0 !important; z-index: 1; }
+/* 2026-12-08: the same box before join.mjs moves the hero into the stage, for a return that paints the words at once (below). */
+.jm-joined body > .hero { position: absolute; inset: 0 0 auto; height: 100vh; min-height: 0 !important; z-index: 1; }
 .jm-joined #stars { z-index: 2; opacity: 0; }
 .jm-joined #air, .jm-joined #sky { z-index: 2; }
 .jm-joined .ov { z-index: 3; }
@@ -1547,6 +1549,24 @@ body {
   html:not(.skip-loader) .hero.is-loading:not(.name-first) .hero-say { -webkit-mask: linear-gradient(transparent, transparent); mask: linear-gradient(transparent, transparent); }
 }
 
+/* 2026-12-08, the build 50 jury's item 2 (Dan: "ok lets fix"; agreed with staging 22:54Z): back on the journey from another page
+   at the map's top (jm-back-top, from the page's head under the kit's skip-loader), the name, the intro, the pill, the crafts
+   and Pause are there from the first frame where they end up, with no loader, entrance or mask; only the picture waits (the
+   kit fades it in when the hero is ready) and the trail and the callouts fade in with it. The say block waits unseen until its place is
+   measured (name-first: at once from the script after the hero; under reduced motion, from the hero once the page has its
+   scroll bar). While the hero is entering under motion the pill and the trail wait as the other words do, so nothing shows
+   before its turn on a first visit, with ?t, or on a return to a kept stop. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero.is-entering .jm-start-row { visibility: hidden; }
+  .hero.is-entering .jm-trail { opacity: 0; }
+}
+html.skip-loader.jm-back-top .hero:not(.name-first) .hero-say { visibility: hidden; }
+html.skip-loader.jm-back-top .hero.is-entering.name-first :is(.hero-name, .hero-lede, .jm-start-row, .hero-crafts li) { visibility: visible; }
+html.skip-loader.jm-back-top .hero.is-entering [data-foot] { visibility: visible; }
+html.skip-loader.jm-back-top .hero :is(.jm-trail, [data-callouts]) { transition: opacity .28s cubic-bezier(0, 0, .2, 1); }
+/* The picture's callouts (labels.mjs) are part of it: their marks and words sit in the corner until the first draw places them. */
+html.skip-loader.jm-back-top .hero.is-entering > [data-callouts] { opacity: 0; transition: none; }
+
 </style>
 <style>
 .hero-loader { display: none; }
@@ -1557,6 +1577,14 @@ html:not(.skip-loader) .hero.is-loading:not(.is-bursting) > :not(.hero-loader) {
 .skip-loader .hero.is-loading .hero-loader { display: none; }
 </style>
 <script>if (new URLSearchParams(location.search).has('t')) document.documentElement.classList.add('skip-loader');</script>
+<script>(function () {
+  var root = document.documentElement, q = new URLSearchParams(location.search), beat = null;
+  if (!root.classList.contains('skip-loader') || q.has('t') || q.has('beat')) return;
+  try { var d = JSON.parse(localStorage.getItem('jm-progress') || 'null'); if (d && typeof d === 'object' && !Array.isArray(d) && d.v === 1) beat = d.beat; } catch (e) {}
+  if (typeof beat === 'string' && beat && beat !== 'top') return;
+  root.classList.add('jm-joined', 'jm-back-top');
+  try { document.fonts.load('800 64px Outfit'); } catch (e) {} // Outfit (one inline file) starts decoding while the page parses
+})();</script>
 </head>
 <body>
 <main id="jm"></main>
@@ -1624,6 +1652,47 @@ html:not(.skip-loader) .hero.is-loading:not(.is-bursting) > :not(.hero-loader) {
         </footer>
       <svg class="jm-trail" data-trail aria-hidden="true" focusable="false"></svg>
       </section>
+<script>(function () {
+  var hero = document.querySelector('[data-hero]'), name = hero && hero.querySelector('[data-name]');
+  if (!name || !document.fonts || !document.documentElement.classList.contains('jm-back-top') || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  var context = document.createElement('canvas').getContext('2d'), range = document.createRange();
+  function ink(node, weight) {
+    var walker = document.createTreeWalker(node, 4), rects = [];
+    while (walker.nextNode()) {
+      var text = walker.currentNode, style = getComputedStyle(text.parentElement);
+      context.font = (weight || style.fontWeight) + ' ' + style.fontSize + ' ' + style.fontFamily;
+      for (var i = 0; i < text.length; i++) {
+        if (!text.data[i].trim()) continue;
+        range.setStart(text, i); range.setEnd(text, i + 1);
+        var r = range.getBoundingClientRect(), m = context.measureText(text.data[i]);
+        var baseline = r.top + (r.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+        rects.push({ left: r.left - m.actualBoundingBoxLeft, right: r.left + m.actualBoundingBoxRight, top: baseline - m.actualBoundingBoxAscent, bottom: baseline + m.actualBoundingBoxDescent });
+      }
+    }
+    var at = function (k, f) { return Math[f].apply(Math, rects.map(function (r) { return r[k]; })); };
+    return { left: at('left', 'min'), right: at('right', 'max'), top: at('top', 'min'), bottom: at('bottom', 'max') };
+  }
+  function show() {
+    if (hero.classList.contains('name-first')) return;
+    var lines = [].slice.call(name.querySelectorAll(':scope > .name-line'));
+    if (!lines.length) {
+      lines = name.innerHTML.split(/<br\s*\/?\s*>/i).map(function (t) { var s = document.createElement('span'); s.className = 'name-line'; s.textContent = t.trim(); return s; });
+      name.replaceChildren.apply(name, lines);
+    }
+    var numbers = [].slice.call(hero.querySelectorAll('.hero-crafts .n'));
+    hero.style.setProperty('--say-rise', '0px');
+    lines.concat(numbers).forEach(function (l) { l.style.setProperty('--name-ink-shift', '0px'); });
+    var h = hero.getBoundingClientRect(), lede = ink(hero.querySelector('[data-lede]')), craftLeft = hero.querySelector('[data-crafts]').getBoundingClientRect().left;
+    lines.forEach(function (l) { l.style.setProperty('--name-ink-shift', (lede.left - ink(l, '800').left) + 'px'); });
+    numbers.forEach(function (n) { var column = n.getBoundingClientRect().left, left = Math.abs(column - craftLeft) <= 1 ? lede.left : column; n.style.setProperty('--name-ink-shift', (left - ink(n).left) + 'px'); });
+    var nameInk = ink(name), gap = lede.top - nameInk.bottom, logo = hero.querySelector('[data-mark]').getBoundingClientRect();
+    hero.style.setProperty('--say-rise', (h.width < 720 ? 0 : Math.min(Math.max(0, gap), Math.max(0, nameInk.top - logo.bottom - 48))) + 'px');
+    hero.classList.add('name-first');
+  }
+  var faces = ['800 64px Outfit', '400 16px Outfit'], loads = faces.map(function (f) { return document.fonts.load(f); });
+  if (faces.every(function (f) { return document.fonts.check(f); })) show();
+  else Promise.all(loads).then(show, function () {});
+})();</script>
 <script>(function(){
 function loaderCore(){
 // Shared pure star geometry and L4 timing. Inlined by tools/page.mjs; no DOM, imports, fonts or pictures.
@@ -14545,10 +14614,13 @@ const { centreScene, stageTarget } = __module1;
 
 function createPageLayout(hero, stage, callouts) {
   const doc = hero.ownerDocument, name = hero.querySelector('[data-name]');
-  const lines = name.innerHTML.split(/<br\s*\/?\s*>/i).map(text => {
+  // JURY (2026-12-08): back on the joined page from another page, its early script has split the name already (the jury's
+  // item 2, the words painted at once); its lines are reused, so the painted words are never replaced.
+  const made = [...name.querySelectorAll(':scope > .name-line')];
+  const lines = made.length ? made : name.innerHTML.split(/<br\s*\/?\s*>/i).map(text => {
     const line = doc.createElement('span'); line.className = 'name-line'; line.textContent = text.trim(); return line;
   });
-  name.replaceChildren(...lines);
+  if (!made.length) name.replaceChildren(...lines);
   const numbers = [...hero.querySelectorAll('.hero-crafts .n')];
   const context = doc.createElement('canvas').getContext('2d');
   let cached, target;
@@ -16337,6 +16409,11 @@ let intro = null, held = false, first = false;
 // JOIN: lift is how far the map's scroll has carried the hero's content up (CSS px); away is set once the map has taken the stars.
 let lift = 0, away = false;
 const entrance = createEntranceView(hero, { shown: () => hero.classList.contains('name-first') }); // JURY: shown
+// JURY (2026-12-08, the jury's item 2, with staging): back from another page at the joined page's top, its head marks the return
+// jm-back-top (under the kit's skip-loader) and its early script paints the name, the intro and the crafts in place at once
+// (name-first). No entrance is shown then: it is neither measured (that would wrap the crafts in masks for the boot's last
+// frames) nor left to the kit; the hero ends its hidden loader itself when it is ready.
+const backTop = document.documentElement.classList.contains('jm-back-top');
 const loader = createLoaderView(hero, { sample: () => stars?.sample }), boot = {};
 let loading = !query.has('t');
 let loaderStart = null;
@@ -16570,7 +16647,7 @@ layout.measure({ callouts: false }); await yieldFrame();
 await callouts.measure({ yieldFrame }); await yieldFrame();
 loader.measure?.(layout.metrics.h); await yieldFrame();
 stars?.measure(layout.metrics.h); craftWipe.measure(); await yieldFrame();
-if (loading && !reduced.matches) { first = true; entrance.measure(layout.metrics.nameLines); }
+if (loading && !reduced.matches) { first = true; if (!backTop) entrance.measure(layout.metrics.nameLines); } // JURY: backTop
 if (loading && !reduced.matches && renderer.warm) {
   await yieldFrame();
   const h = layout.metrics.h, dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(5.2e6 / (h.width * h.height)));
@@ -16582,6 +16659,7 @@ ready = true;
 // A resize/scroll can arrive between boot slices while the normal observer is held back by !ready.
 const bootBox = hero.getBoundingClientRect();
 if (['left', 'top', 'width', 'height'].some(key => bootBox[key] !== layout.metrics.h[key])) measure();
+if (backTop) { hero.classList.add('name-first'); endEntrance(); } // JURY: placed by the boot's measure if the early script could not
 nameOn(); document.fonts.ready.then(() => nameReact.measure());
 draw(); window.__ready = true; schedule(); watchName();
 if (burstsLater) gatherBursts(); // JURY

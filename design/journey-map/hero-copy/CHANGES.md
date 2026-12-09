@@ -70,3 +70,12 @@ The build 50 jury's first fix for the home: the start button as the site's own p
 | File | Change | Purpose |
 | --- | --- | --- |
 | `design/journey-hero/take-2/entrance.mjs` | `ENTRANCE.start` (2.75 to 3.35 s) and `ENTRANCE.trail` (3.95 to 4.55 s); `entranceAt` returns `start` (a rise, like the foot's) and `trail` (a wipe); `createEntranceView` finds the optional `[data-start]` and `[data-trail]`; `apply` raises the pill inside its row, which clips it until it lands, and uncovers the trail from the left; `clear` resets both. | The pill arrives once the intro's words have landed and before the crafts; the trail with the foot. A page without them enters exactly as before. |
+
+## Back on the map: the words at once (2026-12-08)
+
+The build 50 jury's second fix for the home: coming back to the journey from another page showed only the header on an empty dark stage for 2.6 to 3.3 s, until the hero was ready. Dan said to fix it ("ok lets fix"); staging agreed the split (22:54Z). The staging kit marks a return with `skip-loader` before the first paint, as before. Outside this folder, `design/journey-map/tools/pack-joined.mjs` adds two inline scripts to the joined page: one in the head marks a return that opens at the map's top `jm-back-top`, and one right after the hero measures the words' place exactly as `page-layout.mjs` does and adds `name-first`; `join.css` then shows the name, the intro, the pill, the crafts and Pause from the first frame, and only the picture waits (the kit fades it in). The loader and its entrance stay for first visits, as Dan chose. These changes are marked `// JURY` as well; the hero's own page never has `jm-back-top`, so it is unchanged.
+
+| File | Change | Purpose |
+| --- | --- | --- |
+| `design/journey-hero/take-2/page-layout.mjs` | `createPageLayout` reuses the name's `.name-line` spans when they are already there, and only splits the name at its `<br>` when they are not. | The early script has split the painted name already; splitting it again would put its markup into the name as text. |
+| `design/journey-hero/take-2/play.mjs` | `backTop` (the root has `jm-back-top`): the boot does not measure the entrance (it would wrap the crafts in masks for the boot's last frames), and when the hero is ready it takes `name-first` (if the early script could not) and ends its hidden loader itself (`endEntrance`), just before `window.__ready`. | No entrance is ever shown on such a return; the kit's own call at `__ready` finds the loading already over. |

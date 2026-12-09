@@ -59,6 +59,64 @@ const firstScreen = section => {
   return section.replace(lede[0], lede[0] + '\n        ' + START_ROW).replace(foot[0], foot[0] + '\n      ' + TRAIL);
 };
 const heroSection = firstScreen(heroPage.match(/<section class="hero[\s\S]*?<\/section>/)[0]);
+// 2026-12-08, the build 50 jury's item 2 (Dan: "ok lets fix"; agreed with staging 22:54Z): back on the journey from another page,
+// the hero's words paint where they end up from the first frame, and only the picture waits for the hero to be ready. The staging
+// kit marks a return with skip-loader before the first paint. BACK_HEAD (in the head, after the loader's own switch) marks the
+// return that opens at the map's top (no ?t, no ?beat, no kept stop in keep.mjs's storage) jm-back-top, with jm-joined, so the
+// hero has its joined place before join.mjs moves it into the stage (join.css). BACK_WORDS (right after the hero) measures the
+// words' place as the hero's own layout does (page-layout.mjs: the name's ink edge on the intro's, the crafts' numbers, the say
+// block's rise) and adds name-first, at once when Outfit is ready (the head starts it decoding), else when it has. Reduced motion
+// keeps the hero's own path (name-first once the page has its scroll bar, play.mjs), so the words never shift when one appears.
+const BACK_HEAD = `(function () {
+  var root = document.documentElement, q = new URLSearchParams(location.search), beat = null;
+  if (!root.classList.contains('skip-loader') || q.has('t') || q.has('beat')) return;
+  try { var d = JSON.parse(localStorage.getItem('jm-progress') || 'null'); if (d && typeof d === 'object' && !Array.isArray(d) && d.v === 1) beat = d.beat; } catch (e) {}
+  if (typeof beat === 'string' && beat && beat !== 'top') return;
+  root.classList.add('jm-joined', 'jm-back-top');
+  try { document.fonts.load('800 64px Outfit'); } catch (e) {} // Outfit (one inline file) starts decoding while the page parses
+})();`;
+const BACK_WORDS = `(function () {
+  var hero = document.querySelector('[data-hero]'), name = hero && hero.querySelector('[data-name]');
+  if (!name || !document.fonts || !document.documentElement.classList.contains('jm-back-top') || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  var context = document.createElement('canvas').getContext('2d'), range = document.createRange();
+  function ink(node, weight) {
+    var walker = document.createTreeWalker(node, 4), rects = [];
+    while (walker.nextNode()) {
+      var text = walker.currentNode, style = getComputedStyle(text.parentElement);
+      context.font = (weight || style.fontWeight) + ' ' + style.fontSize + ' ' + style.fontFamily;
+      for (var i = 0; i < text.length; i++) {
+        if (!text.data[i].trim()) continue;
+        range.setStart(text, i); range.setEnd(text, i + 1);
+        var r = range.getBoundingClientRect(), m = context.measureText(text.data[i]);
+        var baseline = r.top + (r.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+        rects.push({ left: r.left - m.actualBoundingBoxLeft, right: r.left + m.actualBoundingBoxRight, top: baseline - m.actualBoundingBoxAscent, bottom: baseline + m.actualBoundingBoxDescent });
+      }
+    }
+    var at = function (k, f) { return Math[f].apply(Math, rects.map(function (r) { return r[k]; })); };
+    return { left: at('left', 'min'), right: at('right', 'max'), top: at('top', 'min'), bottom: at('bottom', 'max') };
+  }
+  function show() {
+    if (hero.classList.contains('name-first')) return;
+    var lines = [].slice.call(name.querySelectorAll(':scope > .name-line'));
+    if (!lines.length) {
+      lines = name.innerHTML.split(/<br\\s*\\/?\\s*>/i).map(function (t) { var s = document.createElement('span'); s.className = 'name-line'; s.textContent = t.trim(); return s; });
+      name.replaceChildren.apply(name, lines);
+    }
+    var numbers = [].slice.call(hero.querySelectorAll('.hero-crafts .n'));
+    hero.style.setProperty('--say-rise', '0px');
+    lines.concat(numbers).forEach(function (l) { l.style.setProperty('--name-ink-shift', '0px'); });
+    var h = hero.getBoundingClientRect(), lede = ink(hero.querySelector('[data-lede]')), craftLeft = hero.querySelector('[data-crafts]').getBoundingClientRect().left;
+    lines.forEach(function (l) { l.style.setProperty('--name-ink-shift', (lede.left - ink(l, '800').left) + 'px'); });
+    numbers.forEach(function (n) { var column = n.getBoundingClientRect().left, left = Math.abs(column - craftLeft) <= 1 ? lede.left : column; n.style.setProperty('--name-ink-shift', (left - ink(n).left) + 'px'); });
+    var nameInk = ink(name), gap = lede.top - nameInk.bottom, logo = hero.querySelector('[data-mark]').getBoundingClientRect();
+    hero.style.setProperty('--say-rise', (h.width < 720 ? 0 : Math.min(Math.max(0, gap), Math.max(0, nameInk.top - logo.bottom - 48))) + 'px');
+    hero.classList.add('name-first');
+  }
+  var faces = ['800 64px Outfit', '400 16px Outfit'], loads = faces.map(function (f) { return document.fonts.load(f); });
+  if (faces.every(function (f) { return document.fonts.check(f); })) show();
+  else Promise.all(loads).then(show, function () {});
+})();`;
+
 if (!/data-hero/.test(heroSection)) throw new Error('hero section not found in pageMarkup');
 const HERO_CSS = 'hero-copy/public/journey/journey.css', TAKE_CSS = 'hero-copy/design/journey-hero/take-2/take-2.css';
 const HERO_JS = 'hero-copy/design/journey-hero/take-2/play.mjs';
@@ -81,10 +139,11 @@ ${body}
 `;
 
 // ---- joined.html: links and module scripts. The map's script comes first, so the hero is in the stage before its own runs.
-const loaderHead = `<style>${LOADER_CSS}</style>\n<script>${LOADER_SKIP}</script>`, loaderBody = `<script>${LOADER_SCRIPT}</script>`;
+const loaderHead = `<style>${LOADER_CSS}</style>\n<script>${LOADER_SKIP}</script>\n<script>${BACK_HEAD}</script>`, loaderBody = `<script>${LOADER_SCRIPT}</script>`;
+const backBody = `<script>${BACK_WORDS}</script>`;
 const dev = page(
   ['map.css', HERO_CSS, TAKE_CSS, 'join.css'].map(f => `<link rel="stylesheet" href="${f}">`).join('\n') + '\n' + loaderHead,
-  `<main id="jm"></main>\n${heroSection}\n<script type="module" src="join.mjs"></script>\n${loaderBody}\n<script type="module" src="${HERO_JS}"></script>`);
+  `<main id="jm"></main>\n${heroSection}\n${backBody}\n<script type="module" src="join.mjs"></script>\n${loaderBody}\n<script type="module" src="${HERO_JS}"></script>`);
 writeFileSync(join(ROOT, 'joined.html'), dev);
 
 // ---- dist/journey-joined.html
@@ -117,7 +176,7 @@ const heroCss = read(HERO_CSS).replace(/url\([^)]*\)/g, () => `url(${dataUri(OUT
 const faces = Object.fromEntries(['gelasio-400.woff2', 'gelasio-700.woff2', 'rokkitt-800.woff2'].map(f => [f, dataUri(join(TAKE, 'fonts', f), 'font/woff2')]));
 const heroJs = pack(join(TAKE, 'play.mjs'));
 const cleanSection = heroSection.replace(/\s+href=(['"])[\s\S]*?\1/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
-for (const js of [mapJs, heroJs, LOADER_SCRIPT]) if (/<\/script/i.test(js)) throw new Error('script contains a closing script tag');
+for (const js of [mapJs, heroJs, LOADER_SCRIPT, BACK_HEAD, BACK_WORDS]) if (/<\/script/i.test(js)) throw new Error('script contains a closing script tag');
 
 // 2026-12-08 (Dan: "why does it take soooooo long for it to burst on phone??"): the loader's script comes right after the hero's
 // markup, before the hero fonts, the map's data and both modules (about two thirds of the page's bytes), so its stars start as
@@ -125,7 +184,7 @@ for (const js of [mapJs, heroJs, LOADER_SCRIPT]) if (/<\/script/i.test(js)) thro
 // and still runs before both modules, as before.
 const html = page(
   [mapCss, heroCss, read(TAKE_CSS), read('join.css')].map(c => `<style>\n${c}\n</style>`).join('\n') + '\n' + loaderHead,
-  `<main id="jm"></main>\n${cleanSection}\n${loaderBody}\n<script>globalThis.__heroFonts=${JSON.stringify(faces)};</script>\n${dataScript}<script type="module">\n${mapJs}\n</script>\n<script type="module">\n${heroJs}\n</script>`);
+  `<main id="jm"></main>\n${cleanSection}\n${backBody}\n${loaderBody}\n<script>globalThis.__heroFonts=${JSON.stringify(faces)};</script>\n${dataScript}<script type="module">\n${mapJs}\n</script>\n<script type="module">\n${heroJs}\n</script>`);
 
 // the address rule: no mailto, no href with an address, no http address but the SVG and XLink namespaces
 const bare = html.replace(/data:[^'"`)]+/g, '');

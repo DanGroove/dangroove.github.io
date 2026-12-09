@@ -17,6 +17,14 @@ html:not(.skip-loader) .hero.is-loading:not(.is-bursting) > :not(.hero-loader) {
 .skip-loader .hero.is-loading .hero-loader { display: none; }
 </style>
 <script>if (new URLSearchParams(location.search).has('t')) document.documentElement.classList.add('skip-loader');</script>
+<script>(function () {
+  var root = document.documentElement, q = new URLSearchParams(location.search), beat = null;
+  if (!root.classList.contains('skip-loader') || q.has('t') || q.has('beat')) return;
+  try { var d = JSON.parse(localStorage.getItem('jm-progress') || 'null'); if (d && typeof d === 'object' && !Array.isArray(d) && d.v === 1) beat = d.beat; } catch (e) {}
+  if (typeof beat === 'string' && beat && beat !== 'top') return;
+  root.classList.add('jm-joined', 'jm-back-top');
+  try { document.fonts.load('800 64px Outfit'); } catch (e) {} // Outfit (one inline file) starts decoding while the page parses
+})();</script>
 </head>
 <body>
 <main id="jm"></main>
@@ -84,6 +92,47 @@ html:not(.skip-loader) .hero.is-loading:not(.is-bursting) > :not(.hero-loader) {
         </footer>
       <svg class="jm-trail" data-trail aria-hidden="true" focusable="false"></svg>
       </section>
+<script>(function () {
+  var hero = document.querySelector('[data-hero]'), name = hero && hero.querySelector('[data-name]');
+  if (!name || !document.fonts || !document.documentElement.classList.contains('jm-back-top') || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  var context = document.createElement('canvas').getContext('2d'), range = document.createRange();
+  function ink(node, weight) {
+    var walker = document.createTreeWalker(node, 4), rects = [];
+    while (walker.nextNode()) {
+      var text = walker.currentNode, style = getComputedStyle(text.parentElement);
+      context.font = (weight || style.fontWeight) + ' ' + style.fontSize + ' ' + style.fontFamily;
+      for (var i = 0; i < text.length; i++) {
+        if (!text.data[i].trim()) continue;
+        range.setStart(text, i); range.setEnd(text, i + 1);
+        var r = range.getBoundingClientRect(), m = context.measureText(text.data[i]);
+        var baseline = r.top + (r.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+        rects.push({ left: r.left - m.actualBoundingBoxLeft, right: r.left + m.actualBoundingBoxRight, top: baseline - m.actualBoundingBoxAscent, bottom: baseline + m.actualBoundingBoxDescent });
+      }
+    }
+    var at = function (k, f) { return Math[f].apply(Math, rects.map(function (r) { return r[k]; })); };
+    return { left: at('left', 'min'), right: at('right', 'max'), top: at('top', 'min'), bottom: at('bottom', 'max') };
+  }
+  function show() {
+    if (hero.classList.contains('name-first')) return;
+    var lines = [].slice.call(name.querySelectorAll(':scope > .name-line'));
+    if (!lines.length) {
+      lines = name.innerHTML.split(/<br\s*\/?\s*>/i).map(function (t) { var s = document.createElement('span'); s.className = 'name-line'; s.textContent = t.trim(); return s; });
+      name.replaceChildren.apply(name, lines);
+    }
+    var numbers = [].slice.call(hero.querySelectorAll('.hero-crafts .n'));
+    hero.style.setProperty('--say-rise', '0px');
+    lines.concat(numbers).forEach(function (l) { l.style.setProperty('--name-ink-shift', '0px'); });
+    var h = hero.getBoundingClientRect(), lede = ink(hero.querySelector('[data-lede]')), craftLeft = hero.querySelector('[data-crafts]').getBoundingClientRect().left;
+    lines.forEach(function (l) { l.style.setProperty('--name-ink-shift', (lede.left - ink(l, '800').left) + 'px'); });
+    numbers.forEach(function (n) { var column = n.getBoundingClientRect().left, left = Math.abs(column - craftLeft) <= 1 ? lede.left : column; n.style.setProperty('--name-ink-shift', (left - ink(n).left) + 'px'); });
+    var nameInk = ink(name), gap = lede.top - nameInk.bottom, logo = hero.querySelector('[data-mark]').getBoundingClientRect();
+    hero.style.setProperty('--say-rise', (h.width < 720 ? 0 : Math.min(Math.max(0, gap), Math.max(0, nameInk.top - logo.bottom - 48))) + 'px');
+    hero.classList.add('name-first');
+  }
+  var faces = ['800 64px Outfit', '400 16px Outfit'], loads = faces.map(function (f) { return document.fonts.load(f); });
+  if (faces.every(function (f) { return document.fonts.check(f); })) show();
+  else Promise.all(loads).then(show, function () {});
+})();</script>
 <script type="module" src="join.mjs"></script>
 <script>(function(){
 function loaderCore(){
