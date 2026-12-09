@@ -1204,18 +1204,21 @@ export function tripApply(st, focus = null) {
   // 17r: the minimap's moving strips and traveller keep their own paint on dense screens.
   if((globalThis.devicePixelRatio||1)>=2&&E.mmTrav)for(const el of [...E.mmEdges,E.mmTrav])tripWrite(el,'willChange',moving&&mo>.01&&lastCam&&st.P>lastCam.P?'transform':'');
   if (mo > .01) {
-    // Four strips tile the view rect's 1 px stroke without overlapping (top and bottom take the corners) and add their
-    // light (plus-lighter in an isolated group), so a pixel two strips share gets the stroke's coverage; M is the svg's
-    // meet mapping. Dan 12-06 ("4 lines instead of actually a rectangle"): the rect stays closed inside the mini-map. The
+    // Four strips tile the view rect's stroke without overlapping (top and bottom take the corners); M is the svg's meet
+    // mapping. Dan 12-06 ("4 lines instead of actually a rectangle"): the rect stays closed inside the mini-map. The
     // view is clipped to the map's own area, half the stroke in from each edge, so a view that runs past the map's edge (a
     // wide window at a stop) keeps that side on the frame instead of losing it; .mm-over's radius rounds it at a corner.
+    // Dan 12-09 at 125% ("its still not accurate and its not attached"): Chrome rounds a box to device pixels before its
+    // transform (1 px drew 1 of 1.25), so each strip is a 100 px box scaled to edges on whole device pixels, the stroke
+    // as thick as the frame's border.
     const M = E.mmMeet || tripMiniMeet(), [top, bottom, left, right] = E.mmEdges;
     const x = Math.max(M.ox + .5, M.ox + M.k * +n2(-c.tx / c.s)), y = Math.max(M.oy + .5, M.oy + M.k * +n2(-c.ty / c.s));
     const w = Math.min(M.ox + 600 * M.k - .5, M.ox + M.k * +n2((VIEW.w - c.tx) / c.s)) - x, h = Math.min(M.oy + 900 * M.k - .5, M.oy + M.k * +n2((VIEW.h - c.ty) / c.s)) - y;
     if (w < 1 || h < 1) for (const el of E.mmEdges) tripWrite(el, 'transform', 'scale(0)');
     else {
-      tripWrite(top, 'transform', `translate(${x - .5}px,${y - .5}px) scale(${w + 1},1)`); tripWrite(bottom, 'transform', `translate(${x - .5}px,${y + h - .5}px) scale(${w + 1},1)`);
-      tripWrite(left, 'transform', `translate(${x - .5}px,${y + .5}px) scale(1,${h - 1})`); tripWrite(right, 'transform', `translate(${x + w - .5}px,${y + .5}px) scale(1,${h - 1})`);
+      const d = globalThis.devicePixelRatio || 1, t = Math.max(1, Math.floor(d)), r = v => Math.round(v * d), X = r(x - .5), Y = r(y - .5), W = r(x + w + .5) - X, H = r(y + h + .5) - Y;
+      const strip = (el, a, b, sw, sh) => tripWrite(el, 'transform', `translate(${a / d}px,${b / d}px) scale(${sw / d / 100},${Math.max(0, sh) / d / 100})`);
+      strip(top, X, Y, W, t); strip(bottom, X, Y + H - t, W, t); strip(left, X, Y + t, t, H - 2 * t); strip(right, X + W - t, Y + t, t, H - 2 * t);
     }
     const tp = pointAt(st.u), dpr=globalThis.devicePixelRatio||1, snap=v=>E.mmTrav.style.willChange?Math.round(v*dpr)/dpr:v; tripWrite(E.mmTrav, 'transform', `translate(${snap(M.k * +n2(tp[0]))}px,${snap(M.k * +n2(tp[1]))}px)`);
   }

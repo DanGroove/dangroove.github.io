@@ -113,7 +113,7 @@ button { font-family: inherit; }
 .mm-coast { fill: var(--land); stroke: var(--dim); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .mm-trail { fill: none; stroke: var(--note); stroke-width: 1; stroke-dasharray: 1 2; vector-effect: non-scaling-stroke; }
 .mm-over { position: absolute; inset: 0; overflow: hidden; border-radius: 5px; pointer-events: none; isolation: isolate; }
-.mm-edge { position: absolute; left: 0; top: 0; width: 1px; height: 1px; background: var(--paper); transform-origin: 0 0; mix-blend-mode: plus-lighter; }
+.mm-edge { position: absolute; left: 0; top: 0; width: 100px; height: 100px; background: var(--paper); transform-origin: 0 0; transform: scale(0); mix-blend-mode: plus-lighter; }
 .mini .mm-trav-at { overflow: visible; }
 .mm-trav { fill: var(--red); }
 .mm-stop { position: absolute; width: 24px; height: 24px; margin: calc(var(--oy) - 12px) 0 0 calc(var(--ox) - 12px); padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
