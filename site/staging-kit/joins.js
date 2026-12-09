@@ -40,27 +40,33 @@
   const SEEN = 'stg-site';
   const ACT = (() => { try { return (window.navigation && navigation.activation) || null; } catch (_) { return null; } })();
   const seen = (() => { try { return sessionStorage.getItem(SEEN) === '1'; } catch (_) { return null; } })();
+  // The site's three pages, wherever the site sits (the preview's /site/, the domain's root). Only these count as the
+  // site's own: the 404, which any other address shows, sends a first visit on to the journey's loader.
+  const SITE_PAGES = (() => { try { const r = new URL(ROOT, location.href); return Object.values(PATHS).map(p => new URL(p, r).pathname); } catch (_) { return []; } })();
+  const onSite = u => u.origin === location.origin && SITE_PAGES.includes(u.pathname);
   const FROM_SITE = (() => {
     try {
       const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
       if (ACT ? ACT.navigationType === 'reload' : nav && nav.type === 'reload') return false;
       if (seen) return true;
       if (ACT && ACT.from) {
-        if (ACT.from.url) return /\/site\//.test(new URL(ACT.from.url).pathname);
+        if (ACT.from.url) return onSite(new URL(ACT.from.url));
         // An address hidden by no-referrer and no storage to ask: a push or Back from a page of this origin is the
         // site's own (the front page hands over with a replace).
         return seen === null && (ACT.navigationType === 'push' || ACT.navigationType === 'traverse');
       }
       const r = document.referrer ? new URL(document.referrer) : null;
-      return !!r && r.origin === location.origin && /\/site\//.test(r.pathname);
+      return !!r && onSite(r);
     } catch (_) { return false; }
   })();
   try { sessionStorage.setItem(SEEN, '1'); } catch (_) { /* no storage: the Navigation API or the referrer decides */ }
 
   // Back on the journey from another page: no loader and no entrance (Dan, 12-03). From the first paint the hero's own
-  // skip-loader class hides the loader and the header shows at once, so the mark holds still through the fade. The
-  // rest of the hero waits unseen until the hero is ready; that moment (it sets window.__ready) the kit ends the
-  // loader and entrance through the hero's own handle, __hero.entrance(null), and the rest fades in.
+  // skip-loader class hides the loader and the header shows at once, so the mark holds still through the fade; the map
+  // reads skip-loader in its head and paints the words in place at once (so this script stays right after the meta
+  // charset). The hero's picture waits unseen until the hero is ready; that moment (it sets window.__ready) the kit
+  // ends the loader and entrance through the hero's own handle, __hero.entrance(null), if the hero hasn't itself,
+  // and the picture fades in.
   if (PAGE === 'journey' && FROM_SITE) {
     const root = document.documentElement;
     root.classList.add('skip-loader', 'stg-back', 'stg-back-wait');
@@ -203,11 +209,13 @@ html.stg-vt-wait::view-transition-old(stg-links):only-child { animation: stg-vt-
 ::view-transition-group(stg-hand), ::view-transition-new(stg-hand):only-child { animation: none; }
 html.stg-hand-x svg.a-x, html.stg-hand-compass button.w-compass[data-compass] { visibility: hidden !important; }
 ${PAGE === 'journey' ? `
-/* Back on the journey from another page (stg-back): the loader stays hidden and the header shows at once; the rest
-   of the hero waits unseen until it is drawn, then fades in. */
+/* Back on the journey from another page (stg-back): the loader stays hidden and the header shows at once. The map
+   paints the name, the intro, the pill, the crafts and Pause in place from the first frame too (the jury's second
+   look, item 2); only the hero's picture waits unseen until it is drawn, then fades in. The map holds its trail and
+   the picture's callouts itself. */
 html.stg-back .hero.is-entering :is(.hero-mark, .hero-links a, [data-stg-links] > button) { visibility: visible !important; }
-html.stg-back .hero > :not(.hero-nav, .hero-loader) { transition: opacity 280ms cubic-bezier(0, 0, .2, 1); }
-html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important; transition: none !important; }
+html.stg-back .hero > :is(.hero-art, .hero-box) { transition: opacity 280ms cubic-bezier(0, 0, .2, 1); }
+html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; transition: none !important; }
 /* The map's Preview only switch was for reviewing the map on its own; it is hidden here as it goes at launch, so
    Depth stays on (its default) and the map lays out its cards as it does without the switch. */
 .jm-review { display: none !important; }
@@ -433,7 +441,8 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
 
   const UPGRADE = { journey: upgradeJourney, 'case-studies': upgradeCases, work: upgradeWork }[PAGE];
   let queued = false;
-  // Skip to content: moves focus past the header to the page's first control after it. Its own press, so the pages'
+  // Skip to content: moves focus past the header to the page's first control after it that Tab reaches (on the case
+  // studies' landing, Dig here: the row's buttons join the Tab order with the dig). Its own press, so the pages'
   // routes by address (case studies, Work) never see a #.
   const skip = () => {
     if (!document.body || document.querySelector('.stg-skip')) return;
@@ -444,7 +453,7 @@ html.stg-back-wait .hero > :not(.hero-nav, .hero-loader) { opacity: 0 !important
       const head = document.querySelector('[data-stg-head]');
       const after = el => !head || (!head.contains(el) && (head.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
       const t = [...document.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])')]
-        .find(el => el !== a && after(el) && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert], [aria-hidden="true"], dialog:not([open])'));
+        .find(el => el !== a && el.tabIndex >= 0 && after(el) && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert], [aria-hidden="true"], dialog:not([open])'));
       if (t) t.focus();
     });
     // Where it shows: in the header row's empty middle, level with the mark, so it covers neither the mark nor a word
@@ -1026,10 +1035,16 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
       for (const a of document.getAnimations()) if (a.effect && /^::view-transition-old\(stg-(mark|links)\)$/.test(a.effect.pseudoElement)) a.finish();
     };
     vt.ready.then(() => requestAnimationFrame(tick), () => {});
-    vt.finished.finally(() => root.classList.remove('stg-vt-wait'));
+    const off = () => root.classList.remove('stg-vt-wait');
+    vt.finished.then(off, off);
   };
   addEventListener('pageswap', holdMark);
   addEventListener('pagereveal', holdMark);
+  // A page fade the other page doesn't join (one that doesn't opt in, a reload) ends early, and the browser rejects its
+  // promises ("Transition was aborted ... opt-in disabled"). Nothing here waits on them, so they are marked handled.
+  const quietFade = e => { const vt = e.viewTransition; if (vt) for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) if (p) p.catch(() => {}); };
+  addEventListener('pageswap', quietFade);
+  addEventListener('pagereveal', quietFade);
 
   // ---------- Handing over (the jury's fix 7; Dan, 12-08: before launch) ----------
   // Leaving the journey for the case studies' landing with the map's X in the window, the X flies on into the trench's

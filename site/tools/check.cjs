@@ -632,6 +632,7 @@ const FRAMES = () => {
     window.__frames = [];
     const rec = () => {
       const L = document.querySelector('.hero-loader'), m = document.querySelector('a.hero-mark'), say = document.querySelector('.hero-say');
+      const nm = document.querySelector('.hero-name'), nr = nm && nm.getBoundingClientRect(), art = document.querySelector('.hero-art');
       const words = [...document.querySelectorAll('.hero-links > a, .hero-links > button')].filter(a => a.getBoundingClientRect().width);
       const lc = L && getComputedStyle(L);
       window.__frames.push({
@@ -640,6 +641,9 @@ const FRAMES = () => {
         mark: m ? getComputedStyle(m).visibility === 'visible' : null,
         words: words.length ? words.every(a => getComputedStyle(a).visibility === 'visible' && !/translate/.test(a.style.transform)) : null,
         say: say ? +getComputedStyle(say).opacity : null,
+        // Where the name sits (a move at ready would show here) and how far the art has faded in.
+        name: nr && nr.width ? [Math.round(nr.left * 10) / 10, Math.round(nr.top * 10) / 10] : null,
+        art: art ? +getComputedStyle(art).opacity : null,
         loading: window.__hero ? window.__hero.loading : null, entering: window.__hero ? !!window.__hero.entering : null,
       });
       if (window.__frames.length < 900) requestAnimationFrame(rec);
@@ -659,14 +663,24 @@ async function journeyBack(s, area, how, press, same = false) {
   await s.page.waitForFunction(() => window.__ready === true && window.__hero && !window.__hero.loading, null, { timeout: 30000 }).catch(() => {});
   // In a headless browser the fade lands late: its software compositing reads the hero's WebGL canvas (.hero-art) back
   // from the GPU right after ready, two blocked commits of about 0.6 to 1 s (map thread's trace, 12-06; builds 21 and
-  // 22 alike, not the page). So wait for the words to finish fading in, up to 5 s, rather than a fixed time.
-  await s.page.waitForFunction(() => { const say = document.querySelector('.hero-say'); return !!say && +getComputedStyle(say).opacity === 1; }, null, { timeout: 5000 }).catch(() => {});
+  // 22 alike, not the page). So wait for the words and the picture to finish fading in, up to 5 s, rather than a fixed time.
+  await s.page.waitForFunction(() => [document.querySelector('.hero-say'), document.querySelector('.hero-art')].every(e => !!e && +getComputedStyle(e).opacity === 1), null, { timeout: 5000 }).catch(() => {});
   await s.page.waitForTimeout(300);
   const f = await s.page.evaluate(() => window.__frames || []), st = await s.page.evaluate(() => [window.__staging && window.__staging.back, !!window.__bf, window.__hero && window.__hero.loading, window.__hero && window.__hero.entering]);
   const withMark = f.filter(x => x.mark !== null), withWords = f.filter(x => x.words !== null), end = f[f.length - 1] || {};
   ok(area, `${how}: the journey never shows its loader`, f.length > 20 && !f.some(x => x.loader), `${f.filter(x => x.loader).length} of ${f.length} frames${st[1] ? ', from the back/forward cache' : ''}`);
   ok(area, `${how}: the mark and the header words are there from the first frame, still`, withMark.length > 20 && withMark.every(x => x.mark) && withWords.every(x => x.words), `${withMark.filter(x => !x.mark).length} frames without the mark, ${withWords.filter(x => !x.words).length} without the words`);
   ok(area, `${how}: no entrance, the hero ready and its words faded in`, st[2] === false && !st[3] && end.say === 1 && (st[0] === true || st[1]), `back ${st[0]}, loading ${st[2]}, entering ${st[3]}, words ${end.say}`);
+  // The jury's second look at build 50, item 2: the name, the intro and the crafts show with the first frame that has
+  // the hero (or the next two, while the map measures them) and never hide or move after; only the picture waits, unseen
+  // until the hero is ready, then fades in under them.
+  const withSay = f.filter(x => x.say !== null), firstOn = withSay.findIndex(x => x.say >= 0.99);
+  const shown = firstOn < 0 ? [] : withSay.slice(firstOn).filter(x => x.name), p0 = shown.length ? shown[0].name : null;
+  const moved = p0 ? Math.max(...shown.map(x => Math.max(Math.abs(x.name[0] - p0[0]), Math.abs(x.name[1] - p0[1])))) : null;
+  const hidAfter = firstOn < 0 ? 0 : withSay.slice(firstOn).filter(x => x.say < 0.99).length;
+  ok(area, `${how}: the name and the words show with the hero’s first frame and never hide or move; only the picture waits, then fades in`,
+    firstOn >= 0 && firstOn <= 2 && !hidAfter && moved !== null && moved <= 0.5 && end.art === 1 && (st[1] || withSay[0].art === 0),
+    `shown at the hero’s frame ${firstOn} of ${withSay.length}, hidden ${hidAfter} frames after, moved ${moved} px, picture ${withSay.length ? withSay[0].art : '-'} at first, ${end.art} at the end${st[1] ? ', from the back/forward cache' : ''}`);
   await shot(s.page, `${area.replace(/ /g, '-')}-${how.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}`);
 }
 async function checkBack() {
@@ -2074,6 +2088,9 @@ async function checkHead() {
       'og:image:width': [String(H.image.width)], 'og:image:height': [String(H.image.height)], 'og:image:alt': [H.image.alt], 'twitter:card': ['summary_large_image'], 'twitter:image': [img], 'twitter:title': [title] };
     const bad = Object.keys(expect).filter(k => JSON.stringify(found[k]) !== JSON.stringify(expect[k]));
     ok(area, `${p.name}: in its head, once each, a description, its address (${want.path}), and the link preview's title, words and picture`, !bad.length, bad.map(k => `${k}: ${JSON.stringify(found[k])}`).join('; '));
+    // The jury (build 50): a search result shows about 160 characters of a description; past that it is cut mid-sentence.
+    const chars = t => [...t].length;
+    ok(area, `${p.name}: its description fits a search result, 160 characters at most`, chars(want.description) <= 160 && (!want.ogDescription || chars(want.ogDescription) <= 160), `${chars(want.description)} characters`);
     const icons = attrs(head, /<link rel="(?:icon|apple-touch-icon)"[^>]* href="([^"]*)">/g);
     const iconFiles = icons.map(h => path.join(path.dirname(path.join(PUB, p.out)), h));
     ok(area, `${p.name}: its tab icon links (${icons.length}) each reach the icon file`, icons.length === 3 && iconFiles.every(f => fs.existsSync(f)), icons.join(', '));
@@ -2120,18 +2137,59 @@ async function checkHead() {
     const r = await s.page.evaluate(() => {
       const pill = document.querySelector('.pill'), b = pill.getBoundingClientRect();
       return { lang: document.documentElement.lang, title: document.title, h1: [...document.querySelectorAll('h1')].map(x => x.textContent), font: document.fonts.check('800 48px Outfit'),
-        links: [...document.querySelectorAll('a')].map(a => a.href), pill: [b.width, b.height], over: document.documentElement.scrollWidth - innerWidth, nav: getComputedStyle(document.querySelector('nav')).display,
+        links: [...document.querySelectorAll('a:not(.skip)')].map(a => a.href), pill: [b.width, b.height], over: document.documentElement.scrollWidth - innerWidth, nav: getComputedStyle(document.querySelector('nav')).display,
         ink: getComputedStyle(document.body).backgroundColor };
     });
     const pages = r.links.map(u => u.replace(BASE, '/')), allPages = pages.every(u => ['/site/', '/site/case-studies/', '/site/work/'].includes(u));
     ok(area, `404 page at ${w}x${h}: lang en, “Off the map | Danial Endrawes”, one heading “Off the map.”, Outfit, the site’s Ink`, r.lang === 'en' && r.title === 'Off the map | Danial Endrawes' && JSON.stringify(r.h1) === '["Off the map."]' && r.font && r.ink === 'rgb(21, 19, 20)', JSON.stringify([r.lang, r.title, r.h1, r.font, r.ink]));
-    ok(area, `404 page at ${w}x${h}: every link reaches one of the three pages; the pill is ${phone ? '200 x 48' : '328 x 46'}; nothing runs off the side`, allPages && r.pill[0] === (phone ? 200 : 328) && r.pill[1] === (phone ? 48 : 46) && r.over <= 0 && r.nav === (phone ? 'none' : 'flex'), JSON.stringify({ pages, pill: r.pill, over: r.over, nav: r.nav }));
+    ok(area, `404 page at ${w}x${h}: every link but Skip to content reaches one of the three pages; the pill is ${phone ? '200 x 48' : '328 x 46'}; nothing runs off the side`, allPages && r.pill[0] === (phone ? 200 : 328) && r.pill[1] === (phone ? 48 : 46) && r.over <= 0 && r.nav === (phone ? 'none' : 'flex'), JSON.stringify({ pages, pill: r.pill, over: r.over, nav: r.nav }));
+    // Skip to content, as on the other pages (the jury, build 50): the first Tab shows it level with the mark, clear of
+    // the mark and the words by 12 px; pressed, the next Tab reaches Back to the trail.
+    await s.page.keyboard.press('Tab');
+    const sk = await s.page.evaluate(() => {
+      const a = document.activeElement, box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+      const others = [document.querySelector('.mark'), ...document.querySelectorAll('nav a')].filter(e => e.getClientRects().length).map(box);
+      const b = box(a), m = others[0];
+      return { cls: a.className, text: a.textContent, inView: b[0] >= 0 && b[1] >= 0 && b[2] <= innerWidth && b[3] <= innerHeight,
+        level: Math.abs((b[1] + b[3]) / 2 - (m[1] + m[3]) / 2) <= 1, clear: others.every(o => b[2] + 12 <= o[0] || b[0] >= o[2] + 12 || b[3] + 12 <= o[1] || b[1] >= o[3] + 12) };
+    });
+    await s.page.keyboard.press('Enter'); await s.page.waitForTimeout(200);
+    await s.page.keyboard.press('Tab');
+    const next = await s.page.evaluate(() => document.activeElement.className);
+    ok(area, `404 page at ${w}x${h}: the first Tab shows Skip to content, level with the mark and clear of it and the words; pressed, the next Tab reaches Back to the trail`, sk.cls === 'skip' && sk.text === 'Skip to content' && sk.inView && sk.level && sk.clear && next === 'pill', JSON.stringify({ ...sk, next }));
     if (!phone) {
       const pill = await s.page.$('.pill');
       ok(area, '404 page: Back to the trail leads to the journey', (await follow(s, pill)) === '/site/');
     }
     ok(area, `404 page at ${w}x${h}: no errors`, !s.errors.length, s.errors.join(' | '));
     await shot(s.page, `head-404-${w}x${h}`);
+    await s.ctx.close();
+  }
+  // The 404 joins the site's page fade (the jury, build 50: from it to a page and Back, the browser aborted the fade the
+  // 404 didn't join and logged an error). Every page change below fades, none is aborted, nothing logs an error; and the
+  // journey, reached first from the 404, plays its loader (the 404 is not one of the site's pages).
+  const VTLOG = () => {
+    const add = x => { try { const a = JSON.parse(sessionStorage.getItem('__vtlog') || '[]'); a.push(x); sessionStorage.setItem('__vtlog', JSON.stringify(a)); } catch (_) {} };
+    addEventListener('pagereveal', e => {
+      add(['reveal', location.pathname, !!e.viewTransition]);
+      if (e.viewTransition) e.viewTransition.finished.then(() => add(['done', location.pathname]), () => add(['aborted', location.pathname]));
+    });
+  };
+  for (const [how, sel, to] of [['to the case studies', '.more a[href$="case-studies/"]', '/site/case-studies/'], ['to Work', 'nav a[href$="work/"]', '/site/work/']]) {
+    const s = await open(H.notFound.to, { init: VTLOG }); await s.page.waitForTimeout(1500);
+    await s.page.click(sel); await s.page.waitForURL(u => new URL(u).pathname === to, { timeout: 20000 }).catch(() => {}); await s.page.waitForTimeout(3000);
+    await s.page.goBack().catch(() => {}); await s.page.waitForTimeout(2500);
+    const log = JSON.parse(await s.page.evaluate(() => sessionStorage.getItem('__vtlog')) || '[]');
+    const faded = p => log.some(x => x[0] === 'reveal' && x[1] === p && x[2]) && log.some(x => x[0] === 'done' && x[1] === p);
+    ok(area, `404 page ${how} and Back: both changes fade, nothing is aborted, no errors`, faded(to) && faded('/site/404.html') && !log.some(x => x[0] === 'aborted') && !s.errors.length, JSON.stringify(log) + (s.errors.length ? ' ' + s.errors.slice(0, 2).join(' | ') : ''));
+    await s.ctx.close();
+  }
+  {
+    const s = await open(H.notFound.to, { init: VTLOG }); await s.page.waitForTimeout(1500);
+    await s.page.click('.pill'); await s.page.waitForURL(u => new URL(u).pathname === '/site/', { timeout: 20000 }).catch(() => {}); await s.page.waitForTimeout(1200);
+    const j = await s.page.evaluate(() => { const L = document.querySelector('.hero-loader'), c = L && getComputedStyle(L); return { loader: !!c && c.display !== 'none' && +c.opacity > .05, back: window.__staging ? window.__staging.back : null }; });
+    const log = JSON.parse(await s.page.evaluate(() => sessionStorage.getItem('__vtlog')) || '[]');
+    ok(area, '404 page, Back to the trail on a first visit: the journey fades in and plays its loader', j.loader && j.back === false && log.some(x => x[0] === 'reveal' && x[1] === '/site/' && x[2]) && !s.errors.length, JSON.stringify({ ...j, log }) + (s.errors.length ? ' ' + s.errors.slice(0, 2).join(' | ') : ''));
     await s.ctx.close();
   }
 }
