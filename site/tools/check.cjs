@@ -896,8 +896,8 @@ async function checkMap() {
 }
 
 // ---------- The journey's minimap ----------
-// Its view box (four 1 px strips; staging's patch site/patches/journey-minimap-box.json until the map takes it in) on
-// every frame through the steps: a closed rectangle inside the minimap, on the part of the map the window shows (the
+// Its view box (four strips; since the map's 2bfb08a each is one screen pixel thick, with its edges on whole screen
+// pixels, so a side sits within half a screen pixel of the exact view) on every frame through the steps: a closed rectangle inside the minimap, on the part of the map the window shows (the
 // window's view clipped to the map's area), measured from the coast as the map draws it. Dan's PC is 1920 wide at 2x.
 const STOPS = ['laurier', 'hmc1', 'mohawk', 'hmc2', 'interkom', 'lennard'];
 function miniSampler() {
@@ -911,7 +911,7 @@ function miniSampler() {
       const v = [ox + k * (-e / a), oy + k * (-f / a), ox + k * ((innerWidth - e) / a), oy + k * ((innerHeight - f) / a)];
       const want = [Math.max(ox + .5, v[0]), Math.max(oy + .5, v[1]), Math.min(ox + 600 * k - .5, v[2]), Math.min(oy + 900 * k - .5, v[3])];
       const o = over.getBoundingClientRect(), [top, bottom, left, right] = [...mini.querySelectorAll('.mm-edge')].map(el => el.getBoundingClientRect());
-      const drawn = [left.left - o.left + .5, top.top - o.top + .5, right.left - o.left + .5, bottom.top - o.top + .5];
+      const drawn = [left.left + left.width / 2 - o.left, top.top + top.height / 2 - o.top, right.left + right.width / 2 - o.left, bottom.top + bottom.height / 2 - o.top];
       const inside = [top, bottom, left, right].every(q => q.width > 0 && q.height > 0 && q.left >= o.left - .01 && q.right <= o.right + .01 && q.top >= o.top - .01 && q.bottom <= o.bottom + .01);
       const near = (x, y) => Math.abs(x - y) < .01;
       const meet = near(top.left, left.left) && near(top.right, right.right) && near(bottom.left, left.left) && near(bottom.right, right.right) && near(left.top, top.bottom) && near(left.bottom, bottom.top) && near(right.top, top.bottom) && near(right.bottom, bottom.top);
@@ -946,7 +946,7 @@ async function checkMini() {
     }
     const log = await page.evaluate(() => window.__stgMini), open_ = log.filter(r => !r.inside || !r.meet), worst = log.reduce((m, r) => Math.max(m, r.off), 0);
     ok(area, `${size}: the minimap's box is a closed rectangle inside it on every frame through the six stops`, log.length > 100 && !open_.length && STOPS.every(t => seen.includes(t)), `${log.length} frames, ${open_.length} open; stops reached: ${seen.join(' ')}`);
-    ok(area, `${size}: the box sits on the part of the map the window shows`, log.length > 100 && worst < 0.05, `worst ${worst.toFixed(3)} px off; the view ran past the map's edge in ${log.filter(r => r.past).length} frames`);
+    ok(area, `${size}: the box sits on the part of the map the window shows, within half a screen pixel`, log.length > 100 && worst <= 0.5 / dpr + 0.02, `worst ${worst.toFixed(3)} px off; the view ran past the map's edge in ${log.filter(r => r.past).length} frames`);
     ok(area, `${size}: no console errors`, !s.errors.length, s.errors.slice(0, 3).join(' | '));
     await s.ctx.close();
   }
