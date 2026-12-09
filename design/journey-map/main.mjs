@@ -104,7 +104,8 @@ let P = 0, dirty = true;
 let mainCurrent = 0, mainModeVersion = 0;
 const mainHeroEnd = SEQ.find(s=>s.kind==='handoff').a, mainMapStart = SEQ.find(s=>s.kind==='overview').a;
 // 2026-12-08: the beat to keep (keep.mjs): the steps' resting beat, or in reduced motion the part of the page in view.
-const mainBeat = () => !RM ? ROOT.dataset.beat || null : JOIN.heroStart && scrollY / VIEW.unit < mainHeroEnd ? 'top' : mainCurrent === -1 ? 'map' : mainCurrent >= STOPS.length ? 'end' : STOPS[mainCurrent]?.id || null;
+// 2026-12-09: Set out's beat while exploring from it (steps.mjs).
+const mainBeat = () => !RM ? JOURNEY.exploreFrom || ROOT.dataset.beat || null : JOIN.heroStart && scrollY / VIEW.unit < mainHeroEnd ? 'top' : mainCurrent === -1 ? 'map' : mainCurrent >= STOPS.length ? 'end' : STOPS[mainCurrent]?.id || null;
 const goStop = i => { mainCurrent = i; tlCurrent(Math.min(i, STOPS.length - 1), true); if (RM) { if (i < 0) { window.scrollTo({top:(JOIN.heroStart ? mainMapStart : 0)*VIEW.unit,behavior:'instant'}); return; } if (i >= STOPS.length) { $('ft').scrollIntoView({behavior:'auto',block:'start'}); return; } cardsList()[i].el.scrollIntoView({ behavior: 'auto', block: 'start' }); return; } JOURNEY.go(STOPS[i].id, { jump: exploreActive() }); };
 
 yield;

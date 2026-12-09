@@ -124,7 +124,9 @@ export const COPY = {
     review: { label: 'Preview only', depth: 'Depth' },
   },
   explore: { button: 'Explore the map', back: 'Back to the end', hint: 'Scroll to zoom. Drag to look around.',
-    hintPhone: 'Pinch to zoom. Drag to look around.', say: 'Exploring the map. Back returns to the end.' },
+    hintPhone: 'Pinch to zoom. Drag to look around.', say: 'Exploring the map. Back returns to the end.',
+    // 2026-12-09: explore opened on the Set out beat.
+    backMap: 'Back to the map', sayMap: 'Exploring the map. Back returns to the whole map.' },
   // 2026-12-08 (Dan: "there should be a reset map button"): in the found count, with a confirm step (keep.mjs).
   reset: { label: 'Reset map', ask: 'Reset map?', yes: 'Reset', no: 'Cancel' },
   cardClose: 'Close the {name} card',
@@ -322,6 +324,8 @@ export const STEPS = {
   frameMax: 0.05, reveal: 0.3,
   // 2026-12-07, NOTES-1207 N1: independent entrance numbers keep the arrow nudge at its existing duration.
   entrance: { rise: 14, seconds: 0.5, lead: 0.08 },
+  // 2026-12-09, Explore from Set out: when it comes or goes, the row's widths change together over rowGlide seconds.
+  rowGlide: 0.32,
   shine: { time: 700, reduced: 600, cooldown: 2500, glow: 14, alpha: 0.65 },
 };
 

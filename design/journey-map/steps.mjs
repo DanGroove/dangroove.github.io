@@ -2,12 +2,12 @@
 import { STEPS, COPY, STOPS, DEPTH, NOVA, FIND_PLAY, EXPLORE, WORLD, PHONE_LAYOUT, COMB } from './data.mjs';
 import { VIEW, TOTAL_P, tripState, easeIO, lerp, glideMove, GLIDES, glideSeconds, tripWarmGlides } from './trip.mjs';
 import { BEATS, PACE_PARTS, paceMove, paceAt, paceEase } from './pace.mjs';
-import { arrowSvg } from './cards.mjs';
+import { arrowSvg, cardsClose } from './cards.mjs';
 import { tlStop } from './timeline.mjs';
-import { exploreActive, exploreFlying, exploreBusy, exploreStart, exploreEnd, exploreReset, exploreDepart, exploreResume, exploreVisit, exploreCloseVisit } from './explore.mjs';
+import { exploreActive, exploreFlying, exploreBusy, exploreStart, exploreEnd, exploreReset, exploreDepart, exploreResume, exploreVisit, exploreCloseVisit, exploreFit, exploreOnLeave } from './explore.mjs';
 
 const SC = {
-  mode: 'steps', P: 0, rm: false, exploreStop: null, move: null, cut: null, lastTs: null, fill: 0, focus: null,
+  mode: 'steps', P: 0, rm: false, exploreStop: null, exploreFrom: null, move: null, cut: null, lastTs: null, fill: 0, focus: null,
   root: null, go: null, cover: null, say: null, review: null, joinedTop: null,
   restoreP: null, announced: null, shown: false, ready: false, endShown: false,
   scrollLive: true, scroll: null, touch: null, pointerOwned: false, swallow: false, holdTop: null,
@@ -29,6 +29,8 @@ const stepsDestination = () => window.dispatchEvent(new Event('jm-destination'))
 export const JOURNEY = {
   get direction() { return SC.direction; }, get mode() { return SC.mode; }, get P() { return SC.P; }, get moving() { return !!(SC.move || SC.cut); },
   get visiting() { return !!SC.focus?.held; }, get focus() { return SC.focus?.held ? SC.focus.id : null; }, depth: DEPTH, nova: NOVA, setDepth: stepsSetDepth,
+  // 2026-12-09: 'map' while exploring from the Set out beat (main.mjs keeps that beat).
+  get exploreFrom() { return SC.exploreFrom; }, exploreMap: () => stepsExploreMap(),
   beats: BEATS, go: stepsGo, next: stepsNext, back: stepsBack, set: stepsSet,
 };
 // CRIT37-R1 A8: hide words with the offscreen ring.
@@ -98,15 +100,23 @@ function stepsButtons() {
   if (landed && !SC.mapLanded && SC.joinedTop() && !SC.go.hidden && lost) SC.go.querySelector('.go-next').focus({ preventScroll: true });
   SC.mapLanded = landed;
   if (!hero) SC.heroFocus = false;
-  if (SC.go.classList.contains('go-end') !== end) SC.go.classList.toggle('go-end', end);
-  const back = SC.go.querySelector('.go-back'), next = SC.go.querySelector('.go-next'), home = SC.go.querySelector('.go-top');
+  const wasEnd = SC.go.classList.contains('go-end');
+  if (wasEnd !== end) SC.go.classList.toggle('go-end', end);
+  const back = SC.go.querySelector('.go-back'), next = SC.go.querySelector('.go-next'), home = SC.go.querySelector('.go-top'), wide = SC.go.querySelector('.go-explore');
   const focus = document.activeElement;
+  // 2026-12-09, Explore from Set out: on its beat when no glide moves the map (a cut's cover keeps it until it lands).
+  if (SC.rowWait && !(SC.cut && !SC.cut.placed)) { SC.rowWait.cancel(); SC.rowWait = null; if (!SC.go.hidden) SC.go.classList.add('go-reveal'); }
+  if (SC.exploreFrom && !SC.cut && !exploreBusy()) SC.exploreFrom = null;
+  const atMap = !SC.move && !JOURNEY.visiting && Math.abs(SC.P - stepsMap) < 1e-6;
+  if (SC.go.classList.contains('go-map') !== atMap) stepsExploreShow(atMap, !wasHidden && !SC.go.hidden && wasEnd === end && !SC.go.classList.contains('go-reveal'));
   for (const [el, hidden] of [[back, top && !JOURNEY.visiting], [next, end && exploreBusy()], [home, !end]]) if (el.hidden !== hidden) el.hidden = hidden;
   if (end && !SC.endShown) { SC.endShown = true; SC.go.classList.add('go-reveal'); }
   if (!end) SC.endShown = false;
-  if (!SC.go.hidden && ((next.hidden && focus === next) || (home.hidden && focus === home))) back.focus({ preventScroll: true });
+  if (!SC.go.hidden && ((next.hidden && focus === next) || (home.hidden && focus === home) || (wide.inert && focus === wide))) back.focus({ preventScroll: true });
   if (!SC.go.hidden && back.hidden && focus === back) next.focus({ preventScroll: true });
-  const returning = exploreActive() ? COPY.explore.back : JOURNEY.visiting ? COPY.steps.returnTo : '';
+  // back from exploring, keys land on Explore the map (a second Enter on Back would leave the map)
+  if (SC.mapFocus && !SC.rowWait) { SC.mapFocus = false; const f = document.activeElement; if (!wide.inert && !SC.go.hidden && (!f || f === document.body || SC.go.contains(f))) wide.focus({ preventScroll: true }); }
+  const returning = exploreActive() ? (SC.exploreFrom === 'map' ? COPY.explore.backMap : COPY.explore.back) : JOURNEY.visiting ? COPY.steps.returnTo : '';
   const label = returning || stepsFormat(COPY.steps.back, { name: stepsBackName(stepsBackBeat()) });
   if (back.getAttribute('aria-label') !== label) back.setAttribute('aria-label', label);
   const words = back.querySelector('span'); if (words.textContent !== returning) words.textContent = returning;
@@ -118,6 +128,13 @@ function stepsButtons() {
   // Part 17c: the fill is written only here: keep the last write.
   const fill = SC.fillEl?.parentNode && SC.go.contains(SC.fillEl) ? SC.fillEl : (SC.fillEl = SC.go.querySelector('.go-fill')), transform = `scaleX(${SC.move ? SC.fill : 0})`;
   if (SC.fillDone !== fill || SC.fillT !== transform) { SC.fillDone = fill; SC.fillT = transform; fill.style.transform = transform; }
+}
+// 2026-12-09, Explore from Set out: in view the row glides (.go-glide: map.css changes Set out's and Explore's widths together
+// over STEPS.rowGlide, so the centred row slides rather than jumps); otherwise it is placed at once. Nothing reads layout.
+function stepsExploreShow(show, glide) {
+  clearTimeout(SC.glideT); SC.go.classList.toggle('go-glide', glide); SC.go.classList.toggle('go-map', show);
+  SC.go.querySelector('.go-explore').inert = !show;
+  if (glide) SC.glideT = setTimeout(() => SC.go.classList.remove('go-glide'), STEPS.rowGlide * 1000 + 250);
 }
 // The Next button's words for the beat at P. A jump writes them as soon as it lands under its cover, so the button never names
 // the old next stop over the new view.
@@ -292,10 +309,32 @@ function stepsBack() {
   stepsDestination();
   if (SC.cut) return;
   SC.exploreStop = null;
+  if (stepsLeaveExplore()) { stepsButtons(); return; }
   if (exploreEnd()) { stepsButtons(); return; }
   if (stepsRelease(true)) return;
   SC.direction = 'back'; const x = BEATS.find(b => b.id === 'x');
   const beat = SC.move?.P1 === x.P && SC.P >= x.P ? x : stepsBackBeat(); if (beat) stepsNavigate(beat.P, { move: true, next: true });
+}
+// 2026-12-09 (Dan: "lets add another button next to set out "explore the map""): explore lives at the trail's end,
+// so a cut carries the map there and explore opens under it on the whole map; the map keeps Set out's beat (main.mjs).
+function stepsExploreMap() {
+  if (stepsPressBusy() || SC.cut || SC.rm || SC.mode !== 'steps' || JOURNEY.visiting || Math.abs(SC.P - stepsMap) > 1e-6) return;
+  const fit = exploreFit(); if (!fit) return;
+  stepsDestination(); SC.exploreFrom = 'map'; SC.exploreStop = null;
+  stepsJump(stepsEnd, null, { cam: fit, hint: true, say: COPY.explore.sayMap });
+}
+// Back, Escape or 0: a cut back to Set out's beat, any card closed; true if it left.
+// The row as it was (a still copy, in explore's styles) fades while the cover comes; the row waits unseen and rises on the map.
+function stepsLeaveExplore() {
+  if (SC.rowWait) return true;
+  if (SC.exploreFrom !== 'map' || !exploreActive() || stepsPressBusy() || SC.cut) return false;
+  SC.exploreStop = null; cardsClose();
+  const keep = document.createElement('div'), still = SC.go.cloneNode(true);
+  keep.className = 'jm-explore'; keep.style.display = 'contents'; keep.inert = true; keep.setAttribute('aria-hidden', 'true');
+  still.removeAttribute('id'); still.style.animation = 'none'; keep.append(still); SC.go.after(keep);
+  still.animate({ opacity: [getComputedStyle(SC.go).opacity, 0] }, { duration: STEPS.cut[0] * 1000, fill: 'forwards' }).finished.finally(() => keep.remove());
+  SC.rowWait = SC.go.animate({ opacity: [0, 0] }, { duration: 6e4, fill: 'forwards' }); SC.mapFocus = true;
+  stepsJump(stepsMap); return true;
 }
 // CRIT37-R1 A11: announce only at release.
 export const stepsScrub = P => stepsSet(P, true);
@@ -353,7 +392,7 @@ export function stepsFrame(ts) {
       cut.placed = true; SC.P = cut.target; SC.cover.style.opacity = 1;
       if (cut.resume) {
         SC.focus = null; SC.root.classList.remove('jm-focus'); SC.endShown = true;
-        stepsArrive(); exploreResume(cut.resume);
+        stepsArrive(); if (cut.resume.cam) exploreResume(cut.resume.cam, cut.resume); else exploreResume(cut.resume);
       } else stepsLabel();
     }
     else SC.cover.style.opacity = Math.max(0, 1 - (cut.elapsed - STEPS.cut[0]) / STEPS.cut[1]);
@@ -469,7 +508,7 @@ function stepsKey(e) {
 }
 export function stepsBootStyles(root, size = null) {
   // 2026-12-07, NOTES-1207 N1: publish entrance values at setup; CSS handles the motion without camera-frame work.
-  const vars = { 'go-h': STEPS.nav.h + 'px', 'go-gap': STEPS.nav.gap + 'px', 'go-bar': STEPS.nav.bar + 'px', 'go-phone-h': STEPS.nav.phone.h + 'px', 'go-phone-w': STEPS.nav.phone.w + 'px', 'go-phone-up': STEPS.nav.phone.up + 'px', 'go-reveal': STEPS.reveal + 's', 'go-rise': STEPS.entrance.rise + 'px', 'go-enter': STEPS.entrance.seconds + 's', 'go-lead': STEPS.entrance.lead + 's', 'go-top-pad': WORLD.card.topPad + 'px', 'go-top-pad-x': WORLD.card.topPadX + 'px' };
+  const vars = { 'go-h': STEPS.nav.h + 'px', 'go-gap': STEPS.nav.gap + 'px', 'go-bar': STEPS.nav.bar + 'px', 'go-phone-h': STEPS.nav.phone.h + 'px', 'go-phone-w': STEPS.nav.phone.w + 'px', 'go-phone-up': STEPS.nav.phone.up + 'px', 'go-reveal': STEPS.reveal + 's', 'go-glide': STEPS.rowGlide + 's', 'go-rise': STEPS.entrance.rise + 'px', 'go-enter': STEPS.entrance.seconds + 's', 'go-lead': STEPS.entrance.lead + 's', 'go-top-pad': WORLD.card.topPad + 'px', 'go-top-pad-x': WORLD.card.topPadX + 'px' };
   Object.entries(vars).forEach(([k, v]) => root.style.setProperty('--' + k, v));
   Object.entries(STEPS.shine).forEach(([k, v]) => root.style.setProperty('--go-shine-' + k, v + (['time', 'reduced'].includes(k) ? 'ms' : k === 'glow' ? 'px' : '')));
   Object.entries(EXPLORE.bar).forEach(([k, v]) => root.style.setProperty('--explore-' + k, v + 'px'));
@@ -491,7 +530,7 @@ export function stepsBuild({ stage, rm, joinedTop, reducedGo = null, kept = null
   SC.restoreP = SC.P;
   const s = COPY.steps;
   SC.go = document.createElement('div'); SC.go.className = 'go'; SC.go.id = 'go'; SC.go.hidden = true; SC.go.setAttribute('role', 'group'); SC.go.setAttribute('aria-label', s.group);
-  SC.go.innerHTML = `<button class="go-back" type="button" aria-label="${s.back.replace('{name}', s.names.top)}">${arrowSvg}<span></span></button><button class="go-next" type="button"><i class="go-fill" aria-hidden="true"></i><span class="go-t">${s.start}</span>${arrowSvg}</button><button class="go-top" type="button">${s.top}</button>`;
+  SC.go.innerHTML = `<button class="go-back" type="button" aria-label="${s.back.replace('{name}', s.names.top)}">${arrowSvg}<span></span></button><button class="go-next" type="button"><i class="go-fill" aria-hidden="true"></i><span class="go-t">${s.start}</span>${arrowSvg}</button><button class="go-explore" type="button" inert>${COPY.explore.button}</button><button class="go-top" type="button">${s.top}</button>`;
   SC.say = document.createElement('p'); SC.say.className = 'sr'; SC.say.id = 'go-say'; SC.say.setAttribute('role', 'status');
   SC.cover = document.createElement('div'); SC.cover.className = 'jm-cut'; SC.cover.hidden = true; SC.cover.setAttribute('aria-hidden', 'true');
   // Part 17s-b: join has already placed the hero before sliced navigation is built.
@@ -509,6 +548,7 @@ export function stepsBuild({ stage, rm, joinedTop, reducedGo = null, kept = null
   SC.go.querySelector('.go-back').addEventListener('click', stepsBack);
   SC.go.querySelector('.go-next').addEventListener('click', () => { if (!JOURNEY.moving && SC.P === stepsEnd) { exploreStart(); stepsButtons(); } else stepsNext(); });
   SC.go.querySelector('.go-top').addEventListener('click', () => stepsGo('top'));
+  SC.go.querySelector('.go-explore').addEventListener('click', stepsExploreMap); exploreOnLeave(stepsLeaveExplore);
   SC.review = document.createElement('div'); SC.review.className = 'jm-review'; SC.review.dataset.review = ''; SC.review.setAttribute('role', 'group'); SC.review.setAttribute('aria-label', s.review.label);
   SC.review.innerHTML = `<span>${s.review.label}</span><button type="button" data-depth aria-pressed="${!!VIEW.depth}">${s.review.depth}</button>`;
   SC.review.querySelector('[data-depth]').addEventListener('click', () => stepsSetDepth(!VIEW.depth)); document.body.appendChild(SC.review);
@@ -533,7 +573,7 @@ export function stepsBuild({ stage, rm, joinedTop, reducedGo = null, kept = null
 }
 
 export function stepsReduced(on, i = 0) {
-  SC.exploreStop = null; stepsCancel(); SC.focus = null; SC.root.classList.remove('jm-focus'); SC.rm = on; SC.mode = on ? 'scroll' : 'steps';
+  SC.exploreStop = null; SC.exploreFrom = null; SC.rowWait?.cancel(); SC.rowWait = null; SC.mapFocus = false; stepsCancel(); SC.focus = null; SC.root.classList.remove('jm-focus'); SC.rm = on; SC.mode = on ? 'scroll' : 'steps';
   // Hide stale status.
   SC.root.classList.toggle('jm-steps', !on); SC.go.hidden = SC.say.hidden = on;
   if (!on) { SC.P = i < -1 ? 0 : i >= STOPS.length ? stepsEnd : BEATS[Math.max(1, i + 2)].P; window.scrollTo({ top: 0, behavior: 'instant' }); stepsArrive(); }

@@ -37,6 +37,9 @@ const EX = { active: false, k: 0, cam: null, target: null, end: null, bounds: nu
   visit: null, visitSerial: 0, motion: null, velocity: [0, 0], pointers: new Map(), gesture: null, samples: [], layer: { c: 1, dx: 0, dy: 0 },
   stage: null, world: null, journey: null, rm: true, hint: null, hintUsed: false, hintLeft: 0, changed: false, suppress: false, suppressTimer: null, owners: new Set(), footer: 1, departing: false, arriving: false };
 export const exploreActive = () => EX.active;
+// 2026-12-09: the steps' way out when explore opened on Set out's beat; true if it left.
+let exploreLeave = null;
+export const exploreOnLeave = fn => { exploreLeave = fn; };
 // 2026-12-06, NOTES-1206 N1: scripted flights reject destination presses, while gestures can take over.
 export const exploreFlying = () => !!EX.motion;
 export const exploreBusy = () => EX.active || EX.k > 0;
@@ -78,18 +81,23 @@ export function exploreStart() {
   EX.active = true; EX.departing = false; EX.footer = 1; EX.cam = { ...EX.end }; EX.target = exploreFitCam(); EX.velocity = [0, 0];
   EX.motion = { from: { ...EX.cam }, to: { ...EX.target }, k0: 0, k1: 1, elapsed: 0, duration: EXPLORE.in };
   exploreFlight(true); document.documentElement.classList.add('jm-explore');
-  if (!EX.hintUsed) { EX.hintUsed = true; EX.hintLeft = EXPLORE.hintTime; EX.hint.textContent = EX.touchInput || window.matchMedia('(pointer: coarse)').matches ? COPY.explore.hintPhone : COPY.explore.hint; EX.hintWait = COMB.hintDelay; }
+  exploreHintFirst();
   document.getElementById('go-say').textContent = COPY.explore.say;
   explorePromote(); exploreNotify(); return true;
 }
-// Covered arrival keeps the cut's single clock while input owns the resumed camera.
-export function exploreResume(cam) {
+// The hint shows once, the first time explore opens.
+function exploreHintFirst() { if (!EX.hintUsed) { EX.hintUsed = true; EX.hintLeft = EXPLORE.hintTime; EX.hint.textContent = EX.touchInput || window.matchMedia('(pointer: coarse)').matches ? COPY.explore.hintPhone : COPY.explore.hint; EX.hintWait = COMB.hintDelay; } }
+// 2026-12-09, Explore from Set out: the whole map's fit, where explore opens.
+export const exploreFit = () => EX.view && EX.fitBounds ? exploreFitCam() : null;
+// Covered arrival keeps the cut's single clock while input owns the resumed camera (opts: hint, say).
+export function exploreResume(cam, opts = {}) {
   if (EX.rm || !EX.end) return false;
   exploreSuppressClear(); exploreClearPointers(); exploreHintOff(); EX.hintWait = 0;
   EX.active = true; EX.arriving = true; EX.departing = false; EX.k = 1; EX.footer = 0;
   EX.cam = exploreBound(cam); EX.target = { ...EX.cam }; EX.motion = null; EX.velocity = [0, 0];
   document.documentElement.classList.add('jm-explore');
-  document.getElementById('go-say').textContent = COPY.explore.say;
+  if (opts.hint) exploreHintFirst();
+  document.getElementById('go-say').textContent = opts.say || COPY.explore.say;
   explorePromote(); exploreNotify(); return true;
 }
 export function exploreEnd() {
@@ -293,7 +301,7 @@ export function exploreBuild({ stage, world, journey, rm }) {
     if(e.key==='Escape'&&cardsClose()){e.preventDefault();return;}
     // 2026-12-06, NOTES-1206 N1: keys cannot interrupt a flight; Escape and free pointer gestures keep their owners.
     if(EX.motion&&['0','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(e.key)){e.preventDefault();return;}
-    if (e.key === 'Escape' || e.key === '0') { e.preventDefault(); exploreEnd(); return; }
+    if (e.key === 'Escape' || e.key === '0') { e.preventDefault(); if (!exploreLeave?.()) exploreEnd(); return; }
     if (e.target?.closest?.('.sheet.on, input, textarea, select')) return;
     const arrows = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
     if (arrows[e.key]) { e.preventDefault(); exploreTakeover(); const direction = arrows[e.key], distance = EXPLORE.keyPan * (e.shiftKey ? EXPLORE.keyShift : 1); EX.target = exploreBound({ ...EX.target, tx: EX.target.tx + direction[0] * distance, ty: EX.target.ty + direction[1] * distance }); return; }

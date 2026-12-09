@@ -300,12 +300,12 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
    (C.posterRed) with Paper words and arrow (5.5:1; Paper on the traveller's red is 3.7:1) and the arrow moves 6 px its
    way; a round button and an outlined pill fill Paper with Ink; Start the journey's words go Paper and its arrow moves
    6 px. Not while a move holds the buttons (they take no press then); reduced motion keeps the colours, not the move. */
-.go-next, .go-back, .go-top, .ft-talk, .c-btn { transition: background-color .2s cubic-bezier(0, 0, .2, 1), color .2s cubic-bezier(0, 0, .2, 1), border-color .2s cubic-bezier(0, 0, .2, 1); }
+.go-next, .go-back, .go-top, .go-explore, .ft-talk, .c-btn { transition: background-color .2s cubic-bezier(0, 0, .2, 1), color .2s cubic-bezier(0, 0, .2, 1), border-color .2s cubic-bezier(0, 0, .2, 1); }
 .ft-talk .arr, .jm-start .arr, .c-btn .arr { transition: transform var(--go-reveal); }
 @media (hover: hover) and (pointer: fine) {
   :root:not(.jm-moving):not(.jm-flying) .go-next:not(:disabled):hover, .ft-talk:hover { background: var(--posterRed); color: var(--paper); }
   :root:not(.jm-moving):not(.jm-flying) .go-next:not(:disabled):hover .arr, .ft-talk:hover .arr { transform: translateX(6px); }
-  :root:not(.jm-moving):not(.jm-flying) :is(.go-back, .go-top):not(:disabled):hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+  :root:not(.jm-moving):not(.jm-flying) :is(.go-back, .go-top, .go-explore):not(:disabled):hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
   :root:not(.jm-moving):not(.jm-flying) .hero .jm-start:hover { color: var(--paper); }
   /* 2026-12-08, the jury's first screen: as the cream pill under the intro it floods red like Next. */
   :root:not(.jm-moving):not(.jm-flying) .hero .jm-start-row .jm-start:hover { background: var(--posterRed); }
@@ -315,13 +315,36 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
   :root:not(.jm-moving):not(.jm-flying) .c-btn:hover .arr { transform: translateX(6px); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { :is(.go-next, .ft-talk, .jm-start, .c-btn):hover .arr { transform: none !important; } }
-.go-next:active { transform: scale(.97); }
+.go-next:active, .go-explore:active { transform: scale(.97); }
 .go-top { background: none; border: 0; padding: 8px 0; color: var(--note); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
+/* 2026-12-09, Explore from Set out: an outlined pill beside it. Off the Set out beat it has no width and gives its gap back;
+   on the beat it opens to 150 px, and while the row glides (.go-glide, steps.mjs) Set out's and its widths change together
+   over --go-glide, so the centred row slides rather than jumps. On a phone the row spans the width, Set out up to its 200 px
+   and Explore from 104 to 150 px; sideways the row ends 12 px short of the legend, a quarter in from the right. Words on up
+   to two lines. Not drawn at the end or in explore. */
+.go-explore { display: flex; align-items: center; justify-content: center; width: 0; height: var(--go-h); padding: 0; margin-left: -12px; overflow: hidden; background: var(--ink); border: 0 solid var(--mid); border-radius: var(--go-h); color: var(--paper); font-size: 14px; font-weight: 600; white-space: nowrap; opacity: 0; visibility: hidden; }
+.go.go-map .go-explore { width: 150px; margin-left: 0; border-width: 1px; opacity: 1; visibility: visible; }
+.go-end .go-explore, .jm-explore .go-explore { display: none; }
+.go.go-glide .go-next { transition: width var(--go-glide) var(--go-ease), min-width var(--go-glide) var(--go-ease), padding var(--go-glide) var(--go-ease), background-color .2s cubic-bezier(0, 0, .2, 1), color .2s cubic-bezier(0, 0, .2, 1), border-color .2s cubic-bezier(0, 0, .2, 1); }
+.go.go-glide .go-explore { transition: width var(--go-glide) var(--go-ease), margin-left var(--go-glide) var(--go-ease), padding var(--go-glide) var(--go-ease), border-width var(--go-glide) var(--go-ease), opacity .18s, visibility 0s var(--go-glide), background-color .2s cubic-bezier(0, 0, .2, 1), color .2s cubic-bezier(0, 0, .2, 1), border-color .2s cubic-bezier(0, 0, .2, 1); }
+.go.go-glide.go-map .go-explore { transition-delay: 0s, 0s, 0s, 0s, .11s, 0s, 0s, 0s, 0s; }
+.go { --go-ease: cubic-bezier(.2, .7, .2, 1); }
+@media (max-width: 640px) {
+  .go.go-map:not(.go-end) { --go-avail: calc(100vw - 56px - var(--go-h)); --go-set: min(var(--go-phone-w), calc(var(--go-avail) - 104px)); }
+  .go.go-map:not(.go-end) .go-next { width: var(--go-set); }
+  .go.go-map:not(.go-end) .go-explore { width: min(150px, calc(var(--go-avail) - var(--go-set))); }
+}
+@media (max-height: 440px) and (min-width: 641px) {
+  .go.go-map { --go-avail: calc(48.6vw - 108px); }
+  .go.go-map .go-next { min-width: min(230px, calc(var(--go-avail) * .6)); padding: 0 34px; }
+  .go.go-map .go-explore { width: min(150px, calc(var(--go-avail) * .4)); }
+}
+@media (max-width: 640px), (max-height: 440px) { .go.go-map .go-explore { padding: 0 10px; white-space: normal; text-wrap: balance; line-height: 1.15; } }
 .go.go-end { left: 28px; top: 20px; bottom: auto; transform: none; }
 /* 2026-12-07, NOTES-1207 N1: buttons rise independently; the row keeps its centring transform and completes after the last landing. */
 .go-reveal { animation: goRevealEnd calc(var(--go-enter) + var(--go-lead)) both; }
 .go-reveal > button { animation: goRise var(--go-enter) cubic-bezier(.2,.7,.2,1) both; }
-.go-reveal > :is(.go-next,.go-top) { animation-delay: var(--go-lead); }
+.go-reveal > :is(.go-next,.go-top,.go-explore) { animation-delay: var(--go-lead); }
 @keyframes goRise { from { opacity: 0; translate: 0 var(--go-rise); } to { opacity: 1; translate: 0 0; } }
 @keyframes goRevealEnd { from { visibility: visible; } to { visibility: visible; } }
 /* Reduced motion has only a plain fade. (2026-12-08: the phone's own fade went with its bar; its buttons rise as on desktop.) */
