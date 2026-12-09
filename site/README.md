@@ -6,7 +6,8 @@ and the launch checklist) is an artifact of its own beside it, and its links ope
 `#name` (the only part of a preview's address the viewer passes on), which the preview's front page turns into the
 site address it stands for: `#case-studies`, `#review` (draft marks), `#talk-b`, `#pair-a-b` and so on.
 Staging reads each page at a pinned commit (or a checked local file) and never writes to a page's branch.
-Only this staging work publishes the preview. Nothing here deploys.
+Only this staging work publishes the preview. Since Dec 9, 2026 the same build is what danialendrawes.com serves:
+see Launch and deploy.
 
 ## Build, check, publish
 
@@ -52,6 +53,24 @@ closed rectangle inside the minimap, on the part of the map the window shows.
 `serve.cjs [port]` serves the build locally as the preview does (`<page dir>/__orig.html` serves a page as it
 came in, for comparisons; `/__cover/` serves the cover).
 
+## Launch and deploy
+
+danialendrawes.com is the `gh-pages` branch (GitHub Pages with the custom domain). It went live on Dec 9, 2026 with
+staging build 53. A deploy is a build Dan has seen in the preview, made for the domain:
+
+```sh
+node site/tools/assemble.mjs --record
+python3 -I site/tools/domain.py --work-media <Work's media folder>   # writes site/dist/domain/
+```
+
+`domain.py` puts `site/` at the root, turns Work's card pictures back into files, puts the clips the preview had to
+shrink back at full size, gives the 404 page root addresses, adds `CNAME` and an empty `.nojekyll`, and refuses any
+file that carries the preview label. Work's pictures and clips are not in this repo; the live copies are on
+`gh-pages` under `work/media/`. Serve the tree from its root to test it, then make it the whole content of a
+`gh-pages` checkout (old files removed), commit and push; GitHub publishes it in about a minute. Every deploy needs
+`CNAME`, or GitHub Pages drops the domain. The way back is the previous `gh-pages` commit (the under construction
+page is 6014dce).
+
 ## What is where
 
 - `site.json`: each page's recipe and pin, the cover's notes, the stand-ins and the launch checklist.
@@ -59,19 +78,18 @@ came in, for comparisons; `/__cover/` serves the cover).
   `<meta charset>`. It turns the headers' words into links and gives the three headers one look and place (the
   single header), relabels the map's buttons by where they lead, follows every join, and holds the Let's talk
   panel and the phone menu. `?talk=a|b` and `?menu=a|b` swap in the other
-  sketches, which the cover opens through the front page (they ride along every join, like `?review`). It goes at
-  launch, when each page wires its own joins and the shared header replaces the stand-ins.
+  sketches, which the cover opens through the front page (they ride along every join, like `?review`). The live
+  site carries it too, until each page wires its own joins and the shared header replaces the stand-ins.
 - `cover/front.mjs`: the site preview's front page. It opens the journey at once (leaving no entry in the history),
-  or the site address of a `#name` the cover links to. It goes at launch, when the journey is the site's root.
+  or the site address of a `#name` the cover links to. The domain build leaves it out: there the journey is the root.
 - `cover/cover.mjs`: the staging cover, an artifact of its own (review only, never part of the site).
-- `tools/`: `assemble.mjs`, `check.cjs`, `controls.cjs`, `serve.cjs`, `shots.cjs`.
+- `tools/`: `assemble.mjs`, `check.cjs`, `controls.cjs`, `serve.cjs`, `shots.cjs`, and `domain.py` for the domain.
 - `patches/`: staging's patches on a page's own code (page option `patches`), each a list of exact find and replace
   pairs with why it exists and until when. A fix Dan asks for on the preview that belongs to a page shows here at
   once, while the page's thread folds the same change into its source; then the pin moves and the file goes. Each
   find must be in the pinned page exactly once, and a pin that already holds a replace stops the build, so a patch
   never outlives its change. The byte check applies the files itself. Now: `journey-minimap-box.json` (Dan 12-06),
   the minimap's view box clipped to the map's area so it stays a closed rectangle.
-- `BRIEF-S1.md`: the spec for this first step.
 
 ## Rules the kit keeps
 

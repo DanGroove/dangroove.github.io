@@ -208,8 +208,8 @@
     {
       "text": "The 2023 site and its build system are retired, and the live site is built by the staging assembler.",
       "owner": "Staging, on your call",
-      "state": "Planned",
-      "kind": "todo"
+      "state": "Live since Dec 9: danialendrawes.com serves staging build 53, made for the domain by site/tools/domain.py; the old page’s code leaves main with the launch pull request",
+      "kind": "going"
     },
     {
       "text": "The whole site has been through Safari, an iPhone and Firefox.",
@@ -232,14 +232,14 @@
     {
       "text": "The way back is ready: today's under construction build is tagged, and one step restores it.",
       "owner": "Staging",
-      "state": "Known, tagged at launch",
-      "kind": "todo"
+      "state": "The under construction page is the live branch’s previous version (6014dce), one command away; GitHub refused the tag itself from the cloud",
+      "kind": "done"
     },
     {
       "text": "The launch checks all pass, and you say go.",
       "owner": "You",
-      "state": "Nothing deploys without it",
-      "kind": "you"
+      "state": "You said go on Dec 9 (“live tonight”); live at 10:29 PM ET with build 53",
+      "kind": "done"
     }
   ],
   "font": "../public/holding/fonts/outfit-latin-wght-normal.woff2",
