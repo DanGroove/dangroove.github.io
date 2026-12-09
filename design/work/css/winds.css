@@ -1,0 +1,163 @@
+.c-winds .w-header{position:absolute;inset:0 var(--gr) auto var(--gl)}
+.c-winds .w-frame{position:absolute;inset:104px var(--gr) var(--gl) var(--gl);border:1px solid color-mix(in srgb,var(--paper) 35%,transparent);overflow:hidden;isolation:isolate;touch-action:none;user-select:none}
+.c-winds .w-frame::before{content:"";position:absolute;inset:6px;border:1px dotted color-mix(in srgb,var(--paper) 28%,transparent);pointer-events:none;z-index:15}
+.c-winds .w-chart{position:absolute;inset:0;overflow:hidden}
+.c-winds .w-sea,.c-winds .w-spurs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.c-winds .w-road-line,.c-winds .w-spur{stroke:var(--paper);stroke-opacity:.43;stroke-width:1.5;stroke-dasharray:1 6;stroke-linecap:round;fill:none}
+.c-winds .w-ring{fill:var(--ink);stroke:var(--paper);stroke-width:1.5}
+.c-winds .w-rhumb{fill:none;stroke:var(--line);stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke}
+.c-winds .w-sea-dot{fill:var(--mid)}
+.c-winds .w-sea-mark{fill:var(--line);stroke:var(--mid);stroke-width:1}
+.c-winds .w-heading{position:absolute;z-index:8;top:28px;left:28px;pointer-events:none}
+.c-winds .w-heading .wk-title{font-size:48px}
+.c-winds .w-heading .wk-eyebrow{margin-top:10px;font-size:10px;letter-spacing:.12em}
+.c-winds .w-back{position:absolute;z-index:10;right:28px;top:28px;font-size:12px}
+.c-winds .w-key{position:absolute;z-index:9;left:28px;bottom:28px;display:flex;align-items:center;gap:16px;font-size:10px;letter-spacing:.08em}
+.c-winds .w-key-item{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.c-winds .w-key-ring{width:9px;height:9px;border:1.5px solid var(--paper);border-radius:50%;background:var(--ink)}
+.c-winds .w-card{position:absolute;top:0;left:0;padding:0;border:0;background:transparent;text-align:left;transform-origin:0 0;min-width:44px;min-height:44px}
+.c-winds .w-object{position:absolute;top:0;left:0;transform-origin:0 0}
+.c-winds .w-object .wk-object{margin:0!important}
+.c-winds .w-card:hover .wk-thing{transform:translateY(-3px)}
+.c-winds .w-card-text{position:absolute;top:0;left:0;overflow:visible}
+.c-winds .w-card-title{display:block;font-size:var(--card-font,15px);font-weight:800;letter-spacing:-.02em;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.c-winds .w-part-label{display:block;font-size:10px;line-height:1.25;color:var(--note);margin-top:4px}
+.c-winds .w-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px 9px;margin-top:8px;color:var(--dim);font-size:13px;line-height:1.2}
+.c-winds .w-meta .wk-chip{min-height:22px;padding:0 8px;font-size:11px;overflow:visible;text-overflow:clip;flex-shrink:0}
+.c-winds .w-year-row{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.c-winds .w-year-row .wk-chest{margin:0}
+.c-winds .w-sign{position:absolute;top:0;left:0;min-height:44px;padding:0;border:0;background:transparent;display:flex;flex-direction:column;text-align:left;line-height:1.2}
+.c-winds .w-sign strong{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.c-winds .w-sign-count{font-size:12px;color:var(--note);margin-top:3px}
+.c-winds .w-sign-kinds{font-size:10px;line-height:1.35;letter-spacing:.06em;margin-top:4px;white-space:normal}
+.c-winds .w-sign:hover{translate:0 0}
+.c-winds .w-compass{position:absolute;top:0;left:0;border:0;padding:0;background:transparent;transform-origin:0 0}
+.c-winds .w-rose{width:100%;height:100%;overflow:visible;fill:none;stroke:var(--paper);stroke-linecap:round;stroke-linejoin:round}
+.c-winds .w-rose *{vector-effect:non-scaling-stroke}
+.c-winds .w-rose .o{stroke-width:1.1;fill:var(--ink)}
+.c-winds .w-rose .t{stroke-width:.7;opacity:.5;fill:none}
+.c-winds .w-rose .rn{stroke-width:.9;opacity:.85;fill:none}
+.c-winds .w-rose .l{stroke-width:1.1;fill:none}
+.c-winds .w-rose .pf{stroke-width:1.1;fill:var(--paper)}
+.c-winds .wf-needle{transition:transform .3s var(--ease)}
+.c-winds .w-point{position:absolute;left:0;top:0;width:44px;height:44px;padding:0;border:0;background:transparent;text-transform:uppercase;font-size:10px;font-weight:700;letter-spacing:2.7px;display:grid;place-items:center;z-index:3}
+.c-winds .w-point-word{line-height:12px;display:block;white-space:nowrap}
+.c-winds .w-star{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
+.c-winds .w-more{position:absolute;left:0;top:0;display:flex;gap:6px;align-items:center;width:86px;height:16px;font-size:10px;letter-spacing:.03em;pointer-events:none;white-space:nowrap}
+.c-winds .w-more .wk-arrow{width:12px}
+.c-winds .w-year{position:absolute;top:0;left:0;font-size:10px;line-height:16px;pointer-events:none}
+.c-winds .w-year-tick{fill:none;stroke:var(--mid);stroke-width:1.5}
+.c-winds .w-progress{position:absolute;left:50%;transform:translateX(-50%);width:240px;height:2px;background:var(--mid);pointer-events:none}
+.c-winds .w-progress-ring{position:absolute;top:-3.5px;left:0;width:9px;height:9px;border:1.5px solid var(--paper);border-radius:50%;background:var(--ink)}
+.c-winds .wk-stepper{bottom:20px}
+.c-winds .w-knot{position:absolute;z-index:16;fill:var(--ink);stroke:var(--paper);stroke-opacity:.5;stroke-width:1;pointer-events:none}
+.c-winds .w-knot-0{left:2px;top:2px}.c-winds .w-knot-1{right:2px;top:2px}.c-winds .w-knot-2{right:2px;bottom:2px}.c-winds .w-knot-3{left:2px;bottom:2px}
+.c-winds .w-short .w-key{display:none}
+@media(max-width:719px){
+.c-winds .w-frame{top:88px}
+.c-winds .w-heading .wk-title{font-size:30px}
+.c-winds .w-heading .wk-eyebrow{font-size:10px;letter-spacing:.04em}
+.c-winds .w-back{font-size:10px;padding:0 10px}
+.c-winds .w-key{gap:12px;font-size:10px;letter-spacing:0}
+.c-winds .w-key-item{gap:5px}
+.c-winds .w-key .wk-chest{width:16px;height:16px}
+.c-winds .w-sign strong{font-size:16px}
+.c-winds .w-sign-count,.c-winds .w-sign-kinds{font-size:10px}
+.c-winds .w-sign-kinds{letter-spacing:0}
+.c-winds .w-meta{font-size:10px;gap:5px;margin-top:8px;display:block}
+.c-winds .w-meta .wk-chip{font-size:10px;min-height:18px;padding:0 6px;max-width:100%;white-space:normal}
+.c-winds .w-year-row{margin-top:5px}
+.c-winds .w-progress{width:160px}
+.c-winds .wk-stepper{bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){.c-winds .wf-needle{transition:none}}
+.c-winds .w-sign{justify-content:flex-start}
+.c-winds .w-sign strong,.c-winds .w-sign-count{width:max-content;max-width:100%}
+.c-winds .w-sign-kinds{max-width:100%;width:fit-content}
+@media(max-width:719px){.c-winds[data-view="cross"] .w-heading .wk-title{font-size:22px}.c-winds[data-view="cross"] .w-heading .wk-eyebrow{margin-top:6px}}
+.c-winds[data-view="cross"] .w-heading .wk-title{font-size:clamp(22px,calc(5.5vw - 28px),48px)}
+@media(max-width:719px){.c-winds .w-sign strong{font-size:14px}.c-winds[data-view="cross"] .w-heading .wk-title{font-size:18px}.c-winds[data-view="cross"] .w-heading .wk-eyebrow{margin-top:0}}
+.c-winds.w-short[data-view="cross"] .w-heading .wk-title{font-size:22px}
+@media(max-width:379px){.c-winds[data-view="road"] .w-heading .wk-title{font-size:22px}}
+.c-winds.w-short .w-back{top:auto!important;bottom:20px;right:18px!important;width:128px;max-width:128px!important;font-size:10px;padding:0 8px}
+@media(max-width:719px){
+.c-winds .w-object .wk-title-card{padding:2%;grid-template-rows:minmax(0,1fr);row-gap:0}
+.c-winds .w-object .wk-title-card strong{font-size:calc(10px / var(--object-k,1));line-height:1;overflow-wrap:anywhere}
+.c-winds .w-object .wk-title-card>.wk-eyebrow{display:none}
+}
+.c-winds .w-year-row{width:max-content}
+@media(min-width:720px){.c-winds .w-meta{flex-wrap:nowrap}}
+.c-winds .w-compass,.c-winds .w-point,.c-winds .w-road-line,.c-winds .w-rhumb{transition:none}
+@media(prefers-reduced-motion:reduce){.c-winds .w-compass,.c-winds .w-point,.c-winds .w-road-line,.c-winds .w-rhumb{transition:none}}
+.c-winds .w-title-line{display:block;white-space:nowrap}
+.c-winds .w-more-compact{height:37px;width:28px!important;flex-direction:column;gap:0;align-items:center}
+.c-winds .w-more-compact>span{width:28px;white-space:normal;text-align:center}
+.c-winds .w-kind{white-space:nowrap;display:inline-block}
+.c-winds .w-object .wk-title-card{padding:2%;grid-template-rows:minmax(0,1fr);row-gap:0}
+.c-winds .w-object .wk-title-card strong{font-size:max(calc(10px / var(--object-k,1)),calc(var(--wk-card-w,136px) * .075));line-height:1;overflow-wrap:anywhere}
+.c-winds .w-object .wk-title-card>.wk-eyebrow{display:none}
+.c-winds .w-kind{vertical-align:top}
+
+.c-winds.w-short .w-back.w-back-raised{top:var(--w-back-top)!important;bottom:auto!important;left:18px!important;right:auto!important}
+
+.c-winds.w-short .w-heading .wk-title{font-size:22px}
+
+.c-winds .w-card-title,.c-winds .wk-next-label,.c-winds .w-heading .wk-eyebrow,.c-winds .w-back{text-wrap:balance}
+
+.c-winds .w-h1{display:contents}
+.c-winds .w-cross-title,.c-winds .w-road-title{display:block}
+.c-winds.w-turning .w-compass,.c-winds.w-turning .w-point,.c-winds.w-turning .w-road-line,.c-winds.w-turning .w-rhumb{transition:none}
+
+.c-winds .w-name-seat{display:contents}
+.c-winds .w-heading .w-road-title{font-weight:800;letter-spacing:-.02em;line-height:1.04}
+
+.c-winds .w-sign-space{visibility:hidden}
+.c-winds.w-turning .w-heading{z-index:30}
+
+@media (hover:hover) and (pointer:fine){.c-winds .w-sign:hover{translate:0 -3px}}
+html body .c-winds .w-point:focus-visible{outline:none!important;outline-offset:0!important}
+html body .c-winds .w-point:focus-visible .w-point-word{outline:2px solid var(--paper)!important;outline-offset:2px!important}
+
+@media(orientation:landscape) and (max-height:349px){
+.c-winds .w-header{min-height:48px;height:48px}
+.c-winds .w-header .wk-header-mark{box-sizing:border-box;height:44px;min-width:44px;padding:0;margin:0;display:grid;place-items:center}
+.c-winds .w-header .wk-header-mark svg{height:32px;width:auto}
+.c-winds .w-header .wk-header-links a{min-width:44px;min-height:44px}
+.c-winds .w-frame{top:56px;bottom:12px}
+}
+
+.c-winds .w-object .wk-title-card strong{min-height:0;max-height:100%;line-height:1.3;overflow:clip;overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:balance}
+.c-winds .w-object .wk-title-card>.wk-eyebrow:not([hidden]){display:block;position:absolute;left:4%;bottom:4%;font-size:calc(10px / var(--object-k,1));line-height:1.3;white-space:nowrap}
+
+.c-winds .w-sign-kinds{text-wrap:balance}
+
+.c-winds.w-seating .w-frame>:not(.w-knot),.c-winds.w-seating>.wk-stepper{visibility:hidden!important}
+
+.c-winds .w-rhumb{transition:none}
+
+.c-winds .w-too-low{position:absolute;inset:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center}
+.c-winds .w-too-low .wk-title{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.04}
+.c-winds .w-too-low>p:last-child{font-size:13px;color:var(--dim);text-wrap:balance}
+.c-winds.w-is-too-low :is(.w-chart,.w-heading,.w-back,.w-key,.w-progress,.wk-stepper){visibility:hidden!important;pointer-events:none!important}
+/* The served page carries the chart's heading for readers without script; the chart replaces it with its own. */
+.c-winds>h1.w-h1{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* The full chart (720 px wide and up, not the short layout) sets no word under 12 px: the counts by kind, the subtitle,
+   the legend, the compass points, "+N more", the years, the chips and the part labels (jury, 12-08). The bigger caps take
+   less tracking, the legend packs its gaps so it keeps its old width beside the button, the counts by kind wrap onto two
+   tighter lines (planCrossSteps keeps each sign only as wide as its words), and the compact "+N more" widens to hold
+   "more". Phones and the short layout keep their 10 px. */
+@media(min-width:720px){
+.c-winds:not(.w-short) .w-heading .wk-eyebrow,.c-winds:not(.w-short) .w-key,.c-winds:not(.w-short) .w-sign-kinds,.c-winds:not(.w-short) .w-more,.c-winds:not(.w-short) .w-point,.c-winds:not(.w-short) .w-year,.c-winds:not(.w-short) .w-meta .wk-chip,.c-winds:not(.w-short) .w-part-label{font-size:12px}
+.c-winds:not(.w-short) .w-heading .wk-eyebrow{letter-spacing:.08em}
+.c-winds:not(.w-short) .w-key{gap:12px;letter-spacing:.02em}
+.c-winds:not(.w-short) .w-key-item{gap:5px}
+.c-winds:not(.w-short) .w-sign-kinds{line-height:1.25;letter-spacing:.02em}
+.c-winds:not(.w-short) .w-more-compact,.c-winds:not(.w-short) .w-more-compact>span{width:36px!important}
+}
+
+/* The key's icons sit on the middle of their words' capitals at every size (12-08): each label's box is trimmed to its
+   capitals, so the row's centring lines the icons up with them, and the chest, drawn low in its viewBox, lifts by that
+   much (5.5 of its 64 units). Without text-box support the ring and star sit as before. */
+.c-winds .w-key-item .d{text-box:trim-both cap alphabetic}
+.c-winds .w-key .wk-chest{translate:0 -8.59%}
