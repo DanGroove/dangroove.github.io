@@ -577,10 +577,15 @@ function makeDig() {
       // A group of the side that doesn't stand whole above the fade waits for the next stop, below the window, so no line
       // stands half under the control (a whole side that fits one screen goes there together).
       const factsTop = doc($('.a-facts', surface.el)).top, sideBottom = Math.max(...groups.map(g => bounds(g).bottom));
+      const item = g => g[0].matches('.a-toc li'), label = g => g[0].matches('.a-toc > .eyebrow');
       for (let y = surfaceY, last = null, pass = 0; pass < 4; pass++) {
         const first = groups.find(g => bounds(g).bottom - y > fade + .5);
         if (!first || first === last) break;
-        const from = pass === 0 && sideBottom - factsTop <= fade - head ? groups[0] : first, top = bounds(from).top - y;
+        // The list's last item doesn't go on alone, and the list's label goes on with its first item.
+        let k = groups.indexOf(first); const floor = last ? groups.indexOf(last) : -1;
+        if (k === groups.length - 1 && item(first) && k - 1 > floor && item(groups[k - 1])) k--;
+        if (item(groups[k]) && k - 1 > floor && label(groups[k - 1])) k--;
+        const from = pass === 0 && sideBottom - factsTop <= fade - head ? groups[0] : groups[k], top = bounds(from).top - y;
         if (top < H + 8) from.forEach(e => { e.style.marginTop = parseFloat(getComputedStyle(e).marginTop) + Math.ceil(H + 8 - top) + 'px'; v.pushed.push(e); });
         y = Math.floor(bounds(from).top - head); more.push(y); last = from;
       }
@@ -588,8 +593,18 @@ function makeDig() {
     v.surfaceStops = 1 + more.length; sc.dataset.surfaceStops = v.surfaceStops;
     // The next section's head (its date, label and title) stands whole above the fade at a stop, or waits below the window.
     const head2=r=>r&&[$('.a-strat',r.el),$('.a-txt',r.el)].filter(Boolean);
-    const addGap=(r,y,h)=>{if(!h?.length)return;const q=h.map(doc),top=Math.min(...q.map(b=>b.top))-y,bottom=Math.max(...q.map(b=>b.bottom))-y;if(top<H&&bottom>fade)r.el.style.paddingBottom=Math.ceil(H+8-top)+'px';};
-    addGap(surface,more.at(-1) ?? surfaceY,head2(layers[0]));
+    // After the surface, any other line of that section that shows there counts too: a piece's caption under the fade
+    // sends the whole section below the window with its head. At the side's own further stop, the section always waits.
+    // The piece is measured where it lands, not small in its chest.
+    const cutLine=(el,y)=>{if(!el)return false;const o=origin(),pieces=$$('.fit > *',el),was=pieces.map(p=>[p.style.transition,p.style.transform]);let cut=false;
+      pieces.forEach(p=>{p.style.transition='none';p.style.transform='none';});
+      const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+      for(let n;!cut&&(n=w.nextNode());){if(!n.textContent.trim()||n.parentElement.closest('svg,[aria-hidden="true"]'))continue;const t=document.createRange();t.selectNodeContents(n);
+        cut=[...t.getClientRects()].some(q=>q.height>=1&&q.top-o-y<H&&q.bottom-o-y>fade);}
+      pieces.forEach((p,i)=>{p.style.transform=was[i][1];void p.offsetWidth;p.style.transition=was[i][0];});
+      return cut;};
+    const addGap=(r,y,h,all,wait)=>{if(!h?.length)return;const q=h.map(doc),top=Math.min(...q.map(b=>b.top))-y,bottom=Math.max(...q.map(b=>b.bottom))-y;if(top<H&&(wait||bottom>fade||cutLine(all,y)))r.el.style.paddingBottom=Math.ceil(H+8-top)+'px';};
+    addGap(surface,more.at(-1) ?? surfaceY,head2(layers[0]),layers[0]?.el,more.length>0);
     const after=v.similar&&[$(':scope > .eyebrow',v.similar),$(':scope > h2',v.similar)];
     layers.forEach((r,i)=>{ read(); const y=position(r); addGap(r,y,layers[i+1]?[$('.a-strat',layers[i+1].el),$('.a-txt .eyebrow',layers[i+1].el),$('h2',layers[i+1].el)].filter(Boolean):after); });
     read();
