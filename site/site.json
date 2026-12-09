@@ -242,7 +242,7 @@
       "kind": "done"
     }
   ],
-  "font": "../public/holding/fonts/outfit-latin-wght-normal.woff2",
+  "font": "fonts/outfit-latin-wght-normal.woff2",
   "colours": {
     "Ink": {
       "hex": "#151314"
