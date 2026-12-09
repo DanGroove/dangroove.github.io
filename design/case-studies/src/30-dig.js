@@ -466,6 +466,7 @@ function makeDig() {
         <li class="a-row a-layer on" data-stage="final" data-always="1" style="--bg:${BANDS[0]}">${bury('roots', 'right:5%;top:0')}<div class="a-in"><div class="a-chest">${chest()}</div>
           <div class="a-txt"><p class="a-meta"><span class="eyebrow">${copy(UI.surfaceStrat)}</span></p><h2 class="t800">${copy(UI.finalTitle)}</h2><p class="lede">${copy(c.final.text)}</p>
             <section class="a-brief a-surface-note"><h3 class="eyebrow">${esc(UI.brief)}</h3><p>${c.brief ? copy(c.brief) : d(UI.briefBlank)}</p></section>
+            ${raw(c.happened) ? `<section class="a-happened a-surface-note"><h3 class="eyebrow">${esc(UI.happened)}</h3><p>${copy(c.happened)}</p>${c.happened.note ? `<p class="a-note">${ICON.info}<span>${copy(c.happened.note)}</span></p>` : ''}</section>` : ''}
             <section class="a-took a-surface-note"><h3 class="eyebrow">${esc(UI.took)}</h3><p>${c.took ? copy(c.took) : d(UI.tookBlank)}</p></section></div>
           <div class="a-side"><dl class="a-facts">${facts}</dl>${craftList(c.crafts)}
             ${L.length ? `<nav class="a-toc" aria-label="${esc(UI.jump)}"><p class="eyebrow">${esc(UI.under)}</p><ol>${L.map(s => `<li><button type="button" data-to="${s.id}">${appTile(s.app)}<span>${s.name}</span><span>${s.tool}</span>${ARR}</button></li>`).join('')}</ol></nav>` : ''}</div>

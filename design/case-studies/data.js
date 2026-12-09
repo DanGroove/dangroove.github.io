@@ -198,6 +198,7 @@ const DATA = {
     "jump": "Jump to a layer",
     "under": "Under the surface",
     "brief": "The brief",
+    "happened": "What happened",
     "took": "What I took with me",
     "back": "Back one step",
     "prevPages": "Previous pages",
@@ -273,6 +274,7 @@ const DATA = {
       "brief": {
         "text": "Market an 8,368 SF building near Spadina and Bloor with one look across print, web, email and LinkedIn, and keep every piece current as the listing changes."
       },
+      "happened": "The animation had agents in another Lennard office asking who made it, and by the fall of 2026 the building had a deal in the works.",
       "took": {
         "text": "Design for the update, not just the launch."
       },
@@ -569,6 +571,7 @@ const DATA = {
       "role": "Editor, motion designer and designer",
       "tools": "Premiere Pro, After Effects, InDesign, Photoshop",
       "brief": "Turn the broker\u2019s weekly pick of a notable Toronto building into a LinkedIn series, with every episode cut, captioned and dressed so the whole run looks like one show.",
+      "happened": "In its first six weeks on LinkedIn, the series drew 256 reactions and 25 comments.",
       "took": "Build the templates first, and every week after gets easier.",
       "formats": "Series intro, 5 weekly vertical videos, 9 motion graphics templates, 8 thumbnails, captions",
       "withWhom": "Ethan wrote and hosted the series, and a hired videographer shot all the clips.",
@@ -648,7 +651,7 @@ const DATA = {
               "cap": "Final week, CIBC Square"
             }
           ],
-          "note": "Episode 6\u2019s building was changed to The Well after this set was made."
+          "note": "Episode 6\u2019s building was changed to The Well after this set was made, but the episode still uses my graphic templates."
         },
         {
           "id": "episodes",
@@ -855,6 +858,7 @@ const DATA = {
       "role": "Designer and animator",
       "tools": "Illustrator, After Effects, Lottie",
       "brief": "Bring the reasons to work at Lennard to life on the careers page, starting from one still infographic, and make them play well on desktop and on phones.",
+      "happened": "I handed the cards to the web developer in October 2026. They go live with Lennard\u2019s new careers page.",
       "took": "Give each reason its own moment.",
       "formats": "Five animated cards in desktop and portrait layouts, with a playback spec for the web developer",
       "final": {
@@ -996,6 +1000,7 @@ const DATA = {
       "role": "Designer and animator",
       "tools": "After Effects",
       "brief": "Rebuild the monthly Deal Board for the office screens so each month\u2019s deals go up in the same look, and give the show around it graphics to match.",
+      "happened": "Since the rebuild, the Deal Board has gone up every month: five boards in five months, against two in all of 2025.",
       "took": "Design for the screen across the room, not the one on my desk.",
       "formats": "The show\u2019s editions and a Deal Board every month, for the office screens",
       "final": {
@@ -1104,6 +1109,10 @@ const DATA = {
       "role": "UX/UI Designer",
       "tools": "Figma",
       "brief": "Give hmcconnections.com a fresh look and a clearer structure, from the site map to every page design.",
+      "happened": {
+        "text": "The redesign went live in 2022.",
+        "note": "HMC has changed the site again since then."
+      },
       "took": "Plan the structure before you design a single page.",
       "formats": "Site map, style guide, full page designs",
       "final": {
@@ -1215,6 +1224,7 @@ const DATA = {
       "role": "Designer",
       "tools": "InDesign, Illustrator",
       "brief": "Tell the story of HMC\u2019s year in one report, with each program\u2019s results easy to take in at a glance. Work with multiple people to gather all the required information for the project.",
+      "happened": "HMC shared it at its October 2021 AGM, as the record of the year for its members, partners and funders.",
       "took": "Pull out the big numbers and let them do the talking.",
       "formats": "28-page annual report (PDF)",
       "final": {
@@ -1358,10 +1368,11 @@ const DATA = {
       "role": "Logo designer and animator",
       "tools": "Illustrator, After Effects",
       "brief": "Redesign OneBurlington\u2019s logo with a new mark and wordmark to replace the one they had.",
+      "happened": "The client went another way in the end, but this is the one I\u2019d keep.",
       "took": "Show the client options, but keep the one you believe in.",
       "formats": "Logo mark and wordmark, old-to-new logo animation",
       "final": {
-        "text": "A 1 and a B in a ring. The client went another way in the end, but this is the one I\u2019d keep.",
+        "text": "A 1 and a B in a ring.",
         "items": [
           {
             "k": "page",

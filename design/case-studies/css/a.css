@@ -104,6 +104,7 @@
 .a-links { display: flex; flex-wrap: wrap; gap: 14px 36px; margin-top: 18px; align-items: center; }
 .a-surface-note { display: grid; gap: 7px; max-width: 30em; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--mid); font-size: 16px; line-height: 1.4; color: var(--paper); }
 .a-took p { font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.12; text-wrap: balance; }
+.a-surface-note .a-note { margin-top: 1px; }
 @media (max-width: 719px) {
   .a-surface-note { margin-top: 18px; padding-top: 12px; font-size: 15px; }
   .a-took p { font-size: 18px; }
