@@ -1,7 +1,10 @@
 // 2026-12-08, NOTES-1208 part 2: the phone step control in its desktop form (Dan), the hovers (staging's launch spec B) and
 // the jury's fixes 3, 4, 6, 9 and 14 (spec D), by real input on dist/journey-joined.html, without the test clock.
 // L1: on a phone the back button and a 200 px pill float, centred, 14 px above the bottom edge, gap 12, round ends, no band;
-// the timeline sits 12 px above them (390x844, 360x640, 320x568; a stop and the map).
+// the timeline sits 12 px above them (390x844, 360x640, 320x568; a stop and the map). Since 2026-12-09 (Dan: "lets add another
+// button next to set out "explore the map""), on the map's Set out beat Explore the map stands 12 px right of the pill, the
+// three centred together across the width less 16 px a side: the pill keeps 200 px while Explore has at least 86 px (so 200
+// from 390 px wide, 170 at 360, 130 at 320), Explore takes the rest up to 150 px, its words inside it; at a stop it is not there.
 // L2: a real pointer: the cream pill floods red (posterRed) with Paper words and its arrow moves 6 px; the round back button
 // and the outlined top pill fill Paper with Ink; Let's chat and Start the journey answer (since the jury's first screen, Start
 // is a cream pill that floods red like Next); leaving restores; a moving pill does not answer; reduced motion keeps the
@@ -69,21 +72,26 @@ if (want('L1')) for (const [w, h] of [[390, 844], [360, 640], [320, 568]]) for (
   const { ctx, p, key } = await open(w, h, { query: '?t&beat=' + beat });
   try {
     await settled(p); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
-    const back = await box(p, '.go-back'), next = await box(p, '.go-next'), tl = await box(p, '.tl'), go = await box(p, '.go');
+    const back = await box(p, '.go-back'), next = await box(p, '.go-next'), tl = await box(p, '.tl'), go = await box(p, '.go'), wide = await box(p, '.go-explore');
     const s = await p.evaluate(() => { const n = document.querySelector('.go-next'), b = document.querySelector('.go-back'), g = document.querySelector('.go');
       const t = [], walk = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), words = document.createRange();
       while (walk.nextNode()) { if (!walk.currentNode.data.trim()) continue; words.selectNodeContents(walk.currentNode); t.push(...[...words.getClientRects()].filter(r => r.width)); }
+      const e = document.querySelector('.go-explore'), ew = document.createRange(); ew.selectNodeContents(e); const x = [...ew.getClientRects()].filter(r => r.width);
       return { nr: parseFloat(getComputedStyle(n).borderTopLeftRadius), br: parseFloat(getComputedStyle(b).borderTopLeftRadius), goBg: getComputedStyle(g).backgroundColor,
-        wl: Math.min(...t.map(r => r.left)), wr: Math.max(...t.map(r => r.right)), wt: Math.min(...t.map(r => r.top)), wb: Math.max(...t.map(r => r.bottom)) }; });
-    out['L1 ' + key + ' ' + beat] = { back, next, tl, go, ...s };
-    const tag = 'L1 ' + key + ' ' + beat;
-    check(next && near(next.w, 200) && near(next.h, 48), tag + ' the pill is not 200 x 48: ' + JSON.stringify(next));
+        wl: Math.min(...t.map(r => r.left)), wr: Math.max(...t.map(r => r.right)), wt: Math.min(...t.map(r => r.top)), wb: Math.max(...t.map(r => r.bottom)), lines: t.length,
+        xl: Math.min(...x.map(r => r.left)), xr: Math.max(...x.map(r => r.right)), xt: Math.min(...x.map(r => r.top)), xb: Math.max(...x.map(r => r.bottom)) }; });
+    out['L1 ' + key + ' ' + beat] = { back, next, wide, tl, go, ...s };
+    const tag = 'L1 ' + key + ' ' + beat, map = beat === 'map', room = w - 56 - 48, pill = map ? Math.min(200, room - 86) : 200, right = map ? wide?.r : next?.r;
+    check(next && near(next.w, pill) && near(next.h, 48), tag + ' the pill is not ' + pill + ' x 48: ' + JSON.stringify(next));
+    if (map) check(wide && near(wide.w, Math.min(150, room - pill)) && near(wide.h, 48) && near(wide.l - next.r, 12) && near(wide.t, next.t) && s.xl >= wide.l + 8 && s.xr <= wide.r - 8 && s.xt >= wide.t && s.xb <= wide.b, tag + ' Explore the map is off: ' + JSON.stringify(wide) + ' ' + [s.xl, s.xr, s.xt, s.xb]);
+    else check(!wide || wide.w < .5, tag + ' Explore the map shows at a stop: ' + JSON.stringify(wide));
+    if (map) check(s.lines === 1, tag + ' Set out wraps: ' + s.lines + ' lines');
     check(back && near(back.w, 48) && near(back.h, 48), tag + ' the back button is not 48 round: ' + JSON.stringify(back));
     check(s.nr >= 24 && s.br >= 24, tag + ' ends are not round: ' + s.nr + ', ' + s.br);
     check(back && next && near(next.l - back.r, 12) && near(back.t, next.t), tag + ' gap or row off');
-    check(back && next && near(back.l, w - next.r, 1), tag + ' not centred: ' + back?.l + ' / ' + (w - next?.r));
+    check(back && right && near(back.l, w - right, 1), tag + ' not centred: ' + back?.l + ' / ' + (w - right));
     check(next && near(h - next.b, 14), tag + ' not 14 px above the bottom: ' + (h - next?.b));
-    check(s.goBg === 'rgba(0, 0, 0, 0)' && go.w < w - 2 * 20, tag + ' a band behind the buttons: ' + s.goBg + ' ' + go.w);
+    check(s.goBg === 'rgba(0, 0, 0, 0)' && go.w < w - 2 * (map ? 16 : 20) + .6, tag + ' a band behind the buttons: ' + s.goBg + ' ' + go.w);
     check(tl && next && near(next.t - tl.b, 12), tag + ' the timeline is not 12 px above the control: ' + (next?.t - tl?.b));
     check(s.wl >= next.l + 8 && s.wr <= next.r - 8 && s.wt >= next.t && s.wb <= next.b, tag + ' the words leave the pill');
   } finally { await ctx.close(); }
@@ -392,4 +400,4 @@ await browser.close();
 for (const e of errors) fails.push('error: ' + e);
 writeFileSync(join(O, 'result.json'), JSON.stringify({ fails, out }, null, 1));
 if (fails.length) { console.log('FAIL\n - ' + fails.join('\n - ')); process.exit(1); }
-console.log('ok: L1 phone control floats (200 px pill, 48 round back, gap 12, 14 px up, timeline 12 px above) at 390x844, 360x640, 320x568; L2 hovers by a real pointer (pill red with Paper and 6 px, back and top pill Paper with Ink, Let\'s chat, Start the journey, none while moving, reduced motion no move, no hover after a tap); L3 one h1, Pause 24 px with its word 8 px in, empty hints flat; L4 reduced motion: no loader, words at once, no hidden texts; L5 under motion the name waits behind the loader and types in after its burst (no name-first); L6 the hero rests while hidden or under the open map; L7 the jury\'s first screen: the pill under the intro, Tab order and ring, the foot row kept, the trail clear of the crafts (off on a landscape phone), the entrance held, reduced motion neither; L8 back from another page at the top: the words at once and still, no entrance, the picture and trail after ready, kept stop and ?t unchanged');
+console.log('ok: L1 phone control floats (200 px pill, 48 round back, gap 12, 14 px up, timeline 12 px above; on the Set out beat Explore the map beside the pill, the three centred) at 390x844, 360x640, 320x568; L2 hovers by a real pointer (pill red with Paper and 6 px, back and top pill Paper with Ink, Let\'s chat, Start the journey, none while moving, reduced motion no move, no hover after a tap); L3 one h1, Pause 24 px with its word 8 px in, empty hints flat; L4 reduced motion: no loader, words at once, no hidden texts; L5 under motion the name waits behind the loader and types in after its burst (no name-first); L6 the hero rests while hidden or under the open map; L7 the jury\'s first screen: the pill under the intro, Tab order and ring, the foot row kept, the trail clear of the crafts (off on a landscape phone), the entrance held, reduced motion neither; L8 back from another page at the top: the words at once and still, no entrance, the picture and trail after ready, kept stop and ?t unchanged');

@@ -327,8 +327,8 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .go-top { background: none; border: 0; padding: 8px 0; color: var(--note); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
 /* 2026-12-09, Explore from Set out: an outlined pill beside it. Off the Set out beat it has no width and gives its gap back;
    on the beat it opens to 150 px, and while the row glides (.go-glide, steps.mjs) Set out's and its widths change together
-   over --go-glide, so the centred row slides rather than jumps. On a phone the row spans the width, Set out up to its 200 px
-   and Explore from 104 to 150 px; sideways the row ends 12 px short of the legend, a quarter in from the right. Words on up
+   over --go-glide, so the centred row slides rather than jumps. On a phone the row spans the width: Set out keeps its 200 px
+   while Explore has at least 86 px (from 390 px wide; 170 px at 360) and Explore takes the rest, up to 150 px; sideways the row ends 12 px short of the legend, a quarter in from the right. Words on up
    to two lines. Not drawn at the end or in explore. */
 .go-explore { display: flex; align-items: center; justify-content: center; width: 0; height: var(--go-h); padding: 0; margin-left: -12px; overflow: hidden; background: var(--ink); border: 0 solid var(--mid); border-radius: var(--go-h); color: var(--paper); font-size: 14px; font-weight: 600; white-space: nowrap; opacity: 0; visibility: hidden; }
 .go.go-map .go-explore { width: 150px; margin-left: 0; border-width: 1px; opacity: 1; visibility: visible; }
@@ -338,7 +338,7 @@ html.jm-steps, .jm-steps body { height: 100%; overflow: hidden; overscroll-behav
 .go.go-glide.go-map .go-explore { transition-delay: 0s, 0s, 0s, 0s, .11s, 0s, 0s, 0s, 0s; }
 .go { --go-ease: cubic-bezier(.2, .7, .2, 1); }
 @media (max-width: 640px) {
-  .go.go-map:not(.go-end) { --go-avail: calc(100vw - 56px - var(--go-h)); --go-set: min(var(--go-phone-w), calc(var(--go-avail) - 104px)); }
+  .go.go-map:not(.go-end) { --go-avail: calc(100vw - 56px - var(--go-h)); --go-set: min(var(--go-phone-w), calc(var(--go-avail) - 86px)); }
   .go.go-map:not(.go-end) .go-next { width: var(--go-set); }
   .go.go-map:not(.go-end) .go-explore { width: min(150px, calc(var(--go-avail) - var(--go-set))); }
 }

@@ -26,8 +26,9 @@ look at a preview, then staging pins it.
    jump 81 px as the centred row changes width. Instead the widths change together over 0.32 s (`STEPS.rowGlide`) in the
    stylesheet (`#go.go-glide`), with nothing read from layout (the step test forbids layout reads). When the row is
    unseen or rising it is placed at once.
-6. **Sizes.** Desktop: 150 px. Phones (640 px and narrower): the row spans the width, Set out up to its 200 px (182 at
-   390 px) and Explore 104 to 150 px, its words on two lines. Sideways phones (440 px tall and shorter): the row ends at
+6. **Sizes.** Desktop: 150 px. Phones (640 px and narrower): the row spans the width less 16 px a side; Set out keeps its
+   200 px while Explore has at least 86 px (so 200 from 390 px wide, 185 at 375, 170 at 360, 130 at 320, never on two
+   lines) and Explore takes the rest up to 150 px, its words on two lines. Sideways phones (440 px tall and shorter): the row ends at
    least 12 px short of the legend; Set out min(230 px, 60% of the room), Explore min(150 px, 40%).
 
 ## Files
@@ -40,6 +41,9 @@ look at a preview, then staging pins it.
 - `data.mjs`: `COPY.explore.backMap`, `COPY.explore.sayMap`, `STEPS.rowGlide`.
 - `tools/finds-test.mjs`: the data.mjs pin re-recorded with a dated note (words and one number, no drawing data).
 - `tools/check.mjs`: limits +2.10/+2.05/+1.90 KB (runtime/map/joined) with one dated note.
+- `tools/launch-test.mjs`: L1 (the phone control, Dan's 200 px pill from 12-08) now knows the Set out beat's third
+  button: the pill's width there, Explore's width, gap and words, the three centred, Set out on one line; at a stop
+  Explore is not there and the old checks hold.
 - `tools/explore-map-test.mjs` (new), dist rebuilt.
 
 ## Checks
@@ -53,7 +57,11 @@ look at a preview, then staging pins it.
 - **Frame-by-frame row traces** (real time, 1440 x 900, 390 x 844, 844 x 390): top to map (placed while the buttons
   rise), Set out (the row slides 81, 49 and 42 px over 0.32 s), Back to the map (slides back, Explore fading in after
   0.11 s): no jumps.
-- finds, explore, steps and check.mjs pass.
+- finds, explore, steps and check.mjs pass; launch (L1 re-run after the phone sizes), keep and handoff pass in the cloud.
+- **Dan's PC** (headless Edge, run t1209c, the first long run there by his 12-09 pick): comb-r-compass, comb-s-raster,
+  comb-s-idle, comb-t-words, comb-t-legend, comb-t-ash and comb-t-beacon pass. comb-t-spatial fails one case on the PC
+  only, "412 note one trail gap -1.15" (the beacon's first note at Interkom touches the trail under Edge's fonts), and
+  fails the same way at 0c30f62, so it was there before this work; in the cloud it passes on 3a45685 (556 cases).
 
 ## For staging
 
