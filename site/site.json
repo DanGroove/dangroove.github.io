@@ -1,6 +1,8 @@
 {
   "repo": "/home/user/dangroove.github.io",
   "notes": [
+    "From your note on Discord: the link preview picture has a new address, /og-image-v2.png, on all three pages. Apps keep a picture by its address, and the under construction page had used /og-image.png, so Discord still showed its picture. The old address now serves the new picture too.",
+    "From your note on the live site: Pause and Play on the home page answer a mouse click again. The first screen wrote Pause’s word again on every frame, so a click held for even a moment got lost; now the word changes only when you pause or play.",
     "From your note on the live site: the minimap’s zoom box is one closed rectangle again, on the part of the map the window shows, at every Windows screen scaling. At 125% its four sides drew short and didn’t meet; at 150% and 175% they ran past the corners.",
     "From your note on the case studies: Back from a case you opened on the first screen (a card peeking along the bottom) now shows the first screen as you left it, with the case fading out over it. Before, the first screen flashed in at full strength and then glided away to the row. Back from a case opened from the row is unchanged.",
     "From your comment on the before and after page: in the Work chart’s legend, the ring, the chest and the star now sit on the middle of their words, at every window size and screen. Nothing else on the chart moves.",
@@ -34,11 +36,11 @@
       "key": "journey",
       "name": "Journey",
       "out": "site/index.html",
-      "label": "Map branch 2bfb08a: your note from the live site: the minimap’s zoom box is one closed rectangle on the part of the map the window shows, at every Windows screen scaling (at 125% its sides drew short and didn’t meet). Before that, a36c775: back on the journey from another page, your name, the intro, the crafts and the Start the journey pill show the moment the page does, and only the picture fades in when it’s drawn (the jury’s second look, item 2). Before that, 7cfaf31: the jury’s first screen you approved: Start the journey is a cream pill under your intro, and a dotted trail runs along the bottom of the first screen to the red X (on a phone held sideways the pill sits beside Pause). Before that, 38c8477: your yes on the jury’s fix 5: the stop cards’ See the case study buttons are the site’s red with light words on every card, darker red under a pointer; the cards keep their employer colours. Before that, 3f4a901: your pick on the name: it waits behind the loader again and types in after the burst, and on a phone the burst comes about 3 s sooner. Before that, 7000966: the page joins you wanted before launch (the jury’s fix 7): at the journey’s end, Case studies sends the X out of the star into the case studies’ X, and Work sends the compass out of the star into Work’s compass. Before that, the launch fixes. On phones the buttons along the bottom take their desktop form, a 200 px cream pill beside the round back arrow, floating; on a mouse or trackpad the cream pill floods red with light words and the round and outlined buttons fill light; your name and the line under it show from the first frame, with the loader’s mark forming beside them; one h1; a bigger press area on Pause; and your tab title, “Danial Endrawes | Portfolio”, in the map’s own code. Before that, 9f1cc45: your Dec 8 map notes. Back from another page nothing pops in and out: the map waits unseen until the hero has shown. The map remembers your progress in this browser (finds, chests, the comet and the stop you were at), and a later visit opens there; a small Reset map arrow at the end of the found count asks first, then starts you fresh at the top. The end button reads Let’s chat. Before that, Preview 38 with your staging notes in the map’s own code",
+      "label": "Map branch 0c30f62: your note from the live site: Pause and Play on the first screen answer a mouse click again (Pause’s word was written again on every frame, which lost a held click). Before that, 2bfb08a: your note from the live site: the minimap’s zoom box is one closed rectangle on the part of the map the window shows, at every Windows screen scaling (at 125% its sides drew short and didn’t meet). Before that, a36c775: back on the journey from another page, your name, the intro, the crafts and the Start the journey pill show the moment the page does, and only the picture fades in when it’s drawn (the jury’s second look, item 2). Before that, 7cfaf31: the jury’s first screen you approved: Start the journey is a cream pill under your intro, and a dotted trail runs along the bottom of the first screen to the red X (on a phone held sideways the pill sits beside Pause). Before that, 38c8477: your yes on the jury’s fix 5: the stop cards’ See the case study buttons are the site’s red with light words on every card, darker red under a pointer; the cards keep their employer colours. Before that, 3f4a901: your pick on the name: it waits behind the loader again and types in after the burst, and on a phone the burst comes about 3 s sooner. Before that, 7000966: the page joins you wanted before launch (the jury’s fix 7): at the journey’s end, Case studies sends the X out of the star into the case studies’ X, and Work sends the compass out of the star into Work’s compass. Before that, the launch fixes. On phones the buttons along the bottom take their desktop form, a 200 px cream pill beside the round back arrow, floating; on a mouse or trackpad the cream pill floods red with light words and the round and outlined buttons fill light; your name and the line under it show from the first frame, with the loader’s mark forming beside them; one h1; a bigger press area on Pause; and your tab title, “Danial Endrawes | Portfolio”, in the map’s own code. Before that, 9f1cc45: your Dec 8 map notes. Back from another page nothing pops in and out: the map waits unseen until the hero has shown. The map remembers your progress in this browser (finds, chests, the comet and the stop you were at), and a later visit opens there; a small Reset map arrow at the end of the found count asks first, then starts you fresh at the top. The end button reads Let’s chat. Before that, Preview 38 with your staging notes in the map’s own code",
       "recipe": {
         "kind": "git-file",
         "branch": "claude/project-thread-30j5nf",
-        "commit": "2bfb08abb518b454f7c8f1a84d596ba52049ade6",
+        "commit": "0c30f62dc3a769ba3f4fec90869d815f2179a729",
         "path": "design/journey-map/dist/journey-joined.html",
         "mediaPath": "design/journey-map/dist/media"
       }
@@ -341,6 +343,12 @@
       "git": "258b1bd61ddcb4c2e8fd4fc7fc5f26ef01f4a01e:site/launch/og-image.png",
       "sha256": "110a1eb688862f67dade42d4923d7fcd8313a9faadfb2f506a53200bb3541b80",
       "label": "The link preview picture: take A, your name on one line in light on dark ink, with Portfolio in red above it and your DG mark at the top (1200 x 630), your pick"
+    },
+    {
+      "to": "site/og-image-v2.png",
+      "git": "258b1bd61ddcb4c2e8fd4fc7fc5f26ef01f4a01e:site/launch/og-image.png",
+      "sha256": "110a1eb688862f67dade42d4923d7fcd8313a9faadfb2f506a53200bb3541b80",
+      "label": "The same link preview picture at a new address, the one the pages name (Dec 9, your note from Discord): apps keep a picture by its address, and the under construction page had used /og-image.png"
     }
   ],
   "head": {
@@ -348,7 +356,7 @@
     "siteName": "Danial Endrawes",
     "themeColor": "#151314",
     "image": {
-      "path": "/og-image.png",
+      "path": "/og-image-v2.png",
       "width": 1200,
       "height": 630,
       "alt": "My name, Danial Endrawes, in white on dark ink, with the word Portfolio in red above it and my DG mark at the top."
