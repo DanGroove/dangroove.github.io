@@ -344,6 +344,12 @@ def kit(tree, cfg):
     tree.write(rel, t)
 
 
+def words(tree, swaps):
+    # Plain swaps in any page: [file, exact text, replacement]. Each text must occur once, or the run stops.
+    for rel, find, repl in swaps:
+        tree.write(rel, once(tree.read(rel), find, repl, rel))
+
+
 def pages(tree):
     out = []
     for d, _, fs in os.walk(tree.root):
@@ -399,6 +405,7 @@ def main():
     jobs = work(tree, cfg['work'], clients)
     journey(tree, cfg['journey'], base)
     kit(tree, cfg['kit'])
+    words(tree, cfg.get('words', []))
     problems, shows = verify(tree, cfg['names'])
     report = {
         'cases': cases, 'jobs': jobs,
