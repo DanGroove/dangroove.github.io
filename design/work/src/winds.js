@@ -654,13 +654,15 @@ function mount(root) {
    return{x,y,w:m.w,h:m.h,dx:m.dx,dy:m.dy};});
   if(!phone&&!short&&hit(morePlan[2],crossSigns[2].ink,8.5))morePlan[2].x=cx-18-morePlan[2].w;
   fitPhoneTitle();
-  const controls=crossTargets(wb,crossSigns,false);let westBank=38,eastBank=38,northBank=18;
+  const controls=crossTargets(wb,crossSigns,false);let westBank=38,eastBank=38,northBank=18,southDrop=0;
   function prepareMarks(stacked){
    mores.forEach((m,r)=>m.classList.toggle('w-more-compact',stacked&&r%2===1));
    return mores.map((el,r)=>{el.style.width=stacked&&r%2===1?'28px':'86px';el.lastElementChild.textContent=W.word('more',{n:(lists[r].length-(phone?1:0))});const {w,h,dx:mdx,dy:mdy}=markMetric(el,r);let mx=r===1?fw-15.5-w:r===3?15.5:morePlan[r].x,my=r%2?cy-h/2:morePlan[r].y;
     if(phone){const n=nodes.find(n=>n.r===r&&n.i===0),z=crossSizes[n.id];let bx,by;
      if(r===0){northBank=Math.max(18,ink(title).x+ink(title).w+12.75-cx);bx=cx+northBank;by=wb[0].y-8.5-z.h;mx=bx;my=by-8.5-h;}
-     if(r===2){bx=cx-38-z.w;by=wb[2].y+wb[2].h+13-z.h/2;mx=bx+z.w-w;my=by+z.h+8.5;}
+     // From 360 px wide, where every road shows a card here: a wide first card on the south road can reach under the west sign;
+     // it then drops just below that sign, and its mark with it. Where the card clears the sign nothing moves.
+     if(r===2){bx=cx-38-z.w;by=wb[2].y+wb[2].h+13-z.h/2;const sg=crossSigns[3].ink;southDrop=innerWidth>=360&&hit({x:bx,y:by,w:z.w,h:z.h},sg,8.49)?Math.max(0,sg.y+sg.h+8.5-by):0;by+=southDrop;mx=bx+z.w-w;my=by+z.h+8.5;}
      if(r===1){bx=fw-8.5-z.w;by=cy+eastBank;mx=Math.min(bx+z.w,fw-15.5)-w;my=by+z.h+8.5;const sg=crossSigns[2].ink;if(hit({x:mx,y:my,w,h},sg,12.5)){eastBank+=sg.y+sg.h+12.5-my;by=cy+eastBank;my=by+z.h+8.5;}}
      if(r===3){let px=Math.min(8.5+z.w/2,wb[3].x-13);bx=Math.max(6.25,px-z.w/2);by=cy-westBank-z.h;mx=Math.max(bx,14.5);my=by-8.5-h;const sg=crossSigns[0].ink;if(mx<sg.x+sg.w+12.5&&mx+w+12.5>sg.x&&my<sg.y+sg.h+12.5&&my+h+12.5>sg.y){westBank=cy-z.h-(sg.y-4);by=cy-westBank-z.h;my=by-8.5-h;}}
     }
@@ -675,7 +677,7 @@ function mount(root) {
     let first=diam/2+48+(horizontal?zs[0].w/2:zs[0].h/2);
     if(!phone&&!horizontal){if(fh>fw)first=Math.max(first,reach+dims[r].h+9+zs[1].h/2-spacing);else if(r===0&&fh<560)first-=14;}
     if(horizontal&&!phone){const across=crossSigns[r===1?2:0].ink,own=crossSigns[r].ink;first=Math.max(first,(r===1?across.x+across.w-cx:cx-across.x)+8.5+zs[0].w/2,(r===1?own.x+own.w-cx:cx-own.x)+9+zs[1].w/2-spacing);}
-    if(phone)first=horizontal?fw/2-8.5-zs[0].w/2:r===0?cy-wb[0].y+8.5+zs[0].h/2:wb[2].y+wb[2].h-cy+13;
+    if(phone)first=horizontal?fw/2-8.5-zs[0].w/2:r===0?cy-wb[0].y+8.5+zs[0].h/2:wb[2].y+wb[2].h-cy+13+southDrop;
     if(short&&horizontal)first=fw/2-100;
     function build(start,search=false){const placed=[],local=[];let blocked=false;for(const n of ns){const z=crossSizes[n.id],i=n.i,side=i%2?-1:1,d=start+spacing*i;let px=cx+(horizontal?dir*d:0),py=cy+(horizontal?0:dir*d),gap=phone?14:20;
      let x=horizontal?px-z.w/2:(r===0?(side>0?cx+gap:cx-gap-z.w):(side>0?cx-gap-z.w:cx+gap)),y=horizontal?(r===1?(side>0?cy+gap:cy-gap-z.h):(side>0?cy-gap-z.h:cy+gap)):py-z.h/2;

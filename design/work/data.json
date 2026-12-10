@@ -2806,6 +2806,39 @@
       "crafts": [
         "Video"
       ]
+    },
+    {
+      "id": "launch-video",
+      "title": "Portfolio launch video",
+      "client": "own",
+      "date": "2026-12",
+      "year": "2026",
+      "era": "2026",
+      "words": "I made this video for the launch of this site. It plays like a film’s credits, one craft after another from first sketch to final cut, and every credit goes to the same name, on the beat of the music.",
+      "role": "I directed the video and built it with the help of Claude and HyperFrames. Every credit, spark and transition is animated in code and timed to the music, and I made the final edits myself.",
+      "parts": [
+        {
+          "id": "launch-video-1",
+          "craft": "Motion",
+          "kind": "video",
+          "object": "video",
+          "label": "The launch video",
+          "pics": [
+            "v-launch-video"
+          ],
+          "clip": "launch-video.mp4",
+          "sound": true,
+          "length": "0:31",
+          "apps": [],
+          "play": [
+            0.245,
+            0.735
+          ]
+        }
+      ],
+      "crafts": [
+        "Motion"
+      ]
     }
   ],
   "tokens": {
@@ -3244,6 +3277,11 @@
         "note": true
       },
       "lennard-home": {
+        "words": true,
+        "role": true,
+        "note": true
+      },
+      "launch-video": {
         "words": true,
         "role": true,
         "note": true
@@ -4445,6 +4483,11 @@
       "w": 1920,
       "h": 1080,
       "kb": 450
+    },
+    "v-launch-video": {
+      "w": 1920,
+      "h": 1080,
+      "kb": 104
     }
   }
 }
