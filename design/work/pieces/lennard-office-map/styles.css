@@ -1,0 +1,1224 @@
+:root {
+  --orange: #ff4c00;
+  --line: #d8d1ca;
+  --water: #f6f5f3;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --display: pragmatica, Arial, sans-serif;
+  --body: pragmatica, Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font-family: var(--body);
+  font-weight: 400;
+}
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #007eb5;
+  outline-offset: 4px;
+}
+::selection {
+  background: #ffd3bf;
+  color: #3e3028;
+}
+svg {
+  display: block;
+}
+button svg,
+a svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+button {
+  border: 0;
+}
+button[hidden],
+[hidden] {
+  display: none !important;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lm-experience {
+  padding: 64px 4vw 36px;
+  background: var(--paper);
+  border-top: 8px solid var(--line);
+  color: var(--ink);
+}
+
+.lm-map-column {
+  min-width: 0;
+}
+.lm-map {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--map-water);
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  border-radius: 2px;
+}
+.lm-map.is-dragging {
+  cursor: grabbing;
+}
+.lm-geography {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lm-geography path {
+  fill: var(--map-land);
+  stroke: var(--map-border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.lm-geography path[data-active='true'] {
+  fill: var(--map-highlight);
+}
+.lm-geography .lm-lake {
+  fill: var(--map-water);
+  stroke: none;
+}
+.lm-labels,
+.lm-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lm-zoom {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #fff;
+  padding: 3px;
+  border-radius: 24px;
+  box-shadow: 0 5px 15px #43302012;
+}
+.lm-zoom button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+}
+.lm-zoom button:hover:not(:disabled) {
+  background: #f0ece8;
+  color: var(--orange-ink);
+}
+.lm-marker {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  padding: 0;
+  z-index: 3;
+}
+.lm-marker:after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 4px solid white;
+  border-radius: 50%;
+  box-shadow: 0 3px 8px #4b302024;
+  transition:
+    transform 260ms var(--ease),
+    background 150ms;
+  z-index: 1;
+}
+.lm-marker:hover:after,
+.lm-marker[aria-expanded='true']:after {
+  transform: scale(1.3);
+}
+.lm-marker.cluster:after {
+  width: 34px;
+  height: 34px;
+  border-width: 2px;
+}
+.lm-marker .lm-count {
+  position: relative;
+  z-index: 2;
+  font-size: 14px;
+}
+.lm-marker .lm-pin-label {
+  position: absolute;
+  white-space: nowrap;
+  top: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--map-water);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 3px 5px;
+  border-radius: 2px;
+}
+.lm-marker.is-selected {
+  z-index: 5;
+}
+.lm-map-credit {
+  position: absolute;
+  bottom: 10px;
+  right: 13px;
+  color: var(--map-credit);
+  background: var(--map-water);
+  padding: 3px;
+}
+.lm-office-card {
+  position: absolute;
+  z-index: 10;
+  left: 16px;
+  top: 100px;
+  background: #fff;
+  cursor: default;
+  color: var(--ink);
+}
+@keyframes card-in {
+  from {
+    opacity: 0.3;
+    translate: 0 9px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.lm-close {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.lm-close svg {
+  width: 16px;
+  height: 16px;
+}
+.lm-card-region {
+  display: block;
+}
+.lm-office-card p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.lm-phone {
+  font-size: 14px;
+  text-decoration: none;
+}
+.lm-office-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 22px;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--orange);
+  color: #322116;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 45px;
+  border-radius: 24px;
+  text-decoration: none;
+  transition: background 150ms;
+}
+.lm-office-link:hover {
+  background: #ed4600;
+}
+.lm-office-link svg {
+  width: 20px;
+  height: 20px;
+}
+
+.no-script {
+  padding: 30px;
+}
+
+@media (max-width: 767px) {
+  .lm-experience {
+    padding: 30px 20px 25px;
+    border-top-width: 6px;
+  }
+  .lm-map {
+    margin-bottom: 0;
+    border-radius: 0;
+    clip-path: none;
+    background: none;
+  }
+  .lm-geography,
+  .lm-labels,
+  .lm-markers {
+    height: 440px;
+    overflow: hidden;
+  }
+  .lm-office-card {
+    transform: none;
+  }
+  .lm-zoom {
+    right: 0;
+    top: 13px;
+  }
+  .lm-map-credit {
+    top: 416px;
+    right: 0;
+  }
+}
+@media (max-width: 479px) {
+  .lm-experience {
+    padding-inline: 16px;
+  }
+  .lm-geography,
+  .lm-labels,
+  .lm-markers {
+    height: 360px;
+  }
+  .lm-map:has(.lm-office-card:not([hidden])) {
+    padding-top: 374px;
+  }
+  .lm-map-credit {
+    top: 337px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.lm-marker:not(.cluster):after {
+  border-width: 3px;
+}
+
+.lm-marker:not(.cluster).is-selected:after {
+  border-width: 3px;
+}
+.lm-connector {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+}
+.lm-connector path {
+  fill: none;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.lm-card-region {
+  margin-top: 3px;
+}
+@media (max-width: 767px) {
+  .lm-map {
+    overflow: hidden;
+    cursor: default;
+  }
+  .lm-map:has(.lm-office-card:not([hidden])) {
+    height: 440px;
+    min-height: 440px;
+    padding-top: 0;
+  }
+  .lm-office-card {
+    position: absolute !important;
+    margin: 0;
+    transform-origin: bottom left;
+  }
+  .lm-office-card h2 {
+    font-size: 27px;
+    margin-bottom: 12px;
+  }
+  .lm-office-card p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .lm-office-link {
+    margin-top: 16px;
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .lm-office-card .lm-card-region {
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+  .lm-connector {
+    height: 440px;
+  }
+  .lm-office-card {
+    left: auto !important;
+    right: 12px;
+    top: 14px !important;
+  }
+}
+@media (max-width: 479px) {
+  .lm-map,
+  .lm-map:has(.lm-office-card:not([hidden])) {
+    height: 360px;
+    min-height: 360px;
+  }
+  .lm-connector {
+    height: 360px;
+  }
+  .lm-office-card h2 {
+    font-size: 26px;
+  }
+  .lm-office-card p {
+    font-size: 12px;
+  }
+}
+@media (max-width: 767px) {
+  .lm-map:has(.lm-office-card:not([hidden])) .lm-zoom {
+    visibility: hidden;
+  }
+  .lm-map:has(.lm-office-card:not([hidden])) .lm-marker.is-selected .lm-pin-label {
+    top: 23px;
+  }
+  .lm-map:has(.lm-office-card:not([hidden])) .lm-marker:not(.is-selected) {
+    opacity: 0.5;
+  }
+}
+.lm-office-link:hover {
+  color: #20150e;
+}
+.lm-map-credit {
+  font-size: 11px;
+}
+.lm-marker:not(.cluster):after {
+  transition:
+    border-radius 260ms var(--ease),
+    transform 260ms var(--ease),
+    background 200ms;
+}
+
+/* One section entrance, then the map returns to its normal interaction state. */
+/* Individual translate keeps map placement outside the entrance scale. */
+.lm-marker {
+  transform: none;
+  transform-origin: 50% 50%;
+}
+.lm-marker:not(.cluster) {
+  transform-origin: 50% calc(50% - 5px);
+}
+.lm-enter-pending .lm-map-column {
+  opacity: 0;
+}
+
+.lm-enter-active .lm-map-column {
+  animation: lm-map-enter 1000ms 140ms var(--ease) both;
+  transform-origin: 50% 60%;
+}
+.lm-enter-active .lm-marker {
+  animation: lm-pin-enter 600ms calc(460ms + var(--pin-order, 0) * 65ms) var(--ease) both;
+}
+
+@keyframes lm-map-enter {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes lm-pin-enter {
+  from {
+    opacity: 0;
+    scale: 0.45;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-enter-pending .lm-map-column {
+    opacity: 1;
+  }
+  .lm-enter-active .lm-map-column,
+  .lm-enter-active .lm-marker {
+    animation: none !important;
+  }
+}
+/* Refined location card: short identity, grouped address, useful call action. */
+.lm-office-card {
+  width: 316px;
+  padding: 24px 24px 18px;
+  border-radius: 16px;
+  box-shadow:
+    0 18px 48px #35241924,
+    0 3px 9px #3524190d;
+}
+.lm-card-heading {
+  padding-right: 25px;
+  margin-bottom: 19px;
+}
+.lm-office-card h2 {
+  font: 400 34px/1.04 var(--display);
+  margin: 0 0 8px;
+}
+.lm-card-region {
+  margin: 0 !important;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.lm-close {
+  right: 10px;
+  top: 10px;
+  width: 36px;
+  height: 36px;
+  background: #f2efeb;
+}
+.lm-close:hover {
+  background: #e8e1d9;
+}
+.lm-close:active {
+  scale: 0.92;
+}
+.lm-card-address-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #ebe4dd;
+}
+.lm-card-address-row > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke-width: 1.5;
+  margin-top: 2px;
+}
+.lm-office-card .lm-card-address-row p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+.lm-office-card .lm-phone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.lm-phone > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+}
+.lm-phone:hover {
+  color: #b93600;
+  text-decoration: underline;
+}
+.lm-office-card .lm-office-link {
+  height: 46px;
+  padding: 4px 6px 4px 18px;
+  min-height: 46px;
+  margin-top: 8px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.lm-office-link > svg {
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  background: #ff4c00;
+  padding: 10px;
+  border-radius: 50%;
+  transition: translate 200ms var(--ease);
+}
+.lm-office-link:hover > svg {
+  translate: 2px 0;
+}
+.lm-office-link:active {
+  scale: 0.985;
+}
+
+/* Keep the section inside the measured incumbent height envelope. */
+.lm-experience {
+  padding-top: 42px;
+  padding-bottom: 26px;
+}
+.lm-map {
+  height: 485px;
+}
+@media (min-width: 1920px) {
+  .lm-experience {
+    padding-top: 60px;
+  }
+  .lm-map {
+    height: 640px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .lm-experience {
+    padding: 22px 20px 16px;
+  }
+
+  .lm-map-column {
+    order: 3;
+    width: 100%;
+  }
+
+  .lm-map,
+  .lm-map:has(.lm-office-card:not([hidden])) {
+    height: 340px;
+    min-height: 340px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 0;
+  }
+  .lm-geography,
+  .lm-labels,
+  .lm-markers,
+  .lm-connector {
+    height: 340px;
+  }
+  .lm-map-credit {
+    top: auto;
+    bottom: 4px;
+    right: 0;
+  }
+
+  .lm-office-card {
+    left: auto !important;
+    right: 12px;
+    top: 12px !important;
+    width: 276px;
+    max-width: calc(100% - 38px);
+    padding: 18px 20px 14px;
+    border-radius: 14px;
+  }
+  .lm-card-heading {
+    margin-bottom: 13px;
+  }
+  .lm-office-card h2 {
+    font-size: 29px;
+    margin-bottom: 6px;
+  }
+  .lm-card-region {
+    font-size: 11px;
+  }
+  .lm-card-address-row {
+    padding-top: 12px;
+    gap: 10px;
+  }
+  .lm-office-card .lm-card-address-row p {
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .lm-office-card .lm-phone {
+    font-size: 12px;
+    min-height: 36px;
+    gap: 10px;
+  }
+  .lm-office-card .lm-office-link {
+    min-height: 44px;
+    height: 44px;
+    margin-top: 5px;
+    font-size: 12px;
+    padding-left: 16px;
+  }
+  .lm-office-link > svg {
+    width: 16px;
+    height: 16px;
+    padding: 10px;
+  }
+  .lm-close {
+    width: 32px;
+    height: 32px;
+    top: 8px;
+    right: 8px;
+  }
+}
+@media (max-width: 479.98px) {
+  .lm-experience {
+    padding: 20px 16px 14px;
+  }
+  .lm-map,
+  .lm-map:has(.lm-office-card:not([hidden])) {
+    height: 300px;
+    min-height: 300px;
+  }
+  .lm-geography,
+  .lm-labels,
+  .lm-markers,
+  .lm-connector {
+    height: 300px;
+  }
+  .lm-office-card {
+    width: 268px;
+    padding: 17px 19px 13px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .lm-experience {
+    padding-top: 32px;
+    padding-bottom: 22px;
+  }
+  .lm-experience.lm-map-only .lm-map {
+    height: 400px;
+  }
+}
+
+/* Brand Guide v24.11, pp.2–4,7,10; user chose sans-serif throughout. */
+:root {
+  --ink: #706259;
+  --muted: #706259;
+  --paper: #fff;
+  --land: #d8d1ca;
+  --orange-ink: #706259;
+}
+.lm-experience {
+  --map-water: #f1efee;
+  --map-land: #d8d1ca;
+  --map-highlight: #c7bfb7;
+  --map-border: #f1efee;
+  --map-label: #706259;
+  --map-credit: #706259;
+}
+
+.lm-marker:after,
+.lm-marker:hover:after,
+.lm-marker[aria-expanded='true']:after,
+.lm-marker:not(.cluster).is-selected:after {
+  background: var(--marker);
+}
+
+.lm-map {
+  border: 0;
+}
+.lm-marker .lm-count {
+  color: #fff;
+  font-weight: 400;
+}
+.lm-connector path {
+  stroke: var(--marker);
+}
+.lm-office-card {
+  --ink: #706259;
+  --muted: #706259;
+}
+.lm-office-card h2 {
+  font-family: var(--body);
+  font-weight: 300;
+  color: #706259;
+  letter-spacing: -0.035em;
+}
+.lm-card-region,
+.lm-office-card .lm-card-address-row p,
+.lm-office-card .lm-phone,
+.lm-card-address-row > svg,
+.lm-close {
+  color: #706259 !important;
+  stroke: currentColor;
+}
+.lm-card-region {
+  color: #706259 !important;
+}
+.lm-office-card .lm-office-link,
+.lm-office-card .lm-office-link:hover {
+  background: #706259;
+  color: #fff;
+}
+.lm-office-link > svg {
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .lm-office-card .lm-office-link:hover {
+    color: #fff;
+  }
+}
+.lm-office-card.is-morphing {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.lm-office-card.is-morphing h2 {
+  opacity: 0;
+}
+.lm-morph-surface {
+  position: absolute;
+  z-index: 9;
+  pointer-events: none;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 14px 32px #3d2a2324;
+  contain: layout style;
+}
+.lm-morph-label {
+  position: absolute;
+  z-index: 11;
+  pointer-events: none;
+  padding: 3px 5px;
+  font-family: var(--body);
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+}
+.lm-office-card h2.is-long {
+  font-size: 28px;
+}
+@media (max-width: 767.98px) {
+  .lm-office-card h2.is-long {
+    font-size: 23px;
+  }
+}
+
+:root {
+  --marker: #ff4c00;
+}
+.lm-marker:not(.cluster):after {
+  border-radius: 50% 50% 50% 0;
+}
+
+/* Roads appear only as the camera approaches regional detail; no road labels. */
+.lm-geography .lm-road {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.lm-geography .lm-road-casing {
+  stroke: #706259;
+  stroke-width: 3px;
+  stroke-opacity: 0.18;
+}
+.lm-geography .lm-road-line {
+  stroke: #fff;
+  stroke-width: 1.8px;
+  stroke-opacity: 0.92;
+}
+.lm-geography .lm-road-primary.lm-road-casing,
+.lm-geography .lm-road-secondary.lm-road-casing {
+  stroke-width: 1.6px;
+  stroke-opacity: 0.12;
+}
+.lm-geography .lm-road-primary.lm-road-line,
+.lm-geography .lm-road-secondary.lm-road-line {
+  stroke-width: 1px;
+  stroke-opacity: 0.8;
+}
+.lm-geography .lm-road-access.lm-road-casing {
+  stroke-width: 1.6px;
+  stroke-opacity: 0.1;
+}
+.lm-geography .lm-road-access.lm-road-line {
+  stroke-width: 1px;
+  stroke-opacity: 0.72;
+}
+
+@media (max-width: 767px) {
+  .lm-map-credit {
+    bottom: 0;
+    padding: 2px;
+    font-size: 10px;
+  }
+}
+
+/* Performance and revised shared-label motion. */
+.lm-map {
+  contain: layout paint;
+}
+.lm-geography .lm-detail-water {
+  fill: var(--map-water);
+}
+.lm-geography .lm-detail-land {
+  stroke: none;
+}
+.lm-geography .lm-detail-border {
+  fill: none;
+  stroke: var(--map-border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.lm-geography .lm-international-border {
+  fill: none;
+  stroke: var(--map-label);
+  stroke-width: 1.2;
+  stroke-opacity: 0.8;
+  stroke-dasharray: 5 5;
+  vector-effect: non-scaling-stroke;
+}
+.lm-geography .lm-excluded-area {
+  fill: url(#outside-canada-pattern);
+  stroke: none;
+}
+.lm-marker {
+  left: 0;
+  top: 0;
+}
+.lm-marker .lm-pin-label {
+  pointer-events: auto;
+}
+.lm-marker:not(.cluster):after,
+.lm-marker:not(.cluster):hover:after,
+.lm-marker:not(.cluster).is-selected:after {
+  width: 18px;
+  height: 18px;
+  transform: translateY(-5px) rotate(-45deg);
+}
+.lm-marker:not(.cluster).is-selected:after {
+  border-radius: 50%;
+}
+.lm-office-card {
+  animation: none;
+}
+/* Cluster children separate as circles, then take on their individual pin shape. */
+.lm-marker.is-cluster-morph:after,
+.lm-marker.is-cluster-morph:not(.cluster):after,
+.lm-marker.is-cluster-morph:not(.cluster):hover:after,
+.lm-marker.is-cluster-morph:not(.cluster).is-selected:after {
+  width: var(--cluster-size);
+  height: var(--cluster-size);
+  border-width: var(--cluster-border);
+  border-radius: 50% 50% 50% var(--cluster-round);
+  transform: translateY(var(--cluster-lift)) rotate(var(--cluster-turn));
+  opacity: var(--cluster-opacity);
+  transition: none;
+}
+.lm-marker.is-cluster-morph:not(.cluster).is-selected:after {
+  border-radius: 50%;
+}
+.lm-marker.is-cluster-morph .lm-pin-label,
+.lm-marker.is-cluster-morph .lm-count {
+  opacity: var(--cluster-copy);
+}
+.lm-marker.lm-cluster-retiring {
+  pointer-events: none;
+  z-index: 2;
+}
+.lm-enter-active .lm-marker.is-cluster-morph,
+.lm-enter-active .lm-marker.lm-cluster-retiring {
+  animation: none;
+}
+.lm-detail-retry {
+  background: transparent;
+  text-decoration: underline;
+  padding: 8px 0;
+  font-size: 12px;
+}
+.lm-map-credit {
+  max-width: calc(100% - 20px);
+  text-align: right;
+  line-height: 1.35;
+}
+/* Keep the same touch controls reachable when a compact popup is open. */
+.lm-zoom {
+  z-index: 8;
+}
+
+@media (max-width: 767.98px) {
+  .lm-credit-natural {
+    display: none;
+  }
+}
+
+/* Standalone map surface. */
+.map-only-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.lm-experience.lm-map-only {
+  width: 100%;
+  max-width: 1200px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.lm-map-only .lm-map-box {
+  background: var(--map-water);
+  min-width: 0;
+}
+.lm-map-only .lm-map-controls:empty {
+  display: none;
+}
+.lm-map-only .lm-detail-retry {
+  position: absolute;
+  left: 12px;
+  bottom: 28px;
+  z-index: 9;
+  padding: 8px 12px;
+  background: var(--paper);
+  border-radius: 6px;
+}
+@media (max-width: 767.98px) {
+  .map-only-page {
+    padding: 12px;
+  }
+  .lm-map-only .lm-map-controls {
+    padding: 6px 12px;
+    display: flex;
+    justify-content: flex-end;
+    min-height: 56px;
+  }
+  .lm-map-only .lm-map-controls > .lm-zoom {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    flex-shrink: 0;
+    width: auto;
+    height: 44px;
+    padding: 0;
+    border-radius: 22px;
+    box-shadow: none;
+  }
+  .lm-map-only .lm-map-controls > .lm-zoom button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Approved map styling and supplied Illustrator icons. */
+.lm-experience.lm-map-only {
+  --map-water: #f1efee;
+  --map-land: #d8d1ca;
+  --map-highlight: #9c928b;
+}
+.lm-map-only .lm-office-card,
+.lm-map-only .lm-morph-surface {
+  border-radius: 6px;
+}
+.lm-map-only .lm-marker .lm-pin-label {
+  font: 400 12px/1.3 var(--body);
+  border-radius: 6px;
+  box-shadow: 0 1px 7px #35241930;
+}
+.lm-map-only .lm-marker .lm-count {
+  font: 400 14px/1 var(--body);
+}
+.lm-map-only .lm-marker:after,
+.lm-map-only .lm-marker:not(.cluster).is-selected:after {
+  border: 2px solid #fff;
+}
+.lm-map-only .lm-office-card h2 {
+  font: 300 24px/1.15 var(--body);
+  letter-spacing: -0.025em;
+  margin-bottom: 2px;
+}
+.lm-map-only .lm-card-region {
+  font: 400 12px/1.3 var(--body);
+}
+.lm-map-only .lm-card-heading {
+  margin-bottom: 16px;
+}
+.lm-map-only .lm-card-address-row {
+  padding-top: 0;
+  border-top: 0;
+  gap: 10px;
+}
+.lm-map-only .lm-office-card .lm-card-address-row p {
+  font: 400 16px/1.375 var(--body);
+}
+.lm-map-only .lm-office-card .lm-phone {
+  font: 400 16px/1.375 var(--body);
+  gap: 10px;
+  min-height: 40px;
+}
+.lm-map-only .lm-card-address-row > svg,
+.lm-map-only .lm-phone > svg {
+  width: 17.6px;
+  height: 17.6px;
+  color: #ff4c00 !important;
+}
+.lm-map-only .lm-phone > svg {
+  fill: currentColor;
+  stroke: none;
+}
+.lm-map-only .lm-office-card .lm-office-link {
+  display: inline-flex;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: none;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 14px 0 18px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 15px;
+  background: #ff4c00;
+  color: #fff;
+  font: 400 14px/1.2 var(--body);
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 250ms ease-in-out;
+}
+.lm-map-only .lm-office-link > svg {
+  box-sizing: border-box;
+  flex: none;
+  height: 16px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  stroke-width: 2;
+  translate: 0 0;
+  transform: none;
+  transition: none;
+  width: 10px;
+  fill: currentColor;
+  stroke: none;
+}
+.lm-map-only #reset-map svg {
+  fill: currentColor;
+  stroke: none;
+}
+.lm-map-only #zoom-in svg,
+.lm-map-only #zoom-out svg {
+  stroke-width: 2.75;
+}
+.lm-map-only #zoom-out {
+  transition: opacity 250ms ease-in-out;
+}
+@media (min-width: 768px) {
+  .lm-map-only .lm-zoom {
+    transform: scale(0.8);
+    transform-origin: top right;
+  }
+}
+.lm-map-only .lm-marker > .lm-pin-art {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+  fill: var(--marker);
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: 22px 22px;
+  transition: transform 180ms ease-in-out;
+}
+.lm-map-only .lm-marker .lm-count {
+  transition: transform 180ms ease-in-out;
+}
+.lm-map-only button.lm-marker:focus-visible > .lm-pin-art,
+.lm-map-only button.lm-marker:focus-visible .lm-count {
+  transform: scale(1.25);
+}
+@media (hover: hover) {
+  .lm-map-only button.lm-marker:hover > .lm-pin-art,
+  .lm-map-only button.lm-marker:hover .lm-count {
+    transform: scale(1.25);
+  }
+}
+.lm-map-only button.lm-marker > .lm-pin-art path {
+  pointer-events: visiblePainted;
+}
+.lm-map-only .lm-marker:after,
+.lm-map-only .lm-marker.is-cluster-morph:after {
+  display: none;
+}
+.lm-map-only .lm-marker.is-cluster-morph > .lm-pin-art {
+  opacity: var(--cluster-opacity);
+}
+.lm-map-only .lm-card-address-row > svg {
+  fill: currentColor;
+  stroke: none;
+}
+.lm-map-only .lm-geography [data-province] {
+  transition: fill 450ms ease-in-out;
+}
+.lm-map-only .lm-map {
+  user-select: none;
+}
+.lm-map-only .lm-office-card {
+  user-select: text;
+}
+.lm-map-only .lm-office-card .lm-office-link:focus-visible {
+  background: #1c9ad6;
+  color: #fff;
+}
+@media (hover: hover) {
+  .lm-map-only .lm-office-card .lm-office-link:hover {
+    background: #1c9ad6;
+    color: #fff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lm-map-only .lm-office-card .lm-office-link,
+  .lm-map-only .lm-geography [data-province],
+  .lm-map-only #zoom-out,
+  .lm-map-only .lm-marker > .lm-pin-art,
+  .lm-map-only .lm-marker .lm-count {
+    transition: none;
+  }
+}

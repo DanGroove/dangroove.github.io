@@ -1,0 +1,402 @@
+{
+  "repo": "/home/user/dangroove.github.io",
+  "notes": [
+    "From your ask today (Dec 10): your launch video is on the Work page, first on the Motion road. Play starts it with its sound, and the speaker button turns the sound off and on. It plays your own export, untouched, under a 16:9 thumbnail made from your approved 4:5 cover. MY PART says you directed it and built it with the help of Claude and HyperFrames, your pick; its words and MY PART are drafts for you to OK. On upright phones its wide card sits just below the Screen sign at the crossroads, so every phone keeps the full chart; nothing else moves.",
+    "From your OK on the map preview: Explore the map, an outlined button beside Set out, opens the whole map with the trail walked and the X lit, and Back returns you to the start. At the stops nothing changes.",
+    "From your note on Discord: the link preview picture has a new address, /og-image-v2.png, on all three pages. Apps keep a picture by its address, and the under construction page had used /og-image.png, so Discord still showed its picture. The old address now serves the new picture too.",
+    "From your note on the live site: Pause and Play on the home page answer a mouse click again. The first screen wrote Pause’s word again on every frame, so a click held for even a moment got lost; now the word changes only when you pause or play.",
+    "From your note on the live site: the minimap’s zoom box is one closed rectangle again, on the part of the map the window shows, at every Windows screen scaling. At 125% its four sides drew short and didn’t meet; at 150% and 175% they ran past the corners.",
+    "From your note on the case studies: Back from a case you opened on the first screen (a card peeking along the bottom) now shows the first screen as you left it, with the case fading out over it. Before, the first screen flashed in at full strength and then glided away to the row. Back from a case opened from the row is unchanged.",
+    "From your comment on the before and after page: in the Work chart’s legend, the ring, the chest and the star now sit on the middle of their words, at every window size and screen. Nothing else on the chart moves.",
+    "From the jury’s second look at build 50, your “ok lets fix”: back on the journey from another page, your name, intro and crafts show the moment the page does and only the picture fades in, so there’s no more empty dark stage. The first screen is the jury’s, as you approved: Start the journey is a cream pill under your intro, with a dotted trail to the red X. The stop cards’ buttons are the site’s red. Work’s smallest chart words are 12 px. The 404 page fades like the other pages, with no error going back to it, and has Skip to content. The home page’s search description is 156 characters (only “, and everything in between” cut). On a phone the case studies’ row pictures wait for the first screen, and Tab on the landing goes straight to Dig here. Also in: your name waits behind the loader again, with a sooner burst on phones (your pick), and a What happened line on each case study in the words you approved.",
+    "From your pick under Needs you on the before and after page: the link preview picture is take A, your name on one line in light on dark ink, with Portfolio in red above it and your DG mark at the top, 1200 x 630. A link to the site in a post or a chat shows it; the island card stays LinkedIn’s.",
+    "Work and the case studies: on phones the buttons along the bottom now take their desktop form, a 200 px cream pill with the round arrows beside it, floating in the middle, never across the whole screen, with a soft fade behind them in place of the band; on the case studies no words stand half under them at any stop. On a mouse or trackpad the buttons answer: the cream pill floods red with light words and its arrow moves further. Try it says “● Live” while the map runs, with a red ring on desktop. The Lennard homepage video shows Toronto as the big picture, and its words name the colour grading. On the case studies, Role, Tools and Formats stand in one column on a phone, and every My part line ends with a full stop. The journey gets the same buttons and hovers with its next commit.",
+    "The header: each word in it takes a press area at least 24 px tall without moving, and between pages the header’s words hold still while the page changes under them, as the mark already did. Each page’s title now sits in its head, where browsers and search engines look for it.",
+    "From your three notes today (Dec 8): every “Let’s talk” now says “Let’s chat”: the menu, your card, the end of the journey and the bottom of the case studies dig. On the journey, nothing pops in and out when you come back from another page, the map remembers how far you got (and what you found), and a small Reset map arrow at the end of the found count starts you fresh. The header answers a pointer (a red rule draws in under a link, and the mark’s D and G part a little), and a Skip to content link comes first for the keyboard. Each page has a title with your name, a description and a link preview with your map card, and the domain has a page for wrong addresses (“Off the map.”), a sitemap and a robots file. The buttons along the bottom of a phone take their desktop form as each page’s thread builds it.",
+    "Work: the Lennard homepage video joins the Video road, second after the Notable Building Series. Its words are drafts for you to OK. In this preview it plays a lighter copy, as the preview can’t hold files over 15 MB; your site gets the full file.",
+    "From my checks on phones: in the building series, the line under the episodes (“3 clips. Press one to play it.”) ran below its dark box, and at 360 wide a single clip’s controls ran 2 px past the box on each side. The clips now leave room for their captions and that line, the captions wrap less, and the controls stay inside. Wider windows look exactly as before.",
+    "From the Safari test on your PC (Safari’s engine, WebKit): on the case studies page, some pieces ran out of their dark box when the window is short (LennieTV, the building series, the HMC report, 39 Spadina’s web listing and gallery, OneBurlington’s first drafts). Each piece is now held inside its box the same way in every browser, and Chrome looks exactly as before. The PC test checks Safari’s engine again on this build.",
+    "Launch prep you shouldn’t see: the case studies’ 52 pictures and clips that carried the hidden preview label are made again from your originals without it, at the same sizes and lengths, so no file in this build carries it. 39 Spadina’s opening phone now loads a light top crop of the email (215 KB) in place of the 952 KB capture. Three of the Spadina spreads are a touch sharper, so all six in the flip book match, and episode 4’s clip no longer shows its first frame twice.",
+    "From your note about small screens: the Work chart now shows on upright phones 320 to 390 wide from 400 to 580 tall, and on phones held sideways from about 255 to 260 tall, where it used to ask for a taller window. Sizes that already fit keep exactly the same layout. On a phone held sideways, Try it on the Lennard office map gives the live map the stage’s whole width (444 px at 844 x 390, was 192). In Firefox, Try it should now take about 2 seconds instead of 6; the PC tests will confirm that.",
+    "From your map comment on the before and after page: once all twelve finds and all five chests are found, the map glides all the way out until the whole frame and its four corner knots show, the comet runs round turning each knot, then the map glides back to exactly where you were. A press, drag, scroll or key during it hands the map straight back to you. An open stop card folds away first and opens again once the map is back. Toronto’s label now has your words: “Toronto. Press to light it up.”",
+    "From your answers under Needs you on the before and after page: the coil turn has no pull-back, so the book stays put while the turning page swings round the coil, past the edge and cut off there, then on behind the stack; 39 Spadina’s flyer is 22 pages on the Work page and in the case study (its line, its formats and the flyer’s My part); LennieTV’s and Bevan’s notes and the note under the series thumbnails are final as you OK’d them; and the outro card stays as it is.",
+    "From your Work notes on the before and after page, and your Words answers: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is back to the road’s name; OneBurlington’s before and after are one picture, side by side, labelled Before and After; 1 King is a facing-pages booklet again; 39 Spadina Road’s flyer is a flip book like the others; The Q shows the office edition first; a coil-bound page turns all the way round the coil and on behind the stack instead of vanishing; a booklet’s inside pages no longer flash before its first turn; “Watch the full series on Ethan’s LinkedIn” links to his activity page; the series graphics end with the outro card in place of the fact list; and Bevan’s note says why (client details are confidential).",
+    "From your seven case-study notes on the before and after page, and your Words answers: OneBurlington runs The rounds, First drafts, The new mark, From old to new, top to bottom; LennieTV’s note starts with why (client deals are confidential); the series graphics drop the fact list and end with the outro card; “Watch the full series on Ethan’s LinkedIn” links to his activity page; the Next chest button is white on all seven; a small note under the thumbnails says episode 6’s building was changed to The Well (a draft); The intro, frame by frame ends with your line; and every line you OK’d or rewrote is in, so only the two notes still wait for your OK.",
+    "From your December 7 notes on the Work page: links inside the live demos stay in the demo; Try it, clips, YouTube frames and flyer pages show a loader until they’re ready; Back and Next glide to the next piece, and every set slides between its pieces; each thumbnail takes its picture’s own shape, with no gap; the Central Parkway carousel shows all five slides, the series all 8 thumbnails, Magdalena the whole presentation, the HMC report all 28 pages, OneBurlington its old and new marks, and The Q gets its office mockup; Make the Move plays your Lottie files, each starting 0.4 s after it shows; LennieTV’s The show plays the intro; the series graphics loop on a see-through checkerboard; An episode is episode one, with sound (its link to Ethan’s LinkedIn waits for his address); the real Figma mark on Spill the Beans, the HMC website and Nelson & Murdock, Squarespace on the anti-racism and Safety Drives Us websites, PowerPoint on Magdalena; Spill the Beans’ line no longer mentions the logo; the N&M email’s button matches Read More Success Stories; flyers turn with a steady fold and white paper and glide from the cover, and 401 Logan, 1 York, Cross Avenue and Argus Road, 300 Geary and 1 King flip coil bound; 530 Richmond’s pages in its real fonts; Melanoma without the PDF’s comment icons; Bevan’s small note with an i (a draft); and the Four winds road sign is three buttons: back, the road’s name, next.",
+    "From your last three December 7 notes on the case studies: the Notable Building Series graphics now loop on a see-through checkerboard, full size in Look closer; Make the Move plays your own Lottie files, in its stop and on the laptop (its caption now says 13 seconds, the real length); and a new stop after The series intro, The intro, frame by frame: four numbered frames from the ten seconds, each with a draft line waiting for your OK.",
+    "From your five newer map comments and the reel in small windows: each of Yggdrasil’s leaves shows its popup right above it, and Interkom’s leaf now rests between Lennard’s and HMC Connections’; the beacon’s flame grows wider as well as taller at each step; the beacon’s flame and light, the longship’s lamp and Toronto’s lights keep moving while you drag, zoom or glide; Toronto lights up when pressed, the twelfth find (its words are a placeholder until you OK them); the four corner knots invert once all twelve finds and all five chests are found; and in small windows like 900 x 700, Muninn’s reel shrinks to fit at his right instead of covering him. The HMC, again card now counts the annual report as 28 pages, your pick.",
+    "From ten of your December 7 notes on the case studies: the dig ends without the word Bedrock, with the Next chest right under the last section on all seven; the Notable Building Series thumbnails fade in and out without a colour pop; week 1 runs until Ethan finishes his sentence; a third episode (week 7) and a line pointing to the full series (its link waits for Ethan’s address); the intro’s line is your own; LennieTV’s placeholder line is a small note with an i in a circle, its bottom on the clip’s; the HMC website is all Figma; the HMC report shows every page; and OneBurlington goes From old to new, The new mark, The rounds, First drafts.",
+    "From your three journey comments: the back arrow and Set out now rise in as they appear (the arrow first, Set out just after), at the map and at the end; the red star on the timeline rests inside each stop’s own bar and never runs backward (HMC Connections was the one off); and Muninn’s memory reel opens just to his right at every laptop and desktop size, and stays there while it plays."
+  ],
+  "pick": {
+    "talk": "a",
+    "menu": "b",
+    "state": "picked"
+  },
+  "pages": [
+    {
+      "key": "journey",
+      "name": "Journey",
+      "out": "site/index.html",
+      "label": "Map branch 8421dd1: your OK on Explore the map (Dec 9): an outlined button beside Set out opens the whole map with the trail walked and the X lit, and Back returns you to the start; on a phone Set out keeps its 200 px from 390 px wide. Before that, 0c30f62: your note from the live site: Pause and Play on the first screen answer a mouse click again (Pause’s word was written again on every frame, which lost a held click). Before that, 2bfb08a: your note from the live site: the minimap’s zoom box is one closed rectangle on the part of the map the window shows, at every Windows screen scaling (at 125% its sides drew short and didn’t meet). Before that, a36c775: back on the journey from another page, your name, the intro, the crafts and the Start the journey pill show the moment the page does, and only the picture fades in when it’s drawn (the jury’s second look, item 2). Before that, 7cfaf31: the jury’s first screen you approved: Start the journey is a cream pill under your intro, and a dotted trail runs along the bottom of the first screen to the red X (on a phone held sideways the pill sits beside Pause). Before that, 38c8477: your yes on the jury’s fix 5: the stop cards’ See the case study buttons are the site’s red with light words on every card, darker red under a pointer; the cards keep their employer colours. Before that, 3f4a901: your pick on the name: it waits behind the loader again and types in after the burst, and on a phone the burst comes about 3 s sooner. Before that, 7000966: the page joins you wanted before launch (the jury’s fix 7): at the journey’s end, Case studies sends the X out of the star into the case studies’ X, and Work sends the compass out of the star into Work’s compass. Before that, the launch fixes. On phones the buttons along the bottom take their desktop form, a 200 px cream pill beside the round back arrow, floating; on a mouse or trackpad the cream pill floods red with light words and the round and outlined buttons fill light; your name and the line under it show from the first frame, with the loader’s mark forming beside them; one h1; a bigger press area on Pause; and your tab title, “Danial Endrawes | Portfolio”, in the map’s own code. Before that, 9f1cc45: your Dec 8 map notes. Back from another page nothing pops in and out: the map waits unseen until the hero has shown. The map remembers your progress in this browser (finds, chests, the comet and the stop you were at), and a later visit opens there; a small Reset map arrow at the end of the found count asks first, then starts you fresh at the top. The end button reads Let’s chat. Before that, Preview 38 with your staging notes in the map’s own code",
+      "recipe": {
+        "kind": "git-file",
+        "branch": "claude/project-thread-30j5nf",
+        "commit": "8421dd1587af4cc9a130f2a412a5478623fbf2d1",
+        "path": "design/journey-map/dist/journey-joined.html",
+        "mediaPath": "design/journey-map/dist/media"
+      }
+    },
+    {
+      "key": "case-studies",
+      "name": "Case studies",
+      "out": "site/case-studies/index.html",
+      "label": "Case studies branch 54f26b6: your note on Back: from a case opened on the first screen, the browser’s Back (or Escape, or All case studies) shows the first screen as you left it, with the case fading out over it, no flash and no glide down to the row. Before that, f498c65: a What happened line on each case, under The brief, in the words you approved; OneBurlington’s line under its title is now just “A 1 and a B in a ring.”; the series’ thumbnails note says Episode 6’s building changed to The Well but it still uses your graphic templates; and on a small phone OneBurlington’s stops no longer show half a section. Before that, 4088862: on a phone the row’s pictures wait until the first screen is in, so the page is ready far sooner (16.5 s to 3.2 s on a slow phone), with the row the same size while they wait; and on the landing, Tab after the header goes straight to Dig here (the case study buttons join with the dig). Before that, 4151656: the page’s title, “Case studies | Danial Endrawes”, in its own head. Before that, 11ebf76: the launch fixes: on phones the buttons along the bottom take their desktop form, a 200 px cream pill beside the round back arrow, floating over the soft fade, and no words stand half under them at any stop; on a mouse or trackpad the cream pill floods red with light words and the round and outlined buttons fill light; Let’s chat at the bottom of the dig; one h1 and a main area in the page as sent; Role, Tools and Formats in one column on a phone; posters on the chest rail’s clips; a comma on p-05 and a full stop on every My part line; the titles on the index no longer stay dim before Dig here. Before that, your seven notes from the before and after page and all your Words answers: OneBurlington top to bottom The rounds, First drafts, The new mark, From old to new; LennieTV’s note says why (confidentiality); the series graphics end with the outro card in place of the fact list; the full-series line links to Ethan’s LinkedIn; the Next chest button is white on all seven; a note under the thumbnails about episode 6’s building (The Well); your line in The intro, frame by frame; every line you OK’d or rewrote is final, the two notes you OK’d on the before and after page included; 39 Spadina’s flyer is 22 pages in all three places; and every picture and clip made again from your originals without the preview label, with 39 Spadina’s opening phone on a light top crop of the email; every piece held inside its dark box in Safari too; and the building series’ clips, captions and note inside their box on phones",
+      "recipe": {
+        "kind": "git-pack",
+        "branch": "claude/project-thread-0s1ggn",
+        "commit": "54f26b63e66ca515ca392233b677a880e949cf66",
+        "extract": [
+          "design/case-studies",
+          "public/holding/fonts"
+        ],
+        "run": [
+          "node",
+          "design/case-studies/tools/pack.mjs",
+          "--media",
+          "{media}",
+          "--out",
+          "{out}"
+        ],
+        "html": "case-studies.html",
+        "mediaDir": "media",
+        "media": "/home/user/stage/media-src/cases"
+      },
+      "drafts": true
+    },
+    {
+      "key": "work",
+      "name": "Work",
+      "out": "site/work/index.html",
+      "label": "Work branch 581e9f2: your ask (Dec 10): your launch video joins the Motion road, first, playing your own export with its sound, under a 16:9 thumbnail made from your approved 4:5 cover; MY PART names Claude and HyperFrames (your pick), and its words are drafts. On upright phones its wide card sits just below the Screen sign at the crossroads; every other card stays where it was. Before that, 0579c44: your comment on the before and after page: in the chart’s legend, the ring, chest and star sit on the middle of their words at every size. Before that, 679089d: the chart’s smallest words are 12 px on a laptop or desktop (the counts, the legend, the compass points, the years and the part labels were 10 to 11 px), and each sign is only as wide as its words, so the crossroads shows a few more cards; phones are unchanged. Before that, be83411: your answer on the jury’s fix 10: at the crossroads the cream pill holds its words while you point at it or tab to it, and only the needle turns; a press goes where the words say. Before that, your notes on the Lennard homepage video (Toronto is the big picture, and its words name the colour grading and say colleagues and agents) and the launch fixes: on phones the buttons along the bottom take their desktop form, a 200 px cream pill with the round arrows beside it, floating, with a soft fade in place of the band; on a mouse or trackpad the cream pill floods red with light words and the round and outlined buttons fill light; one h1 and a main area in the page as sent; “Next: 1270 Central Parkway W” no longer leaves the W alone; Try it says “● Live” and, on desktop, rings the screen in red. Before that, the Lennard homepage video on the Video road (words are drafts); before that, your Work notes from the before and after page, in its own code: in a road the bar at the bottom is a back arrow, the name of the piece you’re at and a next arrow, and the heading at the top left is the road’s name again; OneBurlington’s before and after in one picture, side by side; 1 King a facing-pages booklet again; 39 Spadina Road’s flyer a flip book; The Q’s office edition first; coil-bound pages that turn all the way round the coil and on behind the stack; no flash of the inside pages before a booklet’s first turn; the full-series line linking to Ethan’s LinkedIn; the series graphics ending with the outro card; Bevan’s note saying why, in the words you OK’d; 39 Spadina’s line saying 22 pages; the coil turn with no pull-back, as you picked; the chart on more small screens; and Try it’s live map as wide as the stage on a phone held sideways",
+      "recipe": {
+        "kind": "git-pack",
+        "branch": "claude/project-thread-ejojkk",
+        "commit": "581e9f29cdb77959c94e5c99c06f87be0607bc4e",
+        "extract": [
+          "design/work"
+        ],
+        "run": [
+          "node",
+          "design/work/tools/pack.mjs",
+          "--media",
+          "{media}",
+          "--cards",
+          "{cards}",
+          "--out",
+          "{out}"
+        ],
+        "html": "open-me.html",
+        "mediaDir": "media",
+        "media": "/home/user/stage/media-src/work-lv/media",
+        "cards": "/home/user/stage/media-src/work-lv/media/card",
+        "mediaSha256": "ff39a94b62c45e11b94cd1d20280cfe0308e7195bbfecd0e6ca78a5768b5e025",
+        "dirs": [
+          "pieces"
+        ]
+      },
+      "inlineCards": true,
+      "previewSmaller": {
+        "cs-nbs-ep1.mp4": 1800,
+        "lennard-home.mp4": 3000
+      }
+    }
+  ],
+  "standIns": [
+    "One header on all three pages, drawn by staging over each page's own: the mark 64 px in and 32 down, 40 in under 1200 wide, and on a phone 16 in and down with the page's name and the menu button (a hamburger). In a window under 680 px tall held sideways it sits 16 down with the smaller mark, as the hero already did.",
+    "Staging relabels the map's card and chest buttons by where they lead, hides the button on the Laurier card, and points LinkedIn and RESUME at the end of the journey to your profile and your resume.",
+    "Work is the real Work page at part 5, with the Lennard office map. In this preview only, Work’s 229 small card pictures load together in one file, as the preview holds at most 511 files; on your domain each is its own file, as Work ships them. Episode one of the Notable Building Series plays from a smaller copy here (12.5 MB instead of 22.8 MB, as the preview takes files up to 15 MB); your domain gets the full file. The listing videos play from YouTube, which this preview blocks, so their players stay blank here; on your domain they play.",
+    "Work's chart keeps its own margin (48 px, 32 under 1200 wide, 20 on a phone), so its frame sits a little wider than the header's mark. Work's thread lines them up when it takes the shared header.",
+    "Staging hides the map’s Preview only switch, as it goes at launch: Depth stays on."
+  ],
+  "launch": [
+    {
+      "text": "The map's Preview only switch is gone.",
+      "owner": "Map thread",
+      "state": "Hidden in staging (Depth stays on); the map drops it at launch",
+      "kind": "going"
+    },
+    {
+      "text": "The map has finished its critique loop, you have approved Preview 38, and the Diploma B question is answered.",
+      "owner": "Map thread, you",
+      "state": "Loop closed and your answers built; the ravens’ reel fix is in staging",
+      "kind": "going"
+    },
+    {
+      "text": "The map remembers its place when a visitor comes back to it.",
+      "owner": "Map thread, briefed from staging",
+      "state": "In the map’s own code since 9f1cc45 (Dec 8): it keeps the stop you reached and what you found, and Reset map starts fresh",
+      "kind": "done"
+    },
+    {
+      "text": "Coming back to the journey from another page skips its loading animation, built into the journey itself.",
+      "owner": "Map thread, briefed from staging",
+      "state": "Staging does it for now; map thread asked",
+      "kind": "going"
+    },
+    {
+      "text": "The card words from your five wording notes are approved and in the map’s own code.",
+      "owner": "Map thread",
+      "state": "In the map’s own code since 1c50e5a (Dec 6)",
+      "kind": "done"
+    },
+    {
+      "text": "Every draft line on the case studies page is approved, so no dotted underlines remain.",
+      "owner": "You, case studies thread",
+      "state": "The brief and took lines on all seven case studies are signed off and in the page’s own code (2q, Dec 6); the other drafts are still open",
+      "kind": "going"
+    },
+    {
+      "text": "39 Spadina Road’s opening phone loads a light top crop of the email (about 1080 by 2340) remade from your original, not the full 952 KB capture.",
+      "owner": "Case studies thread, with the launch pictures",
+      "state": "Done in 471e4a9 (Dec 8): a 215 KB top crop, made from the same render of your email",
+      "kind": "done"
+    },
+    {
+      "text": "Work is finished, with every piece you approved.",
+      "owner": "Work thread, you",
+      "state": "Part 5, the Lennard office map with your final wording, and the HMC anti-racism movement website (the words you OK’d) are in staging; at launch Work comes in as one fresh commit of its final files",
+      "kind": "going"
+    },
+    {
+      "text": "One header on all three pages, with a phone menu you have approved.",
+      "owner": "Staging, then each page thread",
+      "state": "Built in staging, with the full-screen menu you picked (B)",
+      "kind": "going"
+    },
+    {
+      "text": "Every join works, and is checked on every build.",
+      "owner": "Staging",
+      "state": "Every join checked on every build",
+      "kind": "going"
+    },
+    {
+      "text": "The step control looks and answers the same on all three pages: its size, words, hover, press and keyboard focus.",
+      "owner": "Each page thread, from the staging review",
+      "state": "Work and the case studies have the desktop form on phones and hovers that answer (Dec 8); the journey’s comes with its next commit",
+      "kind": "going"
+    },
+    {
+      "text": "Let's chat is built and holds the right details: email, LinkedIn, and a current resume or no resume link.",
+      "owner": "Staging, you",
+      "state": "Built with your card (A), your email, LinkedIn and your final resume; yours to look over",
+      "kind": "going"
+    },
+    {
+      "text": "Every picture and clip is remade from your originals; the launch build refuses any file that still carries the preview label.",
+      "owner": "Each page thread, on your PC",
+      "state": "{labelled}: the case studies’ 52 were made again from your originals (Dec 8); the journey and Work were already clean",
+      "kind": "going"
+    },
+    {
+      "text": "You have said yes to web-size pictures in the repo, and every flyer shown has been checked for agents' names and numbers.",
+      "owner": "You",
+      "state": "You said yes on Dec 8, from label-free files only; the agents’ names and contacts on the flyers stay (your call, Dec 4)",
+      "kind": "done"
+    },
+    {
+      "text": "Titles, descriptions, the link preview picture, a page for wrong addresses and a sitemap are in place, and the hero is no longer hidden from search engines.",
+      "owner": "Staging",
+      "state": "Done for the domain: titles with your name, your descriptions (Dec 8), your share picture (take A, Dec 8) and its tags, the tab icon, a page for wrong addresses, robots.txt and a sitemap; the journey no longer hides from search engines",
+      "kind": "done"
+    },
+    {
+      "text": "The 2023 site and its build system are retired, and the live site is built by the staging assembler.",
+      "owner": "Staging, on your call",
+      "state": "Live since Dec 9: danialendrawes.com serves staging build 53, made for the domain by site/tools/domain.py; the old page’s code leaves main with the launch pull request",
+      "kind": "going"
+    },
+    {
+      "text": "The whole site has been through Safari, an iPhone and Firefox.",
+      "owner": "PC test thread, on your PC",
+      "state": "Safari’s engine (WebKit) on your PC found case studies pieces running out of their boxes in short windows (Dec 8); fixed in this build, and the PC test checks again",
+      "kind": "going"
+    },
+    {
+      "text": "Each page loads quickly on a first visit from the live host.",
+      "owner": "Staging and the page threads",
+      "state": "Not measured",
+      "kind": "todo"
+    },
+    {
+      "text": "Keyboard and screen reader users can get through the header, the menu, Let's chat and every join.",
+      "owner": "Staging",
+      "state": "A Skip to content link comes first and the header’s words take finger-sized press areas (Dec 8); a full keyboard and screen reader pass is still to do",
+      "kind": "going"
+    },
+    {
+      "text": "The way back is ready: today's under construction build is tagged, and one step restores it.",
+      "owner": "Staging",
+      "state": "The under construction page is the live branch’s previous version (6014dce), one command away; GitHub refused the tag itself from the cloud",
+      "kind": "done"
+    },
+    {
+      "text": "The launch checks all pass, and you say go.",
+      "owner": "You",
+      "state": "You said go on Dec 9 (“live tonight”); live at 10:29 PM ET with build 53",
+      "kind": "done"
+    }
+  ],
+  "font": "fonts/outfit-latin-wght-normal.woff2",
+  "colours": {
+    "Ink": {
+      "hex": "#151314"
+    },
+    "Paper": {
+      "hex": "#F7F6F3",
+      "names": [
+        "--paper",
+        "--mark-paper",
+        "C.paper"
+      ]
+    },
+    "Red": {
+      "hex": "#F0484F",
+      "names": [
+        "--red-bright",
+        "case-studies:--red",
+        "work:--red",
+        "C.red"
+      ]
+    },
+    "Mark red": {
+      "hex": "#C0262E",
+      "names": [
+        "--mark-red",
+        "journey:--red"
+      ]
+    },
+    "Line": {
+      "hex": "#2E2B29"
+    },
+    "Muted": {
+      "hex": "#B9B4AE"
+    },
+    "Note": {
+      "hex": "#C9C4BD"
+    },
+    "Dim": {
+      "hex": "#9A948D"
+    },
+    "Slate": {
+      "hex": "#706966"
+    },
+    "Board": {
+      "hex": "#5A5552"
+    },
+    "Mid": {
+      "hex": "#4A4541"
+    },
+    "Night": {
+      "hex": "#3B3735"
+    },
+    "Land": {
+      "hex": "#1F1C1D"
+    },
+    "Deep": {
+      "hex": "#0F0E0E"
+    },
+    "Warm": {
+      "hex": "#FF8A4C"
+    }
+  },
+  "cover": {
+    "shots": "/home/user/stage/shots",
+    "links": "/home/user/stage/links.json"
+  },
+  "kinds": {
+    "done": "Done",
+    "going": "Under way",
+    "you": "Waiting on you",
+    "todo": "Not started"
+  },
+  "files": [
+    {
+      "to": "site/Danial-Endrawes-Resume.pdf",
+      "from": "/home/user/stage/media-src/resume/Danial-Endrawes-Resume.pdf",
+      "source": "/mnt/project-files/resume/final/Danial-Endrawes-Resume.pdf",
+      "md5": "1f27bad37eee4ddf7eb089186f2dd0b9",
+      "label": "Your resume: the public one-page PDF you approved for the site on 12-04 (references on request)"
+    },
+    {
+      "to": "site/favicon/favicon.svg",
+      "git": "961bf3253f4fc6f41ec88c913f5b6a693c2e9a26:public/favicon/favicon.svg",
+      "sha256": "039e2af10fc323793b31df1189c179dc2db1d9822e512c6c6025d9299d711079",
+      "label": "The tab icon: the red DG tile from your live site"
+    },
+    {
+      "to": "site/favicon/favicon.png",
+      "git": "961bf3253f4fc6f41ec88c913f5b6a693c2e9a26:public/favicon/favicon.png",
+      "sha256": "562ff336dfb64776d2c8424b8204c4d97d32de624ca9e73b30fe7829f0413378",
+      "label": "The tab icon as a picture (180 x 180), also for phones' home screens"
+    },
+    {
+      "to": "site/og-image.png",
+      "git": "258b1bd61ddcb4c2e8fd4fc7fc5f26ef01f4a01e:site/launch/og-image.png",
+      "sha256": "110a1eb688862f67dade42d4923d7fcd8313a9faadfb2f506a53200bb3541b80",
+      "label": "The link preview picture: take A, your name on one line in light on dark ink, with Portfolio in red above it and your DG mark at the top (1200 x 630), your pick"
+    },
+    {
+      "to": "site/og-image-v2.png",
+      "git": "258b1bd61ddcb4c2e8fd4fc7fc5f26ef01f4a01e:site/launch/og-image.png",
+      "sha256": "110a1eb688862f67dade42d4923d7fcd8313a9faadfb2f506a53200bb3541b80",
+      "label": "The same link preview picture at a new address, the one the pages name (Dec 9, your note from Discord): apps keep a picture by its address, and the under construction page had used /og-image.png"
+    }
+  ],
+  "head": {
+    "origin": "https://danialendrawes.com",
+    "siteName": "Danial Endrawes",
+    "themeColor": "#151314",
+    "image": {
+      "path": "/og-image-v2.png",
+      "width": 1200,
+      "height": 630,
+      "alt": "My name, Danial Endrawes, in white on dark ink, with the word Portfolio in red above it and my DG mark at the top."
+    },
+    "icons": {
+      "svg": "favicon/favicon.svg",
+      "png": "favicon/favicon.png"
+    },
+    "person": {
+      "name": "Danial Endrawes",
+      "sameAs": [
+        "https://www.linkedin.com/in/danialend/"
+      ]
+    },
+    "pages": {
+      "journey": {
+        "path": "/",
+        "title": "Danial Endrawes | Portfolio",
+        "ogTitle": "Danial Endrawes",
+        "description": "I’m Danial Endrawes, a designer who takes an idea from first sketch to final cut. Follow my journey map, dig up my case studies and see the rest of my work.",
+        "person": true
+      },
+      "case-studies": {
+        "path": "/case-studies/",
+        "title": "Case studies | Danial Endrawes",
+        "description": "Seven of my projects, dug up layer by layer: the brief, the drafts and the finished work."
+      },
+      "work": {
+        "path": "/work/",
+        "title": "Work | Danial Endrawes",
+        "description": "Everything else I’ve made, charted on a compass of print, video, motion and screen."
+      }
+    },
+    "notFound": {
+      "from": "launch/404.html",
+      "to": "site/404.html"
+    },
+    "robots": "site/robots.txt",
+    "sitemap": "site/sitemap.xml"
+  }
+}
