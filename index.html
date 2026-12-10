@@ -10713,7 +10713,7 @@ const sitePhone = craft => ({ w: 300, h: 650, draw(c, w, h) {
   fill(c, C.paper, 100, 636, 100, 5);
 } });
 
-// ---- the 1 King Street W flyer, drawn very simply: a 20 page landscape booklet in black, charcoal and two golds.
+// ---- an office listing's flyer, drawn very simply: a 20 page landscape booklet in black, charcoal and two golds.
 // No agent's name or contact details are drawn anywhere: Dan asked for them to be left out.
 // Its faces are Georgia, Rockwell and Helvetica Neue. Gelasio and Rokkitt, open faces of the same build (./fonts), stand in for the first two.
 // A page is drawn in hundredths of an inch, 1100 x 850, and scaled to whatever size its picture has.
@@ -11095,14 +11095,14 @@ const ART = {
   kMap: { w: 1100, h: 425, draw(c, w, h) { c.scale(w / 2200, h / 850); fill(c, K.coal, 0, 0, 2200, 850); amenities(c); } },
   kLoc: { w: 541, h: 340, draw(c, w, h) { c.scale(w / 1352, h / 850); cityMap(c); } },
   kLocClose: { w: SPOT[2], h: SPOT[3], draw(c, w, h) { c.scale(w / SPOT[2], h / SPOT[3]); c.translate(-SPOT[0], -SPOT[1]); cityMap(c); } },
-  // ---- the 1 King Street W booklet: its front cover and the four openings it turns through, and its back cover small, for the pages panel
+  // ---- the listing's booklet: its front cover and the four openings it turns through, and its back cover small, for the pages panel
   kCover: { w: 440, h: 340, draw: page(c => {
     street(c, 380, 0, 720, 850, PHOTO_VIEWS.cover); fadeIn(c, 380, 650, 850);
     firmLogo(c); paintGroup('blob', () => kingLogo(c, 50, 482, 588, true)); paintGroup('tab', () => tab(c, 779, 670, 330, 130, 45, 'Office Space', 'For Sale'));
   }) },
   kOfferL: { w: 440, h: 340, draw: page(c => {
     fill(c, K.coal, 0, 0, 1100, 850); pins(c, 0); firmLogo(c);
-    heading(c, 'Property Summary', 50, 166); text(c, 'One King West: Premier Office Destination', 50, 221, 25, { w: 700, fill: K.lite, track: 0, family: SANS });
+    heading(c, 'Property Summary', 50, 166); text(c, 'One Maple West: Downtown Office Space', 50, 221, 25, { w: 700, fill: K.lite, track: 0, family: SANS });
     lines(c, K.soft, 50, 247, [560, 548, 556, 562, 550, 562, 520, 270], 7, 22); lines(c, K.soft, 50, 491, [540, 480, 556, 552, 548, 556, 530, 548, 510, 350], 7, 22);
     const frame = () => { c.beginPath(); c.roundRect(659, 204, 388, 700, [0, 172, 0, 0]); };          // the photograph's frame: one big rounded corner, running off the foot of the page
     c.save(); frame(); c.clip(); street(c, 659, 204, 388, 646, { at: 0.5 }); c.restore(); stroke(c, K.gold, 7); frame(); c.stroke();

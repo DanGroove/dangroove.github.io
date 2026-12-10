@@ -652,7 +652,7 @@ const animateLeaf=(motion,{strips,tones},poses)=>{
  for(const [j,s] of strips.entries())motion(s,poses.map(p=>({offset:p.q,transform:`rotateY(${Math.round((p.angles[j]-(j?p.angles[j-1]:0))*1000)/1000}deg)`})));
 };
 
-// A booklet turn (folded, or coil-bound like 1 King): the leaf turns over the binding while the book slides when it opens or closes, so each view ends centred.
+// A booklet turn (folded, or coil-bound): the leaf turns over the binding while the book slides when it opens or closes, so each view ends centred.
 W._paperTurn=async function(root,oldSheet,newSheet,part,from,to){
  if(!W._drawn(oldSheet)||!W._drawn(newSheet)){await W.idle();if(!W._drawn(oldSheet)||!W._drawn(newSheet))return;}
  const views=part.book.views,forward=to>from,low=Math.min(from,to),high=Math.max(from,to),closed=views[low].span===1,ending=views[high].span===1,coil=W._coil(part);if(closed&&ending)return;
