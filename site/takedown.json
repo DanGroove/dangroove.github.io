@@ -1,0 +1,130 @@
+{
+  "note": "Takedown of 2026-12-10, Dan's go (\"take it down but make it easy to put back up\"): every case study and Work piece whose client is Lennard leaves the live site with its media, and the journey map's Lennard card picture, logo and two chests that showed Lennard work are swapped. The employment history stays: the map's Lennard stop (its words, dates and crafts, the name in plain type) and the resume. Run site/tools/takedown.py on every domain tree until Dan says to put the pieces back; then build without it.",
+  "since": "2026-12-10",
+  "clients": [
+    "lennard"
+  ],
+  "names": [
+    "lennard",
+    "lennie",
+    "spadina",
+    "one king",
+    "1 king",
+    "notable building",
+    "make the move"
+  ],
+  "caseStudies": {
+    "mediaPrefixes": [
+      "spa-",
+      "sim-",
+      "nbs-",
+      "mtm-",
+      "ltv-"
+    ],
+    "replace": [
+      [
+        "Seven of my projects, dug up",
+        "Three of my projects, dug up"
+      ]
+    ]
+  },
+  "work": {
+    "removeDirs": [
+      "pieces/lennard-office-map"
+    ],
+    "why": "Every Video piece was Lennard work, and the chart can't draw an empty road, so the launch video stands on the Video road until the pieces come back. The crossroads planned two cards per road on a laptop or desktop; with one, it plans the room of the second from the first.",
+    "parts": {
+      "launch-video-1": {
+        "craft": "Video"
+      }
+    },
+    "jobs": {
+      "launch-video": {
+        "crafts": [
+          "Video"
+        ]
+      }
+    },
+    "replace": [
+      [
+        "first=Math.max(first,reach+dims[r].h+9+zs[1].h/2-spacing)",
+        "first=Math.max(first,reach+dims[r].h+9+(zs[1]||zs[0]).h/2-spacing)"
+      ],
+      [
+        "(r===1?own.x+own.w-cx:cx-own.x)+9+zs[1].w/2-spacing)",
+        "(r===1?own.x+own.w-cx:cx-own.x)+9+(zs[1]||zs[0]).w/2-spacing)"
+      ]
+    ]
+  },
+  "journey": {
+    "stops": {
+      "lennard": {
+        "piece": null,
+        "caption": "",
+        "focus": "-"
+      }
+    },
+    "hoards": {
+      "hoard-laurier": {
+        "kind": "sheet",
+        "from": "Mohawk, 2021",
+        "caption": "Galaxy Bites logo, 2021",
+        "title": "Galaxy Bites logo",
+        "image": "media/galaxy-bites.jpg"
+      },
+      "hoard-lennard": {
+        "kind": "screen",
+        "from": "Practice brief, 2023",
+        "caption": "Nelson & Murdock website, 2023",
+        "title": "Nelson & Murdock website",
+        "image": "media/nelson-murdock-site.jpg"
+      }
+    },
+    "images": {
+      "@4": "takedown/lennard-name.png"
+    },
+    "media": {
+      "remove": [
+        "media/nbs.jpg",
+        "media/one-king.jpg",
+        "media/spadina-flyer.jpg"
+      ],
+      "add": {
+        "media/galaxy-bites.jpg": "takedown/galaxy-bites.jpg",
+        "media/nelson-murdock-site.jpg": "takedown/nelson-murdock-site.jpg"
+      }
+    }
+  },
+  "kit": {
+    "replace": [
+      [
+        "interkom: WORK('print/melanoma-1'), lennard: CASE('spadina') };",
+        "interkom: WORK('print/melanoma-1'), lennard: null };"
+      ],
+      [
+        "  // by the first line of .pop-k, where the piece is from (the Laurier chest holds Toronto's Notable Building Series,\n  // from \"Lennard, 2026\"; before Preview 38 it read \"Laurier\"). Since c5e1236 the Interkom chest holds the Bosch Rexroth\n  // calendar, HMC, again the anti-racism movement website and HMC Connections the Micromobility poster.\n",
+        "  // by the first line of .pop-k, where the piece is from. Since c5e1236 the Interkom chest holds the Bosch Rexroth\n  // calendar, HMC, again the anti-racism movement website and HMC Connections the Micromobility poster; since the\n  // takedown (site/takedown.json) the Laurier chest holds Galaxy Bites and the Lennard chest Nelson & Murdock.\n"
+      ],
+      [
+        "'hoard-laurier': CASE('buildings'),",
+        "'hoard-laurier': WORK('print/galaxy-bites-1'),"
+      ],
+      [
+        "'hoard-lennard': WORK('print/1king-1') };",
+        "'hoard-lennard': WORK('screen/nelson-murdock-2') };"
+      ],
+      [
+        "const CHEST_FROM = { 'Lennard, 2026': CASE('buildings'), 'Laurier': CASE('buildings'), 'HMC Connections'",
+        "const CHEST_FROM = { 'Mohawk, 2021': WORK('print/galaxy-bites-1'), 'HMC Connections'"
+      ],
+      [
+        "'Interkom': WORK('print/bosch-1'), 'Lennard': WORK('print/1king-1') };",
+        "'Interkom': WORK('print/bosch-1'), 'Practice brief, 2023': WORK('screen/nelson-murdock-2') };"
+      ],
+      [
+        "const WORK_CASES = { '39 spadina road': 'spadina', \"toronto's notable building series\": 'buildings', 'make the move animations': 'move', 'lennietv': 'lennietv', 'hmc website redesign'",
+        "const WORK_CASES = { 'hmc website redesign'"
+      ]
+    ]
+  }
+}
