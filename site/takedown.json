@@ -126,5 +126,27 @@
         "const WORK_CASES = { 'hmc website redesign'"
       ]
     ]
-  }
+  },
+  "words": [
+    [
+      "index.html",
+      "// ---- the 1 King Street W flyer, drawn very simply:",
+      "// ---- an office listing's flyer, drawn very simply:"
+    ],
+    [
+      "index.html",
+      "  // ---- the 1 King Street W booklet: its front cover",
+      "  // ---- the listing's booklet: its front cover"
+    ],
+    [
+      "index.html",
+      "'One King West: Premier Office Destination'",
+      "'One Maple West: Downtown Office Space'"
+    ],
+    [
+      "work/index.html",
+      "// A booklet turn (folded, or coil-bound like 1 King):",
+      "// A booklet turn (folded, or coil-bound):"
+    ]
+  ]
 }
