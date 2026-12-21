@@ -8,7 +8,7 @@
   const me = document.currentScript;
   const PAGE = (me && me.dataset.page) || '';
   const KIT = me ? new URL('.', me.src).href : '';
-  const ROOT = PAGE === 'journey' ? './' : '../';
+  const ROOT = '/';
   const QS = new URLSearchParams(location.search);
   const REVIEW = QS.has('review');
   // The Let's chat panel and the phone menu the site uses, named on this script's line by the assembler (site.json
@@ -43,7 +43,7 @@
   // The site's three pages, wherever the site sits (the preview's /site/, the domain's root). Only these count as the
   // site's own: the 404, which any other address shows, sends a first visit on to the journey's loader.
   const SITE_PAGES = (() => { try { const r = new URL(ROOT, location.href); return Object.values(PATHS).map(p => new URL(p, r).pathname); } catch (_) { return []; } })();
-  const onSite = u => u.origin === location.origin && SITE_PAGES.includes(u.pathname);
+  const onSite = u => u.origin === location.origin && (SITE_PAGES.includes(u.pathname) || /^\/(case-studies|work)\//.test(u.pathname));
   const FROM_SITE = (() => {
     try {
       const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
@@ -85,6 +85,10 @@
   }
 
   const to = (page, hash = '') => ROOT + PATHS[page] + (KEEP ? '?' + KEEP : '') + hash;
+  // Every case study and Work piece has a page of its own (site/tools/seo.py).
+  const CASE_AT = {"hmc-website":"case-studies/hmc-website-redesign/","hmc-report":"case-studies/hmc-annual-report/","oneburlington":"case-studies/oneburlington-logo-redesign/"}, PART_AT = {"micromobility-1":"work/print/micromobility-safety-poster/","sdu-1":"work/screen/safety-drives-us-website/","melanoma-1":"work/print/melanoma-canada-booklet/","bosch-1":"work/print/bosch-rexroth-calendar/","nelson-murdock-1":"work/print/nelson-murdock-logo/","nelson-murdock-2":"work/screen/nelson-murdock-web-page/","nelson-murdock-3":"work/screen/nelson-murdock-linkedin-kit/","nelson-murdock-4":"work/screen/nelson-murdock-email/","galaxy-bites-1":"work/print/galaxy-bites-logo/","galaxy-bites-2":"work/motion/galaxy-bites-logo-animation/","magdalena-1":"work/print/magdalena-mockups/","magdalena-2":"work/motion/magdalena-logo-animation/","imaginable-1":"work/print/imaginable-mockups/","imaginable-2":"work/motion/imaginable-logo-animation/","spill-the-beans-1":"work/screen/spill-the-beans-app/","cs-hmc-website-1":"work/screen/hmc-website/","cs-hmc-report-1":"work/print/hmc-annual-report/","cs-oneburlington-1":"work/print/oneburlington-logo/","cs-oneburlington-2":"work/motion/oneburlington-logo-animation/","holding-1":"work/screen/under-construction-page/","hmc-antiracism-1":"work/screen/hmc-anti-racism-website/","launch-video-1":"work/video/portfolio-launch-video/"};
+  const toCase = id => ROOT + (CASE_AT[id] || PATHS['case-studies']) + (KEEP ? '?' + KEEP : '');
+  const toPiece = at => ROOT + (PART_AT[at.split('/')[1]] || PATHS.work) + (KEEP ? '?' + KEEP : '');
 
   // The map's hand-offs, by stop. Case ids are the hashes the trench routes on.
   const CASE = id => ({ kind: 'case', id });
@@ -97,7 +101,7 @@
   const CHEST = { 'hoard-laurier': WORK('print/galaxy-bites-1'), 'hoard-hmc1': WORK('print/micromobility-1'), 'hoard-hmc2': WORK('screen/hmc-antiracism-1'), 'hoard-interkom': WORK('print/bosch-1'), 'hoard-lennard': WORK('screen/nelson-murdock-2') };
   const CHEST_FROM = { 'Mohawk, 2021': WORK('print/galaxy-bites-1'), 'HMC Connections': WORK('print/micromobility-1'), 'HMC, again': WORK('screen/hmc-antiracism-1'), 'Interkom': WORK('print/bosch-1'), 'Practice brief, 2023': WORK('screen/nelson-murdock-2') };
   const WORDS = { case: 'See the case study', work: 'See it in Work' };
-  const hrefFor = t => (t.kind === 'case' ? to('case-studies', '#' + t.id) : to('work', '#' + t.at));
+  const hrefFor = t => (t.kind === 'case' ? toCase(t.id) : toPiece(t.at));
   // Work's jobs that have a case study, by the title the opened piece shows.
   const WORK_CASES = { 'hmc website redesign': 'hmc-website', 'hmc 2020/21 annual report': 'hmc-report', 'oneburlington logo redesign': 'oneburlington' };
   const norm = s => (s || '').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
@@ -542,7 +546,7 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
       const id = workCase(el);
       if (!id) return;
       e.stopImmediatePropagation(); e.preventDefault();
-      go(to('case-studies', '#' + id));
+      go(toCase(id));
     }
   };
 
