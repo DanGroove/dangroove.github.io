@@ -1,0 +1,186 @@
+{
+  "_note": "What search engines read, for site/tools/seo.py: titles, descriptions and addresses. A case study or a Work piece without an entry here stops the build. An address that has been live never changes: old links and Google keep it.",
+  "published": "2026-12-09T03:29:00+00:00",
+  "person": {
+    "name": "Danial Endrawes",
+    "alternateName": "Dan Endrawes",
+    "givenName": "Danial",
+    "familyName": "Endrawes",
+    "jobTitle": "Graphic Designer",
+    "description": "Graphic designer in the Toronto area. Print, video, motion and screen design, from first sketch to final cut.",
+    "image": "/media/dan-wanted.jpg",
+    "area": { "addressRegion": "Ontario", "addressCountry": "CA" },
+    "sameAs": ["https://www.linkedin.com/in/danialend/"],
+    "alumniOf": ["Mohawk College"],
+    "knowsAbout": ["Graphic design", "Print design", "Layout", "Logo design", "Branding", "Motion design", "Video editing", "Web design", "UX/UI design", "Adobe InDesign", "Adobe Illustrator", "Adobe Photoshop", "Adobe After Effects", "Adobe Premiere Pro", "Figma"]
+  },
+  "home": {
+    "title": "Danial Endrawes | Graphic Designer in the Toronto Area",
+    "description": "I’m Danial Endrawes, a graphic designer in the Toronto area who takes an idea from first sketch to final cut. Follow my journey map and dig up my case studies.",
+    "lead": "I’m a graphic designer in the Toronto area, and I take an idea from first sketch to final cut.",
+    "stops": ["laurier", "hmc1", "mohawk", "hmc2", "interkom"]
+  },
+  "case-studies": {
+    "title": "Graphic design case studies | Danial Endrawes",
+    "description": "Three of my projects, dug up layer by layer: a website redesign, an annual report and a logo. See the brief, the drafts and the finished work."
+  },
+  "work": {
+    "title": "Graphic design work | Danial Endrawes",
+    "description": "Everything else I’ve made, charted on a compass of print, video, motion and screen: posters, booklets, logos, websites and animations."
+  },
+  "roads": {
+    "Print": {
+      "title": "Print design | Danial Endrawes",
+      "description": "My print work: a safety poster, a 56-page booklet, a calendar, an annual report, and logos and mockups. Open any piece to see it up close."
+    },
+    "Video": {
+      "title": "Video | Danial Endrawes",
+      "description": "My video work, starting with the launch video for this site, which plays like a film’s credits on the beat of the music."
+    },
+    "Motion": {
+      "title": "Motion design | Danial Endrawes",
+      "description": "Logo animations I’ve made for Galaxy Bites, Magdalena, ImaginAble and OneBurlington. Open one and press play."
+    },
+    "Screen": {
+      "title": "Web and screen design | Danial Endrawes",
+      "description": "Websites, an app prototype, an email and a LinkedIn kit I’ve made, and the page that held this address while I rebuilt the site."
+    }
+  },
+  "cases": {
+    "hmc-website": {
+      "at": "hmc-website-redesign",
+      "title": "HMC website redesign case study | Danial Endrawes",
+      "description": "I redesigned HMC’s website, from the site map and style guide to the full page designs. Dig through the brief, the layers and the finished pages."
+    },
+    "hmc-report": {
+      "at": "hmc-annual-report",
+      "title": "HMC annual report case study | Danial Endrawes",
+      "description": "A 28-page annual report I designed and laid out for HMC Connections, infographics and all. Flip through it from cover to cover."
+    },
+    "oneburlington": {
+      "at": "oneburlington-logo-redesign",
+      "still": "obu-anim-1b",
+      "title": "OneBurlington logo redesign case study | Danial Endrawes",
+      "description": "Eight rounds of a logo redesign for OneBurlington, plus an animation that turns the old mark into mine."
+    }
+  },
+  "parts": {
+    "micromobility-1": {
+      "at": "micromobility-safety-poster",
+      "title": "Micromobility safety poster | Danial Endrawes",
+      "description": "A micromobility safety poster I designed for HMC Connections in InDesign, in 2025."
+    },
+    "nelson-murdock-1": {
+      "at": "nelson-murdock-logo",
+      "title": "Nelson & Murdock logo | Danial Endrawes",
+      "description": "The mark I drew for Nelson & Murdock, a practice brief for a made-up law firm. A web page, a LinkedIn kit and an email are built around it."
+    },
+    "melanoma-1": {
+      "at": "melanoma-canada-booklet",
+      "title": "Melanoma Canada booklet | Danial Endrawes",
+      "description": "I laid out this 56-page booklet for Melanoma Canada, “Melanoma: what you need to know”. The brand wasn’t mine, I followed it."
+    },
+    "bosch-1": {
+      "at": "bosch-rexroth-calendar",
+      "title": "Bosch Rexroth 2023 calendar | Danial Endrawes",
+      "description": "I did the layout and the graphics for the Bosch Rexroth 2023 calendar, inside Bosch Rexroth’s brand."
+    },
+    "cs-hmc-report-1": {
+      "at": "hmc-annual-report",
+      "case": "hmc-report",
+      "title": "HMC 2020/21 Annual Report | Danial Endrawes",
+      "description": "The HMC Connections 2020/21 annual report, designed and laid out for print. Turn its pages, or open the case study."
+    },
+    "galaxy-bites-1": {
+      "at": "galaxy-bites-logo",
+      "title": "Galaxy Bites logo | Danial Endrawes",
+      "description": "The Galaxy Bites logo, a school project from 2021. I designed it in one class, then animated it in another."
+    },
+    "magdalena-1": {
+      "at": "magdalena-mockups",
+      "title": "Magdalena mockups and presentation | Danial Endrawes",
+      "description": "The mockups and the presentation I made for Magdalena, a client assigned to us in a school class. The logo itself isn’t mine."
+    },
+    "imaginable-1": {
+      "at": "imaginable-mockups",
+      "title": "ImaginAble mockups | Danial Endrawes",
+      "description": "The mockups I made for ImaginAble, a client assigned to my group in a school class. They chose our group’s logo and branding, and still use them today."
+    },
+    "cs-oneburlington-1": {
+      "at": "oneburlington-logo",
+      "case": "oneburlington",
+      "title": "OneBurlington logo, before and after | Danial Endrawes",
+      "description": "A new mark for OneBurlington, a faith and culture festival, next to the logo it was drawn to replace."
+    },
+    "launch-video-1": {
+      "at": "portfolio-launch-video",
+      "published": "2026-12-10T13:13:00+00:00",
+      "title": "Portfolio launch video | Danial Endrawes",
+      "description": "The video I made for the launch of this site. It plays like a film’s credits, one craft after another, on the beat of the music."
+    },
+    "galaxy-bites-2": {
+      "at": "galaxy-bites-logo-animation",
+      "title": "Galaxy Bites logo animation | Danial Endrawes",
+      "description": "My Galaxy Bites logo, animated in After Effects. It’s a school project: I designed the logo in one class and animated it in another."
+    },
+    "magdalena-2": {
+      "at": "magdalena-logo-animation",
+      "title": "Magdalena logo animation | Danial Endrawes",
+      "description": "The logo animation I made for Magdalena, a client from a school class, reworked in 2026. The logo itself isn’t mine."
+    },
+    "imaginable-2": {
+      "at": "imaginable-logo-animation",
+      "title": "ImaginAble logo animation | Danial Endrawes",
+      "description": "The logo animation I made for ImaginAble, a client from a school class, reworked in 2026. The logo itself isn’t mine."
+    },
+    "cs-oneburlington-2": {
+      "at": "oneburlington-logo-animation",
+      "case": "oneburlington",
+      "title": "OneBurlington logo animation | Danial Endrawes",
+      "description": "The animation that turns OneBurlington’s old logo into my redesign, made in After Effects."
+    },
+    "holding-1": {
+      "at": "under-construction-page",
+      "title": "Under construction page | Danial Endrawes",
+      "description": "The page that held this address while I rebuilt the site. A chain hangs across it: tug it hard enough and it comes off its hooks."
+    },
+    "nelson-murdock-2": {
+      "at": "nelson-murdock-web-page",
+      "title": "Nelson & Murdock web page | Danial Endrawes",
+      "description": "A web page for Nelson & Murdock, a made-up law firm, designed in Figma for desktop, tablet and phone around the mark I drew."
+    },
+    "nelson-murdock-3": {
+      "at": "nelson-murdock-linkedin-kit",
+      "title": "Nelson & Murdock LinkedIn kit | Danial Endrawes",
+      "description": "A LinkedIn kit for Nelson & Murdock, a practice brief for a made-up law firm, built around the mark I drew."
+    },
+    "nelson-murdock-4": {
+      "at": "nelson-murdock-email",
+      "title": "Nelson & Murdock email | Danial Endrawes",
+      "description": "An email for Nelson & Murdock, a practice brief for a made-up law firm, designed in Figma and reworked in 2026."
+    },
+    "cs-hmc-website-1": {
+      "at": "hmc-website",
+      "case": "hmc-website",
+      "title": "HMC website, the home page | Danial Endrawes",
+      "description": "The home page I designed for the new HMC Connections website. The case study has the site map, the style guide and the rest of the pages."
+    },
+    "hmc-antiracism-1": {
+      "at": "hmc-anti-racism-website",
+      "title": "HMC anti-racism movement website | Danial Endrawes",
+      "description": "A website I built on Squarespace for HMC Connections’ anti-racism movement, with a glossary, a framework, resources, pledges and ways to take action."
+    },
+    "sdu-1": {
+      "at": "safety-drives-us-website",
+      "title": "Safety Drives Us website | Danial Endrawes",
+      "description": "Safety Drives Us, a road safety website I worked on for HMC Connections in 2020, made in Squarespace."
+    },
+    "spill-the-beans-1": {
+      "at": "spill-the-beans-app",
+      "title": "Spill the Beans app prototype | Danial Endrawes",
+      "description": "An app prototype I built in Figma for a UX/UI class in 2020."
+    }
+  },
+  "noindex": ["work/pieces/holding/index.html"],
+  "counter": "<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"46d02673d4eb428598e0e028dd9e7ae0\"}'></script><!-- End Cloudflare Web Analytics -->"
+}

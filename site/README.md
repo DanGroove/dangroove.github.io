@@ -61,6 +61,9 @@ staging build 53. A deploy is a build Dan has seen in the preview, made for the 
 ```sh
 node site/tools/assemble.mjs --record
 python3 -I site/tools/domain.py --work-media <Work's media folder>   # writes site/dist/domain/
+python3 -I site/tools/takedown.py --tree site/dist/domain            # while site/takedown.json is in use
+python3 -I site/tools/seo.py --tree site/dist/domain --live <gh-pages checkout>
+node site/tools/seo-check.cjs --tree=site/dist/domain                # nothing goes live with a problem listed
 ```
 
 `domain.py` puts `site/` at the root, turns Work's card pictures back into files, puts the clips the preview had to
@@ -70,6 +73,28 @@ file that carries the preview label. Work's pictures and clips are not in this r
 `gh-pages` checkout (old files removed), commit and push; GitHub publishes it in about a minute. Every deploy needs
 `CNAME`, or GitHub Pages drops the domain. The way back is the previous `gh-pages` commit (the under construction
 page is 6014dce).
+
+## Search
+
+`seo.py` is the last step of a deploy, and only of a deploy: the preview keeps its `#` addresses. The site draws every
+word by script and opened its case studies and pieces at a `#`, so search engines saw three nearly empty pages. The
+step gives each case study, road and piece a page at an address of its own (`/case-studies/hmc-annual-report/`,
+`/work/print/`, `/work/print/melanoma-canada-booklet/`), with its title, description, share picture, structured data
+and its words and links in the file. Nothing a visitor sees or presses changes: the text version never shows where
+script runs, and the page takes it out once it has drawn its own.
+
+- **A deploy that skips it takes those pages off the site**, and every link to them ends on the 404 page. An address
+  that has been live never changes.
+- `seo.json` holds what search engines read: titles, descriptions, addresses, Dan's details and the visitor counter
+  (Cloudflare Web Analytics, on every page, 404 included). A new case study or piece without an entry stops the step.
+- The words come from the pages' own data after the takedown, so a piece that is off the site is in none of this.
+- Its edits to the pages are exact swaps with a set count. If it stops, a page changed shape: read the new code, then
+  change the swap.
+- `share/`: a picture per case study and piece for when its link is shared, taken from the site by `share.cjs` (serve
+  the tree, run it, run `seo.py` again on a fresh tree). A page without one keeps the site's share picture.
+- Old `#` addresses still open and turn into the new ones.
+- `--live` lets a page whose words did not change keep its date in the sitemap. Google reads the sitemap again by
+  itself (submitted in Search Console on Dec 21, 2026).
 
 ## What is where
 
@@ -83,7 +108,8 @@ page is 6014dce).
 - `cover/front.mjs`: the site preview's front page. It opens the journey at once (leaving no entry in the history),
   or the site address of a `#name` the cover links to. The domain build leaves it out: there the journey is the root.
 - `cover/cover.mjs`: the staging cover, an artifact of its own (review only, never part of the site).
-- `tools/`: `assemble.mjs`, `check.cjs`, `controls.cjs`, `serve.cjs`, `shots.cjs`, and `domain.py` for the domain.
+- `tools/`: `assemble.mjs`, `check.cjs`, `controls.cjs`, `serve.cjs`, `shots.cjs`, and for the domain `domain.py`,
+  `takedown.py`, `seo.py`, `seo-check.cjs` and `share.cjs`.
 - `patches/`: staging's patches on a page's own code (page option `patches`), each a list of exact find and replace
   pairs with why it exists and until when. A fix Dan asks for on the preview that belongs to a page shows here at
   once, while the page's thread folds the same change into its source; then the pin moves and the file goes. Each
