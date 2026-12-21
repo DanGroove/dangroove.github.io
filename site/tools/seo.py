@@ -178,6 +178,11 @@ home = swap(home, '"docTitle":' + js(MAP['COPY']['docTitle']), '"docTitle":' + j
 home = swap(home, '"heroCaption":' + js(MAP['COPY']['heroCaption']), '"heroCaption":""', JM)
 line = "yield* cardsBuildSteps($('cards'), goStop, false);\n"
 home = swap(home, line, line + "document.getElementById('st')?.remove();\n", JM)
+# The one change a visitor sees, when seo.json has it: the greeting says what Dan does and where.
+if CFG['home'].get('line'):
+    greeting = re.findall(r'<span class="hero-lede-more">[^<]*</span>', home)
+    if len(greeting) != 1: fail(f'{JM}: the greeting changed shape')
+    home = swap(home, greeting[0], f'<span class="hero-lede-more">{esc(CFG["home"]["line"])}</span>', JM)
 
 # ---------- The words in the files ----------
 CSS = '''<style>.st{display:none}a.pill,a.wk-pill{text-align:center}</style>
@@ -258,7 +263,7 @@ stops = []
 for s in (next(s for s in MAP['STOPS'] if s['id'] == i) for i in CFG['home']['stops']):
     c = s['copy']
     stops.append(f"<li><h3>{esc(s['name'])}</h3>{p(esc(s['role']) + ', ' + esc(s['dates'][:1].lower() + s['dates'][1:]), esc(c['headline']) + ' ' + esc(c['para']), esc(DATA['ui']['took']) + ': ' + esc(c['took']))}</li>")
-page('/', CFG['home'], f'''<p>{esc(CFG['home']['lead'])}</p><h2>{esc(MAP['COPY']['title'])}</h2><p>{esc(MAP['COPY']['srMap'])}.</p><ol>{''.join(stops)}</ol>
+page('/', CFG['home'], f'''{p(not CFG['home'].get('line') and esc(CFG['home']['lead']))}<h2>{esc(MAP['COPY']['title'])}</h2><p>{esc(MAP['COPY']['srMap'])}.</p><ol>{''.join(stops)}</ol>
 <h2>{link(CASE_ROOT[1], ui['caseStudies'])}</h2>{ul(case_list)}<h2>{link(WORK_ROOT[1], words['title'])}</h2>{ul([link(road_at[c], c) + ': ' + ', '.join(link(part_at[q['id']], piece_name(q)) for q in road[c]) for c in ROADS])}
 <p>{link(CFG['person']['sameAs'][0], 'Danial Endrawes on LinkedIn')}</p>''', 'home', kind='ProfilePage')
 

@@ -88,6 +88,8 @@ script runs, and the page takes it out once it has drawn its own.
 - `seo.json` holds what search engines read: titles, descriptions, addresses, Dan's details and the visitor counter
   (Cloudflare Web Analytics, on every page, 404 included). A new case study or piece without an entry stops the step.
 - The words come from the pages' own data after the takedown, so a piece that is off the site is in none of this.
+- `home.line` in `seo.json`, when it is there, is the greeting's second sentence on the home page: the one change here
+  that a visitor sees.
 - Its edits to the pages are exact swaps with a set count. If it stops, a page changed shape: read the new code, then
   change the swap.
 - `share/`: a picture per case study and piece for when its link is shared, taken from the site by `share.cjs` (serve
