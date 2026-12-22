@@ -147,9 +147,10 @@ version never shows where script runs, and the page takes it out once it has dra
   `mediaPath` reads them from the pinned commit and the files check compares every byte with it; a recipe's `media`
   (a folder staged in the container) is only for a commit that keeps its pieces out of git.
 - Resume links (Let's talk, the phone menu, RESUME at the journey's end) open `Danial-Endrawes-Resume.pdf` at the
-  site's root in a new tab: the public one-page PDF Dan approved for the site (12-04, 8:58 PM ET), copied from the
-  resume thread's `resume/final/` into the container and pinned by md5 in `site.json` `files`. The copy with his
-  referees' details never goes into the build or the repo (assemble refuses any file named for references).
+  site's root in a new tab: his public one-page PDF, copied from the project's `resume/final-figma/` into the container
+  and pinned by md5 in `site.json` `files` (the version that names Figma, live since 12-22; the launch had the one
+  before it). The copy with his referees' details never goes into the build or the repo (assemble refuses any file named
+  for references).
 - `?review` is carried through every join, so draft marks stay on from page to page.
 - Work is the real Work page (from build 12), built the way its thread builds it: its pinned commit's
   `design/work` packed by its own `tools/pack.mjs` with the pictures and clips of its latest preview, staged in the

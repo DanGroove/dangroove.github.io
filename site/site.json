@@ -324,9 +324,9 @@
     {
       "to": "site/Danial-Endrawes-Resume.pdf",
       "from": "/home/user/stage/media-src/resume/Danial-Endrawes-Resume.pdf",
-      "source": "/mnt/project-files/resume/final/Danial-Endrawes-Resume.pdf",
-      "md5": "1f27bad37eee4ddf7eb089186f2dd0b9",
-      "label": "Your resume: the public one-page PDF you approved for the site on 12-04 (references on request)"
+      "source": "/mnt/project-files/resume/final-figma/Danial-Endrawes-Resume.pdf",
+      "md5": "630b773e0332681aa28eb250bab28491",
+      "label": "Your resume: the public one-page PDF, the version that names Figma, live since 12-22 (references on request)"
     },
     {
       "to": "site/favicon/favicon.svg",

@@ -1,14 +1,16 @@
 // Checks a domain tree that has been through seo.py, in a real browser at desktop and phone size: every page opens cold
 // on what its address names, keeps its address, title and canonical, shows one main heading and takes its text version
-// out; the header's links can be pressed; the old # addresses land on the new ones; and nothing fails to load. Run it
-// before a commit on gh-pages.
+// out; the header's links can be pressed; the old # addresses land on the new ones; nothing fails to load; and the
+// resume is the one site.json pins, so an older copy of the site can't bring an older one back. Run it before a commit
+// on gh-pages.
 //
 //   node site/tools/seo-check.cjs --tree=<dir> [--port=8911]
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { createHash } = require('crypto');
 const arg = (name, or) => { const a = process.argv.find(a => a.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : or; };
 const TREE = path.resolve(arg('tree', path.join(__dirname, '..', 'dist', 'domain'))), PORT = +arg('port', 8911), base = `http://127.0.0.1:${PORT}`;
 const HOST = 'https://' + fs.readFileSync(path.join(TREE, 'CNAME'), 'utf8').trim();
 const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'seo.json'), 'utf8'));
+const RESUME = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'site.json'), 'utf8')).files.find(f => /Resume\.pdf$/.test(f.to));
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', ico: 'image/x-icon', mp4: 'video/mp4', json: 'application/json', woff2: 'font/woff2', pdf: 'application/pdf', xml: 'application/xml' };
 
 // The tree as GitHub Pages serves it: a folder gets its slash, a missing file the 404 page.
@@ -77,6 +79,10 @@ const plain = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x
     const say = words => bad.push(`${from}: ${words}`), page = await open(sizes.desktop, from, say), url = new URL(page.url());
     if (url.pathname + url.hash !== to) say(`went to ${url.pathname + url.hash}, not ${to}`);
     await page.context().close();
+  });
+  jobs.push(async () => {
+    const name = path.basename(RESUME.to), md5 = createHash('md5').update(fs.readFileSync(path.join(TREE, name))).digest('hex');
+    if (md5 !== RESUME.md5) bad.push(`${name} is not the one site.json pins: copy ${RESUME.source} over it`);
   });
   const n = jobs.length;
   await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()().catch(e => bad.push(e.message.split('\n')[0])); }));
