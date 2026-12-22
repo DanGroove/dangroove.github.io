@@ -8,6 +8,7 @@ import { JOURNEY, stepsFocus, stepsRelease, stepsCanFocus, stepsFocusNow } from 
 import { exploreActive, exploreWide, exploreWiding, exploreHold, exploreCalm } from './explore.mjs';
 import { FD, attr, ease, findSvg } from './findkit.mjs';
 import { cardsClose, cardsReopen, cardsFolding } from './cards.mjs';
+import { cometPlan, cometDraw, cometEnd } from './comet.mjs';
 
 export function findAll(svg) {
   const A = FIND_PLAY.all, frame = svg.querySelector('rect[x="18"][y="18"]'), knots = [...svg.querySelectorAll('.chart-knot')], markers = FINDS.filter(f => f.n).map(f => ({ el: svg.querySelector('#mk-' + f.id), at: f.mark }));
@@ -63,7 +64,7 @@ export function findAll(svg) {
     if (cam === 'steps' && JOURNEY.focus === 'all-found') queueMicrotask(stepsRelease);
     else if (cam === 'explore' && !o.taken) exploreWide(o.back.from, FIND_PLAY.all.zoom[1]);
   };
-  const run = () => {
+  const runToday = () => {
     const Q = FIND_PLAY.all;
     o.anims.forEach(a => a.cancel());
     if (!o.head) {
@@ -77,6 +78,23 @@ export function findAll(svg) {
       o.head.animate([{offsetDistance:Q.dash[0]+'%'},{offsetDistance:(100+Q.dash[0])+'%'}],{duration:Q.time*1000,easing:'linear',fill:'forwards'}),
       o.head.animate([{opacity:1,offset:0},{opacity:1,offset:Q.time/(Q.time+Q.fade)},{opacity:0,offset:1}],{duration:(Q.time+Q.fade)*1000,easing:'linear',fill:'forwards'}),
       comet.animate([{ strokeDashoffset: Q.length }, { strokeDashoffset: 0 }], { duration: Q.time * 1000, fill: 'forwards' })];
+  };
+  // SKETCH: the plan knows when each corner is reached. window.__comet picks the drawing, window.__cometPlay runs it again.
+  const run = () => {
+    o.plan = null; if (window.__comet === 'today') { runToday(); return; }
+    const Q = FIND_PLAY.all, cam = FD.st.cam, at = p => [p[0] * cam.s + cam.tx, p[1] * cam.s + cam.ty], count = document.querySelector('.tl-count'), star = count?.querySelector('svg')?.getBoundingClientRect();
+    const seen = star && star.width > 0 && +getComputedStyle(count).opacity > .5;
+    o.plan = cometPlan(window.__comet || 'a', cam, Q.knots.map(at), seen ? [star.left + star.width / 2, star.top + star.height / 2] : null);
+    o.land = o.plan.land.map(v => o.ts + v); o.markAt = markers.map(m => o.ts + o.plan.passes(at(m.at)));
+    if (o.knotAt) o.knotAt = o.land.slice(); o.playing = o.fresh = true; if (seen && (window.__comet || 'a') === 'a') FD.bump = FD.now;
+    o.anims = [frame.animate([{ strokeOpacity: frame.getAttribute('stroke-opacity') }, { strokeOpacity: Q.frameAlpha }], { delay: o.plan.out * 1000, duration: 500, fill: 'forwards' })];
+  };
+  const rest = frame.getAttribute('stroke-opacity');
+  window.__cometPlay = kind => {
+    if (o.phase === 'fold' || o.phase === 'out') return false; if (o.phase === 'lap') { cometEnd(); o.home(); }
+    window.__comet = kind; o.anims.forEach(a => a.cancel()); o.anims = []; comet.setAttribute('opacity', 0); attr(frame, 'stroke-opacity', rest);
+    knots.forEach((k, i) => { k.inv = false; k.classList.remove('knot-inv'); attr(k, 'transform', `translate(${A.knots[i][0]} ${A.knots[i][1]})`); }); o.inv = 0; o.knotAt = null; o.ts = null; o.playing = false; o.done = true;
+    o.lap(); return true;
   };
   // Explore stops a comet glide where it is; on the trail the input acts first, then the comet's camera, if still held, goes.
   const hand = e => {
@@ -92,6 +110,14 @@ export function findAll(svg) {
   o.tick = t => {
     if (o.knotAt && o.inv < knots.length) knots.forEach((k, i) => { if (!k.inv && t >= o.knotAt[i]) { k.inv = true; o.inv++; k.classList.add('knot-inv'); } });
     if (o.ts === null || FD.rm) return;
+    if (o.plan) {
+      // A press can come after a quiet spell: the flight starts on the first frame drawn, not on the last one before it.
+      if (o.fresh) { const late = t - o.ts; o.fresh = false; o.ts = t; for (const list of [o.land, o.markAt, o.knotAt || []]) list.forEach((v, i) => { list[i] = v + late; }); }
+      const Q = FIND_PLAY.all, age = t - o.ts; cometDraw(age, FD.st.cam);
+      knots.forEach((knot, i) => { const q = clamp01((t - o.land[i]) / Q.knotTime), at = Q.knots[i]; attr(knot, 'transform', `translate(${at[0]} ${at[1]}) rotate(${FIND_PLAY.kit.turn * ease(q)})`); });
+      markers.forEach((m, i) => { const p = m.at, pulse = Math.sin(Math.PI * clamp01((t - o.markAt[i]) / Q.markerTime)); attr(m.el, 'transform', `translate(${p[0]} ${p[1]}) scale(${1 + (Q.markerScale - 1) * pulse}) translate(${-p[0]} ${-p[1]})`); });
+      if (age >= o.plan.end) { o.ts = null; o.playing = false; cometEnd(); o.home(); } return;
+    }
     const Q = FIND_PLAY.all, age = t - o.ts, perimeter = 2 * (Q.frame[2] + Q.frame[3]);
     attr(comet, 'opacity', age < 0 ? 0 : age <= Q.time ? 1 : 1 - clamp01((age - Q.time) / Q.fade));
     knots.forEach((knot, i) => { const q = clamp01((age - Q.time * Q.corners[i] / perimeter) / Q.knotTime), at = Q.knots[i]; attr(knot, 'transform', `translate(${at[0]} ${at[1]}) rotate(${FIND_PLAY.kit.turn * ease(q)})`); });
