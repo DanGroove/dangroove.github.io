@@ -32,6 +32,12 @@ const pages = [];
     else if (f.name === 'index.html' && (dir === 'about' || fs.readFileSync(path.join(TREE, dir, f.name), 'utf8').includes('id="st"'))) pages.push('/' + (dir ? dir + '/' : ''));
   }
 })('');
+// In the page: how many of the header's links are on screen, and which of them something else lies over.
+const header = () => {
+  const on = [...document.querySelectorAll('[data-stg-links] > *, [data-stg-mark]')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility === 'visible');
+  const under = on.filter(e => { const r = e.getBoundingClientRect(); return !e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
+  return { on: on.length, under: under.map(e => e.textContent.trim() || 'the mark') };
+};
 const plain = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
 
 (async () => {
@@ -56,10 +62,12 @@ const plain = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x
     const title = plain(raw.match(/<title>([^<]*)/)[1]), canonical = raw.match(/rel="canonical" href="([^"]*)"/)[1].replace(HOST, '');
     const heading = (raw.slice(raw.indexOf('id="st"')).match(/<h1>([^<]*)/) || [])[1];
     const page = await open(options, at, say);
+    // The home page's entrance covers the header until it is over, about six seconds in, so there the links get longer.
+    let links = await page.evaluate(header);
+    for (let i = 0; i < 75 && at === '/' && (!links.on || links.under.length); i++) { await page.waitForTimeout(200); links = await page.evaluate(header); }
     const now = await page.evaluate(() => {
       const shown = [...document.querySelectorAll('h1')].filter(h => h.getClientRects().length && getComputedStyle(h).visibility === 'visible').map(h => h.textContent.replace(/\s+/g, ' ').trim());
-      const covered = [...document.querySelectorAll('[data-stg-links] > *, [data-stg-mark]')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility === 'visible').filter(e => { const r = e.getBoundingClientRect(); return !e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }).map(e => e.textContent.trim() || 'the mark');
-      return { at: location.pathname, title: document.title, canonical: new URL(document.querySelector('link[rel=canonical]').href).pathname, shown, covered };
+      return { at: location.pathname, title: document.title, canonical: new URL(document.querySelector('link[rel=canonical]').href).pathname, shown };
     });
     if (now.at !== at) say(`went to ${now.at}`);
     if (now.title !== title) say(`the title became “${now.title}”`);
@@ -68,7 +76,7 @@ const plain = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x
     if (heading && /^\/(case-studies\/|work\/[^/]+\/[^/]+\/)/.test(at) && !now.shown.includes(plain(heading))) say(`shows ${JSON.stringify(now.shown)}, not “${plain(heading)}”`);
     if (at === '/about/' && now.shown.join() !== 'I’m Danial Endrawes.') say(`shows ${JSON.stringify(now.shown)}`);
     // An open piece lies over the header on purpose.
-    if (now.covered.length && !/^\/work\/[^/]+\/[^/]+\//.test(at)) say(`cannot press ${now.covered.join(', ')} in the header`);
+    if (links.under.length && !/^\/work\/[^/]+\/[^/]+\//.test(at)) say(`cannot press ${links.under.join(', ')} in the header`);
     if (page.counted !== 1) say(`the visitor counter loaded ${page.counted} times`);
     await page.context().close();
   });
