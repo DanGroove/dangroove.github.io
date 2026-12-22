@@ -1,0 +1,164 @@
+// Tries a domain tree the way a visitor does, for what the code review of 2026-12-22 found broken. Fingers, keys, the
+// wheel and the browser's own Back, in a real browser at desktop and phone size; nothing is pressed by script.
+//   back      Back closes Look closer and leaves the page as it was; Back again leaves the page
+//   swipe     one swipe moves one picture, also after Next and Back
+//   zoom      two fingers zoom Look closer and one finger then looks around it; Ctrl with the wheel stays the browser's
+//   keys      Alt or Cmd with an arrow stays the browser's, and a plain arrow is still the page's
+//   pictures  a picture that didn't arrive is asked for again
+//   hammer    the game's own rules, as they stand in the page: the pack never drops row after row
+//
+//   node site/tools/input-check.cjs --tree=<dir> [--only=back,zoom] [--port=8921]
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const arg = (name, or) => { const a = process.argv.find(a => a.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : or; };
+const TREE = path.resolve(arg('tree', path.join(__dirname, '..', 'dist', 'domain'))), PORT = +arg('port', 8921), base = `http://127.0.0.1:${PORT}`;
+const ONLY = arg('only', '').split(',').filter(Boolean);
+const PIECE = '/work/print/magdalena-mockups/', CASE = '/case-studies/hmc-annual-report/';
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4', json: 'application/json', woff2: 'font/woff2' };
+const SIZES = { desktop: { viewport: { width: 1440, height: 900 } }, phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } };
+const wait = ms => new Promise(done => setTimeout(done, ms));
+
+const server = http.createServer((q, r) => {
+  let file = path.join(TREE, decodeURIComponent(new URL(q.url, base).pathname));
+  if (!file.startsWith(TREE)) { r.writeHead(403); return r.end(); }
+  if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+  if (!fs.existsSync(file)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TYPES[path.extname(file).slice(1)] || 'application/octet-stream' }); r.end(fs.readFileSync(file));
+});
+
+// In the page: the middle of the first match that is on the glass, drawn and on top.
+const spot = ([selector, words]) => {
+  const v = visualViewport;
+  for (const e of document.querySelectorAll(selector)) {
+    if (words && !new RegExp(words, 'i').test((e.getAttribute('aria-label') || '') + ' ' + e.textContent)) continue;
+    const r = e.getBoundingClientRect(), x = r.x + r.width / 2 - v.offsetLeft, y = r.y + r.height / 2 - v.offsetTop;
+    if (r.width < 4 || x < 0 || y < 0 || x > v.width || y > v.height || !e.contains(document.elementFromPoint(x + v.offsetLeft, y + v.offsetTop))) continue;
+    let seen = 1; for (let n = e; n; n = n.parentElement) seen *= getComputedStyle(n).opacity;
+    if (seen > .6) return [x, y];
+  }
+  return null;
+};
+
+class Visitor {
+  constructor(page, cdp, touch) { Object.assign(this, { page, cdp, touch, errors: [] }); page.on('pageerror', e => this.errors.push(e.message)); }
+  at() { return this.page.evaluate(() => location.pathname); }
+  see(selector) { return this.page.evaluate(s => document.querySelectorAll(s).length, selector); }
+  scale() { return this.page.evaluate(() => visualViewport.scale); }
+  async press(selector, words, rest = 1300) {
+    let last = null;
+    for (const end = Date.now() + 15000; ; await wait(120)) {
+      const now = await this.page.evaluate(spot, [selector, words || '']);
+      if (now && last && Math.hypot(now[0] - last[0], now[1] - last[1]) < 1) break;   // standing still
+      last = now; if (Date.now() > end) throw Error(`nothing to press: ${selector} ${words || ''} at ${await this.at()}`);
+    }
+    if (this.touch) await this.page.touchscreen.tap(...last); else await this.page.mouse.click(...last);
+    await wait(rest);
+  }
+  async back(rest = 1600) { await this.page.goBack({ waitUntil: 'commit' }); await wait(rest); }
+  // Fingers at places on the glass, one list for each moment. The browser multiplies what it is sent by the zoom.
+  async fingers(moments, rest = 900) {
+    const send = async (type, points) => { const k = await this.scale(); await this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x: x / k, y: y / k, id })) }); };
+    for (let n = 1; n <= moments[0].length; n++) await send('touchStart', moments[0].slice(0, n));
+    for (const m of moments.slice(1)) { await send('touchMove', m); await wait(16); }
+    await send('touchEnd', []); await wait(rest);
+  }
+  swipe(x0, y0, x1, y1, rest) { return this.fingers(Array.from({ length: 13 }, (_, i) => [[x0 + (x1 - x0) * i / 12, y0 + (y1 - y0) * i / 12]]), rest); }
+  // Thumb and finger, slanted, one moving more than the other and both drifting a little, as a hand does it.
+  pinch(from, to) { return this.fingers(Array.from({ length: 11 }, (_, i) => { const d = from + (to - from) * i / 10, a = d * .62, b = d * .78, y = 430 - 2 * i; return [[195 - a, y + a], [195 + d * .62, y - b]]; })); }
+  // To the first picture of the case study that opens in Look closer.
+  async toPicture() { for (let i = 0; i < 6 && !await this.page.evaluate(spot, ['.w-sheet.zm-it', '']); i++) await this.press('.go-next', '', 1700); }
+  async lookCloser() { if ((await this.at()).startsWith('/work/')) await this.press('.wk-stage-controls .wk-pill', 'look closer'); else { await this.toPicture(); await this.press('.w-sheet.zm-it'); } }
+}
+const OPEN = '.wk-zoom, .zm-open';
+const COUNTER = "(() => { window.pages = 1; const push = history.pushState; history.pushState = function (...a) { push.apply(this, a); pages++; }; addEventListener('popstate', () => pages++); })()";
+
+(async () => {
+  await new Promise(done => server.listen(PORT, '127.0.0.1', done));
+  const browser = await chromium.launch(), bad = [], jobs = [];
+  const check = (area, name, size, run) => { if (!ONLY.length || ONLY.includes(area)) jobs.push(async () => {
+    const context = await browser.newContext(SIZES[size]), page = await context.newPage();
+    const say = what => bad.push(`${area}, ${name}, ${size}: ${what}`), is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) say(`${what}: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`); };
+    // No visit reaches the visitor counter: a stand-in counts in its place, a page for each new address in the history.
+    await context.route(u => u.hostname !== '127.0.0.1', r => /cloudflareinsights/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/javascript', body: COUNTER }) : r.abort());
+    const v = new Visitor(page, await context.newCDPSession(page), size === 'phone');
+    v.open = async at => { await page.goto(base + at, { waitUntil: 'load' }); await wait(2500); };
+    try { await run(v, is, say, context); for (const e of v.errors) say('error: ' + e); } catch (e) { say(e.message.split('\n')[0]); }
+    await context.close();
+  }); };
+
+  for (const size of ['desktop', 'phone']) for (const [name, list, at] of [['Work', '/work/print/', PIECE], ['case studies', '/case-studies/', CASE]]) {
+    check('back', name, size, async (v, is) => {
+      await v.open(list); await v.open(at); await v.lookCloser();
+      is('Look closer opens', await v.see(OPEN), 1);
+      await v.back(); is('Back closes it and stays', [await v.see(OPEN), await v.at()], [0, at]);
+      await v.lookCloser(); await v.press('.wk-zoom, .zm-x'); is('closed by a press', [await v.see(OPEN), await v.at()], [0, at]);
+      is('pages counted', await v.page.evaluate(() => window.pages), 1);
+      await v.back(2500); is('then one Back leaves', await v.at(), list);
+    });
+  }
+  for (const [name, at] of [['Work', PIECE], ['case studies', CASE]]) {
+    check('zoom', name, 'phone', async (v, is, say) => {
+      await v.open(at); await v.lookCloser(); await v.pinch(35, 150);
+      const k = await v.scale(), x = () => v.page.evaluate(() => { const i = document.querySelector('.wk-zoom-view img, .zm-open .zm-on img').getBoundingClientRect(); return i.x - visualViewport.offsetLeft; });
+      if (k < 1.5) say(`two fingers zoom to ${k}`);
+      is('it stays open', await v.see(OPEN), 1);
+      const a = await x(); await v.swipe(100, 420, 300, 420); if (!(await x() > a + 20)) say('one finger does not move around it'); is('and open', await v.see(OPEN), 1);
+    });
+    check('zoom', name, 'desktop', async (v, is, say) => {
+      await v.page.addInitScript(() => addEventListener('wheel', e => setTimeout(() => { window.taken = e.defaultPrevented; }), { capture: true, passive: true }));
+      await v.open(at); await v.lookCloser(); await v.page.mouse.move(720, 450);
+      await v.page.keyboard.down('Control'); await v.page.mouse.wheel(0, -100); await v.page.keyboard.up('Control'); await wait(300);
+      if (await v.page.evaluate(() => window.taken) !== false) say('Ctrl with the wheel is taken');
+    });
+  }
+  for (const trips of [0, 2]) check('swipe', `after Next and Back ${trips} times`, 'phone', async (v, is) => {
+    const on = () => v.page.evaluate(() => [...document.querySelectorAll('.wk-thumbs button')].filter(b => !b.closest('.wk-ghost')).findIndex(b => b.getAttribute('aria-pressed') === 'true'));
+    await v.open(PIECE); for (let i = 0; i < trips; i++) { await v.press('button.wk-next'); await v.press('button.wk-back'); }
+    const a = await on(), way = a > 3 ? -1 : 1, seen = [], y = await v.page.evaluate(() => { const r = document.querySelector('.wk-stage-main').getBoundingClientRect(); return r.y + r.height / 2; });
+    for (let i = 0; i < 3; i++) { await v.swipe(way < 0 ? 110 : 300, y, way < 0 ? 300 : 110, y, 1300); seen.push((await on() - a) * way); }
+    is('three swipes move', seen, [1, 2, 3]);
+  });
+  // A listener set before any of the page's own sees what becomes of each key.
+  for (const [name, at, closer] of [['home', '/', 0], ['a Work road', '/work/print/', 0], ['a piece', PIECE, 0], ['a piece, Look closer', PIECE, 1], ['a case study', CASE, 0], ['a case study, Look closer', CASE, 1]]) check('keys', name, 'desktop', async (v, is) => {
+    await v.page.addInitScript(() => addEventListener('keydown', e => setTimeout(() => { if (e.key.startsWith('Arrow')) (window.keys ||= []).push(e.defaultPrevented); }), true));
+    await v.open(at); if (closer) await v.lookCloser();
+    for (const k of ['Alt+ArrowLeft', 'Alt+ArrowRight', 'Meta+ArrowLeft']) await v.page.keyboard.press(k);
+    await wait(500); is('taken', await v.page.evaluate(() => window.keys), [false, false, false]); is('the page stays', [await v.at(), await v.see(OPEN)], [at, closer]);
+    if (name === 'a Work road') { await v.page.keyboard.press('ArrowRight'); await wait(200); is('a plain arrow is taken', await v.page.evaluate(() => window.keys.pop()), true); }
+  });
+  // The first answer for each picture is lost. Work shows a small copy (292 px) until the picture is there, the others nothing.
+  for (const [name, at, file, among, least] of [
+    ['Work', PIECE, /\/work\/media\/magdalena-mockups\./, '.wk-stage .wk-object img', 400],
+    ['case studies', '/case-studies/', /\/case-studies\/.*\.webp$/, 'img', 1],
+    ['About', '/about/', /\/danial-endrawes/, 'main img', 1],
+  ]) for (const size of ['desktop', 'phone']) check('pictures', name, size, async (v, is, say, context) => {
+    const asked = {}; await context.route(u => u.hostname === '127.0.0.1' && file.test(u.pathname), r => { const u = r.request().url(); asked[u] = (asked[u] || 0) + 1; return asked[u] === 1 ? r.abort('connectionreset') : r.continue(); });
+    await v.open(at); if (name === 'case studies') await v.press('.go-next', 'dig here', 2600); await wait(4000);
+    const there = await v.page.evaluate(([among, least]) => [...document.querySelectorAll(among)].filter(i => { const r = i.getBoundingClientRect(); return i.getAttribute('src') && r.width > 60 && r.right > 0 && r.x < innerWidth && r.bottom > 0 && r.y < innerHeight && getComputedStyle(i).opacity > .1; }).map(i => i.naturalWidth >= least), [among, least]);
+    if (!there.length || there.includes(false)) say(`pictures on screen that are there: ${JSON.stringify(there)}`); if (!Object.keys(asked).length) say('no picture was asked for');
+  });
+  if (!ONLY.length || ONLY.includes('hammer')) jobs.push(async () => {
+    const page = fs.readFileSync(path.join(TREE, 'index.html'), 'utf8');
+    const { HAMMER } = JSON.parse(/<script[^>]*id="map-data"[^>]*>([\s\S]*?)<\/script>/.exec(page)[1]), rules = /\/\/ ---- hammer\.mjs ----\n([\s\S]*?)\n\/\/ ---- /.exec(page)[1];
+    const game = new Function('HAMMER', rules + '\nreturn { hammerStart, hammerStep, hammerPick };')(HAMMER);
+    let dropped = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = game.hammerStart(seed); let wave = s.wave, low = s.descent, row = 0;
+      while (s.phase !== 'end') {
+        if (s.phase === 'runes') { game.hammerPick(s, Math.max(0, s.choices.findIndex(c => c >= 0))); low = s.descent; continue; }
+        // stands under the lowest and nearest of the pack and throws whenever the hammer is back
+        let to = null; for (const f of s.foes) if (f.live && (!to || f.y > to.y + 4 || Math.abs(f.y - to.y) <= 4 && Math.abs(f.x - s.x) < Math.abs(to.x - s.x))) to = f;
+        game.hammerStep(s, { target: to ? to.x : s.x, throw: s.hammer.mode === 'held' }, HAMMER.step);
+        if (s.wave !== wave) { wave = s.wave; row = 0; } else row = s.descent > low ? row + 1 : 0;
+        low = s.descent; if (row > 3) { dropped++; break; }
+      }
+      await wait(0);
+    }
+    if (dropped) bad.push(`hammer: in ${dropped} of 60 games the pack drops to the bridge at once`);
+  });
+
+  const total = jobs.length;
+  await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await jobs.shift()(); }));
+  await browser.close(); server.close();
+  for (const line of bad) console.log(line);
+  console.log(`${total} checks, ${bad.length} problems`); process.exit(bad.length ? 1 : 0);
+})();

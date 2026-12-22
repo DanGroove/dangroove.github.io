@@ -11,17 +11,19 @@ W.cardMode=cardFiles.size>0;
 const fullPath=name=>cardFiles.has(name)&&Math.max(S[name].w,S[name].h)<=292?cardPath(name):'media/'+name+'.webp';
 W.pic=name=>{const p=S[name];if(!p)throw Error('Unknown picture: '+name);return {src:fullFiles.get(name)?.decoded?fullPath(name):cardPath(name),w:p.w,h:p.h};};
 W.fullPic=name=>({...W.pic(name),src:fullPath(name)});
+// A file that fails is forgotten, so the next picture that needs it asks again, and so does one that is still on the page (the header's script keeps the time).
+const askAgain=(name,arrived)=>window.stgAgain?.(name,arrived?null:()=>{const wanted=[...pictureUsers.get(name)||[]].some(r=>r.full&&r.im.isConnected)||backgroundUsers.get(name)?.size;if(wanted&&!fullFiles.has(name))W.requestFull([name],'high');else window.stgAgain(name);});
 W.requestFull=(names,priority='low')=>Promise.all(names.map(name=>{
  if(fullPath(name)===cardPath(name)&&decodedPictures.has(name))return Promise.resolve();
  let file=fullFiles.get(name);if(file){if(priority==='high'){file.im.fetchPriority='high';if(!file.arrived&&file.priority!=='high'){file.priority='high';const hint=document.createElement('link');hint.rel='preload';hint.as='image';hint.fetchPriority='high';hint.href=file.src;file.priorityHint=hint;document.head.append(hint);}}return file.done;}
  const im=new Image();let resolve;const done=new Promise(r=>resolve=r);file={im,name,priority,src:fullPath(name),asked:true,arrived:false,decoded:false,stalled:false,done};fullFiles.set(name,file);im.decoding='async';im.fetchPriority=priority;
- const finish=ok=>{if(file.arrived)return;file.arrived=true;file.decoded=ok;file.priorityHint?.remove();clearTimeout(file.timer);if(ok){for(const user of pictureUsers.get(name)||[])upgradePicture(user);for(const user of backgroundUsers.get(name)||[])user();}resolve();};
+ const finish=ok=>{if(file.arrived)return;file.arrived=true;file.decoded=ok;file.priorityHint?.remove();clearTimeout(file.timer);if(ok){for(const user of pictureUsers.get(name)||[])upgradePicture(user);for(const user of backgroundUsers.get(name)||[])user();}else fullFiles.delete(name);askAgain(name,ok);resolve();};
  im.onload=()=>im.decode().then(()=>finish(true),()=>finish(false));im.onerror=()=>finish(false);file.timer=setTimeout(()=>file.stalled=true,4000);im.src=file.src;return done;
 }));
 W.ensureCards=(names,priority='low')=>Promise.all(names.map(name=>{
  if(decodedPictures.has(name)||fullFiles.get(name)?.decoded)return Promise.resolve();
  const ready=card=>{const full=fullFiles.get(name);return full?Promise.race([card,full.done.then(()=>full.decoded?undefined:new Promise(()=>{}))]):card;};let r=cardLoads.get(name);if(r)return ready(r.done);const im=new Image();let resolve;const done=new Promise(r=>resolve=r);r={im,src:cardPath(name),arrived:false,stalled:false,done};cardLoads.set(name,r);im.fetchPriority=priority;im.decoding='async';
- const finish=ok=>{r.arrived=true;clearTimeout(r.timer);if(ok)decodedPictures.add(name);resolve();};im.onload=()=>im.decode().then(()=>finish(true),()=>finish(false));im.onerror=()=>finish(false);r.timer=setTimeout(()=>{r.stalled=true;resolve();},4000);im.src=r.src;return ready(done);
+ const finish=ok=>{r.arrived=true;clearTimeout(r.timer);if(ok)decodedPictures.add(name);else cardLoads.delete(name);resolve();};im.onload=()=>im.decode().then(()=>finish(true),()=>finish(false));im.onerror=()=>finish(false);r.timer=setTimeout(()=>{r.stalled=true;resolve();},4000);im.src=r.src;return ready(done);
 }));
 W.firstPictures=part=>part.book?.views?.[0]?.pics||part.pics.slice(part.cover||0,(part.cover||0)+1);
 W.prefetchPart=(part,priority='low')=>W.requestFull(W.firstPictures(W.part(part)),priority);
@@ -56,6 +58,8 @@ W._handoffPictures=(copy,destination)=>{for(const im of imagesIn(destination)){c
 W.lead=(job,craft)=>{job=W.job(job);return job?.parts.find(p=>p.craft===craft)||job?.parts[0];};
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 W.rm=()=>reducedMotion.matches;W.phone=()=>innerWidth<720;
+// Pinched in, or zoomed with a trackpad: the wheel then moves around the page.
+W.zoomed=()=>(window.visualViewport?.scale||1)>1.01;
 // The grey and white checkerboard that stands for a see-through background: 18 by 32 squares over a 9:16 frame, white at the top left.
 {const css=getComputedStyle(document.documentElement),tone=k=>css.getPropertyValue(k).trim();let d='';for(let y=0;y<32;y++)for(let x=(y+1)%2;x<18;x+=2)d+='M'+x+' '+y+'h1v1h-1z';document.documentElement.style.setProperty('--board','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 32" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="18" height="32" fill="'+tone('--board-light')+'"/><path fill="'+tone('--board-dark')+'" d="'+d+'"/></svg>')+'")');}
 W.el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
