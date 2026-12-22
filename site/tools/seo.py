@@ -119,7 +119,8 @@ line = "  const UPGRADE = { journey: upgradeJourney, 'case-studies': upgradeCase
 kit = swap(kit, line, """  // About has its links in its file; Contact, Menu and the button that opens the card come from here.
   const upgradeAbout = root => {
     const nav = root.querySelector('.ab-links:not([data-stg])');
-    if (nav) {
+    // The link to this page is the last one in the file: before it is there, the header is still arriving.
+    if (nav && nav.querySelector('[aria-current]')) {
       const mk = root.querySelector('.ab-mark'), links = [...nav.querySelectorAll('a')];
       for (const a of [mk, ...links]) mark(a, 'go');
       const c = cloneLink(links[0], 'Contact', 'talk', '#');
