@@ -109,7 +109,7 @@ export function cometStart(cam, from) {
     const dot = (size, stops) => { const cv = document.createElement('canvas'), r = size / 2; cv.width = cv.height = size; const c = cv.getContext('2d'), g = c.createRadialGradient(r, r, 0, r, r, r); for (const [at, colour, a] of stops) g.addColorStop(at, depthAlphaColour(colour, a)); c.fillStyle = g; c.fillRect(0, 0, size, size); return cv; };
     COMET.art = { soft: dot(128, [[0, C.paper, 1], [.18, C.paper, .62], [.45, C.paper, .2], [.75, C.paper, .05], [1, C.paper, 0]]), warm: dot(128, [[0, C.warm, .9], [.25, C.warm, .42], [.6, C.warm, .12], [1, C.warm, 0]]), core: dot(64, [[0, C.white, 1], [.4, C.white, 1], [.62, C.paper, .5], [1, C.paper, 0]]) };
   }
-  if (!COMET.cv) { const cv = COMET.cv = document.createElement('canvas'); cv.className = 'comet'; cv.setAttribute('aria-hidden', 'true'); document.querySelector('.marker-layer').after(cv); COMET.c = cv.getContext('2d'); COMET.seen = 1; }
+  if (!COMET.cv) { const cv = COMET.cv = document.createElement('canvas'); cv.className = 'comet'; cv.setAttribute('aria-hidden', 'true'); document.querySelector('#sky').after(cv); COMET.c = cv.getContext('2d'); COMET.seen = 1; }
   return COMET.plan = { u, view: whole ? view : null, corners: Q.knots.map(m), way, dist, tail, root, from, n, gap, file, set, full, go, fuse, strands, sparks: [...cometSparks(many[0], way, dist(go), timeOf, end, 5), ...cometSparks(many[1], way, dist(go), timeOf, end, 77, true)],
     land: fuse.corners, close: fuse.close, end, pass: p => { const at = m(p); let best = 0, near = Infinity; for (let d = 0; d < way.len; d += 10) { const v = way.at(d), gap = Math.hypot(v.x - at[0], v.y - at[1]); if (gap < near) { near = gap; best = d; } } return timeOf(best); } };
 }

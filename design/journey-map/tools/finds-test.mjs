@@ -284,8 +284,8 @@ function mediaEnd(sheet){const v=mediaProgress(sheet,1);v.dispatchEvent(new Test
 async function testPlays() {
 const testStage = new TestNode('div'), testSvg = new TestNode('svg'), testBase = new TestNode('g'), testPop = new TestNode('div'), testSheet = new TestNode('div'), testTl = new TestNode('div');
 bodyNode.appendChild(testStage); testStage.append(testSvg, testPop, testSheet, testTl);
-// 2026-12-22: the comet's canvas goes in right after the marker layer. Only this node has after(): the popups' leaving copies use it when it is there.
-const testMarks=new TestNode('div');testMarks.className='marker-layer';testStage.appendChild(testMarks);testMarks.after=node=>{testStage.appendChild(node);testStage.children.splice(testStage.children.indexOf(testMarks)+1,0,testStage.children.pop());};const testAnim=new TestNode('svg');testAnim.id='map-anim';testStage.appendChild(testAnim); testBase.id = 'b-all';
+// 2026-12-22: the comet's canvas goes in right after the sky. Only this node has after(): the popups' leaving copies use it when it is there.
+const testMarks=new TestNode('div');testMarks.id='sky';testStage.appendChild(testMarks);testMarks.after=node=>{testStage.appendChild(node);testStage.children.splice(testStage.children.indexOf(testMarks)+1,0,testStage.children.pop());};const testAnim=new TestNode('svg');testAnim.id='map-anim';testStage.appendChild(testAnim); testBase.id = 'b-all';
 testSvg.innerHTML = '<g id="wf-lines"></g><g id="trail-pieces"></g>' + mapDefs() + '<g id="b-sea">' + chart.sea + '</g><g id="b-all">' + chart.detail + '</g><g id="finds">' + chart.finds + '</g>';
 stepsBuild({ stage: testStage, rm: false, resize() {}, joinedTop: () => false });
 tlBuild(testTl, { jump() {}, scrub() {} }, false);

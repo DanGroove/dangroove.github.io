@@ -161,7 +161,7 @@ if (want('N8')) { const t = await open(1440, 900, { dpr: 2 }), { p, adv, press }
     await p.evaluate(o => o.forEach(f => __g.found(f)), OTHERS); for (let k = 0; k < 40 && (await p.evaluate(() => __g.FD.landed)) < 11; k++) await adv(500); await adv(1000);
     check((await knots(p)).every(k => !k.inv), 'N8 chests first: inverted before the twelfth find');
     await press(await t.centre('#f-toronto .tc-hit')); const seen = [null, null, null, null], turn = [null, null, null, null]; let land = null;
-    for (let ms = 0; ms < 14000 && seen.some(v => v === null); ms += 50) { land ??= await lands(p); (await knots(p)).forEach((k, i) => { if (k.inv && seen[i] === null) seen[i] = ms; if (k.turn > .01 && turn[i] === null) turn[i] = ms; }); await adv(50); }
+    for (let ms = 0; ms < 14000 && [...seen, ...turn].some(v => v === null); ms += 50) { land ??= await lands(p); (await knots(p)).forEach((k, i) => { if (k.inv && seen[i] === null) seen[i] = ms; if (k.turn > .01 && turn[i] === null) turn[i] = ms; }); await adv(50); }
     check(seen.every(v => v !== null), 'N8 chests first: not all inverted ' + seen); check(inOrder(seen, land), 'N8 chests first: out of the comet\'s order ' + seen + ' / ' + land);
     check(seen.every((v, i) => turn[i] !== null && Math.abs(v - turn[i]) <= 100), 'N8 chests first: not with the turn ' + seen + ' / ' + turn);
     await adv(3000); await p.waitForTimeout(800); inverted(await knots(p), 'chests first'); await shot('after'); await adv(20000); check((await knots(p)).every(k => k.inv), 'N8 knots did not stay');
@@ -175,7 +175,7 @@ if (want('N8')) { const t = await open(1440, 900), { p, adv, press } = t;
     // 2026-12-07, map note 9: the fifth chest after the twelfth find runs a second comet lap (N8 turned the knots in place
     // over about a second): they invert in the comet's order, each with its turn (mid-turn: the first lap left them at 360).
     await chest(t, CHESTS[4]); await release(t); const seen = [null, null, null, null], turn = [null, null, null, null]; let comet = null, land = null;
-    for (let ms = 0; ms < 15000 && seen.some(v => v === null); ms += 50) { land ??= await lands(p); (await knots(p)).forEach((k, i) => { if (k.inv && seen[i] === null) seen[i] = ms; if (k.turn > .01 && k.turn < 359.99 && turn[i] === null) turn[i] = ms; }); if (comet === null && await p.evaluate(() => !!document.querySelector('.comet'))) comet = ms; await adv(50); }
+    for (let ms = 0; ms < 15000 && [...seen, ...turn].some(v => v === null); ms += 50) { land ??= await lands(p); (await knots(p)).forEach((k, i) => { if (k.inv && seen[i] === null) seen[i] = ms; if (k.turn > .01 && k.turn < 359.99 && turn[i] === null) turn[i] = ms; }); if (comet === null && await p.evaluate(() => !!document.querySelector('.comet'))) comet = ms; await adv(50); }
     check(seen.every(v => v !== null) && inOrder(seen, land), 'N8 twelfth first: not in the comet\'s order ' + seen + ' / ' + land);
     check(comet !== null && comet <= Math.min(...seen) && seen.every((v, i) => turn[i] !== null && Math.abs(v - turn[i]) <= 100), 'N8 twelfth first: not with the comet and the turn ' + seen + ' / ' + turn + ' / ' + comet);
     await adv(3000); await p.waitForTimeout(800); inverted(await knots(p), 'twelfth first'); out.N8b = { seen, turn, comet, land };
