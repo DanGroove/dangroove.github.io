@@ -1,6 +1,7 @@
 // Checks a domain tree that has been through seo.py, in a real browser at desktop and phone size: every page opens cold
 // on what its address names, keeps its address, title and canonical, shows one main heading and takes its text version
-// out; the old # addresses land on the new ones; and nothing fails to load. Run it before a commit on gh-pages.
+// out; the header's links can be pressed; the old # addresses land on the new ones; and nothing fails to load. Run it
+// before a commit on gh-pages.
 //
 //   node site/tools/seo-check.cjs --tree=<dir> [--port=8911]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
@@ -26,7 +27,7 @@ const pages = [];
 (function walk(dir) {
   for (const f of fs.readdirSync(path.join(TREE, dir), { withFileTypes: true })) {
     if (f.isDirectory()) walk(path.join(dir, f.name));
-    else if (f.name === 'index.html' && fs.readFileSync(path.join(TREE, dir, f.name), 'utf8').includes('id="st"')) pages.push('/' + (dir ? dir + '/' : ''));
+    else if (f.name === 'index.html' && (dir === 'about' || fs.readFileSync(path.join(TREE, dir, f.name), 'utf8').includes('id="st"'))) pages.push('/' + (dir ? dir + '/' : ''));
   }
 })('');
 const plain = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
@@ -55,13 +56,17 @@ const plain = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x
     const page = await open(options, at, say);
     const now = await page.evaluate(() => {
       const shown = [...document.querySelectorAll('h1')].filter(h => h.getClientRects().length && getComputedStyle(h).visibility === 'visible').map(h => h.textContent.replace(/\s+/g, ' ').trim());
-      return { at: location.pathname, title: document.title, canonical: new URL(document.querySelector('link[rel=canonical]').href).pathname, shown };
+      const covered = [...document.querySelectorAll('[data-stg-links] > *, [data-stg-mark]')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility === 'visible').filter(e => { const r = e.getBoundingClientRect(); return !e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }).map(e => e.textContent.trim() || 'the mark');
+      return { at: location.pathname, title: document.title, canonical: new URL(document.querySelector('link[rel=canonical]').href).pathname, shown, covered };
     });
     if (now.at !== at) say(`went to ${now.at}`);
     if (now.title !== title) say(`the title became “${now.title}”`);
     if (now.canonical !== canonical) say(`the canonical became ${now.canonical}`);
     // A case study or a piece shows its own heading. A road's and the crossroads' are for screen readers alone.
     if (heading && /^\/(case-studies\/|work\/[^/]+\/[^/]+\/)/.test(at) && !now.shown.includes(plain(heading))) say(`shows ${JSON.stringify(now.shown)}, not “${plain(heading)}”`);
+    if (at === '/about/' && now.shown.join() !== 'I’m Danial Endrawes.') say(`shows ${JSON.stringify(now.shown)}`);
+    // An open piece lies over the header on purpose.
+    if (now.covered.length && !/^\/work\/[^/]+\/[^/]+\//.test(at)) say(`cannot press ${now.covered.join(', ')} in the header`);
     if (page.counted !== 1) say(`the visitor counter loaded ${page.counted} times`);
     await page.context().close();
   });

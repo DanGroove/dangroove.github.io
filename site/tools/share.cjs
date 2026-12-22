@@ -6,6 +6,7 @@
 //
 // --base is a served domain tree that has been through seo.py. The pictures go to site/share/, 1200 x 630, named for
 // their address; seo.py puts them on the site. Run it when a piece is new or looks different, then seo.py again.
+// site/share/about.jpg is not from here: it is Dan's portrait, cut to the same size.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const arg = (name, or) => { const a = process.argv.find(a => a.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : or; };
 const base = arg('base', 'http://127.0.0.1:8901').replace(/\/$/, ''), only = arg('only', ''), OUT = path.join(__dirname, '..', 'share');

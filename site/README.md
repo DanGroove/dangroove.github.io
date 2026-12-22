@@ -80,8 +80,8 @@ page is 6014dce).
 word by script and opened its case studies and pieces at a `#`, so search engines saw three nearly empty pages. The
 step gives each case study, road and piece a page at an address of its own (`/case-studies/hmc-annual-report/`,
 `/work/print/`, `/work/print/melanoma-canada-booklet/`), with its title, description, share picture, structured data
-and its words and links in the file. Nothing a visitor sees or presses changes: the text version never shows where
-script runs, and the page takes it out once it has drawn its own.
+and its words and links in the file. Nothing a visitor sees or presses changes, About and its link aside: the text
+version never shows where script runs, and the page takes it out once it has drawn its own.
 
 - **A deploy that skips it takes those pages off the site**, and every link to them ends on the 404 page. An address
   that has been live never changes.
@@ -94,6 +94,10 @@ script runs, and the page takes it out once it has drawn its own.
   change the swap.
 - `share/`: a picture per case study and piece for when its link is shared, taken from the site by `share.cjs` (serve
   the tree, run it, run `seo.py` again on a fresh tree). A page without one keeps the site's share picture.
+- `about/`: the About page (`/about/`), a page about Dan by name for searches of his name. It is a plain file with its
+  words in it; `seo.py` fills in its head, puts its photos in `media/`, and adds its link to every header, the phone
+  menu and the 404 page. The photos come straight from Dan's own files, never from a copy that carries the preview
+  label.
 - Old `#` addresses still open and turn into the new ones.
 - `--live` lets a page whose words did not change keep its date in the sitemap. Google reads the sitemap again by
   itself (submitted in Search Console on Dec 21, 2026).

@@ -13,6 +13,7 @@
 #   page takes them out once it has drawn its own;
 # - structured data (Dan, what each page is, the videos), share tags with the page's own picture (site/share/, taken by
 #   share.cjs; a page without one keeps the site's), sitemap.xml with every page, picture and video;
+# - the About page (site/about/), and its link in every page's header and menu;
 # - Cloudflare's visitor counter on every page.
 # The words come from the pages' own data, so a piece that is off the site stays out of all of this.
 # Every change to a page is an exact swap with a set count, so a page that changed shape stops the run.
@@ -102,6 +103,39 @@ for i in re.findall(r"\bCASE\('([^']+)'\)", kit) + re.findall(r"^  const WORK_CA
         if case not in case_at: fail(f'kit: a join to the case study {case}, which has no page')
 for i in re.findall(r"\bWORK\('[a-z]+/([^']+)'\)", kit):
     if i not in part_at: fail(f'kit: a join to the piece {i}, which has no page')
+# About sits between Work and Contact in every header, and last in the phone's menu.
+ABOUT = 'About ' + CFG['person']['name']
+kit = swap(kit, "work: 'work/' };\n", "work: 'work/', about: 'about/' };\n", 'kit')
+line = "  // The single header: marks a page's header, its mark and its list of links for the shared look (see css), names\n"
+kit = swap(kit, line, f"""  // The link to About, after the page's own link to Work.
+  const aboutLink = model => {{ const n = cloneLink(model, 'About', 'go', to('about')); n.removeAttribute('aria-haspopup'); n.setAttribute('aria-label', {js(ABOUT)}); return n; }};
+
+""" + line, 'kit')
+kit = swap(kit, 'home.after(cs, wk);', 'const ab = aboutLink(wk);\n        home.after(cs, wk, ab);', 'kit')
+kit = swap(kit, 'follow(cs, wk); follow(cs, contact);', 'follow(cs, wk); follow(cs, ab); follow(cs, contact);', 'kit')
+kit = swap(kit, "        n.classList.add('stg-a'); mark(n, 'go');\n      }\n", "        n.classList.add('stg-a'); mark(n, 'go');\n        if (w === 'Work') n.after(aboutLink(n));\n      }\n", 'kit')
+kit = swap(kit, "        const c = cloneLink(model, 'Contact', 'talk', '#');\n", "        nav.appendChild(aboutLink(model));\n        const c = cloneLink(model, 'Contact', 'talk', '#');\n", 'kit')
+line = "  const UPGRADE = { journey: upgradeJourney, 'case-studies': upgradeCases, work: upgradeWork }[PAGE];\n"
+kit = swap(kit, line, """  // About has its links in its file; Contact, Menu and the button that opens the card come from here.
+  const upgradeAbout = root => {
+    const nav = root.querySelector('.ab-links:not([data-stg])');
+    if (nav) {
+      const mk = root.querySelector('.ab-mark'), links = [...nav.querySelectorAll('a')];
+      for (const a of [mk, ...links]) mark(a, 'go');
+      const c = cloneLink(links[0], 'Contact', 'talk', '#');
+      c.setAttribute('aria-haspopup', 'dialog'); c.setAttribute('role', 'button');
+      nav.appendChild(c);
+      unify(nav.closest('.ab-head'), mk, nav);
+      mark(nav, 'nav');
+    }
+    for (const b of root.querySelectorAll('.go .pill:not([data-stg])')) mark(b, 'talk');
+  };
+
+""" + line.replace('work: upgradeWork }', 'work: upgradeWork, about: upgradeAbout }'), 'kit')
+kit = swap(kit, "work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link' }[PAGE]", "work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link', about: '.ab-head,.ab-links,.go .pill' }[PAGE]", 'kit')
+kit = swap(kit, "work: 'Work' };\n", "work: 'Work', about: 'About' };\n", 'kit')
+kit = swap(kit, "${item('work', 'Work')}", "${item('work', 'Work')}${item('about', 'About')}", 'kit')
+kit = swap(kit, "${item('work', 'Work', 2)}", "${item('work', 'Work', 2)}${item('about', 'About', 3)}", 'kit', 2)
 KIT = 'staging-kit/joins.js?v=' + hashlib.sha256(kit.encode()).hexdigest()[:10]
 
 # ---------- The case studies: addresses in the path, links for buttons ----------
@@ -311,19 +345,27 @@ for c in ROADS:
         page(part_at[q['id']], entry, ''.join(body), 'work', [WORK_ROOT, (c, road_at[c]), (piece_name(q), part_at[q['id']])], pics, video=clip, canonical=own.get(q['id']),
              about={'name': piece_name(q), 'description': j['words'], 'date': re.findall(r'\d{4}', j['date'])[-1], 'role': 'contributor' if j.get('role') or 'isn’t mine' in j['words'] or 'worked on' in j['words'] else 'creator', 'genre': c})
 
+# About: its words are in its own file (site/about/index.html), which this step only gives a head and an address.
+about = open(os.path.join(REPO, 'site', 'about', 'index.html'), encoding='utf-8').read()
+os.makedirs(at('media'), exist_ok=True)
+for name in sorted(os.listdir(os.path.join(REPO, 'site', 'about'))):
+    if name != 'index.html': shutil.copyfile(os.path.join(REPO, 'site', 'about', name), at('media/' + name))
+PHOTOS = [picture(f['src'], f['w'], f['h'], CFG['person']['name']) for f in CFG['person']['photos']]
+page('/about/', CFG['about'], about[about.index('<main'):about.index('</main>')], 'about', [('About', '/about/')], PHOTOS[:1], kind='ProfilePage')
+
 # ---------- Structured data ----------
 ME, SITE = HOST + '/#dan', HOST + '/#website'
 def person():
     q = CFG['person']
     return {'@type': 'Person', '@id': ME, 'name': q['name'], 'alternateName': q['alternateName'], 'givenName': q['givenName'], 'familyName': q['familyName'], 'url': HOST + '/', 'jobTitle': q['jobTitle'], 'description': q['description'],
-            'image': HOST + q['image'], 'address': dict({'@type': 'PostalAddress'}, **q['area']), 'alumniOf': [{'@type': 'CollegeOrUniversity', 'name': n} for n in q['alumniOf']], 'knowsAbout': q['knowsAbout'], 'sameAs': q['sameAs']}
+            'image': [{'@type': 'ImageObject', 'url': HOST + x['src'], 'width': x['w'], 'height': x['h'], 'caption': x['alt']} for x in PHOTOS], 'mainEntityOfPage': HOST + '/about/', 'address': dict({'@type': 'PostalAddress'}, **q['area']), 'alumniOf': [{'@type': 'CollegeOrUniversity', 'name': n} for n in q['alumniOf']], 'knowsAbout': q['knowsAbout'], 'sameAs': q['sameAs']}
 def website(): return {'@type': 'WebSite', '@id': SITE, 'url': HOST + '/', 'name': CFG['person']['name'], 'alternateName': [CFG['person']['alternateName'], HOST.split('//')[1]], 'inLanguage': 'en', 'publisher': {'@id': ME}}
 
 
 def graph(q):
     url = HOST + q['path']
     node = {'@type': q['kind'], '@id': url + '#page', 'url': url, 'name': q['title'], 'description': q['description'], 'inLanguage': 'en', 'isPartOf': {'@id': SITE}, 'author': {'@id': ME}}
-    out = [website(), person() if q['path'] == '/' else {'@type': 'Person', '@id': ME, 'name': CFG['person']['name'], 'jobTitle': CFG['person']['jobTitle'], 'url': HOST + '/', 'image': HOST + CFG['person']['image'], 'sameAs': CFG['person']['sameAs']}, node]
+    out = [website(), person() if q['path'] in ('/', '/about/') else {'@type': 'Person', '@id': ME, 'name': CFG['person']['name'], 'jobTitle': CFG['person']['jobTitle'], 'url': HOST + '/', 'image': HOST + PHOTOS[0]['src'], 'sameAs': CFG['person']['sameAs']}, node]
     if q['kind'] == 'ProfilePage': node.update({'dateCreated': CFG['published'], 'dateModified': q['date'] + 'T00:00:00+00:00', 'mainEntity': {'@id': ME}})
     if q['pictures']: node['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': HOST + q['pictures'][0]['src'], 'width': q['pictures'][0]['w'], 'height': q['pictures'][0]['h'], 'caption': q['pictures'][0]['alt']}
     if q['items']: node['mainEntity'] = {'@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'url': HOST + u} for i, (n, u) in enumerate(q['items'])]}
@@ -386,14 +428,15 @@ def head(text, q, where):
     one(r'(<meta name="description" content=")[^"]*(">)', q['description'])
     for tag, value in (('property="og:url"', url), ('property="og:title"', q['title']), ('property="og:description"', q['description']), ('name="twitter:title"', q['title']), ('name="twitter:description"', q['description'])):
         one(rf'(<meta {tag} content=")[^"]*(">)', value)
-    one(r'(<meta property="og:type" content=")[^"]*(">)', 'article' if q['about'] else 'website')
-    if q['about'] and os.path.exists(os.path.join(REPO, 'site', share_name(q))):
-        size, alt = jpeg_size(os.path.join(REPO, 'site', share_name(q))), f"{q['about']['name']}, as it looks on my site."
+    one(r'(<meta property="og:type" content=")[^"]*(">)', 'article' if q['about'] else 'profile' if q['parent'] == 'about' else 'website')
+    named = f"{q['about']['name']}, as it looks on my site." if q['about'] else PHOTOS[0]['alt'] if q['parent'] == 'about' else ''
+    if named and os.path.exists(os.path.join(REPO, 'site', share_name(q))):
+        size, alt = jpeg_size(os.path.join(REPO, 'site', share_name(q))), named
         for tag, value in (('property="og:image"', f'{HOST}/{share_name(q)}'), ('property="og:image:width"', size[0]), ('property="og:image:height"', size[1]), ('property="og:image:alt"', alt), ('name="twitter:image"', f'{HOST}/{share_name(q)}'), ('name="twitter:image:alt"', alt)):
             one(rf'(<meta {tag} content=")[^"]*(">)', value)
         os.makedirs(at('share'), exist_ok=True)
         shutil.copyfile(os.path.join(REPO, 'site', share_name(q)), at(share_name(q)))
-    elif q['about']: plain.append(q['path'])
+    elif named: plain.append(q['path'])
     top = re.sub(r'<script type="application/ld\+json">.*?</script>', '', top, flags=re.S)
     first = re.search(r'<script src="[^"]*staging-kit/joins\.js"[^>]*></script>', top)
     if not first: fail(f'{where}: no kit in the head')
@@ -404,7 +447,10 @@ def head(text, q, where):
 
 def body(text, q, where):
     """The page's words, before the page's first script, and the counter at the end."""
-    block = f'{static(q["body"])}<!-- words {words_of(q)} -->\n'
+    mark = f'<!-- words {words_of(q)} -->\n'
+    if q['parent'] == 'about': return swap(text, '</body>', mark + CFG['counter'] + '\n</body>', where)
+    # Every page's header links to About; that link is no change to the page's own words.
+    block = static(q['body'] + p(link('/about/', ABOUT))) + mark
     if q['parent'] == 'home': spot = '<section class="hero is-entering is-loading" data-hero>'
     else: spot = {'cases': '<div id="app">', 'work': '<main id="wk-main">'}[q['parent']]
     if text.count(spot) != 1: fail(f'{where}: {spot} found {text.count(spot)} times')
@@ -422,13 +468,13 @@ def body(text, q, where):
     return text[:i] + CFG['counter'] + '\n' + text[i:]
 
 
-base, plain = {'home': home, 'cases': cases, 'work': work}, []
+base, plain = {'home': home, 'cases': cases, 'work': work, 'about': about}, []
 for q in pages:
     file = q['path'].lstrip('/') + 'index.html'
     if q['path'] not in ('/', '/case-studies/', '/work/') and os.path.exists(at(file)): fail(f'{file} is there already')
     write(file, body(head(base[q['parent']], q, file), q, file))
 write('staging-kit/joins.js', kit)
-nf = read('404.html')
+nf = swap(read('404.html'), '<a href="/work/">Work</a></nav>', '<a href="/work/">Work</a><a href="/about/">About</a></nav>', '404')
 write('404.html', nf[:nf.rindex('</body>')] + CFG['counter'] + '\n' + nf[nf.rindex('</body>'):])
 for file in CFG['noindex']:
     if os.path.exists(at(file)): write(file, swap(read(file), '<meta charset="utf-8" />', '<meta charset="utf-8" />\n    <meta name="robots" content="noindex" />', file))
@@ -455,7 +501,7 @@ for q in pages:
     for url in re.findall(r'(?:href|src|poster)="(/[^"]*)"', q['body']):
         if url not in listed and not os.path.exists(at(url.lstrip('/'))): fail(f'{file}: {url} is not in the tree')
     if len(q['title']) > 65 or not 50 <= len(q['description']) <= 160: fail(f"{file}: title {len(q['title'])}, description {len(q['description'])} characters")
-    if text.count('id="st"') != 1 or text.count(CFG['counter']) != 1 or len(re.findall('<title>', text[:text.index('</head>')])) != 1: fail(f'{file}: not as built')
+    if text.count('id="st"') != (q['parent'] != 'about') or text.count(CFG['counter']) != 1 or len(re.findall('<title>', text[:text.index('</head>')])) != 1: fail(f'{file}: not as built')
     if q['parent'] != 'home' and re.search(r'''["'`(](\.\./|media/|pieces/)''', text): fail(f'{file}: an address that starts from the page\'s folder')
     if len(text.encode()) > 2_000_000: fail(f'{file}: over the 2 MB Google reads')
 for key in ('title', 'description'):

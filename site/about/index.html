@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="/staging-kit/joins.js" data-page="about" data-talk="a" data-menu="b"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title></title>
+<link rel="canonical" href="">
+<meta name="description" content="">
+<meta property="og:type" content="">
+<meta property="og:site_name" content="Danial Endrawes">
+<meta property="og:url" content="">
+<meta property="og:title" content="">
+<meta property="og:description" content="">
+<meta property="og:image" content="">
+<meta property="og:image:width" content="">
+<meta property="og:image:height" content="">
+<meta property="og:image:alt" content="">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="">
+<meta name="twitter:image:alt" content="">
+<meta name="theme-color" content="#151314">
+<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+<link rel="icon" type="image/png" href="/favicon/favicon.png">
+<link rel="apple-touch-icon" href="/favicon/favicon.png">
+<link rel="preload" href="/staging-kit/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* About: who made the map. The words are in the file, so they show without script; the kit (staging-kit/joins.js) gives
+   the header its Contact, Menu and page fade. site/tools/seo.py fills in the head and puts the page at /about/. */
+@font-face { font-family: Outfit; src: url("/staging-kit/fonts/outfit-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { color-scheme: dark; --ink: #151314; --paper: #F7F6F3; --red: #F0484F; --mark: #C0262E; --note: #C9C4BD; --dim: #9A948D; --ease: cubic-bezier(.2, .8, .2, 1);
+  --g: 64px; --head: 76px; --ph: clamp(470px, 70svh, 1040px); }
+@media (max-width: 1199px) { :root { --g: 40px; } }
+@media (max-width: 719px) { :root { --g: 16px; --head: 48px; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--ink); color: var(--paper); }
+body { font: 400 20px/1.4 Outfit, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+.stars { position: fixed; inset: 0; width: 100%; height: 100%; fill: var(--paper); pointer-events: none; }
+.ab-head { z-index: 2; }
+.ab-mark .g { fill: var(--paper); } .ab-mark .d { fill: var(--mark); }
+.ab-links a { color: inherit; text-decoration: none; }
+
+/* The words on the left, the picture on the right. They start and end level: the label's capitals with the picture's
+   frame, the button's bottom edge with the frame's. */
+main { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(32px, 5vw, 96px); align-content: center;
+  min-height: 100vh; min-height: 100svh; padding: calc(var(--head) + 28px) max(var(--g), env(safe-area-inset-right, 0px)) 44px max(var(--g), env(safe-area-inset-left, 0px)); }
+main:focus { outline: none; }
+.words { display: flex; flex-direction: column; min-height: var(--ph); }
+.k { margin: -4px 0 14px; font-size: 12px; font-weight: 500; line-height: 1.3; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+h1 { margin: 0 0 auto -.0635em; font-size: min(13vw - 55px, 20svh - 46px, 250px); font-weight: 800; line-height: .94; letter-spacing: -.035em; }
+h1 span { display: block; white-space: nowrap; }
+.say { --s: clamp(16px, 1.9svh, 28px); max-width: calc(var(--s) * 40); margin: clamp(18px, 3svh, 44px) 0 clamp(20px, 3.4svh, 50px); color: var(--note); text-wrap: pretty; }
+.say p { margin: 0; font-size: var(--s); line-height: 1.5; } .say p + p { margin-top: .7em; }
+.say p:first-child { color: var(--paper); font-size: clamp(20px, 2.7svh, 40px); line-height: 1.32; text-wrap: balance; }
+/* The stars stay out from behind the words. */
+.k, h1 span, .say, .go { background: var(--ink); } h1 span { width: fit-content; } .k { width: fit-content; }
+.say a { color: var(--paper); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.pill { display: inline-flex; align-items: center; gap: 12px; height: 46px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink);
+  font: 700 16px/1 Outfit, system-ui, sans-serif; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .2s var(--ease), color .2s var(--ease); }
+.pill:active { transform: scale(.97); }
+.arr { flex: none; width: 14px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--ease); }
+.out { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 17px; line-height: 1.2; color: var(--note); text-decoration: none; }
+.out::after { content: ""; position: absolute; inset: -12px -8px; }
+.out svg { width: 13px; height: 13px; }
+
+/* The picture sits in the chart's frame, as the map on Work does: a line, a dotted line and the four corner marks. */
+figure { position: relative; margin: 0; height: var(--ph); aspect-ratio: 4 / 5; padding: 14px; border: 1px solid color-mix(in srgb, var(--paper) 35%, transparent); }
+figure::before { content: ""; position: absolute; z-index: 1; inset: 6px; border: 1px dotted color-mix(in srgb, var(--paper) 40%, transparent); pointer-events: none; }
+figure img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--mark); }
+.reg { position: absolute; z-index: 2; width: 21px; height: 21px; fill: none; stroke: color-mix(in srgb, var(--paper) 68%, transparent); stroke-width: 1; pointer-events: none; }
+.reg.a { left: 3px; top: 3px; } .reg.b { right: 3px; top: 3px; } .reg.c { left: 3px; bottom: 3px; } .reg.d { right: 3px; bottom: 3px; }
+figcaption { position: absolute; right: 0; top: calc(100% + 12px); display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; line-height: 1; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+figcaption svg { width: 16px; height: 16px; fill: var(--red); }
+
+/* A narrow window: the words run longer than the picture, so the two only start level. */
+@media (max-width: 1099px) { :root { --ph: clamp(400px, 50vw, 548px); } main { align-items: start; } .words { min-height: 0; } h1 { margin-bottom: 0; font-size: 9.2vw; }
+  .say { --s: 17px; margin: 26px 0 30px; } .say p:first-child { font-size: 21px; } }
+@media (max-width: 859px) { h1 { font-size: 8.2vw; } }
+/* A phone reads name, face, words. */
+@media (max-width: 719px) {
+  main { display: flex; flex-direction: column; justify-content: flex-start; padding-top: calc(var(--head) + 40px); padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+  .words { display: contents; }
+  .k { margin: 0 0 12px; } h1 { font-size: clamp(52px, 17.4vw, 96px); }
+  figure { order: 1; width: 100%; height: auto; margin: 26px 0 0; }
+  .say { order: 2; margin: 46px 0 28px; } .say p:first-child { font-size: 20px; line-height: 1.4; }
+  .go { order: 3; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover { background: var(--mark); color: var(--paper); } .pill:hover .arr { transform: translateX(6px); }
+  .out:hover { color: var(--paper); } .say a:hover { text-decoration-thickness: 3px; }
+}
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; } .pill:focus-visible { outline-color: var(--paper); }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+</style>
+<noscript><style>.pill { display: none; } header { display: flex; justify-content: space-between; padding: 32px 64px; position: absolute; inset: 0 0 auto; z-index: 2; } .ab-mark svg { height: 44px; } .ab-links { display: flex; gap: 24px; font-size: 14px; }</style></noscript>
+</head>
+<body>
+<svg class="stars" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="140" cy="406" r="0.8" opacity="0.25"/><circle cx="1091" cy="95" r="0.8" opacity="0.60"/><circle cx="1543" cy="21" r="1.6" opacity="0.60"/><circle cx="145" cy="8" r="1.6" opacity="0.35"/><circle cx="305" cy="917" r="1.6" opacity="0.35"/><circle cx="483" cy="745" r="1.2" opacity="0.25"/><circle cx="444" cy="934" r="1.2" opacity="0.35"/><circle cx="119" cy="272" r="1.0" opacity="0.60"/><circle cx="1219" cy="602" r="1.2" opacity="0.60"/><circle cx="177" cy="779" r="1.6" opacity="0.45"/><circle cx="47" cy="523" r="1.0" opacity="0.45"/><circle cx="1097" cy="418" r="0.8" opacity="0.60"/><circle cx="383" cy="258" r="1.2" opacity="0.45"/><circle cx="315" cy="43" r="1.0" opacity="0.25"/><circle cx="732" cy="11" r="1.0" opacity="0.25"/><circle cx="165" cy="351" r="1.2" opacity="0.25"/><circle cx="1514" cy="675" r="1.2" opacity="0.45"/><circle cx="910" cy="283" r="0.8" opacity="0.60"/><circle cx="28" cy="686" r="1.2" opacity="0.25"/><circle cx="993" cy="91" r="1.0" opacity="0.60"/><circle cx="155" cy="121" r="0.8" opacity="0.35"/><circle cx="262" cy="777" r="0.8" opacity="0.45"/><circle cx="1551" cy="673" r="1.0" opacity="0.25"/><circle cx="153" cy="136" r="1.0" opacity="0.35"/><circle cx="1216" cy="793" r="1.2" opacity="0.60"/><circle cx="1267" cy="456" r="0.8" opacity="0.60"/><circle cx="1097" cy="671" r="1.0" opacity="0.60"/><circle cx="332" cy="672" r="1.0" opacity="0.45"/><circle cx="583" cy="446" r="1.0" opacity="0.25"/><circle cx="73" cy="833" r="1.0" opacity="0.25"/><circle cx="240" cy="904" r="1.6" opacity="0.60"/><circle cx="23" cy="305" r="1.6" opacity="0.25"/><circle cx="124" cy="527" r="0.8" opacity="0.35"/><circle cx="10" cy="108" r="0.8" opacity="0.45"/><circle cx="58" cy="627" r="1.0" opacity="0.60"/><circle cx="393" cy="792" r="0.8" opacity="0.60"/><circle cx="1166" cy="459" r="0.8" opacity="0.35"/><circle cx="1456" cy="462" r="1.2" opacity="0.60"/><circle cx="1344" cy="263" r="1.2" opacity="0.60"/><circle cx="1155" cy="702" r="1.0" opacity="0.25"/><circle cx="1089" cy="535" r="1.2" opacity="0.45"/><circle cx="595" cy="480" r="1.6" opacity="0.60"/><circle cx="813" cy="407" r="1.0" opacity="0.35"/><circle cx="713" cy="676" r="1.2" opacity="0.45"/><circle cx="1209" cy="806" r="0.8" opacity="0.60"/><circle cx="947" cy="466" r="1.0" opacity="0.35"/><circle cx="942" cy="277" r="0.8" opacity="0.60"/><circle cx="951" cy="220" r="1.2" opacity="0.45"/><circle cx="1393" cy="154" r="0.8" opacity="0.45"/><circle cx="975" cy="154" r="0.8" opacity="0.25"/><circle cx="385" cy="485" r="1.2" opacity="0.45"/><circle cx="392" cy="104" r="1.2" opacity="0.35"/><circle cx="645" cy="637" r="0.8" opacity="0.60"/><circle cx="1561" cy="694" r="1.0" opacity="0.35"/><circle cx="860" cy="714" r="1.0" opacity="0.60"/><circle cx="1320" cy="650" r="1.2" opacity="0.45"/><circle cx="1391" cy="419" r="1.0" opacity="0.25"/><circle cx="226" cy="552" r="1.0" opacity="0.45"/><circle cx="756" cy="124" r="1.0" opacity="0.35"/><circle cx="1035" cy="823" r="1.6" opacity="0.35"/><circle cx="151" cy="746" r="1.2" opacity="0.45"/><circle cx="815" cy="958" r="1.2" opacity="0.45"/><circle cx="818" cy="959" r="1.2" opacity="0.45"/><circle cx="1156" cy="719" r="0.8" opacity="0.45"/><circle cx="384" cy="974" r="1.6" opacity="0.25"/><circle cx="1236" cy="914" r="1.0" opacity="0.35"/><circle cx="1323" cy="642" r="0.8" opacity="0.25"/><circle cx="1106" cy="992" r="0.8" opacity="0.25"/><circle cx="1257" cy="386" r="1.6" opacity="0.25"/><circle cx="626" cy="990" r="1.0" opacity="0.35"/></svg>
+<header class="ab-head">
+<a class="ab-mark" href="/" aria-label="Danial Endrawes, home"><svg viewBox="0 0 1080 797.3" aria-hidden="true" focusable="false"><path class="g" d="M1078.2 361.1L1068.7 361.1L967.5 361.1L947.1 361.1L931.6 361.1L780.5 361.1L780.5 503.8L911.6 503.8C871.7 591.1 783.6 651.7 681.4 651.7C541.4 651.7 427.6 537.3 428.3 397.3C428.4 375.9 431.2 355 436.3 335.2C436.7 333.8 436.6 332.5 436.2 331.2C418.1 281.3 380.7 240.7 333 218.4C329.7 216.9 325.7 218.3 324.1 221.6C297.6 274.9 282.7 335 282.7 398.6C282.7 618.9 462.7 798.2 683 797.3C902.4 796.4 1080 618.3 1080 398.6C1080 386 1079.4 373.4 1078.2 361.1Z"/><path class="g" d="M596.1 85.3C614.4 103.7 631 123.4 645.8 144.4C647.2 146.5 649.6 147.6 652.1 147.3C661.7 146.2 671.5 145.6 681.4 145.6C771.7 145.6 851 193 895.8 264.3L1024.1 195.1C954.6 78.3 827.1 0 681.4 0C631.9 0 584.6 9 540.9 25.5C535.8 27.4 534.9 34.2 539.3 37.3C559.4 51.6 578.4 67.6 596.1 85.3Z"/><path class="d" d="M368 712C345.6 689.7 325.9 665.3 309 639.1C307.5 636.7 304.6 635.6 301.9 636.2C284.9 639.9 267.3 641.9 249.2 641.9L184.1 641.9L184.1 155.4L247 155.4C382 155.4 493.7 265.9 492.5 401C492.3 422.2 489.3 442.9 484 462.5C483.7 463.8 483.7 465.2 484.1 466.5C505.9 529.7 557.3 579.2 621.7 598.5C624.7 599.4 627.9 598.1 629.5 595.4C662.5 537.3 681.4 470.1 681.4 398.4C681.2 177.9 500.7 0 280.2 0L0 0L0 797.3L282.7 797.3C332.1 797.3 379.5 788.3 423.2 771.8C428.2 769.9 429.1 763.1 424.7 760C404.6 745.7 385.7 729.7 368 712Z"/></svg></a>
+<nav class="ab-links" aria-label="Main"><a href="/">Journey</a><a href="/case-studies/">Case studies</a><a href="/work/">Work</a><a href="/about/" aria-current="page" aria-label="About Danial Endrawes">About</a></nav>
+</header>
+<main id="main">
+<div class="words">
+<p class="k">About</p>
+<h1><span>I’m Danial</span> <span>Endrawes.</span></h1>
+<div class="say">
+<p>Call me Dan! I’m a graphic designer in the Toronto area, and I love seeing an idea all the way through, from first sketch to final cut, and everything in between.</p>
+<p>It all started with game design at Laurier and graphic design at Mohawk College, and it’s grown with every job since. <a href="/">My map</a> takes you through that whole journey, stop by stop. My <a href="/case-studies/">case studies</a> each follow one project from start to finish, and <a href="/work/">Work</a> has everything else.</p>
+<p>If you think I could be a good fit for your team, I’d love to hear from you!</p>
+</div>
+<div class="go"><button class="pill" type="button" aria-haspopup="dialog">Let’s chat<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h12M8.5 1 13 5l-4.5 4"/></svg></button>
+<a class="out" href="https://www.linkedin.com/in/danialend/" rel="me">LinkedIn<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.25 12.75 12.5 3.5M5.5 3.25h7.25v7.25" fill="none" stroke="currentColor" stroke-width="1.75"/></svg></a></div>
+</div>
+<figure>
+<img src="/media/danial-endrawes.jpg" srcset="/media/danial-endrawes-720.webp 720w, /media/danial-endrawes.jpg 1200w" sizes="(max-width: 719px) 100vw, 56vh" width="1200" height="1500" alt="Danial Endrawes, graphic designer, smiling with his arms crossed, in a light blue shirt on a red ground" fetchpriority="high" decoding="async">
+<svg class="reg a" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg><svg class="reg b" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg><svg class="reg c" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg><svg class="reg d" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg>
+<figcaption><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg>Me</figcaption>
+</figure>
+</main>
+</body>
+</html>

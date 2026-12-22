@@ -8,7 +8,7 @@
     "familyName": "Endrawes",
     "jobTitle": "Graphic Designer",
     "description": "Graphic designer in the Toronto area. Print, video, motion and screen design, from first sketch to final cut.",
-    "image": "/media/dan-wanted.jpg",
+    "photos": [{"src": "/media/danial-endrawes.jpg", "w": 1200, "h": 1500}, {"src": "/media/danial-endrawes-square.jpg", "w": 1200, "h": 1200}],
     "area": { "addressRegion": "Ontario", "addressCountry": "CA" },
     "sameAs": ["https://www.linkedin.com/in/danialend/"],
     "alumniOf": ["Mohawk College"],
@@ -20,6 +20,10 @@
     "lead": "I’m a graphic designer in the Toronto area, and I take an idea from first sketch to final cut.",
     "line": "I’m a graphic designer in the Toronto area. I go from first sketch to final cut, and everything in between.",
     "stops": ["laurier", "hmc1", "mohawk", "hmc2", "interkom"]
+  },
+  "about": {
+    "title": "About Danial Endrawes | Graphic Designer",
+    "description": "Hey, I’m Dan! Danial Endrawes in full: a graphic designer in the Toronto area who loves seeing an idea all the way through, from first sketch to final cut."
   },
   "case-studies": {
     "title": "Graphic design case studies | Danial Endrawes",
