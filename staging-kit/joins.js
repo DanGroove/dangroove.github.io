@@ -28,7 +28,7 @@
   const RESUME = ROOT + 'Danial-Endrawes-Resume.pdf';
 
   // Where each page sits in the tree, from the site's root.
-  const PATHS = { journey: '', 'case-studies': 'case-studies/', work: 'work/' };
+  const PATHS = { journey: '', 'case-studies': 'case-studies/', work: 'work/', about: 'about/' };
   // Work's own addresses: the crossroads has none, a road is #print, #video, #motion or #screen, and a piece is
   // #<road>/<part id> (Work's address.js). A join to a piece opens it straight away.
   // Arrived from a page of the staging site (a header link, the mark, the menu, a hand-off or Back, or the page itself
@@ -256,6 +256,9 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
     return n;
   };
 
+  // The link to About, after the page's own link to Work.
+  const aboutLink = model => { const n = cloneLink(model, 'About', 'go', to('about')); n.removeAttribute('aria-haspopup'); n.setAttribute('aria-label', "About Danial Endrawes"); return n; };
+
   // The single header: marks a page's header, its mark and its list of links for the shared look (see css), names
   // them the same on every page, and leaves only the page you are on and Menu on a phone. Returns Menu, made here
   // when the page has none.
@@ -302,14 +305,15 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
         const cs = cloneLink(contact, 'Case studies', 'go', to('case-studies'));
         const wk = cloneLink(contact, 'Work', 'go', to('work'));
         cs.removeAttribute('aria-haspopup'); wk.removeAttribute('aria-haspopup');
-        home.after(cs, wk);
+        const ab = aboutLink(wk);
+        home.after(cs, wk, ab);
         contact.setAttribute('role', 'button');
         const menu = unify(nav.closest('.hero-nav') || nav.parentElement, (nav.parentElement || root).querySelector('a.hero-mark') || mk, nav);
         // The hero's entrance takes its list of links as its module starts (after this upgrade, which runs while the
         // page is parsed) and has rise timings for two: Journey gets the first, Case studies the second, and Work and
         // Contact none (their transform is left alone). So Work, Contact and Menu ride with Case studies: Journey
         // rises first, then the rest together. On a phone that is Journey, then Menu.
-        follow(cs, wk); follow(cs, contact); follow(cs, menu);
+        follow(cs, wk); follow(cs, ab); follow(cs, contact); follow(cs, menu);
         mark(nav, 'nav');
       }
     }
@@ -400,6 +404,7 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
         else if (w === 'Menu') { n = swap(s, 'button', { type: 'button', 'aria-haspopup': 'dialog' }); n.classList.add('stg-btn'); mark(n, 'menu'); continue; }
         else continue;
         n.classList.add('stg-a'); mark(n, 'go');
+        if (w === 'Work') n.after(aboutLink(n));
       }
       const head = links.closest('.hdr');
       const mk = head && head.querySelector('.hdr-mark');
@@ -430,6 +435,7 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
         mark(a, 'go'); model = a;
       }
       if (model) {
+        nav.appendChild(aboutLink(model));
         const c = cloneLink(model, 'Contact', 'talk', '#');
         c.setAttribute('aria-haspopup', 'dialog'); c.setAttribute('role', 'button');
         nav.appendChild(c);
@@ -443,7 +449,22 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
     for (const b of root.querySelectorAll('button.wk-case-link:not([data-stg])')) mark(b, 'case');
   };
 
-  const UPGRADE = { journey: upgradeJourney, 'case-studies': upgradeCases, work: upgradeWork }[PAGE];
+  // About has its links in its file; Contact, Menu and the button that opens the card come from here.
+  const upgradeAbout = root => {
+    const nav = root.querySelector('.ab-links:not([data-stg])');
+    if (nav) {
+      const mk = root.querySelector('.ab-mark'), links = [...nav.querySelectorAll('a')];
+      for (const a of [mk, ...links]) mark(a, 'go');
+      const c = cloneLink(links[0], 'Contact', 'talk', '#');
+      c.setAttribute('aria-haspopup', 'dialog'); c.setAttribute('role', 'button');
+      nav.appendChild(c);
+      unify(nav.closest('.ab-head'), mk, nav);
+      mark(nav, 'nav');
+    }
+    for (const b of root.querySelectorAll('.go .pill:not([data-stg])')) mark(b, 'talk');
+  };
+
+  const UPGRADE = { journey: upgradeJourney, 'case-studies': upgradeCases, work: upgradeWork, about: upgradeAbout }[PAGE];
   let queued = false;
   // Skip to content: moves focus past the header to the page's first control after it that Tab reaches (on the case
   // studies' landing, Dig here: the row's buttons join the Tab order with the dig). Its own press, so the pages'
@@ -490,7 +511,7 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
     }, true);
   };
   const upgrade = () => { queued = false; if (UPGRADE && document.body) { UPGRADE(document); skip(); } };
-  const WATCH = { journey: 'a.hero-mark,.hero-links,button.c-btn,button.pop-link,.ft-links', 'case-studies': '.hdr,.hdr-mark,.hdr-links,button.a-stub', work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link' }[PAGE] || '*';
+  const WATCH = { journey: 'a.hero-mark,.hero-links,button.c-btn,button.pop-link,.ft-links', 'case-studies': '.hdr,.hdr-mark,.hdr-links,button.a-stub', work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link', about: '.ab-head,.ab-links,.go .pill' }[PAGE] || '*';
   // Also nodes added inside a watched element: while the page is parsed, a header arrives before its links.
   const relevant = n => n.nodeType === 1 && (n.closest(WATCH) || n.querySelector(WATCH));
   const observer = new MutationObserver(records => {
@@ -810,7 +831,7 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     if (wide > room && room > 0) big.style.setProperty('--bf', px(parseFloat(getComputedStyle(big).fontSize) * room / wide));
   };
 
-  const PAGE_NAME = { journey: 'Journey', 'case-studies': 'Case studies', work: 'Work' };
+  const PAGE_NAME = { journey: 'Journey', 'case-studies': 'Case studies', work: 'Work', about: 'About' };
   const fromBurger = () => !!(opener && opener.classList && opener.classList.contains('stg-burger-btn'));
   const head = (withPage) => `<span class="rep-mark">${MARK}</span>${withPage ? `<span class="rep-page" aria-hidden="true">${esc(PAGE_NAME[PAGE] || '')}</span>` : ''}${fromBurger()
     ? '<button class="rep-close rep-x" type="button" data-act="close" aria-label="Close"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button>'
@@ -844,18 +865,18 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
         const item = (page, name) => `<li><a href="${esc(to(page))}"${PAGE === page ? ' aria-current="page"' : ''}>${name}</a></li>`;
         return `<button class="x" type="button" data-act="close" aria-label="Close">${X}</button>
 <h2 id="stg-t" tabindex="-1">Menu</h2>
-<nav aria-label="Site menu"><ul class="menu">${item('journey', 'Journey')}${item('case-studies', 'Case studies')}${item('work', 'Work')}<li><button type="button" data-act="talk" aria-haspopup="dialog">Contact</button></li></ul></nav>`;
+<nav aria-label="Site menu"><ul class="menu">${item('journey', 'Journey')}${item('case-studies', 'Case studies')}${item('work', 'Work')}${item('about', 'About')}<li><button type="button" data-act="talk" aria-haspopup="dialog">Contact</button></li></ul></nav>`;
       },
       a: () => {
         const item = (page, name, i) => `<li style="--i:${i}"><a href="${esc(to(page))}"${PAGE === page ? ' aria-current="page"' : ''}>${name}</a></li>`;
         return `<div class="mhead">${head(true)}</div><h2 id="stg-t" class="sr" tabindex="-1">Menu</h2>
-<nav aria-label="Site menu"><ul class="mlist">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}</ul></nav>
+<nav aria-label="Site menu"><ul class="mlist">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}${item('about', 'About', 3)}</ul></nav>
 <div class="mfoot" style="--i:3"><button class="mtalk" type="button" data-act="talk" aria-haspopup="dialog">Let’s chat</button></div>`;
       },
       b: () => {
         const item = (page, name, i) => `<li><a style="--i:${i}" href="${esc(to(page))}"${PAGE === page ? ' aria-current="page"' : ''}><span class="n" aria-hidden="true">0${i + 1}</span><span class="w">${name}</span></a></li>`;
         return `<div class="ixw"><div class="mhead">${head(true)}</div><h2 id="stg-t" class="sr" tabindex="-1">Menu</h2>
-<nav aria-label="Site menu"><ol class="ix">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}</ol></nav>
+<nav aria-label="Site menu"><ol class="ix">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}${item('about', 'About', 3)}</ol></nav>
 <div class="ct"><p class="k" id="stg-ek">Let’s chat</p>
 <div class="v"><span class="addr">${esc(EMAIL)}</span><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div>
 <div class="v outs-v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a>${cv('link', 'Resume')}</div></div></div>`;
