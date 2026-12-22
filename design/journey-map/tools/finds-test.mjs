@@ -118,7 +118,9 @@ assert.equal(sourceDigest('trip.mjs'), 2266369417, 'trip.mjs changed'); // COMB-
 // copy change: the tab title (COPY.docTitle) is Dan's own words, "Danial Endrawes | Portfolio" (staging's before and after page).
 // 2026-12-09 (Dan: "lets add another button next to set out "explore the map""): re-pin for the words of explore opened
 // from the Set out beat (COPY.explore backMap, sayMap) and STEPS.rowGlide (its button's glide); no drawing data changed.
-assert.equal(sourceDigest('data.mjs'), 2815062461, 'data.mjs changed'); // COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
+// 2026-12-22 (Dan: the comet "just doesnt look good"): re-pin for FIND_PLAY.all only: the new comet's numbers (comet) replace the
+// dash round the frame (length, width, dash, time, corners), and fade is the frame's own; no copy or drawing data changed.
+assert.equal(sourceDigest('data.mjs'), 3519265418, 'data.mjs changed'); // 2026-12-22, NOTES-1222: the new comet's numbers (FIND_PLAY.all.comet). COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
 // Part 17b (lag), 2026-11-28: the live DEPTH check every 16th frame and the sea rings' path built without per-point arrays.
 // Part 17s-b, 2026-11-30: ordered cloud-build slices and early boot properties; drawing/data pins unchanged.
 // 2026-12-03, CRIT37-R1 hand review 3: re-record the stopped depth pin for resize cloud alpha; other depth paths remain byte-identical.
@@ -128,7 +130,8 @@ assert.equal(sourceDigest('data.mjs'), 2815062461, 'data.mjs changed'); // COMB-
 // 2026-12-04, CRIT37-SIDEWAYS: stopped depth.mjs source pin; lag guards retained.
 // 2026-12-04, CRIT37-SIDEWAYS: stopped depth.mjs source pin; lag guards retained.
 // 2026-12-04, CRIT37-SIDEWAYS: stopped depth.mjs source pin; lag guards retained.
-assert.equal(sourceDigest('depth.mjs'), 2287607478, 'depth.mjs changed'); // COMB-P authorized changes and the part 13 review fixes (2026-11-26); Preview 28: Skoll and Hati chase across the full width at every size again (2026-11-27).
+// 2026-12-22: depthAlphaColour is exported for the comet's sprites (comet.mjs); nothing else in depth.mjs changed.
+assert.equal(sourceDigest('depth.mjs'), 2660550210, 'depth.mjs changed'); // COMB-P authorized changes and the part 13 review fixes (2026-11-26); Preview 28: Skoll and Hati chase across the full width at every size again (2026-11-27).
 console.log('ok: COMB-D camera/labels/tripS digests recorded; depth source remains pinned');
 const levels = [0, 0.1, 0.25, 0.5, 0.75, 1];
 const mapP = BEATS.find(b => b.id === 'map').P, stopP = BEATS.find(b => b.id === STOPS[2].id).P, leg = SEQ.find(q => q.kind === 'leg' && q.i === 2), legP = leg.a + leg.len / 2;
@@ -175,6 +178,10 @@ class TestHammerContext {
   setTransform(...args) { this.record(...args); } scale(...args) { this.record(...args); } translate(...args) { this.record(...args); }
   rotate(...args) { this.record(...args); } fillRect(...args) { this.record(...args); } drawImage(...args) { this.record(...args); }
   stroke(...args) { this.record(...args); this.strokePaths.push(args[0]?.path || ''); } clip(...args) { this.record(...args); this.clipPaths.push(args[0].path); } fill(...args) { this.record(...args); } save() {} restore() {}
+  // 2026-12-22: the calls the comet's canvas makes (comet.mjs), every number of them checked like the rest.
+  createRadialGradient(...args) { this.record(...args); return { addColorStop: at => this.record(at) }; }
+  clearRect(...args) { this.record(...args); } transform(...args) { this.record(...args); } beginPath() {} moveTo(...args) { this.record(...args); } lineTo(...args) { this.record(...args); }
+  arc(...args) { this.record(...args); } quadraticCurveTo(...args) { this.record(...args); }
 }
 const testObservers = new Set();
 // Node recording implementation of the attribute MutationObserver protocol.
@@ -276,7 +283,9 @@ function mediaProgress(sheet,ratio=.37){const v=sheet.querySelector('video'),rin
 function mediaEnd(sheet){const v=mediaProgress(sheet,1);v.dispatchEvent(new TestEvent('ended'));}
 async function testPlays() {
 const testStage = new TestNode('div'), testSvg = new TestNode('svg'), testBase = new TestNode('g'), testPop = new TestNode('div'), testSheet = new TestNode('div'), testTl = new TestNode('div');
-bodyNode.appendChild(testStage); testStage.append(testSvg, testPop, testSheet, testTl);const testAnim=new TestNode('svg');testAnim.id='map-anim';testStage.appendChild(testAnim); testBase.id = 'b-all';
+bodyNode.appendChild(testStage); testStage.append(testSvg, testPop, testSheet, testTl);
+// 2026-12-22: the comet's canvas goes in right after the marker layer. Only this node has after(): the popups' leaving copies use it when it is there.
+const testMarks=new TestNode('div');testMarks.className='marker-layer';testStage.appendChild(testMarks);testMarks.after=node=>{testStage.appendChild(node);testStage.children.splice(testStage.children.indexOf(testMarks)+1,0,testStage.children.pop());};const testAnim=new TestNode('svg');testAnim.id='map-anim';testStage.appendChild(testAnim); testBase.id = 'b-all';
 testSvg.innerHTML = '<g id="wf-lines"></g><g id="trail-pieces"></g>' + mapDefs() + '<g id="b-sea">' + chart.sea + '</g><g id="b-all">' + chart.detail + '</g><g id="finds">' + chart.finds + '</g>';
 stepsBuild({ stage: testStage, rm: false, resize() {}, joinedTop: () => false });
 tlBuild(testTl, { jump() {}, scrub() {} }, false);
@@ -405,8 +414,11 @@ function assertFullCount(node) {
   assert.equal(TL.say.textContent,'All 12 found. '+(chests===5?'All 5 chests found.':chests+' of 5 chests found.'));
 }
 await tick(8); assert.equal(window.__jm.finds.found().length, 12); assert.equal(FD.landed, 12); assertFullCount(testTl.querySelector('.tl-count')); assert.equal(FD.all.done, false); stepsRelease(); closePop(); await tick(.3); assert.equal(FD.all.done, true);
+// 2026-12-22: the lap puts up one canvas over the map, hidden from screen readers, draws it on every frame and takes it down.
+const testComet = testStage.querySelectorAll('.comet'), testCometDraws = testComet[0]?.context.commands; assert.equal(testComet.length, 1); assert.equal(testComet[0].getAttribute('aria-hidden'), 'true'); assert.ok(FD.all.playing);
 assert.equal(testSvg.querySelector('#finds').children.at(-1).id, 'f-bits'); assert.equal(testSvg.querySelector('#hn-rings').getAttribute('pointer-events'), 'none'); assert.equal(testSvg.querySelector('.ash-effects').getAttribute('pointer-events'), 'none');
 JOURNEY.set(mapP); await tick(0.2); key('horn'); key('horn'); await tick(0.7); assert.deepEqual(stepsFocusNow().view, FIND_PLAY.focus.wide); JOURNEY.back(); await tick(5); assert.equal(JOURNEY.focus, null);
+assert.ok(testComet[0].context.commands > testCometDraws, 'the comet is drawn'); assert.equal(testStage.querySelectorAll('.comet').length, 0, 'the comet leaves with its lap'); assert.equal(FD.all.busy(), false); assert.equal(+testSvg.querySelector('rect[x="18"][y="18"]').getAttribute('stroke-opacity'), FIND_PLAY.all.frameAlpha);
 key('horn'); closePop(); testSvg.querySelector('#f-horn').dispatchEvent(new TestEvent('pointerdown', { pointerId: 1 })); await tick(0.6); assert.equal(window.__jm.finds.state('horn').stage, 'sounding'); testSvg.querySelector('#f-horn').dispatchEvent(new TestEvent('pointerup')); JOURNEY.back(); await tick(5);
 console.log('ok: traveller wipes without finding; three mist thirds; all twelve hear timed horn; hold sounds, wide view and release; six place leaves/pop; ship pennant/lamp; Toronto lit in place and its ripple; all-twelve landing/count/frame; overlays do not take pointers');
 

@@ -7,6 +7,7 @@
 .jm-joined body > .hero { position: absolute; inset: 0 0 auto; height: 100vh; min-height: 0 !important; z-index: 1; }
 .jm-joined #stars { z-index: 2; opacity: 0; }
 .jm-joined #air, .jm-joined #sky { z-index: 2; }
+.jm-joined .comet:not(.over) { z-index: 2; } /* 2026-12-22: after the sky in the page, so over it */
 .jm-joined .ov { z-index: 3; }
 .jm-joined .jm-cut { z-index: 4; }
 .jm-joined .go { z-index: 5; }

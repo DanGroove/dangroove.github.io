@@ -897,6 +897,6 @@ html:not(.rm) .tl-ticks { transform: translateZ(0); }
    in their own layer, wherever they are drawn). Its words, marker and lines stay. Back from the next page shows it again. */
 .jm-hand-x :is(#fxg, #fxg *, #nova-exact) { visibility: hidden !important; }
 .jm-hand-compass :is(#f-wayfinder > g, #f-wayfinder > g *, [data-anim-source="f-wayfinder"], [data-anim-source="f-wayfinder"] *) { visibility: hidden !important; }
-/* 2026-12-22: the comet's canvas (comet.mjs), there for its lap only: over the markers and under the sky, and over the found
-   count while its stars leave it. */
-.comet{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none}.comet.over{z-index:7}
+/* 2026-12-22: the comet's canvas (comet.mjs), there for its lap only: over the markers and the clouds, under the overlay, and
+   over the found count while its stars leave it. The joined page has its own order (join.css). */
+.comet{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}.comet.over{z-index:7}

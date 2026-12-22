@@ -90,7 +90,7 @@ if (want('K2')) { const t = await open(1440, 900), { p } = t;
     const t2 = await open(1440, 900, { seed: save }), { p: q, adv } = t2;
     try {
       await adv(3000);
-      const s = await q.evaluate(() => ({ count: document.querySelector('.tl-count').textContent.replace(/\s+/g, ''), comets: document.querySelectorAll('.comet-head').length, all: { done: __g.FD.all.done, inv: __g.FD.all.inv }, serpent: __jm.finds.state('serpent').stage, chest: __g.FD.list.hoards.items.map(h => h.stage).join() }));
+      const s = await q.evaluate(() => ({ count: document.querySelector('.tl-count').textContent.replace(/\s+/g, ''), comets: document.querySelectorAll('.comet').length, all: { done: __g.FD.all.done, inv: __g.FD.all.inv }, serpent: __jm.finds.state('serpent').stage, chest: __g.FD.list.hoards.items.map(h => h.stage).join() }));
       if (name === 'all') check(s.count === '12/125/5' && !s.comets && s.all.done && s.all.inv === 4 && s.serpent === 'asleep' && s.chest === 'open,open,open,open,open', 'K2 all not all back: ' + JSON.stringify(s));
       else check(s.count === '0/120/5' && !s.all.done && s.serpent === 'ready', 'K2 part: ' + JSON.stringify(s));
       await q.evaluate(() => window.dispatchEvent(new Event('pagehide')));

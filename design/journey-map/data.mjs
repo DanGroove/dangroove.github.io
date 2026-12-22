@@ -622,13 +622,15 @@ export const FIND_PLAY = {
   // 2026-12-22 (Dan: the comet "just doesnt look good"): comet.mjs flies the comet by the numbers under comet, which replace the
   // dash round the frame (length, width, dash, time, corners); fade is the frame's own, once it is all lit.
   // comet: seconds, and units of a px at the map's scale (unit: a phone's, then the least and the most). Pairs are for a window
-  // with room beside the map (over beside units), then for one without. way: over the map, in map units, clear of the stops'
-  // marks. arc: the same for a phone, then the heights it leaves at. leave: how far the map may grow before the comet is gone.
+  // with room beside the map (over beside units), then for one without. The file (Dan: "the stars should come out single file
+  // first then go into becoming a comet"): one star every each seconds, gap apart; then the first slows to drift and the others
+  // run up into it within rush. The arc (Dan: "lets have the comet shoot at a nicer arc"): top, its highest point in map units,
+  // between the title and Laurier; swing, how many degrees before its widest point it leaves the count. time: its flight, the
+  // first speedUp of it gathering way. leave: how far the map may grow before the comet is gone.
   all: { frame: [18, 18, 564, 864], fade: 0.5, zoom: [1.4, 1.2], knotTime: 0.8, markerTime: 0.4, markerScale: 1.25, frameAlpha: 0.5,
     knots: [[36, 36], [564, 36], [36, 864], [564, 864]],
-    comet: { unit: [0.72, 0.8, 1.3], beside: 160, stars: 12, stagger: 0.035, gather: 1.1, ring: 78, lift: [[118, 132], [42, 139]],
-      time: [2.75, 2.2], speedUp: 0.42, tail: [1300, 597], fuse: [860, 720], sparks: [[170, 44], [100, 26]], leave: [1.15, 1.9],
-      way: [[600, 466], [400, 394], [200, 339], [0, 303]], arc: [[320, 352], [0, 150], [0, 118]],
+    comet: { unit: [0.72, 0.8, 1.3], beside: 160, stars: 12, gap: [36, 30], each: 0.135, rush: 0.85, drift: 60, top: [[250, 145], [200, 153]], swing: [11, 47],
+      time: [2.3, 1.9], speedUp: 0.3, tail: [1300, 597], fuse: [860, 720], sparks: [[170, 44], [100, 26]], leave: [1.15, 1.9],
       seed: 23, bundles: [[-0.62, 5], [-0.4, 5], [-0.12, 4], [0.2, 4], [0.52, 3], [0.9, 3]] } },
 };
 

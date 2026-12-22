@@ -46,7 +46,8 @@ export function findAll(svg) {
     }
     if (!o.cam) o.go();
   };
-  o.go = () => { if (o.phase !== 'out') return; o.phase = 'lap'; o.ts = FD.now; run(); o.invert(); };
+  // Like a star's flight (findkit.mjs), a lap measures the count between frames, never in one.
+  o.go = () => { if (o.phase !== 'out') return; o.phase = 'lap'; queueMicrotask(run); };
   o.frame = () => {
     // Folded (or opened again by the reader: it then fades with the camera), the camera goes out; a new stop's card folds too.
     if (o.phase === 'fold') {
@@ -67,11 +68,13 @@ export function findAll(svg) {
     else if (cam === 'explore' && !o.taken) exploreWide(o.back.from, FIND_PLAY.all.zoom[1]);
   };
   const run = () => {
+    o.ts = FD.now;
     // The comet's stars leave the found count, if it is shown (timeline.mjs writes its opacity; a fade in may still be running).
     const star = FD.count.querySelector('svg')?.getBoundingClientRect(), shown = star?.width > 0 && +FD.count.style.opacity > .5;
     const plan = o.plan = cometStart(FD.st.cam, shown ? [star.left + star.width / 2, star.top + star.height / 2] : null);
     markers.forEach(m => { m.pass = plan.pass(m.at); }); o.dim = +frame.getAttribute('stroke-opacity'); o.playing = true;
     if (shown) FD.bump = FD.now;
+    o.invert();
   };
   // Explore stops a comet glide where it is; on the trail the input acts first, then the comet's camera, if still held, goes.
   const hand = e => {
@@ -85,7 +88,7 @@ export function findAll(svg) {
   o.keep = () => o.done ? { k: o.knotAt ? 1 : 0 } : null;
   o.restore = d => { o.done = true; attr(frame, 'stroke-opacity', A.frameAlpha); if (d.k) { o.knotAt = knots.map(() => 0); knots.forEach(k => { k.inv = true; k.classList.add('knot-inv'); }); o.inv = knots.length; } };
   o.tick = t => {
-    if (o.knotAt && o.inv < knots.length) knots.forEach((k, i) => { if (!k.inv && t >= o.knotAt[i]) { k.inv = true; o.inv++; k.classList.add('knot-inv'); } });
+    if (o.knotAt && o.inv < knots.length) knots.forEach((k, i) => { if (!k.inv && (FD.rm || t >= o.knotAt[i])) { k.inv = true; o.inv++; k.classList.add('knot-inv'); } });
     if (o.ts === null) return;
     // Reduced motion turned on during a lap ends it where it was going.
     const Q = FIND_PLAY.all, plan = o.plan, age = FD.rm ? Infinity : t - o.ts;
