@@ -1004,6 +1004,66 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     if (linkButton) { e.preventDefault(); if (!e.repeat) el.click(); }
   }, true);
 
+  // ---------- What stays the browser's own ----------
+  // An arrow with Alt, Ctrl or Cmd held is the browser's (Back, Forward), so no page's own arrow keys hear it.
+  window.addEventListener('keydown', e => { if ((e.altKey || e.ctrlKey || e.metaKey) && /^Arrow/.test(e.key)) e.stopImmediatePropagation(); }, true);
+
+  // ---------- A picture that didn't arrive ----------
+  // A browser asks for a picture once, so one that fails (the connection dropped) would stay broken until a reload. It
+  // is asked for again after 3, 9 and 27 seconds, and at once when the connection is back. A page's own loads can use
+  // the same clock: stgAgain(key, ask) when one fails, stgAgain(key) once it has arrived or nobody wants it any more.
+  const missing = new Map();
+  const again = window.stgAgain = (key, ask) => {
+    const m = missing.get(key) || { tries: 0 };
+    clearTimeout(m.timer);
+    if (!ask) { missing.delete(key); return; }
+    m.ask = ask; missing.set(key, m);
+    if (m.tries < 3) m.timer = setTimeout(ask, 1000 * 3 ** ++m.tries);
+  };
+  addEventListener('online', () => { for (const m of [...missing.values()]) { clearTimeout(m.timer); m.tries = 0; m.ask(); } });
+  addEventListener('error', e => {
+    const im = e.target;
+    if (im.localName !== 'img') return;
+    const shown = im.style.display;   // the journey's cards hide a picture that failed
+    again(im, () => {
+      const src = im.getAttribute('src');
+      if (!src || !im.isConnected || !im.complete || im.naturalWidth) { again(im); return; }
+      im.style.display = shown; im.loading = 'eager'; im.src = src;
+    });
+  }, true);
+  addEventListener('load', e => { if (missing.has(e.target)) again(e.target); }, true);
+
+  // ---------- Back closes Look closer ----------
+  // A page that opens a picture over itself calls stgOver(close) and gets back what to call when the picture closes some
+  // other way: done(), or done(true) when the page itself is moving on. The open picture has a step of its own in the
+  // history, so Back closes it and the page stays where it is. The step keeps the page's address, so the page's own
+  // routing and the visitor counter aren't told of it. A step met again without its picture (Forward, a reload) is
+  // stepped off.
+  const pushStep = history.pushState.bind(history);   // the browser's own, before the counter wraps it
+  const onStep = () => !!(history.state && history.state.over);
+  let over = null, back = '', used = false;   // used: this page has steps (the journey, with its own scroll rule, has none)
+  // 'manual': coming back, a computer would keep a pinched page's zoom but jump to its top left corner.
+  const toStep = () => { used = true; history.scrollRestoration = 'manual'; pushStep({ ...history.state, over: true }, ''); };
+  const stepOff = () => { if (onStep()) { used = true; back = location.href; history.back(); } };
+  window.stgOver = close => {
+    const me = over = { close, at: location.href };
+    if (!onStep()) toStep();
+    return moving => { if (over !== me) return; over = null; if (!moving) stepOff(); };
+  };
+  addEventListener('popstate', e => {
+    const top = over, ours = back === location.href;
+    back = '';
+    if (used && !onStep()) history.scrollRestoration = 'auto';
+    if (ours) { if (top && !onStep()) toStep(); }   // another opened meanwhile
+    else if (top && !onStep() && location.href === top.at) { over = null; top.close(); }
+    else { over = null; setTimeout(stepOff); return; }   // another page, or a step without its picture: the page's routing first
+    e.stopImmediatePropagation();
+  });
+  addEventListener('load', () => { if (!over) stepOff(); });
+  try {
+    navigation.addEventListener('navigate', e => { if (/push|traverse/.test(e.navigationType) && e.destination.url === location.href) e.stopImmediatePropagation(); });
+  } catch (_) { /* no Navigation API */ }
+
   // ---------- Moving between pages ----------
   // The fade (css) names the mark only where the visitor sees it: in the window, drawn, and on top, or under the
   // panel's own drawing of it in the same place. The old page decides as it leaves, the new one before it first
