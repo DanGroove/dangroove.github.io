@@ -1,0 +1,11 @@
+{
+ "why": "From the code review of 2026-12-22: in the hammer game the pack could drop to the bridge at once. When a wolf leaves to raid, the pack can march past the edge of the field; it then turned on every step, a row lower each time. It turns only when it walks towards that edge.",
+ "until": "The journey's branch (claude/project-thread-30j5nf) takes the same change into design/journey-map/hammer.mjs; then the pin moves and this file goes.",
+ "pairs": [
+  {
+   "what": "hammer.mjs: the pack turns only at the edge it walks towards",
+   "find": "if (left + dx <= HAMMER.field.margin || right + dx >= HAMMER.field.w - HAMMER.field.margin)",
+   "replace": "if (dx < 0 && left + dx <= HAMMER.field.margin || dx > 0 && right + dx >= HAMMER.field.w - HAMMER.field.margin)"
+  }
+ ]
+}

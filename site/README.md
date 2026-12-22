@@ -64,7 +64,12 @@ python3 -I site/tools/domain.py --work-media <Work's media folder>   # writes si
 python3 -I site/tools/takedown.py --tree site/dist/domain            # while site/takedown.json is in use
 python3 -I site/tools/seo.py --tree site/dist/domain --live <gh-pages checkout>
 node site/tools/seo-check.cjs --tree=site/dist/domain                # nothing goes live with a problem listed
+node site/tools/input-check.cjs --tree=site/dist/domain              # the same for this one
 ```
+
+`seo-check.cjs` opens every page; `input-check.cjs` tries what the code review of Dec 22, 2026 found broken, by
+fingers, keys, the wheel and the browser's Back: Look closer and Back, one picture per swipe, zoom, the browser's own
+shortcuts, pictures that didn't arrive, and the hammer game's pack (`--only=back,swipe,zoom,keys,pictures,hammer`).
 
 `domain.py` puts `site/` at the root, turns Work's card pictures back into files, puts the clips the preview had to
 shrink back at full size, gives the 404 page root addresses, adds `CNAME` and an empty `.nojekyll`, and refuses any
@@ -111,20 +116,29 @@ version never shows where script runs, and the page takes it out once it has dra
   panel and the phone menu. `?talk=a|b` and `?menu=a|b` swap in the other
   sketches, which the cover opens through the front page (they ride along every join, like `?review`). The live
   site carries it too, until each page wires its own joins and the shared header replaces the stand-ins.
+  It also holds what every page shares with the browser: Alt, Ctrl or Cmd with an arrow stays the browser's, a picture
+  that didn't arrive is asked for again, and Back closes an open Look closer.
 - `cover/front.mjs`: the site preview's front page. It opens the journey at once (leaving no entry in the history),
   or the site address of a `#name` the cover links to. The domain build leaves it out: there the journey is the root.
 - `cover/cover.mjs`: the staging cover, an artifact of its own (review only, never part of the site).
 - `tools/`: `assemble.mjs`, `check.cjs`, `controls.cjs`, `serve.cjs`, `shots.cjs`, and for the domain `domain.py`,
-  `takedown.py`, `seo.py`, `seo-check.cjs` and `share.cjs`.
+  `takedown.py`, `seo.py`, `seo-check.cjs`, `input-check.cjs` and `share.cjs`.
 - `patches/`: staging's patches on a page's own code (page option `patches`), each a list of exact find and replace
   pairs with why it exists and until when. A fix Dan asks for on the preview that belongs to a page shows here at
   once, while the page's thread folds the same change into its source; then the pin moves and the file goes. Each
   find must be in the pinned page exactly once, and a pin that already holds a replace stops the build, so a patch
-  never outlives its change. The byte check applies the files itself. Now: `journey-minimap-box.json` (Dan 12-06),
-  the minimap's view box clipped to the map's area so it stays a closed rectangle.
+  never outlives its change. The byte check applies the files itself. Now, both from the code review (Dan 12-22):
+  `case-studies-review-fixes.json`, pictures that failed once, zoom in Look closer and its step for Back; and
+  `journey-hammer-edge.json`, the hammer game's pack turning only at the edge ahead.
 
 ## Rules the kit keeps
 
+- A page that opens a picture over itself calls `stgOver(close)` and gets back what to call when the picture closes
+  some other way (`done()`, or `done(true)` when the page itself moves on). The picture then has a step of its own in
+  the history at the same address, so Back closes it, no step is left behind, and the visitor counter isn't told.
+- An `<img>` that fails is asked for again after 3, 9 and 27 seconds, and at once when the connection returns. A page
+  that loads pictures its own way uses the same clock: `stgAgain(key, ask)` when one fails, `stgAgain(key)` once it is
+  there or nobody wants it any more.
 - A page file changes by that one line only, plus its font: every page packs the same Outfit file, so where a
   page's `@font-face` carries those very bytes the assembler points it at one shared copy
   (`staging-kit/fonts/`, preloaded on the kit's line) and the font is fetched once for the whole site. The check

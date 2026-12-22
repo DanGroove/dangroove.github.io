@@ -1,0 +1,101 @@
+{
+ "why": "Fixes from the code review of 2026-12-22 that belong to the case studies' own code: a picture that failed counts once a later ask brings it, and Look closer no longer waits for ever on one; pinch, Ctrl with the wheel and a trackpad pinch zoom in Look closer, and moving around then leaves it open; Back closes Look closer first.",
+ "until": "The case studies' branch (claude/project-thread-0s1ggn) takes the same changes into src/10-content.js, src/20-widgets.js, css/a.css and css/widgets.css; then the pin moves and this file goes.",
+ "pairs": [
+  {
+   "what": "a picture that arrives on a later ask counts as here",
+   "find": "  imageJobs.set(im, {url, promise}); return promise;\n",
+   "replace": "  // A picture that failed is asked for again (the header's script does that): once it is here it counts like any other.\n  im.addEventListener('load', () => im.decode().then(() => { im.dataset.decoded = '1'; im.classList.add('in'); }, () => {}));\n  imageJobs.set(im, {url, promise}); return promise;\n"
+  },
+  {
+   "what": "a full-size loop that failed is asked for again",
+   "find": "im.addEventListener('error', () => done(false), { once: true }); im.src = bigOf(i); }));",
+   "replace": "im.addEventListener('error', () => { jobs[i] = null; done(false); }, { once: true }); im.src = bigOf(i); }));"
+  },
+  {
+   "what": "the small loop stays until the full-size one is here",
+   "find": "if (swapped[i]) return; swapped[i] = true; if (!ok || !im) return; im.src = bigOf(i);",
+   "replace": "if (swapped[i] || !ok || !im) return; swapped[i] = true; im.src = bigOf(i);"
+  },
+  {
+   "what": "Look closer: whether it has waited",
+   "find": "    open(i) {\n      if(i<0||i>=n||",
+   "replace": "    open(i, waited) {\n      if(i<0||i>=n||"
+  },
+  {
+   "what": "Look closer waits once for a piece: one whose picture failed opens as it is",
+   "find": "if(opts.ready && !opts.readyNow(i)){pend(i);const token=++readyToken;opts.ready(i).then(()=>{if(token!==readyToken)return;unpend();api.open(i);});return;}",
+   "replace": "if(opts.ready && !waited && !opts.readyNow(i)){pend(i);const token=++readyToken;opts.ready(i).then(()=>{if(token!==readyToken)return;unpend();api.open(i, true);});return;}"
+  },
+  {
+   "what": "Look closer: the case study holds still under two fingers and while the page is pinched in",
+   "find": "  const onScroll = () => api.close();\n",
+   "replace": "  // Two fingers down, or the page pinched in: they move around the picture, and the case study under it holds still. At other times its scroll closes this.\n  let fingers = 0;\n  const near = () => (window.visualViewport?.scale || 1) > 1.01;\n  const hold = e => { if (e?.touches) fingers = e.touches.length; sc()?.classList.toggle('zm-hold', cur >= 0 && (fingers > 1 || near())); };\n  const onScroll = () => { if (!sc()?.classList.contains('zm-hold')) api.close(); };\n"
+  },
+  {
+   "what": "Look closer: holding starts",
+   "find": "sc() && sc().addEventListener('scroll', onScroll, { passive: true });\n",
+   "replace": "sc() && sc().addEventListener('scroll', onScroll, { passive: true });\n        window.visualViewport?.addEventListener('resize', hold);\n"
+  },
+  {
+   "what": "Look closer: held from the start when the page is already pinched in",
+   "find": "const from = first ? null : items[cur]; cur = i; const it = items[i];\n",
+   "replace": "const from = first ? null : items[cur]; cur = i; const it = items[i]; hold();\n"
+  },
+  {
+   "what": "Look closer: holding ends",
+   "find": "sc() && sc().removeEventListener('scroll', onScroll);\n",
+   "replace": "sc() && sc().removeEventListener('scroll', onScroll);\n      window.visualViewport?.removeEventListener('resize', hold); hold();\n"
+  },
+  {
+   "what": "Look closer: Ctrl with the wheel and a trackpad pinch zoom",
+   "find": "root.addEventListener('wheel', e => { if (cur >= 0) e.preventDefault(); }, { passive: false });",
+   "replace": "root.addEventListener('wheel', e => { if (cur >= 0 && !e.ctrlKey && !near()) e.preventDefault(); }, { passive: false });"
+  },
+  {
+   "what": "Look closer: two fingers pinch",
+   "find": "root.addEventListener('touchmove', e => { if (cur >= 0) e.preventDefault(); }, { passive: false });",
+   "replace": "root.addEventListener('touchmove', e => { if (cur >= 0 && e.touches.length < 2 && !near()) e.preventDefault(); }, { passive: false });\n  for (const t of ['touchstart', 'touchend', 'touchcancel']) root.addEventListener(t, hold, { passive: true });"
+  },
+  {
+   "what": "Look closer: a swipe turns to the next piece only at the page's own size",
+   "find": "if (cur >= 0 && Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) { swipedAt",
+   "replace": "if (cur >= 0 && !near() && Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) { swipedAt"
+  },
+  {
+   "what": "before and after: pinch",
+   "find": "cursor: ew-resize; touch-action: pan-y;",
+   "replace": "cursor: ew-resize; touch-action: pan-y pinch-zoom;"
+  },
+  {
+   "what": "booklet: pinch, and any way once it is looked at closer",
+   "find": ".w-flip-view { position: relative; aspect-ratio: var(--ar); touch-action: pan-y; isolation: isolate; }\n",
+   "replace": ".w-flip-view { position: relative; aspect-ratio: var(--ar); touch-action: pan-y pinch-zoom; isolation: isolate; }\n.zm-open .w-flip-view { touch-action: manipulation; }\n"
+  },
+  {
+   "what": "long page: pinch",
+   "find": "cursor: grab; touch-action: pan-y; }",
+   "replace": "cursor: grab; touch-action: pan-y pinch-zoom; }"
+  },
+  {
+   "what": "the held case study keeps its scroll bar's room",
+   "find": ".a-scroll.out { opacity: 0; pointer-events: none; }\n",
+   "replace": ".a-scroll.out { opacity: 0; pointer-events: none; }\n.a-scroll.zm-hold { overflow-y: hidden; scrollbar-gutter: stable; overscroll-behavior: auto; }\nhtml:has(.zm-hold) { overscroll-behavior: none; }\n"
+  },
+  {
+   "what": "Look closer: what to call when it closes",
+   "find": "  let cur = -1, opener = null, swipe = null,",
+   "replace": "  let cur = -1, leave = null, opener = null, swipe = null,"
+  },
+  {
+   "what": "Look closer: Back closes it",
+   "find": "        ZOOM = api; opener = document.activeElement;\n",
+   "replace": "        ZOOM = api; opener = document.activeElement; leave = window.stgOver?.(() => api.close());\n"
+  },
+  {
+   "what": "Look closer: closed some other way, it takes its step in the history with it",
+   "find": "      if (ZOOM === api) ZOOM = null;\n",
+   "replace": "      if (ZOOM === api) ZOOM = null;\n      leave?.(now); leave = null;\n"
+  }
+ ]
+}
