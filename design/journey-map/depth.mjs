@@ -134,7 +134,7 @@ function* depthConfigureSteps() {
     c.fillStyle = g; c.fillRect(0, 0, f.sprite, f.sprite); DP.force = true;
   }
 }
-const depthAlphaColour = (colour, alpha) => colour + Math.round(clamp01(alpha) * 255).toString(16).padStart(2, '0');
+export const depthAlphaColour = (colour, alpha) => colour + Math.round(clamp01(alpha) * 255).toString(16).padStart(2, '0');
 export function depthResize(w, h) {
   DP.dpr = Math.min(DEPTH.dpr, window.devicePixelRatio || 1);
   DP.deep.width = Math.round(w * DP.dpr); DP.deep.height = Math.round(h * DP.dpr);
