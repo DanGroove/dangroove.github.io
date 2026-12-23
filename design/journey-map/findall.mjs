@@ -3,8 +3,9 @@
 // the comet there and glides back. The twelfth find runs one, a fifth chest after it one more (with the knots). Input hands
 // the camera back at once. RM: no camera or comet; the knots invert at once.
 // 2026-12-22 (Dan: the comet "just doesnt look good"): the comet is comet.mjs's, drawn on a canvas of its own. Its plan says when
-// its light reaches each knot, when the frame is lit and when its last light passes each marker and find; what the map does of
-// it is done here.
+// its last light comes and when that passes each knot, marker and find; what the map does of it is done here.
+// 2026-12-23 (Dan: "remove the part that goes around the edge of the map"): no light runs round the frame any more. It takes its
+// lasting brightness in the dark, before the last light shows it, and the knots turn as that light passes them.
 import { FINDS, FIND_PLAY } from './data.mjs';
 import { clamp01, lerp, smooth, VIEW, TRIP_EL } from './trip.mjs';
 import { JOURNEY, stepsFocus, stepsRelease, stepsCanFocus, stepsFocusNow } from './steps.mjs';
@@ -17,7 +18,7 @@ export function findAll(svg) {
   const A = FIND_PLAY.all, frame = svg.querySelector('rect[x="18"][y="18"]'), knots = [...svg.querySelectorAll('.chart-knot')], markers = FINDS.filter(f => f.n).map(f => ({ el: svg.querySelector('#mk-' + f.id), at: f.mark }));
   // phase: null, 'fold' (an open stop card folds first), 'out' (camera going out) or 'lap'; cam: 'steps' or 'explore'.
   const o = { done: false, ts: null, knotAt: null, inv: 0, phase: null, cam: null, back: null, taken: false, card: -1, reopen: -1, plan: null };
-  // 2026-12-07, NOTES-1207B N8: the knots invert (.knot-inv) for the visit as the comet reaches each, once all chests are open.
+  // 2026-12-07, NOTES-1207B N8: the knots invert (.knot-inv) for the visit as the comet's last light reaches each, once all chests are open.
   o.invert = () => {
     if (o.knotAt || !FD.list.hoards?.items.every(h => h.open)) return;
     o.knotAt = knots.map((_, i) => FD.rm || o.ts === null ? 0 : o.ts + o.plan.land[i]);
@@ -94,7 +95,7 @@ export function findAll(svg) {
     // Reduced motion turned on during a lap ends it where it was going.
     const Q = FIND_PLAY.all, plan = o.plan, age = FD.rm ? Infinity : t - o.ts;
     // In steps too small to see, so the map's own svg is drawn again about ten times for it, not on every frame.
-    attr(frame, 'stroke-opacity', Math.round(lerp(o.dim, Q.frameAlpha, smooth(plan.close, plan.close + Q.fade, age)) * 50) / 50);
+    attr(frame, 'stroke-opacity', Math.round(lerp(o.dim, Q.frameAlpha, smooth(plan.swell - Q.fade, plan.swell, age)) * 50) / 50);
     knots.forEach((knot, i) => { const q = clamp01((age - plan.land[i]) / Q.knotTime), at = Q.knots[i]; attr(knot, 'transform', `translate(${at[0]} ${at[1]}) rotate(${FIND_PLAY.kit.turn * ease(q)})`); });
     markers.forEach(m => { const p = m.at, pulse = Math.sin(Math.PI * clamp01((age - m.pass) / Q.markerTime)); attr(m.el, 'transform', `translate(${p[0]} ${p[1]}) scale(${1 + (Q.markerScale - 1) * pulse}) translate(${-p[0]} ${-p[1]})`); });
     // The finds answer the last light as it passes them, the way they answer the horn; not for a reader who has moved on.

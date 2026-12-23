@@ -1,14 +1,15 @@
 // The comet that crosses the map once everything is found (findall.mjs runs it when the camera is out). 2026-12-22, Dan: "the
 // one that crosses the map after you find all the secrets, it just doesnt look good". Of three versions he took this one, with
 // two notes: "the stars should come out single file first then go into becoming a comet" and "have the comet shoot at a nicer
-// arc". 2026-12-23: "Can you make it more dramatic?", "Not just the flight, but the whole animation". So, in order:
+// arc". 2026-12-23: "Can you make it more dramatic?", "Not just the flight, but the whole animation"; and on that: "Love it,
+// just remove the part that goes around the edge of the map", a light that ran round the frame from where the comet crossed it.
+// So, in order:
 // - the page goes dark, and the twelve finds' stars leave the found count one behind the other, each lighting its own bit of it;
 // - the first slows and the rest run up into it; the one star is held, pulls in light from all around, draws back and tightens
 //   while the dark gets deepest;
-// - it is let go: a front of light runs out over the map, sparks fly back, and the comet crosses, lighting what it passes. The
-//   frame lights where it crosses it, and that light runs both ways round to the corner knots;
+// - it is let go: a front of light runs out over the map, sparks fly back, and the comet crosses, lighting what it passes;
 // - it falls out of sight on the left. After a breath in the dark its light comes back from there and sweeps the dark off the
-//   page; each find opens a star and answers as it is reached, and a shower of falling stars follows.
+//   page; each find opens a star and answers as it is reached, the corner knots turn, and a shower of falling stars follows.
 // File and comet keep to one arc: up from the count, over the top of the map and down the other side. Nothing flashes (Dan, on
 // the supernova: "nope no more flashing"): every light swells and fades, and every speed changes smoothly.
 // It replaces the dash round the frame: its tail ran in screen px and its head in map units, so at any scale but 1 the two
@@ -53,21 +54,6 @@ function cometArc([sx, sy], [tx, ay], swing, left, right) {
   return P;
 }
 
-// The frame as a fuse. lights: [{ p, t }], where (clockwise from the top left corner) and when it is lit. From each the light
-// runs both ways until it meets the next one's; corners: when it first reaches each corner, in the order of FIND_PLAY.all.knots.
-function cometFuse([x0, y0, x1, y1], lights, speed) {
-  const w = x1 - x0, h = y1 - y0, round = 2 * (w + h), mod = v => ((v % round) + round) % round;
-  const at = v => { const p = mod(v); return p < w ? [x0 + p, y0] : p < w + h ? [x1, y0 + p - w] : p < 2 * w + h ? [x1 - (p - w - h), y1] : [x0, y1 - (p - 2 * w - h)]; };
-  const L = lights.map(l => ({ p: mod(l.p), t: l.t })).sort((a, b) => a.p - b.p);
-  const gaps = L.map((a, i) => {
-    const b = L[(i + 1) % L.length], time = (L.length > 1 ? mod(b.p - a.p) : round) / speed;
-    const met = Math.min((time + a.t + b.t) / 2, Math.min(a.t, b.t) + time);
-    return { a, b, met, runs: [[a, 1, Math.max(0, met - a.t) * speed], [b, -1, Math.max(0, met - b.t) * speed]] };
-  });
-  const reach = p => Math.min(...L.map(l => l.t + Math.min(mod(p - l.p), mod(l.p - p)) / speed));
-  return { at, round, sides: [0, w, w + h, 2 * w + h], speed, gaps, corners: [0, w, 2 * w + h, w + h].map(reach), close: Math.max(...gaps.map(g => g.met)) };
-}
-
 // The pace: thrown from rest, it slows as it hangs over the map and then falls away faster and faster. Shares of the way by
 // shares of the time, read from a table; past the end it keeps its last speed. over: where on the way it hangs.
 function cometPace([slow, width], over) {
@@ -96,13 +82,13 @@ function cometBurst(n, from, t0, end, seed) {
 
 // Plans a lap for the view it runs in and puts its canvas up. from: the star in the found count, or null when that is not
 // shown (the comet then comes in from the right, whole); places: the finds on the map, [id, place]. The times it returns are
-// seconds from the lap's start: land, when the light reaches each knot; close, when the whole frame is lit; reach(p), when the
-// last light passes a place on the map, and answers, when it passes each find; end, when it is over.
+// seconds from the lap's start: swell, when the last light comes; reach(p), when it passes a place on the map; land and answers,
+// when it passes each knot and each find; end, when it is over.
 export function cometStart(cam, from, places = []) {
   const Q = FIND_PLAY.all, K = Q.comet, { w, h } = VIEW, F = Q.frame;
   const boxOf = v => [F[0] * v.s + v.tx, F[1] * v.s + v.ty, (F[0] + F[2]) * v.s + v.tx, (F[1] + F[3]) * v.s + v.ty];
   // A camera the reader stopped on its way out may show only part of the map: the comet then crosses the window on its own, by
-  // the way it takes over the whole map, and no frame is lit.
+  // the way it takes over the whole map, and no dark falls.
   const now = boxOf(cam), whole = now[0] > -9 && now[1] > -9 && now[2] < w + 9 && now[3] < h + 9;
   const view = whole ? { ...cam } : { s: VIEW.s0, tx: VIEW.ox, ty: VIEW.oy }, box = boxOf(view), m = p => [p[0] * view.s + view.tx, p[1] * view.s + view.ty];
   const u = VIEW.phone ? K.unit[0] : Math.max(K.unit[1], Math.min(K.unit[2], view.s)), wide = w - box[2] > K.beside * u, one = wide ? 0 : 1;
@@ -118,18 +104,11 @@ export function cometStart(cam, from, places = []) {
   const pace = cometPace(K.hang, (apex - root) / (way.len - root)), dist = t => t < full ? first(t) : t < go ? rest(t) : root + (way.len - root) * pace((t - go) / time);
   const timeOf = d => { let a = go, b = go + time; for (let i = 0; i < 24; i++) { const c = (a + b) / 2; if (dist(c) < d) a = c; else b = c; } return b; };
   const pull = from ? 2 * (held + n * gap - leave(full)) / K.rush ** 2 : 0, file = t => leave(t) + pull * Math.max(0, t - set) ** 2 / 2;
-  // Where the way crosses the frame, and when. Where the file has crossed it, it is lit as the comet sets off.
-  const [x0, y0, x1, y1] = box, inside = p => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1, lights = [];
-  for (let d = 4, was = inside(way.at(0)); d < way.len; d += 4) {
-    const p = way.at(d), is = inside(p); if (is === was) continue; was = is;
-    lights.push({ t: Math.max(timeOf(d), go + .1), p: [[Math.abs(p.y - y0), p.x - x0], [Math.abs(p.x - x1), x1 - x0 + p.y - y0], [Math.abs(p.y - y1), 2 * x1 - x0 - p.x + y1 - y0], [Math.abs(p.x - x0), 2 * (x1 - x0 + y1) - y0 - p.y]].sort((a, b) => a[0] - b[0])[0][1] });
-  }
-  if (!lights.length) lights.push({ t: go + .1, p: 2 * x1 - x0 + y1 - y0 - (x0 + x1) / 2 });
   // It falls out of sight. After a breath in the dark its light comes back from where it fell and sweeps over everything.
-  const fuse = cometFuse(box, lights, K.fuse[one] * u); let out = way.len; for (let d = way.len; d > 0 && way.at(d).x < 0; d -= 4) out = d;
+  let out = way.len; for (let d = way.len; d > 0 && way.at(d).x < 0; d -= 4) out = d;
   const { x: ex, y: ey } = way.at(out), swell = timeOf(out) + K.hush, soft = K.soft[one] * u, far = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(q => Math.hypot(q[0] - ex, q[1] - ey))) + soft;
   const front = t => far * (1 - (1 - clamp01((t - swell) / K.sweep)) ** 1.7), reach = p => { const at = m(p); return swell + K.sweep * (1 - (1 - Math.min(1, Math.hypot(at[0] - ex, at[1] - ey) / far)) ** (1 / 1.7)); };
-  const end = Math.max(fuse.close + 1.1, swell + K.after), many = K.sparks[one], r = rnd(K.seed), pick = (a, b) => lerp(a, b, r());
+  const end = swell + K.after, [x0, , x1] = box, many = K.sparks[one], r = rnd(K.seed), pick = (a, b) => lerp(a, b, r());
   // The tail's fine lines run in loose bundles that sway together, dense and bright along the outer edge of the curve.
   const strands = K.bundles.flatMap(([at, count]) => {
     const f = pick(.0022, .0052) / u, phase = r() * COMET_TURN, speed = pick(1.1, 2.4), sway = pick(3, 9);
@@ -152,8 +131,8 @@ export function cometStart(cam, from, places = []) {
       lamp: dot(256, LAMP), still: dot(512, LAMP, 9) };
   }
   if (!COMET.cv) { const cv = COMET.cv = document.createElement('canvas'); cv.className = 'comet over'; cv.setAttribute('aria-hidden', 'true'); document.querySelector('#sky').after(cv); COMET.c = cv.getContext('2d'); COMET.seen = 1; }
-  return COMET.plan = { u, view: whole ? view : null, now: { ...cam }, left: null, corners: Q.knots.map(m), way, dist, tail, root, from, n, gap, file, set, full, go, fuse, strands, motes, falls, fall: [fx, fy], out, exit: [ex, ey], swell, soft, glow: Math.min(K.glow[one] * u, h * 1.1), far, front, reach, cut: document.querySelector('.jm-cut'),
-    answers: whole ? places.map(([id, p]) => ({ id, at: m(p), t: reach(p) })) : [], sparks: [...cometSparks(many[0], way, root, timeOf, end, 5), ...cometSparks(many[1], way, root, timeOf, end, 77, true), ...cometBurst(many[2], way.at(root), go, end, 31)], land: fuse.corners, close: fuse.close, end };
+  return COMET.plan = { u, view: whole ? view : null, now: { ...cam }, left: null, way, dist, tail, root, from, n, gap, file, set, full, go, strands, motes, falls, fall: [fx, fy], out, exit: [ex, ey], swell, soft, glow: Math.min(K.glow[one] * u, h * 1.1), far, front, reach, cut: document.querySelector('.jm-cut'),
+    answers: whole ? places.map(([id, p]) => ({ id, at: m(p), t: reach(p) })) : [], sparks: [...cometSparks(many[0], way, root, timeOf, end, 5), ...cometSparks(many[1], way, root, timeOf, end, 77, true), ...cometBurst(many[2], way.at(root), go, end, 31)], land: Q.knots.map(reach), end };
 }
 
 const cometDot = (c, art, x, y, r, a) => { if (a <= .003) return; c.globalAlpha = Math.min(1, a); c.drawImage(art, x - r, y - r, r * 2, r * 2); };
@@ -191,33 +170,6 @@ function cometNight(c, P, D, t, burn, box, night) {
   const a = t - P.go; if (a > 0 && a < 1.5) { const { x, y } = P.way.at(P.root), r = cometShock(a) * u, g = c.createRadialGradient(x, y, Math.max(0, r - 420 * u), x, y, r + 60 * u), k = .62 * smooth(0, .12, a) * (1 - a / 1.5) ** 1.3; for (const [at, v] of [[0, 0], [.55, .5], [.8, 1], [1, 0]]) g.addColorStop(at, depthAlphaColour(C.black, v * k)); c.globalAlpha = 1; c.fillStyle = g; c.fillRect(...box); }
   const p = P.way.at(D), L = Math.min(D - P.root, P.tail); if (P.from || t > P.go) hole(p.x, p.y, burn.lamp, .92 * Math.min(1, D / (60 * u) || 0), P.from && t > P.full && t < P.go + .1 ? COMET.art.still : COMET.art.lamp);
   if (t > P.go) for (let i = 1; i < 8; i++) { const q = P.way.at(D - L * i / 8), k = i / 8; hole(q.x, q.y, lerp(burn.lamp, 230, Math.sqrt(k)), .8 * (1 - k) ** 1.2 * smooth(0, .5, t - P.go)); }
-  for (const g of P.fuse.gaps) for (const [l, dir, stop] of g.runs) { const age = t - l.t; if (age <= 0) continue; const [x, y] = P.fuse.at(l.p + dir * Math.min(age * P.fuse.speed, stop)); hole(x, y, 150, .7 * Math.min(1, age / .15) * (1 - smooth(g.met, g.met + .7, t))); }
-}
-
-function cometFuseDraw(c, P, t) {
-  const { soft, core, warm } = COMET.art, { u, fuse: F } = P, hot = 230 * u;
-  // A stretch of the frame from a to b (clockwise), side by side.
-  const edge = (a, b) => { for (let lap = Math.floor(a / F.round), i = 0; lap * F.round + F.sides[i] < b;) { const p = lap * F.round + F.sides[i]; if (++i === 4) { i = 0; lap++; } const q = lap * F.round + F.sides[i], from = Math.max(a, p), to = Math.min(b, q); if (to > from) { const z = F.at(to); cometLine(c, ...F.at(from), ...z); } } };
-  const run = (l, dir, from, to) => dir > 0 ? edge(l.p + from, l.p + to) : edge(l.p - to, l.p - from);
-  const held = .55 * (1 - smooth(F.close + .1, F.close + .6, t)); // the lit line hands over to the map's own frame
-  c.strokeStyle = C.paper; c.lineCap = 'butt';
-  for (const g of F.gaps) for (const [l, dir, stop] of g.runs) {
-    const age = t - l.t; if (age <= 0) continue;
-    const full = age * F.speed, d = Math.min(full, stop), cool = 1 - clamp01((full - stop) / (hot * 1.2));
-    c.lineWidth = 1.2 * u; c.globalAlpha = held; run(l, dir, 0, d);
-    // Behind the light the line stays hot for a moment: short pieces, each a little cooler.
-    if (cool > 0) for (let i = 0; i < 7 && d > hot * i / 7; i++) { c.lineWidth = lerp(2.6, 1.2, i / 7) * u; c.globalAlpha = (1 - i / 7) ** 1.6 * .75 * cool; run(l, dir, Math.max(0, d - hot * (i + 1) / 7), d - hot * i / 7); }
-    const [x, y] = F.at(l.p + dir * d), live = full < stop ? Math.min(1, age / .12) : 1 - clamp01((full - stop) / (170 * u));
-    cometDot(c, warm, x, y, 42 * u, .55 * live); cometDot(c, soft, x, y, 18 * u, .9 * live); cometDot(c, core, x, y, 3.8 * u, live);
-  }
-  // Where two lights meet, a small star opens and closes.
-  c.fillStyle = C.white;
-  for (const g of F.gaps) {
-    const q = (t - g.met) / .7; if (q <= 0 || q >= .87) continue;
-    const k = Math.sin(Math.PI * (q * 1.15) ** .6), [x, y] = F.at(g.a.p + g.runs[0][2]); cometDot(c, soft, x, y, 34 * u, .6 * k); c.globalAlpha = k; cometStar(c, x, y, 17 * u * k, .05);
-  }
-  // Each knot answers as it turns: one ring that opens and is gone.
-  P.corners.forEach(([x, y], i) => { const q = (t - P.land[i]) / .85; if (q <= 0 || q >= 1) return; const e = 1 - (1 - q) ** 3; cometDot(c, soft, x, y, lerp(20, 62, e) * u, .6 * (1 - q) ** 1.5); cometRing(c, x, y, lerp(13, 46, e) * u, 1.2 * u, .75 * (1 - q) ** 1.3); });
 }
 
 function cometFile(c, P, D, t) {
@@ -331,7 +283,7 @@ export function cometDraw(t, cam) {
   const x0 = v ? cam.tx - v.tx * k : 0, y0 = v ? cam.ty - v.ty * k : 0, box = [-x0 / k, -y0 / k, VIEW.w / k, VIEW.h / k]; c.setTransform(dpr * k, 0, 0, dpr * k, dpr * x0, dpr * y0);
   const D = P.dist(t), burn = cometBurn(P, D, t);
   if (v) cometNight(c, P, D, t, burn, box, lift * lerp(K.dark[0] * smooth(0, K.dusk, t), K.dark[1], smooth(P.full, P.go, t)));
-  c.globalCompositeOperation = 'lighter'; if (v) cometFuseDraw(c, P, t);
+  c.globalCompositeOperation = 'lighter';
   if (P.from && t < P.full) cometFile(c, P, D, t); if (P.from && t < P.go) cometPull(c, P, D, t);
   cometThrow(c, P, t); if (t > P.go) cometTail(c, P, D, t, burn.size); cometSparksDraw(c, P, t); if ((P.from || t > P.go) && D <= P.out + 300 * P.u) cometLight(c, P, D, t, burn); cometAfter(c, P, t, v);
 }

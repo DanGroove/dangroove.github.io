@@ -2,20 +2,20 @@
 // dist/journey-joined.html, on a stepped clock. Dan: it "just doesnt look good", then "the stars should come out single file
 // first then go into becoming a comet" and "have the comet shoot at a nicer arc".
 // 2026-12-23, Dan: "Can you make it more dramatic?", "Not just the flight, but the whole animation": the dark, the pull, the
-// launch and the last light are looked at too.
+// launch and the last light are looked at too. Then: "Love it, just remove the part that goes around the edge of the map".
 // A1, at eleven window sizes, a lap left from the last visit: one canvas the size of the window that takes no press; the dark
 // comes down over all of the page, its buttons too, and is deepest as the comet goes; the stars start at the count's own star,
 // twelve of them, one behind the other and apart from each other in the picture; all of them are in the light when it is held;
 // it draws back a little, once, and is let go; the way is one arc that bends one way only, tops where the data says and leaves
-// by the left side; the light never jumps, and turns back only while it is held; the lit line lies on the map's own frame and
-// the light meets the knots where they are drawn (the old comet's fault: head and tail came apart at any map scale but 1); the
-// last light reaches every find while the comet is gone, each find answers it, and no dark is left behind it; nothing is cut off
-// at the end, and afterwards the canvas is gone and the frame stays brighter.
-// A2: a window resized during a lap: the drawing stays on the map and the dark lifts. A3: reduced motion turned on during a lap
+// by the left side; the light never jumps, and turns back only while it is held; nothing is lit along the map's frame, on the way
+// or after it; the frame takes its brightness in the dark, before the last light; that light reaches every find while the comet is
+// gone, each find answers it, the corner knots turn over as it passes them, the nearest first, and no dark is left behind it;
+// nothing is cut off at the end, and afterwards the canvas is gone and the frame stays brighter.
+// A2: a window resized during a lap: the drawing stays on the map (its star is where the map says) and the dark lifts. A3: reduced motion turned on during a lap
 // ends it, with the knots turned over and the frame lit. A4: Set out pressed during a lap: the dark lifts at once, the cards and
 // buttons are in front again, the map grows, the comet fades with it and the lap ends. A5: a hidden tab (the clock jumps past
 // the end) ends the lap. A6: explore's glide out stopped by the wheel with the map only partly in view: the comet crosses on its
-// own, lights no frame and brings no dark.
+// own and brings no dark.
 // Usage: node tools/comet-test.mjs [dist folder]   ONLY=A1,A3 and SIZES=1440x900,390x844 run parts of it.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -50,7 +50,7 @@ const plan = p => p.evaluate(() => { const P = __g.COMET.plan, rect = e => { con
   const move = []; for (let t = 0; t <= P.go + 3.2; t += 1 / 240) move.push([t, P.dist(t)]);
   const line = document.querySelector('#b-rest-detail rect[x="18"][y="18"], rect[x="18"][y="18"]'), mid = r => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
   const knots = [...document.querySelectorAll('.chart-knot')].map(k => mid(rect(k)));
-  return { u: P.u, from: P.from, set: P.set, full: P.full, go: P.go, end: P.end, close: P.close, land: P.land, n: P.n, gap: P.gap, whole: !!P.view, swell: P.swell, out: P.out, answers: P.answers.map(a => a.t), in: P.file(P.full) - P.n * P.gap - P.dist(P.full), corners: P.corners, way, move, knots, frame: rect(line), lit: [0, 1, 2].map(i => P.fuse.at(P.fuse.sides[i])),
+  return { u: P.u, from: P.from, set: P.set, full: P.full, go: P.go, end: P.end, land: P.land, exit: P.exit, n: P.n, gap: P.gap, whole: !!P.view, swell: P.swell, out: P.out, answers: P.answers.map(a => a.t), in: P.file(P.full) - P.n * P.gap - P.dist(P.full), way, move, knots, frame: rect(line),
     count: [star.left + star.width / 2, star.top + star.height / 2], canvases: document.querySelectorAll('.comet').length, hidden: cv.getAttribute('aria-hidden'), press: s.pointerEvents, box: rect(cv), size: [innerWidth, innerHeight], cam: [__g.FD.st.cam.s, __g.FD.st.cam.tx, __g.FD.st.cam.ty] }; });
 // The canvas's own pixels: how much light (0 to 255) there is at places given in px of the window, how much of the page it
 // covers there (the dark), and how much it covers at most anywhere.
@@ -76,9 +76,6 @@ if (want('A1')) for (const [w, h] of SIZES) {
     check(back.filter((v, i) => i && v && v !== back.slice(0, i).reverse().find(Boolean)).length <= 1, bad('the held star goes to and fro')); check(Math.abs(P.in) < .5 && P.set < P.full && P.full < P.go, bad('the stars are not all in when it is held ' + P.in));
     // The dark: over all of the page by the time the stars are out, deeper as it goes.
     const edge = [[4, 4], [w - 4, 4], [4, h - 4], [w * .5, h - 6]];
-    // On the map's own frame, at any scale.
-    const L = [P.frame[0], P.frame[1], P.frame[2], P.frame[1], P.frame[2], P.frame[3]], M = P.lit.flat(); check(M.every((v, i) => Math.abs(v - L[i]) < 1.2), bad('the lit line ' + M.map(v => v.toFixed(1)) + ' is off the frame ' + L.map(v => v.toFixed(1))));
-    check(P.corners.every((q, i) => Math.hypot(q[0] - P.knots[i][0], q[1] - P.knots[i][1]) < 1.2), bad('the knots are not where the light meets them'));
     // Single file: when the last star is out, each one is bright and there is a gap to the next.
     await t.to(P.set); const file = await p.evaluate(() => { const P = __g.COMET.plan, t = performance.now() / 1000 - __g.FD.all.ts, S = P.file(t), q = []; for (let i = 0; i <= P.n; i++) { const d = i ? S - i * P.gap : P.dist(t); const a = P.way.at(d), b = P.way.at(d - P.gap * .5); q.push([a.x, a.y], [b.x + b.dy * 4 * P.u, b.y - b.dx * 4 * P.u]); } return { q, over: __g.COMET.cv.classList.contains('over') }; }), lit = (await light(p, file.q, 1)).spots;
     const dark = (await light(p, edge)).cover;
@@ -89,11 +86,19 @@ if (want('A1')) for (const [w, h] of SIZES) {
     // The comet on its way: light where it is, less and less behind it, none ahead of it.
     await t.to(P.go + K.time[one] * .42); const spots = await p.evaluate(() => { const P = __g.COMET.plan, D = P.dist(performance.now() / 1000 - __g.FD.all.ts); return [0, -12, -60, -200, 90].map(v => { const q = P.way.at(D + v * P.u); return [q.x, q.y]; }); }), fly = (await light(p, spots, 3)).spots;
     if (spots[0][0] > 0) check(fly[0] > 240 && fly[1] > 200 && fly[2] > 120 && fly[4] < 90, bad('the light and its tail are apart: ' + fly));
+    // Nothing runs round the map: its lower edges stay dark while the comet crosses and after it (a spark may fall over a spot).
+    const [fx0, fy0, fx1, fy1] = P.frame, rim = [...[.1, .2, .3, .4, .5, .6, .7, .8, .9].map(q => [fx0 + (fx1 - fx0) * q, fy1]), ...[.6, .7, .8, .9].flatMap(q => [[fx0, fy0 + (fy1 - fy0) * q], [fx1, fy0 + (fy1 - fy0) * q]])], quiet = async what => { const v = (await light(p, rim, 1)).spots; check(v.filter(q => q > 60).length <= 1, bad('something is lit along the frame ' + what + ' ' + v)); };
+    await quiet('as the comet crosses');
     // In front of everything on the page (z-index, then place in the page).
     const order = await order1(p); check(order.every(Boolean), bad('the comet and its dark are not in front of the page ' + order));
     if (key === '1440x900' || key === '390x844') await p.screenshot({ path: join(O, 'a1-' + key + '-comet.png') });
     // The last light: it starts when the comet is out of sight, reaches every find, and leaves no dark behind it.
     check(P.move.find(v => v[1] > P.out)[0] < P.swell && P.answers.length === 12 && P.answers.every(v => v > P.swell && v < P.swell + K.sweep), bad('the last light and the finds ' + P.answers.map(v => (v - P.swell).toFixed(2))));
+    await t.to(P.go + K.time[one] * .8); await quiet('as the comet falls away');
+    const map = () => p.evaluate(() => ({ t: performance.now() / 1000 - __g.FD.all.ts, frame: +document.querySelector('rect[x="18"][y="18"]').getAttribute('stroke-opacity'), inv: [...document.querySelectorAll('.chart-knot')].map(k => k.classList.contains('knot-inv')) }));
+    await t.to(P.swell); await t.adv(17); await quiet('before the last light'); const still = await map(); check(still.frame === FIND_PLAY.all.frameAlpha && !still.inv.some(Boolean), bad('the frame and the knots before the last light ' + JSON.stringify(still)));
+    const by = P.knots.map(k => Math.hypot(k[0] - P.exit[0], k[1] - P.exit[1])); check(P.land.every((v, i) => v > P.swell && v < P.swell + K.sweep && P.land.every((q, j) => by[i] >= by[j] - 1 || v < q)), bad('the last light and the knots ' + P.land.map(v => (v - P.swell).toFixed(2)) + ' / ' + by.map(Math.round)));
+    for (const v of P.land) { await t.to(v + .06); const q = await map(); check(q.inv.every((on, i) => Math.abs(P.land[i] - q.t) < .055 || on === P.land[i] < q.t), bad('the knots do not turn as the light passes ' + JSON.stringify([q, P.land]))); }
     await t.to(P.swell + K.sweep + .05); const after = await p.evaluate(() => __g.COMET.plan?.answers.filter(a => a.heard).length), gone = (await light(p, [[w - 4, 4], [w - 4, h - 4], [w * .5, h - 6]])).cover; check(after === 12 && gone.every(v => v <= 40), bad('after the last light: ' + after + ' finds answered, dark left ' + gone));
     if (key === '1440x900' || key === '390x844') await p.screenshot({ path: join(O, 'a1-' + key + '-after.png') });
     await t.to(P.end - .06); const end = await p.evaluate(() => !!__g.COMET.cv) ? (await light(p, [])).most : null; check(end !== null && end <= 12, bad('something is cut off at the end: ' + end));
@@ -101,10 +106,10 @@ if (want('A1')) for (const [w, h] of SIZES) {
     out['A1 ' + key] = { go: +P.go.toFixed(2), end: +P.end.toFixed(2), land: P.land.map(v => +v.toFixed(2)), fly, end0: end, turn: [Math.min, Math.max].map(f => +f(...turn.slice(0, seen.length - 6)).toFixed(2)) };
   } finally { await t.ctx.close(); }
 }
-const now = p => p.evaluate(() => { const P = __g.COMET.plan, c = __g.FD.st.cam, line = document.querySelector('rect[x="18"][y="18"]').getBoundingClientRect(), m = P && P.view ? (q => [(q[0] - P.view.tx) * c.s / P.view.s + c.tx, (q[1] - P.view.ty) * c.s / P.view.s + c.ty]) : null;
-  return { up: document.querySelectorAll('.comet').length, seen: __g.COMET.cv ? +(__g.COMET.cv.style.opacity || 1) : null, px: __g.COMET.cv && [__g.COMET.cv.width, __g.COMET.cv.height], lit: m && [...m(P.fuse.at(0)), ...m(P.fuse.at(P.fuse.sides[2]))], line: [line.left, line.top, line.right, line.bottom], s: c.s, busy: __g.FD.all.busy(), frame: +document.querySelector('rect[x="18"][y="18"]').getAttribute('stroke-opacity'), inv: document.querySelectorAll('.chart-knot.knot-inv').length }; });
+const now = p => p.evaluate(F => { const P = __g.COMET.plan, c = __g.FD.st.cam, line = document.querySelector('rect[x="18"][y="18"]').getBoundingClientRect(), m = P && P.view ? (q => [(q[0] - P.view.tx) * c.s / P.view.s + c.tx, (q[1] - P.view.ty) * c.s / P.view.s + c.ty]) : null;
+  return { up: document.querySelectorAll('.comet').length, seen: __g.COMET.cv ? +(__g.COMET.cv.style.opacity || 1) : null, px: __g.COMET.cv && [__g.COMET.cv.width, __g.COMET.cv.height], star: m && (q => m([q.x, q.y]))(P.way.at(P.dist(performance.now() / 1000 - __g.FD.all.ts))), lit: m && [[F[0], F[1]], [F[0] + F[2], F[1] + F[3]]].flatMap(q => m([q[0] * P.view.s + P.view.tx, q[1] * P.view.s + P.view.ty])), line: [line.left, line.top, line.right, line.bottom], s: c.s, busy: __g.FD.all.busy(), frame: +document.querySelector('rect[x="18"][y="18"]').getAttribute('stroke-opacity'), inv: document.querySelectorAll('.chart-knot.knot-inv').length }; }, FIND_PLAY.all.frame);
 const on = q => q.lit && q.lit.every((v, i) => Math.abs(v - q.line[i]) < 1.5), done = q => !q.up && !q.busy && q.frame === FIND_PLAY.all.frameAlpha && q.inv === 4;
-if (want('A2')) { const t = await open(1440, 900); try { await t.lap(); await t.to(2.9); const a = await now(t.p); await t.p.setViewportSize({ width: 1100, height: 760 }); await t.adv(500); const b = await now(t.p); const lifted = (await light(t.p, [[4, 4], [1096, 756]])).cover; check(lifted.every(v => v < 12), 'A2 the dark stays after a resize ' + lifted); await t.p.screenshot({ path: join(O, 'a2-resized.png') }); await t.adv(8000); const z = await now(t.p);
+if (want('A2')) { const t = await open(1440, 900); try { await t.lap(); await t.to(2.9); const a = await now(t.p); await t.p.setViewportSize({ width: 1100, height: 760 }); await t.adv(500); const b = await now(t.p), star = (await light(t.p, [b.star], 2)).spots[0]; check(star > 200, 'A2 after a resize the star is not where the map says ' + b.star + ' / ' + star); const lifted = (await light(t.p, [[4, 4], [1096, 756]])).cover; check(lifted.every(v => v < 12), 'A2 the dark stays after a resize ' + lifted); await t.p.screenshot({ path: join(O, 'a2-resized.png') }); await t.adv(8000); const z = await now(t.p);
   check(on(a) && on(b) && b.px[0] === 1100 && b.px[1] === 760, 'A2 after a resize the drawing is off the map ' + JSON.stringify([a.lit, a.line, b.lit, b.line, b.px])); check(done(z), 'A2 the lap did not end ' + JSON.stringify(z)); out.A2 = { s: [a.s, b.s] }; } finally { await t.ctx.close(); } }
 if (want('A3')) { const t = await open(1440, 900); try { await t.lap(); await t.to(2.2); const a = await now(t.p); await t.p.emulateMedia({ reducedMotion: 'reduce' }); for (let i = 0; i < 60 && !(await t.p.evaluate(() => __vc.present().then(() => __g.FD.rm))); i++); await t.adv(200); const z = await now(t.p); check(a.up === 1 && done(z), 'A3 reduced motion did not end the lap ' + JSON.stringify([a.up, z])); } finally { await t.ctx.close(); } }
 if (want('A4')) for (const [w, h] of [[1440, 900], [390, 844]]) { const t = await open(w, h), { p } = t; try { await t.lap(); await t.to(2.8); const c = await p.evaluate(() => { const r = document.querySelector('.go-next').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); if (w < 641) await p.touchscreen.tap(...c); else await p.mouse.click(...c);
@@ -117,4 +122,4 @@ if (want('A6')) { const t = await open(1440, 900, saved(null, FINDS.filter(f => 
   check(await t.lap(4000), 'A6 no lap'); const P = await plan(p), a = await now(p); await t.to(P.go + 1); await p.screenshot({ path: join(O, 'a6-part.png') }); const { most, cover } = await light(p, [[4, 4], [4, 896]]); check(cover.every(v => v < 12), 'A6 the dark came down on a reader who holds the map ' + cover); await t.adv(7000); const z = await now(p);
   check(!P.whole && most > 200, 'A6 the comet did not cross on its own ' + JSON.stringify([P.whole, most, P.cam, a.line])); check(done(z), 'A6 the lap did not end ' + JSON.stringify(z)); out.A6 = { line: a.line.map(Math.round), most }; } finally { await t.ctx.close(); } }
 check(!errors.length, 'page errors: ' + errors.join('; ')); await browser.close();
-writeFileSync(join(O, 'comet-test.json'), JSON.stringify({ out, fails, errors }, null, 1)); console.log(JSON.stringify(out)); console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok: ' + (ONLY ? ONLY.join(', ') + ' only' : 'A1 the file, the arc and the frame at ' + SIZES.length + ' sizes, A2 resize, A3 reduced motion, A4 Set out during a lap, A5 a hidden tab, A6 a map partly in view')); if (fails.length) process.exitCode = 1;
+writeFileSync(join(O, 'comet-test.json'), JSON.stringify({ out, fails, errors }, null, 1)); console.log(JSON.stringify(out)); console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok: ' + (ONLY ? ONLY.join(', ') + ' only' : 'A1 the file, the arc, the last light and a frame left alone at ' + SIZES.length + ' sizes, A2 resize, A3 reduced motion, A4 Set out during a lap, A5 a hidden tab, A6 a map partly in view')); if (fails.length) process.exitCode = 1;

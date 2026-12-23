@@ -9,6 +9,7 @@ Not live: it waits for Dan's OK.
 - Shown three moving versions he took the first, the finds' twelve stars, with two notes: "the stars should come out single
   file first then go into becoming a comet" and "also lets have the comet shoot at a nicer arc".
 - 12-23, on that build (2105365): "Can you make it more dramatic?", "Not just the flight, but the whole animation".
+- 12-23, on the dramatic build (2eaf87d): "Love it, just remove the part that goes around the edge of the map".
 
 ## What was wrong with the old one
 
@@ -32,15 +33,16 @@ Seconds are the lap's age at 2048x1065; phones are about half a second shorter.
 6. **The arc.** File and comet keep to one ellipse: up from the count, over the top of the map, down past the window's left
    edge. It always turns the same way, with no straight stretch, at every size. With room beside the map its top is wide
    and flat; on phones and portrait tablets it starts further round, so that its top stays round too.
-7. **The frame.** Where the comet crosses the map's frame it lights, and that light runs both ways round to the corner knots,
-   which turn (and invert, once every chest is open) as it reaches them. It ends where the runs meet, with a small star.
-8. **The last light (6.66 to 9.56).** After a breath in the dark, light comes back from where the comet fell and sweeps the dark
-   off the page. Each find opens a star and answers as it is reached (its own `hear`, the one the horn uses), and a shower of
-   falling stars follows.
-9. **Around it.** The camera, the knots' rules, kept progress and the count are as before. Input still hands the camera back;
+7. **The last light (6.66 to 9.56).** After a breath in the dark, light comes back from where the comet fell and sweeps the dark
+   off the page. Each find opens a star and answers as it is reached (its own `hear`, the one the horn uses), the corner knots
+   turn (and invert, once every chest is open), and a shower of falling stars follows.
+8. **Around it.** The camera, the knots' rules, kept progress and the count are as before. Input still hands the camera back;
    the comet then stays on the map and fades as the map grows, and the dark lifts in 0.35 s. If the reader stops the camera with
-   only part of the map in view, the comet crosses the window by itself, with no dark and no frame lit. Reduced motion has no
-   comet; turned on during a lap it ends it at once, with the knots inverted.
+   only part of the map in view, the comet crosses the window by itself, with no dark. Reduced motion has
+   no comet; turned on during a lap it ends it at once, with the knots inverted.
+
+Nothing is lit along the map's frame. Until 2eaf87d the comet lit it where it crossed, and that light ran both ways round to the
+knots; Dan had it taken out. The frame still ends a little brighter, as before: it changes in the dark, before the last light.
 
 Nothing flashes (Dan on the supernova: "nope no more flashing"): every light swells and fades, and no speed jumps.
 
@@ -61,11 +63,11 @@ Nothing flashes (Dan on the supernova: "nope no more flashing"): every light swe
 
 ## Checks
 
-- `tools/comet-test.mjs` (new): the file, the arc, the held star, the dark, the frame, the order of the layers, the brightness
-  from frame to frame, the last light and the end at eleven sizes (320x568 to 3440x1440); a resize, reduced motion and Set out
-  during a lap; a hidden tab; a map partly in view.
+- `tools/comet-test.mjs` (new): the file, the arc, the held star, the dark, the order of the layers, a frame that stays unlit
+  (it fails on 2eaf87d), the last light with the finds and the knots, and the end, at eleven sizes (320x568 to 3440x1440); a
+  resize, reduced motion and Set out during a lap; a hidden tab; a map partly in view.
 - `finds`, `keep`, `explore-map`, `launch`, `handoff` and `notes1207b` (N7, N8, N9) tests. `notes1207b` and `keep` follow the canvas
   instead of the dash and ball; `notes1207b` records five seconds longer. `crit37` C5 follows the canvas too; its D5 checked the
   old drawing and has nothing left to run on.
-- `check.mjs`: +13 KB gzip of code and numbers, no picture files; limits raised with dated notes.
+- `check.mjs`: +12 KB gzip of code and numbers, no picture files; limits moved with dated notes.
 - Not run: a real GPU, Safari, Firefox, a real phone.

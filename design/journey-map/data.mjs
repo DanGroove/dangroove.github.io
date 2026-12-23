@@ -620,11 +620,12 @@ export const FIND_PLAY = {
   // 2026-12-07, map note 9: zoom is the glide out to the whole chart before a comet lap and the glide back after it, in
   // seconds (the lap waits for the camera, so view, wait and NOTES-1207B N8's in-place knotStep are gone).
   // 2026-12-22 (Dan: the comet "just doesnt look good"): comet.mjs flies the comet by the numbers under comet, which replace the
-  // dash round the frame (length, width, dash, time, corners); fade is the frame's own, once it is all lit.
+  // dash round the frame (length, width, dash, time, corners); fade is the frame's own, in the dark before the last light.
   // comet: seconds, and units of a px at the map's scale (unit: a phone's, then the least and the most). Pairs are for a window
   // with room beside the map (over beside units), then for one without.
   // 2026-12-23 (Dan: "Can you make it more dramatic?", "Not just the flight, but the whole animation"): the dark (how deep, by
   // dusk and as the comet goes), the hold with its pull, the launch, a bigger comet that hangs over the map, and the last light.
+  // Then: "Love it, just remove the part that goes around the edge of the map" (fuse, the speed of the light round the frame).
   // The file (Dan: "the stars should come out single file first then go into becoming a comet"): lead after the dark begins, one
   // star every each seconds, gap apart; then the first slows to drift and the others run up into it within rush. It is held for
   // hold and drawn back by back, while motes come in from pull away. The arc (Dan: "lets have the comet shoot at a nicer arc"):
@@ -636,7 +637,7 @@ export const FIND_PLAY = {
   all: { frame: [18, 18, 564, 864], fade: 0.5, zoom: [1.4, 1.2], knotTime: 0.8, markerTime: 0.4, markerScale: 1.25, frameAlpha: 0.5,
     knots: [[36, 36], [564, 36], [36, 864], [564, 864]],
     comet: { unit: [0.72, 0.8, 1.3], beside: 160, dark: [0.6, 0.8], dusk: 0.9, lead: 0.3, stars: 12, gap: [42, 32], each: 0.135, rush: 0.8, drift: 60, hold: 1.1, back: 52, pull: [110, 440], motes: [90, 48],
-      top: [[250, 145], [200, 153]], swing: [11, 47], time: [2.5, 2.1], hang: [0.6, 0.2], tail: [2100, 760], fuse: [860, 720], sparks: [[300, 90, 130], [170, 50, 70]],
+      top: [[250, 145], [200, 153]], swing: [11, 47], time: [2.5, 2.1], hang: [0.6, 0.2], tail: [2100, 760], sparks: [[300, 90, 130], [170, 50, 70]],
       hush: 0.4, sweep: 1.6, soft: [480, 330], glow: [860, 430], after: 2.9, falls: [90, 40], leave: [1.15, 1.9],
       seed: 23, bundles: [[-0.72, 6], [-0.46, 7], [-0.14, 6], [0.2, 6], [0.55, 5], [0.95, 5]] } },
 };
