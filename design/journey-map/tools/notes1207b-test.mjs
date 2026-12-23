@@ -47,7 +47,7 @@ async function open(w, h, { rm = false, dpr = 1, which = 'build' } = {}) {
   const centre = sel => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
   return { browser, p, adv, press, centre };
 }
-const SIZES = [[1440, 900], [390, 844]];
+const SIZES = process.env.SIZES?.split(',').map(v => v.split('x').map(Number)) || [[1440, 900], [390, 844]]; // SIZES=390x844 runs one of them
 // ONLY=N5,N7 (for example) runs just those parts, to re-run what failed while it is fixed.
 const ONLY = process.env.ONLY?.split(','), want = k => !ONLY || ONLY.includes(k);
 
@@ -171,7 +171,7 @@ if (want('N8')) { const t = await open(1440, 900), { p, adv, press } = t;
   try {
     for (const id of CHESTS.slice(0, 4)) { await chest(t, id); await release(t); }
     await p.evaluate(o => o.forEach(f => __g.found(f)), OTHERS); for (let k = 0; k < 40 && (await p.evaluate(() => __g.FD.landed)) < 11; k++) await adv(500); await adv(1000);
-    await press(await t.centre('#f-toronto .tc-hit')); await adv(14000); check(await p.evaluate(() => __g.FD.all.done) && (await knots(p)).every(k => !k.inv), 'N8 twelfth first: inverted with a chest still shut');
+    await press(await t.centre('#f-toronto .tc-hit')); await adv(18000); check(await p.evaluate(() => __g.FD.all.done) && (await knots(p)).every(k => !k.inv), 'N8 twelfth first: inverted with a chest still shut');
     // 2026-12-07, map note 9: the fifth chest after the twelfth find runs a second comet lap (N8 turned the knots in place
     // over about a second): they invert in the comet's order, each with its turn (mid-turn: the first lap left them at 360).
     await chest(t, CHESTS[4]); await release(t); const seen = [null, null, null, null], turn = [null, null, null, null]; let comet = null, land = null;
@@ -195,6 +195,7 @@ if (want('N8')) { const t = await open(1440, 900, { rm: true }), { p, adv, press
 // Lennard stop, its card folded; B: the Interkom chest last at its stop, then Back to the trail (its card open); C: Toronto last while
 // exploring, wheeled in. D (1440x900): an Escape while the camera is out returns it to the stop at once and the comet finishes;
 // a wheel during explore's glide out stops it there, and nothing glides back.
+// 2026-12-23: the recordings are five seconds longer, as a lap now is (Dan: "Can you make it more dramatic?").
 const n9read = p => p.evaluate(() => { const g = __g, c = g.FD.st.cam, r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return b.width ? [b.left, b.top, b.right, b.bottom] : null; };
   return { phase: g.FD.all.phase, cam: [c.s, c.tx, c.ty], frame: [18, 18, 582, 882].map((v, i) => i % 2 ? v * c.s + c.ty : v * c.s + c.tx), comet: +!!document.querySelector('.comet'),
     inv: [...document.querySelectorAll('.chart-knot')].map(k => k.classList.contains('knot-inv')), cards: [...document.querySelectorAll('.stop')].map(e => e.dataset.state).join(), go: r(document.querySelector('.go:not([hidden])')), tl: getComputedStyle(document.getElementById('tl')).visibility === 'visible' ? r(document.getElementById('tl')) : null,
@@ -223,33 +224,33 @@ async function n9setup(t, stop, last) {
   await t.p.evaluate(s => __jm.go(s, { instant: true }), stop); await t.adv(3000);
   for (const id of CHESTS.filter(c => c !== last)) { await chest(t, id); await release(t); }
   await t.p.evaluate(o => o.forEach(f => __g.found(f)), [...OTHERS, ...(last === 'toronto' ? [] : ['toronto'])]); const n = last === 'toronto' ? 11 : 12;
-  for (let k = 0; k < 40 && (await t.p.evaluate(() => __g.FD.landed)) < n; k++) await t.adv(500); await t.adv(last === 'toronto' ? 2000 : 12000);
+  for (let k = 0; k < 40 && (await t.p.evaluate(() => __g.FD.landed)) < n; k++) await t.adv(500); await t.adv(last === 'toronto' ? 2000 : 17000);
 }
 const n9over = r => r.overview;
 if (want('N9')) for (const [w, h] of SIZES) {
   const key = w + 'x' + h;
   { const t = await open(w, h); try {
     await n9setup(t, 'lennard', 'toronto'); await t.p.keyboard.press('Escape'); await t.adv(1500);
-    await t.press(await t.centre('#f-toronto .tc-hit')); out['N9A ' + key] = n9check(await n9record(t, 12000), w, h, 'A ' + key + ' Toronto last at Lennard', n9over);
+    await t.press(await t.centre('#f-toronto .tc-hit')); out['N9A ' + key] = n9check(await n9record(t, 17000), w, h, 'A ' + key + ' Toronto last at Lennard', n9over);
   } finally { await t.browser.close(); } }
   { const t = await open(w, h); try {
     await n9setup(t, 'interkom', 'hoard-interkom'); check(await t.p.evaluate(() => __g.FD.all.done), `N9 B ${key}: no first lap at the twelfth find`);
     await chest(t, 'hoard-interkom'); await t.adv(1500); const says = await t.p.evaluate(() => document.querySelector('.go:not([hidden]) .go-back')?.textContent.trim());
     check(says === 'Back to the trail', `N9 B ${key}: the bar's Back reads ${says}`); await t.press(await t.centre('.go:not([hidden]) .go-back'));
-    out['N9B ' + key] = n9check(await n9record(t, 12000), w, h, 'B ' + key + ' Interkom chest last', n9over, true);
+    out['N9B ' + key] = n9check(await n9record(t, 17000), w, h, 'B ' + key + ' Interkom chest last', n9over, true);
   } finally { await t.browser.close(); } }
   { const t = await open(w, h); try {
     for (const id of CHESTS) { await chest(t, id); await release(t); }
     await t.p.evaluate(() => __jm.go('end', { instant: true })); await t.adv(4000); await t.p.evaluate(() => document.querySelector('.go-next').click()); await t.adv(3000);
     await t.p.evaluate(o => o.forEach(f => __g.found(f)), OTHERS); for (let k = 0; k < 40 && (await t.p.evaluate(() => __g.FD.landed)) < 11; k++) await t.adv(500); await t.adv(2000);
     await t.p.mouse.move(w / 2, h / 2); await t.p.mouse.wheel(0, -400); await t.adv(1500);
-    await t.press(await t.centre('#f-toronto .tc-hit')); out['N9C ' + key] = n9check(await n9record(t, 12000), w, h, 'C ' + key + ' Toronto last exploring', r => r.fit);
+    await t.press(await t.centre('#f-toronto .tc-hit')); out['N9C ' + key] = n9check(await n9record(t, 17000), w, h, 'C ' + key + ' Toronto last exploring', r => r.fit);
   } finally { await t.browser.close(); } }
 }
 if (want('N9')) { const [w, h] = SIZES[0], t = await open(w, h); try {
   await n9setup(t, 'lennard', 'toronto'); await t.p.keyboard.press('Escape'); await t.adv(1500); const stop = (await n9read(t.p)).cam;
   await t.press(await t.centre('#f-toronto .tc-hit')); let rows = []; for (let e = 0; e < 8000; e += 100) { const r = await n9read(t.p); rows.push(r); if (r.phase === 'lap') break; await t.adv(100); }
-  await t.adv(500); await t.p.keyboard.press('Escape'); rows = await n9record(t, 8000);
+  await t.adv(500); await t.p.keyboard.press('Escape'); rows = await n9record(t, 13000);
   const home = rows.findIndex(r => n9same(r.cam, stop)); check(home >= 0 && rows[home].t <= 1600, `N9 D ${w}x${h}: Escape did not bring the camera back to the stop (${rows[home]?.t})`);
   check(rows.slice(home).every(r => n9same(r.cam, stop)) && rows.at(-1).inv.every(Boolean) && !rows.at(-1).phase, `N9 D ${w}x${h}: after Escape the camera moved again or the comet did not finish`); out['N9D steps'] = { home: rows[home]?.t };
 } finally { await t.browser.close(); } }
@@ -259,7 +260,7 @@ if (want('N9')) { const [w, h] = SIZES[0], t = await open(w, h); try {
   await t.p.evaluate(o => o.forEach(f => __g.found(f)), OTHERS); for (let k = 0; k < 40 && (await t.p.evaluate(() => __g.FD.landed)) < 11; k++) await t.adv(500); await t.adv(2000);
   await t.p.mouse.move(w / 2, h / 2); await t.p.mouse.wheel(0, -400); await t.adv(1500); const before = (await n9read(t.p)).cam;
   await t.press(await t.centre('#f-toronto .tc-hit')); let r; for (let e = 0; e < 8000; e += 100) { r = await n9read(t.p); if (r.phase === 'out' && !n9same(r.cam, before)) break; await t.adv(100); }
-  await t.adv(300); const held = (await n9read(t.p)).cam; await t.p.mouse.wheel(0, 1); const rows = await n9record(t, 9000), fit = rows[0].fit;
+  await t.adv(300); const held = (await n9read(t.p)).cam; await t.p.mouse.wheel(0, 1); const rows = await n9record(t, 14000), fit = rows[0].fit;
   check(rows.every(q => !n9same(q.cam, fit)) && !n9same(rows.at(-1).cam, before) && rows.some(q => q.phase === 'lap' && q.comet > 0) && !rows.at(-1).phase, `N9 D explore: a wheel during the glide out did not keep the camera (${held} -> ${rows.at(-1).cam}, fit ${fit}, before ${before})`);
   out['N9D explore'] = { before, held, end: rows.at(-1).cam };
 } finally { await t.browser.close(); } }
