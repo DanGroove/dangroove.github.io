@@ -622,16 +622,23 @@ export const FIND_PLAY = {
   // 2026-12-22 (Dan: the comet "just doesnt look good"): comet.mjs flies the comet by the numbers under comet, which replace the
   // dash round the frame (length, width, dash, time, corners); fade is the frame's own, once it is all lit.
   // comet: seconds, and units of a px at the map's scale (unit: a phone's, then the least and the most). Pairs are for a window
-  // with room beside the map (over beside units), then for one without. The file (Dan: "the stars should come out single file
-  // first then go into becoming a comet"): one star every each seconds, gap apart; then the first slows to drift and the others
-  // run up into it within rush. The arc (Dan: "lets have the comet shoot at a nicer arc"): top, its highest point in map units,
-  // between the title and Laurier; swing, how many degrees before its widest point it leaves the count. time: its flight, the
-  // first speedUp of it gathering way. leave: how far the map may grow before the comet is gone.
+  // with room beside the map (over beside units), then for one without.
+  // 2026-12-23 (Dan: "Can you make it more dramatic?", "Not just the flight, but the whole animation"): the dark (how deep, by
+  // dusk and as the comet goes), the hold with its pull, the launch, a bigger comet that hangs over the map, and the last light.
+  // The file (Dan: "the stars should come out single file first then go into becoming a comet"): lead after the dark begins, one
+  // star every each seconds, gap apart; then the first slows to drift and the others run up into it within rush. It is held for
+  // hold and drawn back by back, while motes come in from pull away. The arc (Dan: "lets have the comet shoot at a nicer arc"):
+  // top, its highest point in map units, between the title and Laurier; swing, how many degrees before its widest point it leaves
+  // the count. time: its flight; hang: how much it slows over the map, and over how much of the way. sparks: along the way, slow
+  // ones that stay, and the ones thrown back. hush: the dark after it is gone; sweep: the last light's run over the page, soft
+  // wide at its front, from a glow of that size; after: from its start to the end, with that many falling stars. leave: how far
+  // the map may grow before the comet is gone.
   all: { frame: [18, 18, 564, 864], fade: 0.5, zoom: [1.4, 1.2], knotTime: 0.8, markerTime: 0.4, markerScale: 1.25, frameAlpha: 0.5,
     knots: [[36, 36], [564, 36], [36, 864], [564, 864]],
-    comet: { unit: [0.72, 0.8, 1.3], beside: 160, stars: 12, gap: [36, 30], each: 0.135, rush: 0.85, drift: 60, top: [[250, 145], [200, 153]], swing: [11, 47],
-      time: [2.3, 1.9], speedUp: 0.3, tail: [1300, 597], fuse: [860, 720], sparks: [[170, 44], [100, 26]], leave: [1.15, 1.9],
-      seed: 23, bundles: [[-0.62, 5], [-0.4, 5], [-0.12, 4], [0.2, 4], [0.52, 3], [0.9, 3]] } },
+    comet: { unit: [0.72, 0.8, 1.3], beside: 160, dark: [0.6, 0.8], dusk: 0.9, lead: 0.3, stars: 12, gap: [42, 32], each: 0.135, rush: 0.8, drift: 60, hold: 1.1, back: 52, pull: [110, 440], motes: [90, 48],
+      top: [[250, 145], [200, 153]], swing: [11, 47], time: [2.5, 2.1], hang: [0.6, 0.2], tail: [2100, 760], fuse: [860, 720], sparks: [[300, 90, 130], [170, 50, 70]],
+      hush: 0.4, sweep: 1.6, soft: [480, 330], glow: [860, 430], after: 2.9, falls: [90, 40], leave: [1.15, 1.9],
+      seed: 23, bundles: [[-0.72, 6], [-0.46, 7], [-0.14, 6], [0.2, 6], [0.55, 5], [0.95, 5]] } },
 };
 
 // Round 7 C1: ported reference paths and independent layout/motion tuning.

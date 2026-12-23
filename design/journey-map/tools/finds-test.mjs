@@ -120,7 +120,8 @@ assert.equal(sourceDigest('trip.mjs'), 2266369417, 'trip.mjs changed'); // COMB-
 // from the Set out beat (COPY.explore backMap, sayMap) and STEPS.rowGlide (its button's glide); no drawing data changed.
 // 2026-12-22 (Dan: the comet "just doesnt look good"): re-pin for FIND_PLAY.all only: the new comet's numbers (comet) replace the
 // dash round the frame (length, width, dash, time, corners), and fade is the frame's own; no copy or drawing data changed.
-assert.equal(sourceDigest('data.mjs'), 3519265418, 'data.mjs changed'); // 2026-12-22, NOTES-1222: the new comet's numbers (FIND_PLAY.all.comet). COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
+// 2026-12-23 (Dan: "Can you make it more dramatic?"): re-pin for FIND_PLAY.all.comet only, the numbers of the new version.
+assert.equal(sourceDigest('data.mjs'), 276090835, 'data.mjs changed'); // 2026-12-22 and 12-23, NOTES-1222: the new comet's numbers (FIND_PLAY.all.comet). COMB-Q, the part 13b review's marker moves (2026-11-26), LABELS.edgeFade and FRAME_PERF.exploreMin/exploreMax (2026-11-27); Preview 28 notes: THE MARGINS moved, the crossing renamed, treeDrops and the pine off the skal (2026-11-27); COMB-R, then its review: the tankards' foam drip and the notes' phone gap (FIND_PLAY.horn.kept, FIND_PLAY.beacon.noteGap, 2026-11-27), and the pine that touched a round tree (MAP.treeNudges).
 // Part 17b (lag), 2026-11-28: the live DEPTH check every 16th frame and the sea rings' path built without per-point arrays.
 // Part 17s-b, 2026-11-30: ordered cloud-build slices and early boot properties; drawing/data pins unchanged.
 // 2026-12-03, CRIT37-R1 hand review 3: re-record the stopped depth pin for resize cloud alpha; other depth paths remain byte-identical.
@@ -179,7 +180,9 @@ class TestHammerContext {
   rotate(...args) { this.record(...args); } fillRect(...args) { this.record(...args); } drawImage(...args) { this.record(...args); }
   stroke(...args) { this.record(...args); this.strokePaths.push(args[0]?.path || ''); } clip(...args) { this.record(...args); this.clipPaths.push(args[0].path); } fill(...args) { this.record(...args); } save() {} restore() {}
   // 2026-12-22: the calls the comet's canvas makes (comet.mjs), every number of them checked like the rest.
-  createRadialGradient(...args) { this.record(...args); return { addColorStop: at => this.record(at) }; }
+  createRadialGradient(...args) { this.record(...args); assert.ok(args[2] >= 0 && args[5] >= 0, 'a gradient with a negative radius'); return { addColorStop: at => { this.record(at); assert.ok(at >= 0 && at <= 1, 'a gradient stop out of range'); } }; }
+  createLinearGradient(...args) { this.record(...args); return { addColorStop: at => this.record(at) }; }
+  getImageData(x, y, w, h) { this.record(x, y, w, h); return { data: new Uint8ClampedArray(w * h * 4) }; } putImageData(image, ...args) { this.record(...args); }
   clearRect(...args) { this.record(...args); } transform(...args) { this.record(...args); } beginPath() {} moveTo(...args) { this.record(...args); } lineTo(...args) { this.record(...args); }
   arc(...args) { this.record(...args); } quadraticCurveTo(...args) { this.record(...args); }
 }
@@ -415,10 +418,11 @@ function assertFullCount(node) {
 }
 await tick(8); assert.equal(window.__jm.finds.found().length, 12); assert.equal(FD.landed, 12); assertFullCount(testTl.querySelector('.tl-count')); assert.equal(FD.all.done, false); stepsRelease(); closePop(); await tick(.3); assert.equal(FD.all.done, true);
 // 2026-12-22: the lap puts up one canvas over the map, hidden from screen readers, draws it on every frame and takes it down.
+// 2026-12-23: a lap is about ten seconds long now, so it is waited for longer below.
 const testComet = testStage.querySelectorAll('.comet'), testCometDraws = testComet[0]?.context.commands; assert.equal(testComet.length, 1); assert.equal(testComet[0].getAttribute('aria-hidden'), 'true'); assert.ok(FD.all.playing);
 assert.equal(testSvg.querySelector('#finds').children.at(-1).id, 'f-bits'); assert.equal(testSvg.querySelector('#hn-rings').getAttribute('pointer-events'), 'none'); assert.equal(testSvg.querySelector('.ash-effects').getAttribute('pointer-events'), 'none');
 JOURNEY.set(mapP); await tick(0.2); key('horn'); key('horn'); await tick(0.7); assert.deepEqual(stepsFocusNow().view, FIND_PLAY.focus.wide); JOURNEY.back(); await tick(5); assert.equal(JOURNEY.focus, null);
-assert.ok(testComet[0].context.commands > testCometDraws, 'the comet is drawn'); assert.equal(testStage.querySelectorAll('.comet').length, 0, 'the comet leaves with its lap'); assert.equal(FD.all.busy(), false); assert.equal(+testSvg.querySelector('rect[x="18"][y="18"]').getAttribute('stroke-opacity'), FIND_PLAY.all.frameAlpha);
+await tick(4.5); assert.ok(testComet[0].context.commands > testCometDraws, 'the comet is drawn'); assert.equal(testStage.querySelectorAll('.comet').length, 0, 'the comet leaves with its lap'); assert.equal(FD.all.busy(), false); assert.equal(+testSvg.querySelector('rect[x="18"][y="18"]').getAttribute('stroke-opacity'), FIND_PLAY.all.frameAlpha);
 key('horn'); closePop(); testSvg.querySelector('#f-horn').dispatchEvent(new TestEvent('pointerdown', { pointerId: 1 })); await tick(0.6); assert.equal(window.__jm.finds.state('horn').stage, 'sounding'); testSvg.querySelector('#f-horn').dispatchEvent(new TestEvent('pointerup')); JOURNEY.back(); await tick(5);
 console.log('ok: traveller wipes without finding; three mist thirds; all twelve hear timed horn; hold sounds, wide view and release; six place leaves/pop; ship pennant/lamp; Toronto lit in place and its ripple; all-twelve landing/count/frame; overlays do not take pointers');
 

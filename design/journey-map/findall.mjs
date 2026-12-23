@@ -3,12 +3,13 @@
 // the comet there and glides back. The twelfth find runs one, a fifth chest after it one more (with the knots). Input hands
 // the camera back at once. RM: no camera or comet; the knots invert at once.
 // 2026-12-22 (Dan: the comet "just doesnt look good"): the comet is comet.mjs's, drawn on a canvas of its own. Its plan says when
-// its light reaches each knot, when it passes each marker and when the frame is lit; what the map does of it is done here.
+// its light reaches each knot, when the frame is lit and when its last light passes each marker and find; what the map does of
+// it is done here.
 import { FINDS, FIND_PLAY } from './data.mjs';
 import { clamp01, lerp, smooth, VIEW, TRIP_EL } from './trip.mjs';
 import { JOURNEY, stepsFocus, stepsRelease, stepsCanFocus, stepsFocusNow } from './steps.mjs';
 import { exploreActive, exploreWide, exploreWiding, exploreHold, exploreCalm } from './explore.mjs';
-import { FD, attr, ease } from './findkit.mjs';
+import { FD, attr, ease, findPlace } from './findkit.mjs';
 import { cardsClose, cardsReopen, cardsFolding } from './cards.mjs';
 import { cometStart, cometDraw, cometEnd } from './comet.mjs';
 
@@ -71,8 +72,8 @@ export function findAll(svg) {
     o.ts = FD.now;
     // The comet's stars leave the found count, if it is shown (timeline.mjs writes its opacity; a fade in may still be running).
     const star = FD.count.querySelector('svg')?.getBoundingClientRect(), shown = star?.width > 0 && +FD.count.style.opacity > .5;
-    const plan = o.plan = cometStart(FD.st.cam, shown ? [star.left + star.width / 2, star.top + star.height / 2] : null);
-    markers.forEach(m => { m.pass = plan.pass(m.at); }); o.dim = +frame.getAttribute('stroke-opacity'); o.playing = true;
+    const plan = o.plan = cometStart(FD.st.cam, shown ? [star.left + star.width / 2, star.top + star.height / 2] : null, FINDS.map(f => [f.id, findPlace(f.id)]));
+    markers.forEach(m => { m.pass = plan.reach(m.at); }); o.dim = +frame.getAttribute('stroke-opacity'); o.playing = true;
     if (shown) FD.bump = FD.now;
     o.invert();
   };
@@ -96,6 +97,8 @@ export function findAll(svg) {
     attr(frame, 'stroke-opacity', Math.round(lerp(o.dim, Q.frameAlpha, smooth(plan.close, plan.close + Q.fade, age)) * 50) / 50);
     knots.forEach((knot, i) => { const q = clamp01((age - plan.land[i]) / Q.knotTime), at = Q.knots[i]; attr(knot, 'transform', `translate(${at[0]} ${at[1]}) rotate(${FIND_PLAY.kit.turn * ease(q)})`); });
     markers.forEach(m => { const p = m.at, pulse = Math.sin(Math.PI * clamp01((age - m.pass) / Q.markerTime)); attr(m.el, 'transform', `translate(${p[0]} ${p[1]}) scale(${1 + (Q.markerScale - 1) * pulse}) translate(${-p[0]} ${-p[1]})`); });
+    // The finds answer the last light as it passes them, the way they answer the horn; not for a reader who has moved on.
+    for (const a of plan.answers) if (!a.heard && age >= a.t && age < plan.end) { a.heard = true; if (plan.left === null) queueMicrotask(() => FD.list[a.id]?.hear?.()); }
     if (age < plan.end) cometDraw(age, FD.st.cam);
     else { o.ts = o.plan = null; o.playing = false; cometEnd(); o.home(); }
   };
