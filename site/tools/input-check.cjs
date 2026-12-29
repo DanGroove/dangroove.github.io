@@ -5,6 +5,7 @@
 //   zoom      two fingers zoom Look closer and one finger then looks around it; Ctrl with the wheel stays the browser's
 //   keys      Alt or Cmd with an arrow stays the browser's, and a plain arrow is still the page's
 //   pictures  a picture that didn't arrive is asked for again
+//   links     a link off the site opens the address it names in a new tab and leaves the page alone; Let's chat opens the card
 //   hammer    the game's own rules, as they stand in the page: the pack never drops row after row
 //
 //   node site/tools/input-check.cjs --tree=<dir> [--only=back,zoom] [--port=8921]
@@ -138,6 +139,23 @@ const COUNTER = "(() => { window.pages = 1; const push = history.pushState; hist
     await wait(4000);
     const there = await v.page.evaluate(([among, least]) => [...document.querySelectorAll(among)].filter(i => { const r = i.getBoundingClientRect(); return i.getAttribute('src') && r.width > 60 && r.right > 0 && r.x < innerWidth && r.bottom > 0 && r.y < innerHeight && getComputedStyle(i).opacity > .1; }).map(i => i.naturalWidth >= least), [among, least]);
     if (!there.length || there.includes(false)) say(`pictures on screen that are there: ${JSON.stringify(there)}`); if (!Object.keys(asked).length) say('no picture was asked for');
+  });
+  // Every link in the page that leads off the site is pressed, with a stand-in for the other site.
+  for (const [name, at] of [['Current projects', '/projects/']]) for (const size of ['desktop', 'phone']) check('links', name, size, async (v, is, say, context) => {
+    await context.route(u => u.hostname !== '127.0.0.1', r => r.fulfill({ contentType: 'text/html', body: 'Another site' }));
+    const card = () => v.page.evaluate(() => [...document.querySelectorAll('*')].some(e => e.shadowRoot && e.shadowRoot.querySelector('dialog[open]'))), show = s => v.page.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), s);
+    const arrive = async () => { await v.open(at); return v.page.evaluate(() => [...document.querySelectorAll('main a')].filter(a => a.origin !== location.origin).map((a, n) => { a.dataset.out = n; return a.href; })); };
+    const out = await arrive(); if (!out.length) say('no link leads off the site');
+    for (const [n, to] of out.entries()) {
+      const link = `[data-out="${n}"]`; await show(link);
+      const opens = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
+      await v.press(link); const tab = await opens; if (tab) await tab.waitForLoadState().catch(() => {});
+      is(`link ${n + 1}: the new tab, the page, the card`, [tab && tab.url(), await v.at(), await card()], [to, at, false]);
+      if (tab) await tab.close(); else await arrive();
+    }
+    // Let's chat in the page, or Contact in the header where the page has no room for it.
+    const chat = await v.page.evaluate(() => document.querySelector('main button[aria-haspopup]').getClientRects().length) ? 'main button[aria-haspopup]' : '[data-stg="talk"]';
+    await show(chat); await v.press(chat, 'chat|contact'); is('the card opens', await card(), true);
   });
   if (!ONLY.length || ONLY.includes('hammer')) jobs.push(async () => {
     const page = fs.readFileSync(path.join(TREE, 'index.html'), 'utf8');

@@ -105,8 +105,9 @@ version never shows where script runs, and the page takes it out once it has dra
   label.
 - `projects/`: Current projects (`/projects/`), what Dan is making now: ChoreoDeck and Fizzlings. Built like `about/`: a
   plain file with its words in it, its media copied to `media/`, its link in every header, the phone menu and the 404
-  page. From 720 to 899 px wide the header says Projects, because the whole name doesn't fit. ChoreoDeck's clip is its
-  own public demo at choreodeck.com, filmed one moment at a time; the game's screens are from its App Store page. A word
+  page. From 720 to 899 px wide the header says Projects, because the whole name doesn't fit. ChoreoDeck's clip is the
+  timeline on choreodeck.com, filmed one moment at a time, without the strip under it; the game's screens are from its App
+  Store page. Its links off the site open in a new tab, and `input-check.cjs` presses each one. A word
   that waits for Dan carries `class="todo"`, and `seo.py` stops on it unless `SITE_MOCKUP=1` is set for a preview.
 - Old `#` addresses still open and turn into the new ones.
 - `--live` lets a page whose words did not change keep its date in the sitemap. Google reads the sitemap again by

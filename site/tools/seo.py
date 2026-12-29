@@ -135,11 +135,12 @@ kit = swap(kit, line, """  // Current projects and About have their links in the
       unify(nav.closest('.ab-head'), mk, nav);
       mark(nav, 'nav');
     }
-    for (const b of root.querySelectorAll('.go .pill:not([data-stg])')) mark(b, 'talk');
+    // Only a real button is Let's chat: a pill can also be a link that leads off the site.
+    for (const b of root.querySelectorAll('.go button.pill:not([data-stg])')) mark(b, 'talk');
   };
 
 """ + line.replace('work: upgradeWork }', 'work: upgradeWork, projects: upgradeAbout, about: upgradeAbout }'), 'kit')
-kit = swap(kit, "work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link' }[PAGE]", "work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link', projects: '.ab-head,.ab-links,.go .pill', about: '.ab-head,.ab-links,.go .pill' }[PAGE]", 'kit')
+kit = swap(kit, "work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link' }[PAGE]", "work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link', projects: '.ab-head,.ab-links,.go button.pill', about: '.ab-head,.ab-links,.go button.pill' }[PAGE]", 'kit')
 kit = swap(kit, "work: 'Work' };\n", "work: 'Work', projects: 'Current projects', about: 'About' };\n", 'kit')
 kit = swap(kit, "${item('work', 'Work')}", "${item('work', 'Work')}${item('projects', 'Current projects')}${item('about', 'About')}", 'kit')
 kit = swap(kit, "${item('work', 'Work', 2)}", "${item('work', 'Work', 2)}${item('projects', 'Current projects', 3)}${item('about', 'About', 4)}", 'kit', 2)
