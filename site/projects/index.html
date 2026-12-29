@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="/staging-kit/joins.js" data-page="projects" data-talk="a" data-menu="b"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title></title>
+<link rel="canonical" href="">
+<meta name="description" content="">
+<meta property="og:type" content="">
+<meta property="og:site_name" content="Danial Endrawes">
+<meta property="og:url" content="">
+<meta property="og:title" content="">
+<meta property="og:description" content="">
+<meta property="og:image" content="">
+<meta property="og:image:width" content="">
+<meta property="og:image:height" content="">
+<meta property="og:image:alt" content="">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="">
+<meta name="twitter:image:alt" content="">
+<meta name="theme-color" content="#151314">
+<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+<link rel="icon" type="image/png" href="/favicon/favicon.png">
+<link rel="apple-touch-icon" href="/favicon/favicon.png">
+<link rel="preload" href="/staging-kit/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Current projects: what Dan is making now, next to the map of where he has been. The words are in the file, so they show
+   without script; the kit (staging-kit/joins.js) gives the header its Contact, Menu and page fade. site/tools/seo.py fills
+   in the head and puts the page at /projects/. The header, the big text and the chart's frame are About's. */
+@font-face { font-family: Outfit; src: url("/staging-kit/fonts/outfit-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { color-scheme: dark; --ink: #151314; --paper: #F7F6F3; --red: #F0484F; --mark: #C0262E; --note: #C9C4BD; --dim: #9A948D; --ease: cubic-bezier(.2, .8, .2, 1); --io: cubic-bezier(.65, 0, .35, 1);
+  --g: 64px; --head: 76px; --gap: clamp(32px, 4.5vw, 88px);
+  /* The big text's size, then the pictures' height: what a window has left, so a laptop shows both projects whole. */
+  --h: min(7.1vw, 12.6svh, 140px); --s: clamp(16px, 1.18vw, 20px); --ph: clamp(330px, calc(100svh - 322px - var(--h) * .94 - var(--s) * 4.5 - clamp(26px, 4.2svh, 52px)), (50vw - var(--g) - var(--gap) / 2) * .72); }
+@media (max-width: 1199px) { :root { --g: 40px; } }
+@media (max-width: 719px) { :root { --g: 16px; --head: 48px; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--ink); color: var(--paper); }
+body { font: 400 17px/1.5 Outfit, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+.stars { position: fixed; inset: 0; width: 100%; height: 100%; fill: var(--paper); pointer-events: none; }
+.ab-head { z-index: 2; }
+.ab-mark .g { fill: var(--paper); } .ab-mark .d { fill: var(--mark); }
+.ab-links a { color: inherit; text-decoration: none; }
+
+main { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh;
+  padding: calc(var(--head) + 28px) max(var(--g), env(safe-area-inset-right, 0px)) 44px max(var(--g), env(safe-area-inset-left, 0px)); }
+main:focus { outline: none; }
+/* The line beside the big text stands on its baseline and ends where the header and the second picture end. */
+.top { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; align-items: end; align-items: last baseline; }
+.k { grid-column: 1 / -1; margin: -4px 0 14px; font-size: 12px; font-weight: 500; line-height: 1.3; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+h1 { margin: 0; font-size: var(--h); font-weight: 800; line-height: .94; letter-spacing: -.035em; white-space: nowrap; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: default; }
+h1 > span { position: relative; display: inline-block; white-space: nowrap; }
+/* The big text moves as About's does (the script at the end of the page). */
+h1.on > span { -webkit-text-fill-color: transparent; } .fx { position: absolute; inset: 0; display: none; pointer-events: none; -webkit-text-fill-color: currentcolor; } h1.on .fx { display: block; }
+.fx span { position: absolute; top: 0; left: 0; white-space: pre; } .fx span::before { content: attr(data-ch); }
+.fx .red { inset: 0; -webkit-text-fill-color: var(--red); clip-path: circle(0px at 0px 0px); } .fx .red::before { content: none; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { h1:not(.set) > span { -webkit-text-fill-color: transparent; animation: shown 0s 4s forwards; } }
+.k, h1 > span, .lead, h2, .say, .part { background: var(--ink); } .k, h2, .part { width: fit-content; }
+@keyframes shown { to { -webkit-text-fill-color: currentcolor; } }
+.lead { justify-self: end; width: max-content; max-width: 100%; margin: 0; font-size: clamp(16px, 1.25vw, 22px); line-height: 1.4; color: var(--note); }
+
+/* The map's trail comes in from the left, passes through both projects and runs on off the window: this part of the map is
+   still being drawn. A ring stands where each project starts, with where it is now, and the red star, who is you on the map
+   and me on About, stands at the project you are looking at, as it does on the case studies' row. */
+.two { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto auto 1fr; column-gap: var(--gap); margin-top: clamp(26px, 4.2svh, 52px); }
+.trail { position: absolute; left: calc(var(--g) * -1); top: 8px; width: 100vw; height: 4px; } .it + .it .trail { display: none; }
+@media (prefers-reduced-motion: no-preference) { .trail { animation: draw 1.8s .5s cubic-bezier(.45, 0, .2, 1) backwards; } } @keyframes draw { from { clip-path: inset(-9px 100% -9px 0); } to { clip-path: inset(-9px 0 -9px 0); } }
+.trail line { stroke: var(--note); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0 9; }
+.star { position: absolute; z-index: 2; left: 0; top: 10px; width: 100%; height: 0; pointer-events: none; transition: transform .7s var(--io); }
+.star svg { position: absolute; left: -6px; top: -14px; width: 28px; height: 28px; overflow: visible; fill: var(--red); stroke: var(--ink); stroke-width: 3; paint-order: stroke; stroke-linejoin: round; }
+.two:has(.it + .it:is(:hover, :focus-within)) .star { transform: translateX(calc(50% + var(--gap) / 2)); }
+.it { position: relative; display: grid; grid-row: span 5; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; } .it > :is(.state, figure, .say, .part) { grid-column: 1 / -1; }
+.state { position: relative; justify-self: start; display: flex; align-items: center; gap: 14px; height: 20px; margin: 0 0 18px; padding-right: 14px; background: var(--ink); font-size: 12px; font-weight: 500; line-height: 20px; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: var(--paper); }
+.ring { flex: none; width: 16px; height: 16px; fill: var(--ink); stroke: var(--paper); stroke-width: 1.1; }
+.state .ring { margin-right: 6px; }
+
+/* Each picture sits in the chart's frame, as on About and Work. */
+figure { position: relative; margin: 0; height: var(--ph); padding: 14px; border: 1px solid color-mix(in srgb, var(--paper) 35%, transparent); background: var(--ink); }
+figure::before { content: ""; position: absolute; z-index: 1; inset: 6px; border: 1px dotted color-mix(in srgb, var(--paper) 40%, transparent); pointer-events: none; }
+.pic { position: relative; display: block; height: 100%; overflow: hidden; container-type: size; -webkit-tap-highlight-color: transparent; }
+/* ChoreoDeck: its own demo page, filmed as it plays, on that page's paper. The loop starts and ends on the poster. */
+.choreodeck { display: grid; place-items: center; background: #F3F1EC; }
+.choreodeck video { display: block; width: min(94cqw, 92cqh * 1460 / 910); height: auto; aspect-ratio: 1460 / 910; border-radius: 1.3% / 2.1%; background: #141414; box-shadow: 0 .6cqw 3cqw rgb(20 20 20 / .22); }
+/* Fizzlings: three of its App Store screens on the game's own burst. */
+.fizzlings { background: #D51A61; }
+.burst { position: absolute; inset: 0; width: 100%; height: 100%; fill: #DA3172; }
+.phone { position: absolute; left: 50%; top: 50%; width: auto; height: 92cqh; max-width: none; transition: transform .6s var(--ease); --x: 0cqh; --r: 0deg; --up: 0cqh; --z: 1; transform: translate(-50%, -50%) translate(var(--x), var(--up)) rotate(var(--r)) scale(var(--z)); }
+.phone.l { --x: -45cqh; --r: -7deg; --z: .86; --up: 3cqh; } .phone.r { --x: 45cqh; --r: 7deg; --z: .86; --up: 3cqh; }
+.phone.ll { --x: -84cqh; --r: -14deg; --z: .74; --up: 12cqh; } .phone.rr { --x: 84cqh; --r: 14deg; --z: .74; --up: 12cqh; }
+/* Pause sits on the frame's line, as the home page has one for its scene. */
+.hold { position: absolute; z-index: 3; right: 34px; bottom: -10px; height: 20px; margin: 0; padding: 0 9px; border: 0; border-radius: 0; background: var(--ink); font: 400 12px/20px Outfit, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--note); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hold::after { content: ""; position: absolute; inset: -13px -10px; }
+.reg { position: absolute; z-index: 2; width: 21px; height: 21px; fill: none; stroke: color-mix(in srgb, var(--paper) 68%, transparent); stroke-width: 1; pointer-events: none; }
+.reg.a { left: 3px; top: 3px; } .reg.b { right: 3px; top: 3px; } .reg.c { left: 3px; bottom: 3px; } .reg.d { right: 3px; bottom: 3px; }
+/* On ChoreoDeck's paper the corner marks turn dark, so they show whole. */
+#choreodeck .reg { mix-blend-mode: difference; }
+
+h2 { align-self: center; margin: 18px 0 0; font-size: clamp(28px, 2.4vw, 44px); font-weight: 800; line-height: 46px; letter-spacing: -.025em; } #fizzlings h2 { margin-left: -.06em; }
+.say { max-width: 40em; margin: 6px 0 0; font-size: var(--s); line-height: 1.5; color: var(--note); text-wrap: pretty; }
+.part { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 12px 0 0; font-size: 16px; line-height: 1.4; }
+.part b { font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+/* A word that waits for Dan. Never ships: seo.py stops on it. */
+.todo { padding: 2px 10px; border: 1px dashed var(--red); border-radius: 4px; color: var(--red); }
+.go { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 12px 26px; margin-top: 18px; }
+.pill { display: inline-flex; align-items: center; gap: 12px; height: 46px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); text-decoration: none;
+  font: 700 16px/1 Outfit, system-ui, sans-serif; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .2s var(--ease), color .2s var(--ease); }
+.pill:active { transform: scale(.97); }
+.pill svg { flex: none; width: 13px; height: 13px; transition: transform .2s var(--ease); }
+.out { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 17px; line-height: 1.2; color: var(--note); text-decoration: none; }
+.out::after { content: ""; position: absolute; inset: -12px -8px; }
+.out svg { width: 13px; height: 13px; }
+/* A phone's header has no Contact, so there the page ends with it. */
+.end { display: none; }
+
+/* A narrower window: the line sits under the big text, and the pictures keep their own shape. */
+@media (max-width: 1365px) { .lead { width: auto; text-wrap: balance; } .lead br { display: none; } }
+@media (max-width: 1239px) { :root { --ph: clamp(240px, (50vw - var(--g) - var(--gap) / 2) * .66, 400px); } .top { display: block; } .lead { justify-self: start; max-width: none; margin: 18px 0 0; } }
+/* A tablet: no room beside the name, so the links go under the words, as on a phone. */
+@media (max-width: 1023px) { .two { grid-template-rows: auto auto auto auto auto 1fr; } .it { grid-row: span 6; grid-template-columns: minmax(0, 1fr); } .go { order: 1; flex-direction: row; justify-content: flex-start; } }
+@media (max-width: 899px) { .state { letter-spacing: .06em; } }
+/* A phone: one project under the other. */
+@media (max-width: 719px) {
+  :root { --h: clamp(48px, 15.6vw, 96px); --s: 17px; --ph: auto; }
+  main { padding-top: calc(var(--head) + 40px); padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+  .k { margin: 0 0 12px; } h1 > span { display: block; width: fit-content; } h1 > span + span { margin-left: -.047em; } .lead { margin-top: 20px; font-size: 18px; line-height: 1.45; }
+  .two { display: block; margin-top: 40px; } .it { display: flex; flex-direction: column; align-items: stretch; } .it + .it { margin-top: 60px; }
+  .star { display: none; } .it + .it .trail { display: block; } .state { align-self: start; letter-spacing: .1em; }
+  figure { aspect-ratio: 4 / 3; height: auto; } h2 { align-self: start; margin-top: 16px; font-size: 32px; }
+  .part { margin-top: 14px; } .go { margin-top: 20px; }
+  .end { display: block; margin-top: 60px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover, .it:has(.pic:hover) .pill { background: var(--mark); color: var(--paper); } .pill:hover svg, .it:has(.pic:hover) .pill svg { transform: translate(3px, -3px); }
+  .out:hover, .hold:hover { color: var(--paper); }
+  .it:hover .phone.l { --x: -48cqh; --r: -9deg; } .it:hover .phone.r { --x: 48cqh; --r: 9deg; } .it:hover .phone.ll { --x: -90cqh; --r: -17deg; } .it:hover .phone.rr { --x: 90cqh; --r: 17deg; } .it:hover .phone.m { --up: -1.2cqh; }
+}
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; } .pill:focus-visible { outline-color: var(--paper); }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+</style>
+<noscript><style>header { display: flex; justify-content: space-between; padding: 32px 64px; position: absolute; inset: 0 0 auto; z-index: 2; } .ab-mark svg { height: 44px; } .ab-links { display: flex; gap: 24px; font-size: 14px; } .end { display: none; }</style></noscript>
+</head>
+<body>
+<svg class="stars" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="140" cy="406" r="0.8" opacity="0.25"/><circle cx="1091" cy="95" r="0.8" opacity="0.60"/><circle cx="1543" cy="21" r="1.6" opacity="0.60"/><circle cx="145" cy="8" r="1.6" opacity="0.35"/><circle cx="305" cy="917" r="1.6" opacity="0.35"/><circle cx="483" cy="745" r="1.2" opacity="0.25"/><circle cx="444" cy="934" r="1.2" opacity="0.35"/><circle cx="119" cy="272" r="1.0" opacity="0.60"/><circle cx="1219" cy="602" r="1.2" opacity="0.60"/><circle cx="177" cy="779" r="1.6" opacity="0.45"/><circle cx="47" cy="523" r="1.0" opacity="0.45"/><circle cx="1097" cy="418" r="0.8" opacity="0.60"/><circle cx="383" cy="258" r="1.2" opacity="0.45"/><circle cx="315" cy="43" r="1.0" opacity="0.25"/><circle cx="732" cy="11" r="1.0" opacity="0.25"/><circle cx="165" cy="351" r="1.2" opacity="0.25"/><circle cx="1514" cy="675" r="1.2" opacity="0.45"/><circle cx="910" cy="283" r="0.8" opacity="0.60"/><circle cx="28" cy="686" r="1.2" opacity="0.25"/><circle cx="993" cy="91" r="1.0" opacity="0.60"/><circle cx="155" cy="121" r="0.8" opacity="0.35"/><circle cx="262" cy="777" r="0.8" opacity="0.45"/><circle cx="1551" cy="673" r="1.0" opacity="0.25"/><circle cx="153" cy="136" r="1.0" opacity="0.35"/><circle cx="1216" cy="793" r="1.2" opacity="0.60"/><circle cx="1267" cy="456" r="0.8" opacity="0.60"/><circle cx="1097" cy="671" r="1.0" opacity="0.60"/><circle cx="332" cy="672" r="1.0" opacity="0.45"/><circle cx="583" cy="446" r="1.0" opacity="0.25"/><circle cx="73" cy="833" r="1.0" opacity="0.25"/><circle cx="240" cy="904" r="1.6" opacity="0.60"/><circle cx="23" cy="305" r="1.6" opacity="0.25"/><circle cx="124" cy="527" r="0.8" opacity="0.35"/><circle cx="10" cy="108" r="0.8" opacity="0.45"/><circle cx="58" cy="627" r="1.0" opacity="0.60"/><circle cx="393" cy="792" r="0.8" opacity="0.60"/><circle cx="1166" cy="459" r="0.8" opacity="0.35"/><circle cx="1456" cy="462" r="1.2" opacity="0.60"/><circle cx="1344" cy="263" r="1.2" opacity="0.60"/><circle cx="1155" cy="702" r="1.0" opacity="0.25"/><circle cx="1089" cy="535" r="1.2" opacity="0.45"/><circle cx="595" cy="480" r="1.6" opacity="0.60"/><circle cx="813" cy="407" r="1.0" opacity="0.35"/><circle cx="713" cy="676" r="1.2" opacity="0.45"/><circle cx="1209" cy="806" r="0.8" opacity="0.60"/><circle cx="947" cy="466" r="1.0" opacity="0.35"/><circle cx="942" cy="277" r="0.8" opacity="0.60"/><circle cx="951" cy="220" r="1.2" opacity="0.45"/><circle cx="1393" cy="154" r="0.8" opacity="0.45"/><circle cx="975" cy="154" r="0.8" opacity="0.25"/><circle cx="385" cy="485" r="1.2" opacity="0.45"/><circle cx="392" cy="104" r="1.2" opacity="0.35"/><circle cx="645" cy="637" r="0.8" opacity="0.60"/><circle cx="1561" cy="694" r="1.0" opacity="0.35"/><circle cx="860" cy="714" r="1.0" opacity="0.60"/><circle cx="1320" cy="650" r="1.2" opacity="0.45"/><circle cx="1391" cy="419" r="1.0" opacity="0.25"/><circle cx="226" cy="552" r="1.0" opacity="0.45"/><circle cx="756" cy="124" r="1.0" opacity="0.35"/><circle cx="1035" cy="823" r="1.6" opacity="0.35"/><circle cx="151" cy="746" r="1.2" opacity="0.45"/><circle cx="815" cy="958" r="1.2" opacity="0.45"/><circle cx="818" cy="959" r="1.2" opacity="0.45"/><circle cx="1156" cy="719" r="0.8" opacity="0.45"/><circle cx="384" cy="974" r="1.6" opacity="0.25"/><circle cx="1236" cy="914" r="1.0" opacity="0.35"/><circle cx="1323" cy="642" r="0.8" opacity="0.25"/><circle cx="1106" cy="992" r="0.8" opacity="0.25"/><circle cx="1257" cy="386" r="1.6" opacity="0.25"/><circle cx="626" cy="990" r="1.0" opacity="0.35"/></svg>
+<header class="ab-head">
+<a class="ab-mark" href="/" aria-label="Danial Endrawes, home"><svg viewBox="0 0 1080 797.3" aria-hidden="true" focusable="false"><path class="g" d="M1078.2 361.1L1068.7 361.1L967.5 361.1L947.1 361.1L931.6 361.1L780.5 361.1L780.5 503.8L911.6 503.8C871.7 591.1 783.6 651.7 681.4 651.7C541.4 651.7 427.6 537.3 428.3 397.3C428.4 375.9 431.2 355 436.3 335.2C436.7 333.8 436.6 332.5 436.2 331.2C418.1 281.3 380.7 240.7 333 218.4C329.7 216.9 325.7 218.3 324.1 221.6C297.6 274.9 282.7 335 282.7 398.6C282.7 618.9 462.7 798.2 683 797.3C902.4 796.4 1080 618.3 1080 398.6C1080 386 1079.4 373.4 1078.2 361.1Z"/><path class="g" d="M596.1 85.3C614.4 103.7 631 123.4 645.8 144.4C647.2 146.5 649.6 147.6 652.1 147.3C661.7 146.2 671.5 145.6 681.4 145.6C771.7 145.6 851 193 895.8 264.3L1024.1 195.1C954.6 78.3 827.1 0 681.4 0C631.9 0 584.6 9 540.9 25.5C535.8 27.4 534.9 34.2 539.3 37.3C559.4 51.6 578.4 67.6 596.1 85.3Z"/><path class="d" d="M368 712C345.6 689.7 325.9 665.3 309 639.1C307.5 636.7 304.6 635.6 301.9 636.2C284.9 639.9 267.3 641.9 249.2 641.9L184.1 641.9L184.1 155.4L247 155.4C382 155.4 493.7 265.9 492.5 401C492.3 422.2 489.3 442.9 484 462.5C483.7 463.8 483.7 465.2 484.1 466.5C505.9 529.7 557.3 579.2 621.7 598.5C624.7 599.4 627.9 598.1 629.5 595.4C662.5 537.3 681.4 470.1 681.4 398.4C681.2 177.9 500.7 0 280.2 0L0 0L0 797.3L282.7 797.3C332.1 797.3 379.5 788.3 423.2 771.8C428.2 769.9 429.1 763.1 424.7 760C404.6 745.7 385.7 729.7 368 712Z"/></svg></a>
+<nav class="ab-links" aria-label="Main"><a href="/">Journey</a><a href="/case-studies/">Case studies</a><a href="/work/">Work</a><a href="/projects/" aria-current="page" aria-label="Current projects"><span class="stg-cur">Current </span>projects</a><a href="/about/" aria-label="About Danial Endrawes">About</a></nav>
+</header>
+<main id="main">
+<div class="top">
+<p class="k">Current projects</p>
+<h1><span>What I’m</span> <span>making now.</span></h1>
+<p class="lead">My map shows where I’ve been. <br>This part’s still being drawn: <br>my&nbsp;own app and&nbsp;game, on&nbsp;the&nbsp;side.</p>
+</div>
+<div class="two">
+<article class="it" id="choreodeck">
+<svg class="trail" aria-hidden="true"><line x1="0" y1="2" x2="100%" y2="2"/></svg>
+<p class="state"><svg class="ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.45"/></svg>In development, coming soon</p>
+<figure><a class="pic choreodeck" href="https://choreodeck.com/" tabindex="-1"><video src="/media/choreodeck-demo.mp4" poster="/media/choreodeck-demo.webp" width="1460" height="910" muted loop playsinline preload="none" aria-label="ChoreoDeck’s demo playing: a card moves from keyframe to keyframe while the playhead runs along the timeline, then three words come in, each with its own move"></video></a><svg class="reg a" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg><svg class="reg b" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg><svg class="reg c" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg><svg class="reg d" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg><button class="hold" type="button" hidden>Pause</button></figure>
+<h2>ChoreoDeck</h2>
+<div class="go"><a class="pill" href="https://choreodeck.com/">Try the demo<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.25 12.75 12.5 3.5M5.5 3.25h7.25v7.25" fill="none" stroke="currentColor" stroke-width="1.75"/></svg></a></div>
+<p class="say">ChoreoDeck is a presentation app with a real animation timeline. You design your slides, set keyframes for the parts that move, and present right from your browser. It’s for designers who’ve outgrown slide software and care how a deck moves.</p>
+<p class="part"><b>My part</b> <span class="todo">Placeholder: your role, in your words</span></p>
+</article>
+<article class="it" id="fizzlings">
+<svg class="trail" aria-hidden="true"><line x1="0" y1="2" x2="100%" y2="2"/></svg>
+<p class="state"><svg class="ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.45"/></svg>Out now on iPhone and iPad</p>
+<figure><a class="pic fizzlings" href="https://apps.apple.com/app/id6852209102" tabindex="-1"><svg class="burst" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M800 480L2989.0 699.6L2885.3 1181.2ZM800 480L2676.9 1627.7L2374.5 2016.5ZM800 480L1993.1 2328.4L1551.9 2547.5ZM800 480L1073.0 2663.0L580.4 2669.0ZM800 480L98.8 2565.3L-347.7 2356.9ZM800 480L-736.5 2054.5L-1048.4 1673.1ZM800 480L-1267.5 1231.9L-1383.0 753.0ZM800 480L-1389.0 260.4L-1285.3 -221.2ZM800 480L-1076.9 -667.7L-774.5 -1056.5ZM800 480L-393.1 -1368.4L48.1 -1587.5ZM800 480L527.0 -1703.0L1019.6 -1709.0ZM800 480L1501.2 -1605.3L1947.7 -1396.9ZM800 480L2336.5 -1094.5L2648.4 -713.1ZM800 480L2867.5 -271.9L2983.0 207.0Z"/></svg><img class="phone ll" src="/media/fizzlings-tricks.webp" width="520" height="1011" alt="A board of arrow tiles with bombs among them" decoding="async"><img class="phone rr" src="/media/fizzlings-looks.webp" width="520" height="1011" alt="A board of arrow tiles in another look, with hearts going off" decoding="async"><img class="phone l" src="/media/fizzlings-chain.webp" width="520" height="1011" alt="A chain reaction going off across a board of arrow tiles" decoding="async"><img class="phone r" src="/media/fizzlings-bomb.webp" width="520" height="1011" alt="A bomb clearing a corner of a board of arrow tiles" decoding="async"><img class="phone m" src="/media/fizzlings-home.webp" width="520" height="1011" alt="The Fizzlings home screen, with three grinning tiles under the logo" decoding="async"></a><svg class="reg a" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg><svg class="reg b" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg><svg class="reg c" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg><svg class="reg d" viewBox="0 0 21 21" aria-hidden="true"><path d="M10.5 .5v20M.5 10.5h20M10.5 3.5l7 7-7 7-7-7z"/></svg></figure>
+<h2>Fizzlings</h2>
+<div class="go"><a class="pill" href="https://apps.apple.com/app/id6852209102">App Store<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.25 12.75 12.5 3.5M5.5 3.25h7.25v7.25" fill="none" stroke="currentColor" stroke-width="1.75"/></svg></a><a class="out" href="https://fizzlings.github.io/">Game site<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.25 12.75 12.5 3.5M5.5 3.25h7.25v7.25" fill="none" stroke="currentColor" stroke-width="1.75"/></svg></a></div>
+<p class="say">Fizzlings: Chain Reaction is a puzzle game for phones. Tap one arrow tile and it fires, whatever it hits fires too, and the board should be empty before your taps run out. It has more than 1,000 levels, plays offline, and is coming soon to Android.</p>
+<p class="part"><b>My part</b> <span class="todo">Placeholder: your role, in your words</span></p>
+</article>
+<div class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></div>
+</div>
+<div class="end"><div class="go"><button class="pill" type="button" aria-haspopup="dialog">Let’s chat<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h12M8.5 1 13 5l-4.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+</main>
+<script>
+// The big text moves as the name on the home page and the heading on About do: this is About's script (site/about/index.html
+// has the notes), so a change there belongs here too. Only the second line's start differs: on one line the letters rise in
+// one run.
+(() => {
+  const name = document.querySelector('h1'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  const RISE = { starts: [.3, .5], step: .055, len: .85 }; // seconds: each line's first letter, the next one, one letter's rise
+  // Ems: the red circle's radius, how near the words it opens, a hop, a lift, how near a letter feels the mouse. Then the
+  // hop's wave in ms per em, how fast the circle opens, and the letters' spring.
+  const N = { radius: .95, near: 1.2, hop: .16, lift: .07, feel: 1.3, wave: 55, open: 9, spring: 240, damp: 12, kick: 26 };
+  const smooth = f => f * f * (3 - 2 * f), pen = document.createElement('canvas').getContext('2d');
+  let on = false, rising = false, start = 0, em = 16, box = null, mx = -1e5, my = -1e5, open = 0, request = 0, last = 0;
+
+  const span = (cls, ch) => { const s = document.createElement('span'); if (cls) s.className = cls; if (ch) s.dataset.ch = ch; return s; };
+  const lines = [...name.children].map(el => {
+    const text = el.firstChild, fx = span('fx'), red = span('red');
+    fx.setAttribute('aria-hidden', 'true');
+    const letters = [...text.data].flatMap((ch, i) => ch.trim() ? { i, els: [span('', ch), span('', ch)], cx: 0, cy: 0, y: 0, vy: 0, kick: 0 } : []);
+    fx.append(...letters.map(c => c.els[0]), red); red.append(...letters.map(c => c.els[1])); el.append(fx);
+    return { el, text, red, letters, left: 0, top: 0, drop: 0 };
+  });
+
+  // Every read of the layout: where each letter stands, and while they rise, the line they come up from.
+  function measure() {
+    if (!on) return;
+    RISE.starts[1] = lines[0].el.offsetTop === lines[1].el.offsetTop ? RISE.starts[0] + lines[0].letters.length * RISE.step : .5;
+    const css = getComputedStyle(name), range = document.createRange(), boxes = lines.map(l => l.el.getBoundingClientRect());
+    em = parseFloat(css.fontSize); pen.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+    box = { left: Math.min(...boxes.map(b => b.left)), top: Math.min(...boxes.map(b => b.top)), right: Math.max(...boxes.map(b => b.right)), bottom: Math.max(...boxes.map(b => b.bottom)) };
+    lines.forEach((l, n) => {
+      const b = boxes[n], m = pen.measureText(l.text.data), base = (b.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+      l.left = b.left; l.top = b.top; l.drop = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + 16;
+      const foot = (base + m.actualBoundingBoxDescent + 3).toFixed(2) + 'px';
+      l.el.style.clipPath = rising ? `polygon(-50% -80%, 150% -80%, 150% ${foot}, -50% ${foot})` : '';
+      for (const c of l.letters) {
+        range.setStart(l.text, c.i); range.setEnd(l.text, c.i + 1);
+        const r = range.getBoundingClientRect();
+        c.cx = r.left + r.width / 2; c.cy = r.top + r.height / 2;
+        for (const s of c.els) s.style.left = (r.left - b.left).toFixed(3) + 'px';
+      }
+    });
+    wake();
+  }
+  function rise(t) {
+    start ||= t; rising = false;
+    lines.forEach((l, n) => l.letters.forEach((c, k) => {
+      const p = Math.min(1, Math.max(0, ((t - start) / 1000 - RISE.starts[n] - k * RISE.step) / RISE.len));
+      if (p < 1) rising = true;
+      c.els[0].style.transform = p < 1 ? `translateY(${((1 - p) ** 5 * l.drop).toFixed(3)}px)` : '';
+    }));
+    if (!rising) for (const l of lines) l.el.style.clipPath = '';
+  }
+  function react(dt) {
+    const now = performance.now(), dx = Math.max(box.left - mx, 0, mx - box.right), dy = Math.max(box.top - my, 0, my - box.bottom);
+    const want = smooth(Math.max(0, 1 - Math.hypot(dx, dy) / (N.near * em)));
+    open += (want - open) * Math.min(1, dt * N.open);
+    let busy = Math.abs(want - open) > .003;
+    const r = N.radius * em * open;
+    for (const l of lines) {
+      l.red.style.clipPath = r < .5 ? '' : `circle(${r.toFixed(1)}px at ${(mx - l.left).toFixed(1)}px ${(my - l.top).toFixed(1)}px)`;
+      for (const c of l.letters) {
+        const d = Math.hypot(mx - c.cx, (my - c.cy) * 1.4) / (N.feel * em), rest = N.lift * smooth(Math.max(0, 1 - d));
+        if (c.kick && now >= c.kick) { c.vy += N.hop * N.kick; c.kick = 0; }
+        c.vy += (-(c.y - rest) * N.spring - c.vy * N.damp) * dt; c.y += c.vy * dt;
+        for (const s of c.els) s.style.transform = Math.abs(c.y) > .001 ? `translateY(${(-c.y).toFixed(3)}em)` : '';
+        if (Math.abs(c.y - rest) > .0005 || Math.abs(c.vy) > .005 || c.kick) busy = true;
+      }
+    }
+    return busy;
+  }
+  function frame(t) {
+    request = 0;
+    if (!on) return;
+    const dt = last ? Math.min((t - last) / 1000, .05) : 1 / 60;
+    last = t;
+    if (rising) { rise(t); wake(); } else if (react(dt)) wake(); else last = 0;
+  }
+  function wake() { if (on && !request) request = requestAnimationFrame(frame); }
+  function set(live, enter) {
+    on = live; rising = live && enter; open = 0;
+    name.classList.add('set'); name.classList.toggle('on', on);
+    for (const l of lines) { l.el.style.clipPath = l.red.style.clipPath = ''; for (const c of l.letters) { c.y = c.vy = c.kick = 0; for (const s of c.els) s.style.transform = ''; } }
+    if (rising) for (const l of lines) for (const c of l.letters) c.els[0].style.transform = 'translateY(2em)';
+    measure();
+  }
+
+  const outfit = () => document.fonts.check('800 64px Outfit');
+  Promise.race([document.fonts.load('800 64px Outfit').catch(() => {}), new Promise(done => setTimeout(done, 1500))]).then(() => set(!still.matches, outfit()));
+  document.fonts.ready.then(measure);
+  still.addEventListener('change', () => set(!still.matches, false));
+  addEventListener('resize', measure); addEventListener('scroll', measure, { passive: true }); addEventListener('pageshow', measure);
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; wake(); } }, { passive: true });
+  const away = () => { mx = my = -1e5; wake(); };
+  document.addEventListener('pointerleave', away); addEventListener('blur', away);
+  for (const l of lines) l.el.addEventListener('pointerdown', e => {
+    if (!on || rising) return;
+    measure();
+    const now = performance.now();
+    for (const { letters } of lines) for (const c of letters) c.kick = now + Math.abs(e.clientX - c.cx) / em * N.wave;
+  });
+})();
+</script>
+<script>
+// ChoreoDeck's clip plays while it is on screen. Pause stops it for good, until Play; with reduced motion it waits for Play.
+(() => {
+  const clip = document.querySelector('.choreodeck video'), hold = document.querySelector('.hold');
+  let want = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
+  const run = () => { if (want && seen) clip.play().catch(() => {}); else clip.pause(); };
+  const say = () => { hold.textContent = want ? 'Pause' : 'Play'; hold.setAttribute('aria-label', (want ? 'Pause' : 'Play') + ' the ChoreoDeck demo'); };
+  hold.hidden = false; say();
+  hold.addEventListener('click', () => { want = !want; say(); run(); });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .25 }).observe(clip);
+})();
+</script>
+</body>
+</html>

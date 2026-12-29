@@ -560,6 +560,9 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
   const EASE = 'cubic-bezier(.2, .8, .2, 1)';
   const sheetCss = `
 :host { all: initial; }
+/* A page's own --g and --d reach in here (About's --g is its gutter, which turned the mark's G black in its phone menu),
+   so the mark's two colours are set again. */
+dialog { --g: #F7F6F3; --d: #C0262E; }
 dialog { box-sizing: border-box; width: min(440px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 32px; overflow: auto; overscroll-behavior: contain;
   border: 1px solid #2E2B29; border-radius: 16px; background: #151314; color: #F7F6F3;
   font: 300 16px/1.5 ${FONT}; -webkit-font-smoothing: antialiased; }

@@ -13,7 +13,7 @@
 #   page takes them out once it has drawn its own;
 # - structured data (Dan, what each page is, the videos), share tags with the page's own picture (site/share/, taken by
 #   share.cjs; a page without one keeps the site's), sitemap.xml with every page, picture and video;
-# - the About page (site/about/), and its link in every page's header and menu;
+# - the About page (site/about/) and Current projects (site/projects/), and their links in every page's header and menu;
 # - Cloudflare's visitor counter on every page.
 # The words come from the pages' own data, so a piece that is off the site stays out of all of this.
 # Every change to a page is an exact swap with a set count, so a page that changed shape stops the run.
@@ -103,24 +103,30 @@ for i in re.findall(r"\bCASE\('([^']+)'\)", kit) + re.findall(r"^  const WORK_CA
         if case not in case_at: fail(f'kit: a join to the case study {case}, which has no page')
 for i in re.findall(r"\bWORK\('[a-z]+/([^']+)'\)", kit):
     if i not in part_at: fail(f'kit: a join to the piece {i}, which has no page')
-# About sits between Work and Contact in every header, and last in the phone's menu.
-ABOUT = 'About ' + CFG['person']['name']
-kit = swap(kit, "work: 'work/' };\n", "work: 'work/', about: 'about/' };\n", 'kit')
+# Current projects and About sit between Work and Contact in every header, and last in the phone's menu.
+ABOUT, NOW = 'About ' + CFG['person']['name'], 'Current projects'
+kit = swap(kit, "work: 'work/' };\n", "work: 'work/', projects: 'projects/', about: 'about/' };\n", 'kit')
+line = "@media (max-width: 719px) { :root { --stg-g: 16px; --stg-t: 16px; --stg-m: 32px; --stg-gap: 20px; } }\n"
+kit = swap(kit, line, line + """/* From a tablet to a small laptop the header has room for six words only when Current projects is just Projects. The link
+   keeps its whole name for screen readers. */
+@media (min-width: 720px) and (max-width: 899px) { :root { --stg-gap: 24px; } .stg-cur { display: none; } }
+""", 'kit')
 line = "  // The single header: marks a page's header, its mark and its list of links for the shared look (see css), names\n"
-kit = swap(kit, line, f"""  // The link to About, after the page's own link to Work.
+kit = swap(kit, line, f"""  // The links to Current projects and About, after the page's own link to Work.
+  const nowLink = model => {{ const n = cloneLink(model, '', 'go', to('projects')); n.removeAttribute('aria-haspopup'); n.setAttribute('aria-label', {js(NOW)}); n.innerHTML = '<span class="stg-cur">Current </span>projects'; return n; }};
   const aboutLink = model => {{ const n = cloneLink(model, 'About', 'go', to('about')); n.removeAttribute('aria-haspopup'); n.setAttribute('aria-label', {js(ABOUT)}); return n; }};
 
 """ + line, 'kit')
-kit = swap(kit, 'home.after(cs, wk);', 'const ab = aboutLink(wk);\n        home.after(cs, wk, ab);', 'kit')
-kit = swap(kit, 'follow(cs, wk); follow(cs, contact);', 'follow(cs, wk); follow(cs, ab); follow(cs, contact);', 'kit')
-kit = swap(kit, "        n.classList.add('stg-a'); mark(n, 'go');\n      }\n", "        n.classList.add('stg-a'); mark(n, 'go');\n        if (w === 'Work') n.after(aboutLink(n));\n      }\n", 'kit')
-kit = swap(kit, "        const c = cloneLink(model, 'Contact', 'talk', '#');\n", "        nav.appendChild(aboutLink(model));\n        const c = cloneLink(model, 'Contact', 'talk', '#');\n", 'kit')
+kit = swap(kit, 'home.after(cs, wk);', 'const now = nowLink(wk), ab = aboutLink(wk);\n        home.after(cs, wk, now, ab);', 'kit')
+kit = swap(kit, 'follow(cs, wk); follow(cs, contact);', 'follow(cs, wk); follow(cs, now); follow(cs, ab); follow(cs, contact);', 'kit')
+kit = swap(kit, "        n.classList.add('stg-a'); mark(n, 'go');\n      }\n", "        n.classList.add('stg-a'); mark(n, 'go');\n        if (w === 'Work') n.after(nowLink(n), aboutLink(n));\n      }\n", 'kit')
+kit = swap(kit, "        const c = cloneLink(model, 'Contact', 'talk', '#');\n", "        nav.append(nowLink(model), aboutLink(model));\n        const c = cloneLink(model, 'Contact', 'talk', '#');\n", 'kit')
 line = "  const UPGRADE = { journey: upgradeJourney, 'case-studies': upgradeCases, work: upgradeWork }[PAGE];\n"
-kit = swap(kit, line, """  // About has its links in its file; Contact, Menu and the button that opens the card come from here.
+kit = swap(kit, line, """  // Current projects and About have their links in their files; Contact, Menu and the button that opens the card come from here.
   const upgradeAbout = root => {
     const nav = root.querySelector('.ab-links:not([data-stg])');
-    // The link to this page is the last one in the file: before it is there, the header is still arriving.
-    if (nav && nav.querySelector('[aria-current]')) {
+    // The link to About is the last one in the file: before it is there, the header is still arriving.
+    if (nav && nav.querySelector('a[href$="about/"]')) {
       const mk = root.querySelector('.ab-mark'), links = [...nav.querySelectorAll('a')];
       for (const a of [mk, ...links]) mark(a, 'go');
       const c = cloneLink(links[0], 'Contact', 'talk', '#');
@@ -132,11 +138,11 @@ kit = swap(kit, line, """  // About has its links in its file; Contact, Menu and
     for (const b of root.querySelectorAll('.go .pill:not([data-stg])')) mark(b, 'talk');
   };
 
-""" + line.replace('work: upgradeWork }', 'work: upgradeWork, about: upgradeAbout }'), 'kit')
-kit = swap(kit, "work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link' }[PAGE]", "work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link', about: '.ab-head,.ab-links,.go .pill' }[PAGE]", 'kit')
-kit = swap(kit, "work: 'Work' };\n", "work: 'Work', about: 'About' };\n", 'kit')
-kit = swap(kit, "${item('work', 'Work')}", "${item('work', 'Work')}${item('about', 'About')}", 'kit')
-kit = swap(kit, "${item('work', 'Work', 2)}", "${item('work', 'Work', 2)}${item('about', 'About', 3)}", 'kit', 2)
+""" + line.replace('work: upgradeWork }', 'work: upgradeWork, projects: upgradeAbout, about: upgradeAbout }'), 'kit')
+kit = swap(kit, "work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link' }[PAGE]", "work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link', projects: '.ab-head,.ab-links,.go .pill', about: '.ab-head,.ab-links,.go .pill' }[PAGE]", 'kit')
+kit = swap(kit, "work: 'Work' };\n", "work: 'Work', projects: 'Current projects', about: 'About' };\n", 'kit')
+kit = swap(kit, "${item('work', 'Work')}", "${item('work', 'Work')}${item('projects', 'Current projects')}${item('about', 'About')}", 'kit')
+kit = swap(kit, "${item('work', 'Work', 2)}", "${item('work', 'Work', 2)}${item('projects', 'Current projects', 3)}${item('about', 'About', 4)}", 'kit', 2)
 KIT = 'staging-kit/joins.js?v=' + hashlib.sha256(kit.encode()).hexdigest()[:10]
 
 # ---------- The case studies: addresses in the path, links for buttons ----------
@@ -346,13 +352,25 @@ for c in ROADS:
         page(part_at[q['id']], entry, ''.join(body), 'work', [WORK_ROOT, (c, road_at[c]), (piece_name(q), part_at[q['id']])], pics, video=clip, canonical=own.get(q['id']),
              about={'name': piece_name(q), 'description': j['words'], 'date': re.findall(r'\d{4}', j['date'])[-1], 'role': 'contributor' if j.get('role') or 'isn’t mine' in j['words'] or 'worked on' in j['words'] else 'creator', 'genre': c})
 
-# About: its words are in its own file (site/about/index.html), which this step only gives a head and an address.
-about = open(os.path.join(REPO, 'site', 'about', 'index.html'), encoding='utf-8').read()
-os.makedirs(at('media'), exist_ok=True)
-for name in sorted(os.listdir(os.path.join(REPO, 'site', 'about'))):
-    if name != 'index.html': shutil.copyfile(os.path.join(REPO, 'site', 'about', name), at('media/' + name))
+# About and Current projects: their words are in their own files (site/about/index.html, site/projects/index.html), which
+# this step only gives a head and an address. Their pictures go to /media/.
+def own_page(folder):
+    at_src = os.path.join(REPO, 'site', folder)
+    os.makedirs(at('media'), exist_ok=True)
+    for name in sorted(os.listdir(at_src)):
+        if name == 'index.html': continue
+        if os.path.exists(at('media/' + name)): fail(f'two pages bring a media/{name}')
+        shutil.copyfile(os.path.join(at_src, name), at('media/' + name))
+    text = open(os.path.join(at_src, 'index.html'), encoding='utf-8').read()
+    return text, text[text.index('<main'):text.index('</main>')]
+about, about_words = own_page('about')
+now, now_words = own_page('projects')
+# A word that still waits for Dan is a mockup's: SITE_MOCKUP=1 lets it through for a preview, never for the live site.
+if 'class="todo"' in now_words and os.environ.get('SITE_MOCKUP') != '1': fail('current projects: a placeholder is still in the page (class="todo")')
 PHOTOS = [picture(f['src'], f['w'], f['h'], CFG['person']['name']) for f in CFG['person']['photos']]
-page('/about/', CFG['about'], about[about.index('<main'):about.index('</main>')], 'about', [('About', '/about/')], PHOTOS[:1], kind='ProfilePage')
+page('/projects/', CFG['projects'], now_words, 'projects', [(NOW, '/projects/')], [picture(x['src'], x['w'], x['h'], x['alt']) for x in CFG['projects'].get('pictures', [])], kind='CollectionPage')
+page('/about/', CFG['about'], about_words, 'about', [('About', '/about/')], PHOTOS[:1], kind='ProfilePage')
+OWN = ('about', 'projects')
 
 # ---------- Structured data ----------
 ME, SITE = HOST + '/#dan', HOST + '/#website'
@@ -430,7 +448,7 @@ def head(text, q, where):
     for tag, value in (('property="og:url"', url), ('property="og:title"', q['title']), ('property="og:description"', q['description']), ('name="twitter:title"', q['title']), ('name="twitter:description"', q['description'])):
         one(rf'(<meta {tag} content=")[^"]*(">)', value)
     one(r'(<meta property="og:type" content=")[^"]*(">)', 'article' if q['about'] else 'profile' if q['parent'] == 'about' else 'website')
-    named = f"{q['about']['name']}, as it looks on my site." if q['about'] else PHOTOS[0]['alt'] if q['parent'] == 'about' else ''
+    named = f"{q['about']['name']}, as it looks on my site." if q['about'] else PHOTOS[0]['alt'] if q['parent'] == 'about' else CFG['projects']['share'] if q['parent'] == 'projects' else ''
     if named and os.path.exists(os.path.join(REPO, 'site', share_name(q))):
         size, alt = jpeg_size(os.path.join(REPO, 'site', share_name(q))), named
         for tag, value in (('property="og:image"', f'{HOST}/{share_name(q)}'), ('property="og:image:width"', size[0]), ('property="og:image:height"', size[1]), ('property="og:image:alt"', alt), ('name="twitter:image"', f'{HOST}/{share_name(q)}'), ('name="twitter:image:alt"', alt)):
@@ -449,9 +467,9 @@ def head(text, q, where):
 def body(text, q, where):
     """The page's words, before the page's first script, and the counter at the end."""
     mark = f'<!-- words {words_of(q)} -->\n'
-    if q['parent'] == 'about': return swap(text, '</body>', mark + CFG['counter'] + '\n</body>', where)
-    # Every page's header links to About; that link is no change to the page's own words.
-    block = static(q['body'] + p(link('/about/', ABOUT))) + mark
+    if q['parent'] in OWN: return swap(text, '</body>', mark + CFG['counter'] + '\n</body>', where)
+    # Every page's header links to Current projects and About; those links are no change to the page's own words.
+    block = static(q['body'] + p(link('/projects/', NOW), link('/about/', ABOUT))) + mark
     if q['parent'] == 'home': spot = '<section class="hero is-entering is-loading" data-hero>'
     else: spot = {'cases': '<div id="app">', 'work': '<main id="wk-main">'}[q['parent']]
     if text.count(spot) != 1: fail(f'{where}: {spot} found {text.count(spot)} times')
@@ -469,13 +487,14 @@ def body(text, q, where):
     return text[:i] + CFG['counter'] + '\n' + text[i:]
 
 
-base, plain = {'home': home, 'cases': cases, 'work': work, 'about': about}, []
+base, plain = {'home': home, 'cases': cases, 'work': work, 'projects': now, 'about': about}, []
 for q in pages:
     file = q['path'].lstrip('/') + 'index.html'
     if q['path'] not in ('/', '/case-studies/', '/work/') and os.path.exists(at(file)): fail(f'{file} is there already')
     write(file, body(head(base[q['parent']], q, file), q, file))
 write('staging-kit/joins.js', kit)
-nf = swap(read('404.html'), '<a href="/work/">Work</a></nav>', '<a href="/work/">Work</a><a href="/about/">About</a></nav>', '404')
+nf = swap(read('404.html'), '<a href="/work/">Work</a></nav>', '<a href="/work/">Work</a><a href="/projects/" aria-label="Current projects"><span class="cur">Current </span>projects</a><a href="/about/">About</a></nav>', '404')
+nf = swap(nf, '@media (max-width: 719px) { nav { display: none; } }\n', '@media (max-width: 899px) { nav { gap: 24px; } .cur { display: none; } }\n@media (max-width: 719px) { nav { display: none; } }\n', '404')
 write('404.html', nf[:nf.rindex('</body>')] + CFG['counter'] + '\n' + nf[nf.rindex('</body>'):])
 for file in CFG['noindex']:
     if os.path.exists(at(file)): write(file, swap(read(file), '<meta charset="utf-8" />', '<meta charset="utf-8" />\n    <meta name="robots" content="noindex" />', file))
@@ -502,7 +521,7 @@ for q in pages:
     for url in re.findall(r'(?:href|src|poster)="(/[^"]*)"', q['body']):
         if url not in listed and not os.path.exists(at(url.lstrip('/'))): fail(f'{file}: {url} is not in the tree')
     if len(q['title']) > 65 or not 50 <= len(q['description']) <= 160: fail(f"{file}: title {len(q['title'])}, description {len(q['description'])} characters")
-    if text.count('id="st"') != (q['parent'] != 'about') or text.count(CFG['counter']) != 1 or len(re.findall('<title>', text[:text.index('</head>')])) != 1: fail(f'{file}: not as built')
+    if text.count('id="st"') != (q['parent'] not in OWN) or text.count(CFG['counter']) != 1 or len(re.findall('<title>', text[:text.index('</head>')])) != 1: fail(f'{file}: not as built')
     if q['parent'] != 'home' and re.search(r'''["'`(](\.\./|media/|pieces/)''', text): fail(f'{file}: an address that starts from the page\'s folder')
     if len(text.encode()) > 2_000_000: fail(f'{file}: over the 2 MB Google reads')
 for key in ('title', 'description'):

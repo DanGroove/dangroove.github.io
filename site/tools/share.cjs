@@ -6,7 +6,8 @@
 //
 // --base is a served domain tree that has been through seo.py. The pictures go to site/share/, 1200 x 630, named for
 // their address; seo.py puts them on the site. Run it when a piece is new or looks different, then seo.py again.
-// site/share/about.jpg is not from here: it is Dan's portrait, cut to the same size.
+// site/share/about.jpg is not from here: it is Dan's portrait, cut to the same size. Current projects (--only=projects)
+// shows its two pictures side by side.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const arg = (name, or) => { const a = process.argv.find(a => a.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : or; };
 const base = arg('base', 'http://127.0.0.1:8901').replace(/\/$/, ''), only = arg('only', ''), OUT = path.join(__dirname, '..', 'share');
@@ -16,7 +17,7 @@ const file = at => path.join(OUT, at.replace(/^\/|\/$/g, '').replace(/\//g, '-')
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const text = await (await fetch(base + '/')).text();
-  const pages = [...new Set([...text.matchAll(/href="(\/case-studies\/[^"/]+\/|\/work\/[^"/]+\/[^"/]+\/)"/g)].map(m => m[1]))].filter(p => p.includes(only));
+  const pages = [...new Set([...text.matchAll(/href="(\/case-studies\/[^"/]+\/|\/work\/[^"/]+\/[^"/]+\/|\/projects\/)"/g)].map(m => m[1]))].filter(p => p.includes(only));
   if (!pages.length) throw Error(`no pages at ${base}`);
   const browser = await chromium.launch();
   // Opens a page at a scale, readies it and measures the part to show.
@@ -65,11 +66,21 @@ const file = at => path.join(OUT, at.replace(/^\/|\/$/g, '').replace(/\//g, '-')
     const all = [...document.querySelectorAll('.wk-stage-main .wk-object,.wk-stage-main .wk-reading-sheet')].filter(e => e.getClientRects().length), e = all[0] || document.querySelector('.wk-stage-main img'), r = e.getBoundingClientRect();
     return [r.x, r.y, r.width, r.height];
   };
+  const both = async at => {
+    const page = await (await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' })).newPage();
+    await page.goto(base + at, { waitUntil: 'load' });
+    await page.addStyleTag({ content: `.ab-head,.top,.stars,.trail,.star,.state,.it > :not(figure),.hold,.end{display:none!important}main{padding:38px 40px!important;min-height:0!important}
+.two{margin:0!important;column-gap:28px!important;grid-template:1fr/1.42fr 1fr!important}.it{display:block!important}figure{height:${H - 76}px!important}` });
+    await page.evaluate(() => Promise.all([...document.images].map(i => i.decode().catch(() => {}))));
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: file(at), type: 'jpeg', quality: 88 });
+    await page.context().close();
+  };
   const bad = [], queue = [...pages];
   await Promise.all([0, 1, 2].map(async () => {
     while (queue.length) {
       const at = queue.shift(), isCase = at.startsWith('/case-studies/');
-      try { await (isCase ? take(at, '/case-studies/', 1000, scene, sceneBox) : take(at, at, 1080, piece, pieceBox)); } catch (e) { bad.push(`${at}: ${e.message.split('\n')[0]}`); }
+      try { await (at === '/projects/' ? both(at) : isCase ? take(at, '/case-studies/', 1000, scene, sceneBox) : take(at, at, 1080, piece, pieceBox)); } catch (e) { bad.push(`${at}: ${e.message.split('\n')[0]}`); }
     }
   }));
   await browser.close();

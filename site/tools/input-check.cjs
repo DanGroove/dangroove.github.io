@@ -130,9 +130,12 @@ const COUNTER = "(() => { window.pages = 1; const push = history.pushState; hist
     ['Work', PIECE, /\/work\/media\/magdalena-mockups\./, '.wk-stage .wk-object img', 400],
     ['case studies', '/case-studies/', /\/case-studies\/.*\.webp$/, 'img', 1],
     ['About', '/about/', /\/danial-endrawes/, 'main img', 1],
+    ['Current projects', '/projects/', /\/media\/fizzlings-/, '.pic img', 1],
   ]) for (const size of ['desktop', 'phone']) check('pictures', name, size, async (v, is, say, context) => {
     const asked = {}; await context.route(u => u.hostname === '127.0.0.1' && file.test(u.pathname), r => { const u = r.request().url(); asked[u] = (asked[u] || 0) + 1; return asked[u] === 1 ? r.abort('connectionreset') : r.continue(); });
-    await v.open(at); if (name === 'case studies') await v.press('.go-next', 'dig here', 2600); await wait(4000);
+    await v.open(at); if (name === 'case studies') await v.press('.go-next', 'dig here', 2600);
+    if (name === 'Current projects') await v.page.evaluate(among => document.querySelector(among).scrollIntoView({ block: 'center' }), among);   // under the first screen on a phone
+    await wait(4000);
     const there = await v.page.evaluate(([among, least]) => [...document.querySelectorAll(among)].filter(i => { const r = i.getBoundingClientRect(); return i.getAttribute('src') && r.width > 60 && r.right > 0 && r.x < innerWidth && r.bottom > 0 && r.y < innerHeight && getComputedStyle(i).opacity > .1; }).map(i => i.naturalWidth >= least), [among, least]);
     if (!there.length || there.includes(false)) say(`pictures on screen that are there: ${JSON.stringify(there)}`); if (!Object.keys(asked).length) say('no picture was asked for');
   });
