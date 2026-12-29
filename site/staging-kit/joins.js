@@ -111,12 +111,17 @@ a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
 /* The single header. Each page's own header element stays where its page puts it in the document (so the hero's
    entrance and each page's stacking still apply), and all three take one look and one place: the hero's.
    64 px in and 32 down; 40 in under 1200 wide; on a phone 16 in and down with the 32 px mark, showing the page
-   you are on and Menu. Short windows held sideways (under 680 tall) keep the 32 px mark 16 down, as the hero does. */
+   you are on and Menu. Short windows held sideways (under 680 tall) keep the 32 px mark 16 down, as the hero does.
+   The right side counts from the window's edge, not from the page's: on Windows a scroll bar takes room from the page (100vw
+   has it, 100% doesn't), so on the pages that scroll the words stood further left than on the ones that don't, and slid
+   there and back between pages (Dan, 12-28). Where a page's own right edge stands under the header's, it counts the same way. */
 :root { --stg-g: 64px; --stg-t: 32px; --stg-m: 44px; --stg-gap: 36px; }
 @media (max-width: 1199px) { :root { --stg-g: 40px; } }
 @media (max-height: 679px) and (orientation: landscape) { :root { --stg-t: 16px; --stg-m: 32px; } }
 @media (max-width: 719px) { :root { --stg-g: 16px; --stg-t: 16px; --stg-m: 32px; --stg-gap: 20px; } }
-[data-stg-head] { position: absolute !important; inset: var(--stg-t) max(var(--stg-g), env(safe-area-inset-right, 0px)) auto max(var(--stg-g), env(safe-area-inset-left, 0px)) !important;
+/* A page that scrolls has the slim bar Case studies has: a wide one would touch the header in a narrow window. */
+@media (hover: hover) and (pointer: fine) { html { scrollbar-width: thin; scrollbar-color: #4A4541 transparent; } body { scrollbar-color: auto; } }
+[data-stg-head] { position: absolute !important; inset: var(--stg-t) calc(max(var(--stg-g), env(safe-area-inset-right, 0px)) - 100vw + 100%) auto max(var(--stg-g), env(safe-area-inset-left, 0px)) !important;
   height: var(--stg-m) !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box !important;
   display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 0 !important; }
 [data-stg-mark] { position: relative !important; display: block !important; flex: none !important; box-sizing: content-box !important; width: auto !important; height: var(--stg-m) !important;
@@ -601,7 +606,8 @@ li + li { border-top: 1px solid #2E2B29; }
 .rep-mark svg { display: block; height: 100%; width: auto; }
 .rep-close, .rep-page { position: absolute; z-index: 2; height: 44px; display: flex; align-items: center; padding: 0; margin: 0; border: 0; background: none;
   font: 300 var(--cf)/1.2 ${FONT}; letter-spacing: var(--cl); text-transform: uppercase; white-space: nowrap; }
-.rep-close { top: calc(var(--cy) - 22px); right: calc(var(--cr) - 12px); padding: 0 12px; color: #B9B4AE; cursor: pointer; }
+/* Its press area reaches 12 px past the word, or to the sheet's edge where a scroll bar leaves less than that. */
+.rep-close { top: calc(var(--cy) - 22px); right: max(0px, var(--cr) - 12px); padding: 0 min(12px, var(--cr)) 0 12px; color: #B9B4AE; cursor: pointer; }
 .rep-page { top: calc(var(--py) - 22px); left: var(--px); font-size: var(--pf); letter-spacing: var(--pl); color: #F0484F; pointer-events: none; }
 @media (hover: hover) { .rep-close:hover { color: #F7F6F3; } }
 .rep-close:focus-visible { outline-offset: -6px; border-radius: 12px; }
@@ -774,6 +780,8 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
   const place = from => {
     const st = sheet.style, vw = innerWidth, phone = vw < 720;
     const gut = vw >= 1200 ? 64 : phone ? 16 : 40;
+    // The sheet's own right edge is the page's, short of a scroll bar.
+    const room = document.documentElement.clientWidth;
     const [, m] = onScreen('[data-stg-mark]');
     const mx = m ? m.left : gut, my = m ? m.top : (phone ? 16 : 32), mh = m ? m.height : (phone ? 32 : 44);
     st.setProperty('--mx', px(mx)); st.setProperty('--my', px(my)); st.setProperty('--mh', px(mh));
@@ -783,7 +791,7 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     const o = from && from.getBoundingClientRect ? from.getBoundingClientRect() : null;
     const inHead = shown(o) && o.top < (m ? m.bottom + 12 : 120);
     const ocs = inHead ? getComputedStyle(from) : null;
-    st.setProperty('--cr', px(inHead ? vw - o.right : gut));
+    st.setProperty('--cr', px(inHead ? room - o.right : gut - Math.max(0, vw - room)));
     st.setProperty('--cy', px(inHead ? o.top + o.height / 2 : my + mh / 2));
     st.setProperty('--cf', ocs ? ocs.fontSize : '13px');
     st.setProperty('--cl', ocs ? ocs.letterSpacing : '1.56px');
@@ -795,7 +803,7 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     st.setProperty('--pl', ccs ? ccs.letterSpacing : '1.56px');
     sheet.classList.toggle('anch', inHead && !phone);
     // The card hangs 18 px under the word itself, not under the word's tap padding.
-    if (inHead) { st.setProperty('--top', px(o.bottom - (parseFloat(ocs.paddingBottom) || 0) + 18)); st.setProperty('--right', px(vw - o.right)); }
+    if (inHead) { st.setProperty('--top', px(o.bottom - (parseFloat(ocs.paddingBottom) || 0) + 18)); st.setProperty('--right', px(room - o.right)); }
   };
 
   // The big address in talk B fills the width it has, on two lines: the name, then the host.

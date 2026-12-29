@@ -1,8 +1,8 @@
 // Checks a domain tree that has been through seo.py, in a real browser at desktop and phone size: every page opens cold
 // on what its address names, keeps its address, title and canonical, shows one main heading and takes its text version
-// out; the header's links can be pressed; the old # addresses land on the new ones; nothing fails to load; and the
-// resume is the one site.json pins, so an older copy of the site can't bring an older one back. Run it before a commit
-// on gh-pages.
+// out; the header's links can be pressed; the old # addresses land on the new ones; nothing fails to load; every link
+// that leads off the site opens in a new tab and counts for search engines; and the resume is the one site.json pins, so
+// an older copy of the site can't bring an older one back. Run it before a commit on gh-pages.
 //
 //   node site/tools/seo-check.cjs --tree=<dir> [--port=8911]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { createHash } = require('crypto');
@@ -38,6 +38,9 @@ const header = () => {
   const under = on.filter(e => { const r = e.getBoundingClientRect(); return !e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
   return { on: on.length, under: under.map(e => e.textContent.trim() || 'the mark') };
 };
+// In the page: the links off the site that take the visitor with them, or that tell Google to pass them by.
+const astray = html => [...(html ? new DOMParser().parseFromString(html, 'text/html') : document).querySelectorAll('a[href^="http"]')]
+  .filter(a => new URL(a.href).hostname !== location.hostname && (a.target !== '_blank' || !a.relList.contains('noopener') || /nofollow|sponsored|ugc/.test(a.rel))).map(a => a.outerHTML.replace(/<svg.*/s, '').slice(0, 160));
 const plain = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
 
 (async () => {
@@ -79,6 +82,7 @@ const plain = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x
     // An open piece lies over the header on purpose.
     if (links.under.length && !/^\/work\/[^/]+\/[^/]+\//.test(at)) say(`cannot press ${links.under.join(', ')} in the header`);
     if (page.counted !== 1) say(`the visitor counter loaded ${page.counted} times`);
+    for (const a of new Set([...await page.evaluate(astray, raw.slice(raw.indexOf('<body'))), ...await page.evaluate(astray)])) say(`a link off the site is not as it should be: ${a}`);
     await page.context().close();
   });
   const road = Object.fromEntries(pages.map(p => p.split('/')).filter(p => p[1] === 'work' && p[3]).map(p => [p[2] + '/' + p[3], p[2]]));

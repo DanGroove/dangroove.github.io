@@ -1,0 +1,16 @@
+{
+ "why": "From Dan's note of 2026-12-28: going to Case studies moved the whole menu 10 px to the left. On Windows the page's own slim scroll bar takes room from the page, and the menu counted from there. The header now counts from the window's edge (staging-kit/joins.js); here the page's own right edge does too, so its row, its pictures and its rail still end under the header.",
+ "until": "The case studies' branch (claude/project-thread-0s1ggn) takes the same changes into css/a.css and src/30-dig.js; then the pin moves and this file goes.",
+ "pairs": [
+  {
+   "what": "a.css: inside the scroller, the right side counts from the window's edge",
+   "find": ".a-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--mid) transparent; outline: none; transition: opacity .35s; }",
+   "replace": ".a-scroll { --gr: calc(max(var(--pad), env(safe-area-inset-right, 0px)) - var(--scroll-bar, 0px)); position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--mid) transparent; outline: none; transition: opacity .35s; }"
+  },
+  {
+   "what": "30-dig.js: how wide the scroll bar is, beside how tall the window is",
+   "find": "function setVh() { const h = root.clientHeight; root.style.setProperty('--vh', h + 'px'); stick = h * .42; }",
+   "replace": "// The window's height, and the width the scroll bar takes from the view (none where bars lie over the page).\n  function setVh() {\n    const h = root.clientHeight, bar = cur.el.getBoundingClientRect().width - $('.a-sky', cur.el).getBoundingClientRect().width;\n    root.style.setProperty('--vh', h + 'px'); root.style.setProperty('--scroll-bar', Math.max(0, bar) + 'px'); stick = h * .42;\n  }"
+  }
+ ]
+}

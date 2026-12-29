@@ -239,7 +239,9 @@ html,body{height:auto!important;overflow:auto!important;background:#151314!impor
 </style></noscript>'''
 
 
-def link(url, words): return f'<a href="{url}">{esc(words)}</a>'
+# A link off the site opens in a new tab, as every one on the site does (Dan, 12-28).
+NEW_TAB = ' target="_blank" rel="noopener"'
+def link(url, words): return f'<a href="{url}"{NEW_TAB if url.startswith("http") else ""}>{esc(words)}</a>'
 def p(*words): return ''.join(f'<p>{w}</p>' for w in words if w)
 def ul(items): return '<ul>' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>' if items else ''
 def join(words):
@@ -412,7 +414,7 @@ def mp4_seconds(path):
 
 
 # ---------- The date each page last changed: its own words, against the live tree's ----------
-def words_of(q): return hashlib.sha256(json.dumps([q['title'], q['description'], q['body']], ensure_ascii=False).encode()).hexdigest()[:16]
+def words_of(q): return hashlib.sha256(json.dumps([q['title'], q['description'], q['body'].replace(NEW_TAB, '')], ensure_ascii=False).encode()).hexdigest()[:16]
 old = {}
 if a.live and os.path.exists(os.path.join(a.live, 'sitemap.xml')):
     was = open(os.path.join(a.live, 'sitemap.xml'), encoding='utf-8').read()

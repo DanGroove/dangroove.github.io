@@ -69,7 +69,9 @@ node site/tools/input-check.cjs --tree=site/dist/domain              # the same 
 
 `seo-check.cjs` opens every page; `input-check.cjs` tries what the code review of Dec 22, 2026 found broken, by
 fingers, keys, the wheel and the browser's Back: Look closer and Back, one picture per swipe, zoom, the browser's own
-shortcuts, pictures that didn't arrive, and the hammer game's pack (`--only=back,swipe,zoom,keys,pictures,hammer`).
+shortcuts, pictures that didn't arrive, and the hammer game's pack. It also presses the links off the site, and holds the
+header to one place on every page with the scroll bars Windows draws, which Playwright hides unless told not to
+(`--only=back,swipe,zoom,keys,pictures,links,header,hammer`).
 
 `domain.py` puts `site/` at the root, turns Work's card pictures back into files, puts the clips the preview had to
 shrink back at full size, gives the 404 page root addresses, adds `CNAME` and an empty `.nojekyll`, and refuses any
@@ -109,6 +111,8 @@ version never shows where script runs, and the page takes it out once it has dra
   timeline on choreodeck.com, filmed one moment at a time, without the strip under it; the game's screens are from its App
   Store page. Its links off the site open in a new tab, and `input-check.cjs` presses each one. A word
   that waits for Dan carries `class="todo"`, and `seo.py` stops on it unless `SITE_MOCKUP=1` is set for a preview.
+- Every link that leads off the site opens in a new tab (Dan, 12-28), with `rel="noopener"` and never `nofollow`, so it
+  counts for the site it names; `seo-check.cjs` looks at every page for one that doesn't.
 - Old `#` addresses still open and turn into the new ones.
 - `--live` lets a page whose words did not change keep its date in the sitemap. Google reads the sitemap again by
   itself (submitted in Search Console on Dec 21, 2026).
@@ -122,6 +126,8 @@ version never shows where script runs, and the page takes it out once it has dra
   panel and the phone menu. `?talk=a|b` and `?menu=a|b` swap in the other
   sketches, which the cover opens through the front page (they ride along every join, like `?review`). The live
   site carries it too, until each page wires its own joins and the shared header replaces the stand-ins.
+  The header's right side, and each page's right side under it, count from the window's edge: on Windows a scroll bar takes
+  room from a page that scrolls, which moved the menu 10 to 15 px between pages.
   It also holds what every page shares with the browser: Alt, Ctrl or Cmd with an arrow stays the browser's, a picture
   that didn't arrive is asked for again, and Back closes an open Look closer.
 - `cover/front.mjs`: the site preview's front page. It opens the journey at once (leaving no entry in the history),
@@ -133,9 +139,10 @@ version never shows where script runs, and the page takes it out once it has dra
   pairs with why it exists and until when. A fix Dan asks for on the preview that belongs to a page shows here at
   once, while the page's thread folds the same change into its source; then the pin moves and the file goes. Each
   find must be in the pinned page exactly once, and a pin that already holds a replace stops the build, so a patch
-  never outlives its change. The byte check applies the files itself. Now, both from the code review (Dan 12-22):
+  never outlives its change. The byte check applies the files itself. Now, from the code review (Dan 12-22):
   `case-studies-review-fixes.json`, pictures that failed once, zoom in Look closer and its step for Back; and
-  `journey-hammer-edge.json`, the hammer game's pack turning only at the edge ahead.
+  `journey-hammer-edge.json`, the hammer game's pack turning only at the edge ahead. From Dan's note of 12-28 on the
+  menu that moved: `case-studies-steady-header.json`, the page's right side counted from the window's edge.
 
 ## Rules the kit keeps
 

@@ -6,6 +6,8 @@
 //   keys      Alt or Cmd with an arrow stays the browser's, and a plain arrow is still the page's
 //   pictures  a picture that didn't arrive is asked for again
 //   links     a link off the site opens the address it names in a new tab and leaves the page alone; Let's chat opens the card
+//   header    the header stands at the same place on every page, whether or not a scroll bar takes room from the page, and
+//             what it opens stands under it
 //   hammer    the game's own rules, as they stand in the page: the pack never drops row after row
 //
 //   node site/tools/input-check.cjs --tree=<dir> [--only=back,zoom] [--port=8921]
@@ -26,13 +28,13 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': TYPES[path.extname(file).slice(1)] || 'application/octet-stream' }); r.end(fs.readFileSync(file));
 });
 
-// In the page: the middle of the first match that is on the glass, drawn and on top.
+// In the page or the contact card: the middle of the first match that is on the glass, drawn and on top.
 const spot = ([selector, words]) => {
-  const v = visualViewport;
-  for (const e of document.querySelectorAll(selector)) {
+  const v = visualViewport, card = document.getElementById('stg-panel')?.shadowRoot;
+  for (const e of [...document.querySelectorAll(selector), ...(card ? card.querySelectorAll(selector) : [])]) {
     if (words && !new RegExp(words, 'i').test((e.getAttribute('aria-label') || '') + ' ' + e.textContent)) continue;
     const r = e.getBoundingClientRect(), x = r.x + r.width / 2 - v.offsetLeft, y = r.y + r.height / 2 - v.offsetTop;
-    if (r.width < 4 || x < 0 || y < 0 || x > v.width || y > v.height || !e.contains(document.elementFromPoint(x + v.offsetLeft, y + v.offsetTop))) continue;
+    if (r.width < 4 || x < 0 || y < 0 || x > v.width || y > v.height || !e.contains(e.getRootNode().elementFromPoint(x + v.offsetLeft, y + v.offsetTop))) continue;
     let seen = 1; for (let n = e; n; n = n.parentElement) seen *= getComputedStyle(n).opacity;
     if (seen > .6) return [x, y];
   }
@@ -74,7 +76,8 @@ const COUNTER = "(() => { window.pages = 1; const push = history.pushState; hist
 
 (async () => {
   await new Promise(done => server.listen(PORT, '127.0.0.1', done));
-  const browser = await chromium.launch(), bad = [], jobs = [];
+  // With the scroll bars Windows draws, which take room from a page. Playwright hides them unless told not to.
+  const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }), bad = [], jobs = [];
   const check = (area, name, size, run) => { if (!ONLY.length || ONLY.includes(area)) jobs.push(async () => {
     const context = await browser.newContext(SIZES[size]), page = await context.newPage();
     const say = what => bad.push(`${area}, ${name}, ${size}: ${what}`), is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) say(`${what}: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`); };
@@ -140,22 +143,56 @@ const COUNTER = "(() => { window.pages = 1; const push = history.pushState; hist
     const there = await v.page.evaluate(([among, least]) => [...document.querySelectorAll(among)].filter(i => { const r = i.getBoundingClientRect(); return i.getAttribute('src') && r.width > 60 && r.right > 0 && r.x < innerWidth && r.bottom > 0 && r.y < innerHeight && getComputedStyle(i).opacity > .1; }).map(i => i.naturalWidth >= least), [among, least]);
     if (!there.length || there.includes(false)) say(`pictures on screen that are there: ${JSON.stringify(there)}`); if (!Object.keys(asked).length) say('no picture was asked for');
   });
-  // Every link in the page that leads off the site is pressed, with a stand-in for the other site.
-  for (const [name, at] of [['Current projects', '/projects/']]) for (const size of ['desktop', 'phone']) check('links', name, size, async (v, is, say, context) => {
+  // Every link in the page that leads off the site is pressed, with a stand-in for the other site; then the contact card's.
+  for (const [name, at] of [['Current projects', '/projects/'], ['About', '/about/']]) for (const size of ['desktop', 'phone']) check('links', name, size, async (v, is, say, context) => {
     await context.route(u => u.hostname !== '127.0.0.1', r => r.fulfill({ contentType: 'text/html', body: 'Another site' }));
+    await context.route('**/*.pdf', r => r.fulfill({ contentType: 'text/html', body: 'The resume' }));
     const card = () => v.page.evaluate(() => [...document.querySelectorAll('*')].some(e => e.shadowRoot && e.shadowRoot.querySelector('dialog[open]'))), show = s => v.page.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), s);
     const arrive = async () => { await v.open(at); return v.page.evaluate(() => [...document.querySelectorAll('main a')].filter(a => a.origin !== location.origin).map((a, n) => { a.dataset.out = n; return a.href; })); };
     const out = await arrive(); if (!out.length) say('no link leads off the site');
-    for (const [n, to] of out.entries()) {
-      const link = `[data-out="${n}"]`; await show(link);
+    const press = async (link, what, to, open) => {
       const opens = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
       await v.press(link); const tab = await opens; if (tab) await tab.waitForLoadState().catch(() => {});
-      is(`link ${n + 1}: the new tab, the page, the card`, [tab && tab.url(), await v.at(), await card()], [to, at, false]);
-      if (tab) await tab.close(); else await arrive();
-    }
+      is(`${what}: the new tab, the page, the card`, [tab && tab.url(), await v.at(), await card()], [to, at, open]);
+      if (tab) await tab.close(); return !!tab;
+    };
+    for (const [n, to] of out.entries()) { const link = `[data-out="${n}"]`; await show(link); if (!await press(link, `link ${n + 1}`, to, false)) await arrive(); }
     // Let's chat in the page, or Contact in the header where the page has no room for it.
     const chat = await v.page.evaluate(() => document.querySelector('main button[aria-haspopup]').getClientRects().length) ? 'main button[aria-haspopup]' : '[data-stg="talk"]';
     await show(chat); await v.press(chat, 'chat|contact'); is('the card opens', await card(), true);
+    await press('dialog[open] a[href*="linkedin"]', 'LinkedIn in the card', 'https://www.linkedin.com/in/danialend/', true);
+    await press('dialog[open] a[href$=".pdf"]', 'the resume in the card', `${base}/Danial-Endrawes-Resume.pdf`, true);
+  });
+  // The mark and the end of each word, on pages that scroll and pages that don't, against Work's, which never does. The home
+  // page scrolls when motion is reduced. What a page lines up under the header's end has to end there too.
+  const LEVEL = { '/case-studies/': '.h-rail', [CASE]: '.a-in', '/projects/': '.it:last-child figure', '/about/': 'main figure' };
+  for (const [w, h] of [[2048, 1065], [1024, 640], [500, 800]]) check('header', `${w} x ${h}`, 'desktop', async (v, is, say) => {
+    await v.page.setViewportSize({ width: w, height: h }); let first = null, bars = 0;
+    for (const [at, motion] of [['/work/'], ['/'], ['/', 'reduce'], ['/case-studies/'], [CASE], ['/work/print/'], [PIECE], ['/projects/'], ['/about/']]) {
+      await v.page.emulateMedia({ reducedMotion: motion || null }); await v.open(at);
+      const look = () => v.page.evaluate(level => {
+        const shown = [...document.querySelectorAll('[data-stg-mark], [data-stg-links] > *')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility === 'visible').map(e => [e, e.getBoundingClientRect()]);
+        const edge = level && document.querySelector(level), scroller = document.querySelector('.a-scroll:not([hidden])') || document.documentElement;
+        return { places: shown.map(([e, r]) => [e.matches('[data-stg-mark]') ? r.x : r.right, r.y]).flat(), end: edge ? edge.getBoundingClientRect().right : null, bar: (scroller === document.documentElement ? innerWidth : scroller.offsetWidth) - scroller.clientWidth };
+      }, LEVEL[at]);
+      const off = now => now.places.length !== first.places.length ? NaN : Math.max(...now.places.map((n, i) => Math.abs(n - first.places[i])));
+      let now = await look(); first ||= now; if (now.bar) bars++;
+      for (let i = 0; i < 75 && !(off(now) < .3); i++) { await wait(200); now = await look(); }   // the home page's entrance brings the header in
+      const what = `${at}${motion ? ', reduced motion' : ''}`, end = Math.max(...now.places.filter((n, i) => i % 2 === 0));
+      if (!(off(now) < .3)) say(`${what}: the header stands ${off(now).toFixed(1)} px from where it is on Work`);
+      if (now.end !== null && Math.abs(now.end - end) > .3) say(`${what}: ${LEVEL[at]} ends ${(now.end - end).toFixed(1)} px from the header's end`);
+      if (at === PIECE) continue;   // an open piece lies over the header on purpose
+      // The contact card ends where the word Contact ends; in a narrow window the menu's X stands where Menu stood.
+      const from = w < 720 ? '.stg-burger-btn' : '[data-stg-links] > [data-stg="talk"]'; await v.press(from, '', 800);
+      const open = () => v.page.evaluate(([from, part]) => {
+        const sheet = document.getElementById('stg-panel').shadowRoot.querySelector('dialog[open]'), word = [...document.querySelectorAll(from)].find(e => e.getClientRects().length);
+        return sheet ? [sheet.querySelector(part).getBoundingClientRect().right - word.getBoundingClientRect().right, Math.max(innerHeight - document.documentElement.clientHeight, sheet.offsetHeight - sheet.clientHeight)] : [NaN, 0];
+      }, [from, w < 720 ? '.rep-close .burger' : '.card']);
+      let [apart, sideways] = await open(); for (let i = 0; i < 20 && !(Math.abs(apart) < .3); i++) { await wait(150); [apart, sideways] = await open(); }   // the card grows a little as it comes
+      if (!(Math.abs(apart) < .3)) say(`${what}: ${w < 720 ? "the menu's X" : 'the contact card'} ends ${apart.toFixed(1)} px from the word that opens it`);
+      if (sideways > 2) say(`${what}: a sideways scroll bar, ${sideways} px high`);
+    }
+    if (!bars) say('no page had a scroll bar, so this shows nothing');
   });
   if (!ONLY.length || ONLY.includes('hammer')) jobs.push(async () => {
     const page = fs.readFileSync(path.join(TREE, 'index.html'), 'utf8');
