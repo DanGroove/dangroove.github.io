@@ -28,7 +28,7 @@
   const RESUME = ROOT + 'Danial-Endrawes-Resume.pdf';
 
   // Where each page sits in the tree, from the site's root.
-  const PATHS = { journey: '', 'case-studies': 'case-studies/', work: 'work/', about: 'about/' };
+  const PATHS = { journey: '', 'case-studies': 'case-studies/', work: 'work/', projects: 'projects/', about: 'about/' };
   // Work's own addresses: the crossroads has none, a road is #print, #video, #motion or #screen, and a piece is
   // #<road>/<part id> (Work's address.js). A join to a piece opens it straight away.
   // Arrived from a page of the staging site (a header link, the mark, the menu, a hand-off or Back, or the page itself
@@ -120,6 +120,9 @@ a.stg-a, a.hero-mark[data-stg] { color: inherit; text-decoration: none; }
 @media (max-width: 1199px) { :root { --stg-g: 40px; } }
 @media (max-height: 679px) and (orientation: landscape) { :root { --stg-t: 16px; --stg-m: 32px; } }
 @media (max-width: 719px) { :root { --stg-g: 16px; --stg-t: 16px; --stg-m: 32px; --stg-gap: 20px; } }
+/* From a tablet to a small laptop the header has room for six words only when Current projects is just Projects. The link
+   keeps its whole name for screen readers. */
+@media (min-width: 720px) and (max-width: 899px) { :root { --stg-gap: 24px; } .stg-cur { display: none; } }
 [data-stg-head] { position: absolute !important; inset: var(--stg-t) max(var(--stg-g), env(safe-area-inset-right, 0px)) auto max(var(--stg-g), env(safe-area-inset-left, 0px)) !important;
   height: var(--stg-m) !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box !important;
   display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 0 !important; }
@@ -256,7 +259,8 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
     return n;
   };
 
-  // The link to About, after the page's own link to Work.
+  // The links to Current projects and About, after the page's own link to Work.
+  const nowLink = model => { const n = cloneLink(model, '', 'go', to('projects')); n.removeAttribute('aria-haspopup'); n.setAttribute('aria-label', "Current projects"); n.innerHTML = '<span class="stg-cur">Current </span>projects'; return n; };
   const aboutLink = model => { const n = cloneLink(model, 'About', 'go', to('about')); n.removeAttribute('aria-haspopup'); n.setAttribute('aria-label', "About Danial Endrawes"); return n; };
 
   // The single header: marks a page's header, its mark and its list of links for the shared look (see css), names
@@ -305,15 +309,15 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
         const cs = cloneLink(contact, 'Case studies', 'go', to('case-studies'));
         const wk = cloneLink(contact, 'Work', 'go', to('work'));
         cs.removeAttribute('aria-haspopup'); wk.removeAttribute('aria-haspopup');
-        const ab = aboutLink(wk);
-        home.after(cs, wk, ab);
+        const now = nowLink(wk), ab = aboutLink(wk);
+        home.after(cs, wk, now, ab);
         contact.setAttribute('role', 'button');
         const menu = unify(nav.closest('.hero-nav') || nav.parentElement, (nav.parentElement || root).querySelector('a.hero-mark') || mk, nav);
         // The hero's entrance takes its list of links as its module starts (after this upgrade, which runs while the
         // page is parsed) and has rise timings for two: Journey gets the first, Case studies the second, and Work and
         // Contact none (their transform is left alone). So Work, Contact and Menu ride with Case studies: Journey
         // rises first, then the rest together. On a phone that is Journey, then Menu.
-        follow(cs, wk); follow(cs, ab); follow(cs, contact); follow(cs, menu);
+        follow(cs, wk); follow(cs, now); follow(cs, ab); follow(cs, contact); follow(cs, menu);
         mark(nav, 'nav');
       }
     }
@@ -404,7 +408,7 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
         else if (w === 'Menu') { n = swap(s, 'button', { type: 'button', 'aria-haspopup': 'dialog' }); n.classList.add('stg-btn'); mark(n, 'menu'); continue; }
         else continue;
         n.classList.add('stg-a'); mark(n, 'go');
-        if (w === 'Work') n.after(aboutLink(n));
+        if (w === 'Work') n.after(nowLink(n), aboutLink(n));
       }
       const head = links.closest('.hdr');
       const mk = head && head.querySelector('.hdr-mark');
@@ -435,7 +439,7 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
         mark(a, 'go'); model = a;
       }
       if (model) {
-        nav.appendChild(aboutLink(model));
+        nav.append(nowLink(model), aboutLink(model));
         const c = cloneLink(model, 'Contact', 'talk', '#');
         c.setAttribute('aria-haspopup', 'dialog'); c.setAttribute('role', 'button');
         nav.appendChild(c);
@@ -449,11 +453,11 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
     for (const b of root.querySelectorAll('button.wk-case-link:not([data-stg])')) mark(b, 'case');
   };
 
-  // About has its links in its file; Contact, Menu and the button that opens the card come from here.
+  // Current projects and About have their links in their files; Contact, Menu and the button that opens the card come from here.
   const upgradeAbout = root => {
     const nav = root.querySelector('.ab-links:not([data-stg])');
-    // The link to this page is the last one in the file: before it is there, the header is still arriving.
-    if (nav && nav.querySelector('[aria-current]')) {
+    // The link to About is the last one in the file: before it is there, the header is still arriving.
+    if (nav && nav.querySelector('a[href$="about/"]')) {
       const mk = root.querySelector('.ab-mark'), links = [...nav.querySelectorAll('a')];
       for (const a of [mk, ...links]) mark(a, 'go');
       const c = cloneLink(links[0], 'Contact', 'talk', '#');
@@ -465,7 +469,7 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
     for (const b of root.querySelectorAll('.go .pill:not([data-stg])')) mark(b, 'talk');
   };
 
-  const UPGRADE = { journey: upgradeJourney, 'case-studies': upgradeCases, work: upgradeWork, about: upgradeAbout }[PAGE];
+  const UPGRADE = { journey: upgradeJourney, 'case-studies': upgradeCases, work: upgradeWork, projects: upgradeAbout, about: upgradeAbout }[PAGE];
   let queued = false;
   // Skip to content: moves focus past the header to the page's first control after it that Tab reaches (on the case
   // studies' landing, Dig here: the row's buttons join the Tab order with the dig). Its own press, so the pages'
@@ -512,7 +516,7 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
     }, true);
   };
   const upgrade = () => { queued = false; if (UPGRADE && document.body) { UPGRADE(document); skip(); } };
-  const WATCH = { journey: 'a.hero-mark,.hero-links,button.c-btn,button.pop-link,.ft-links', 'case-studies': '.hdr,.hdr-mark,.hdr-links,button.a-stub', work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link', about: '.ab-head,.ab-links,.go .pill' }[PAGE] || '*';
+  const WATCH = { journey: 'a.hero-mark,.hero-links,button.c-btn,button.pop-link,.ft-links', 'case-studies': '.hdr,.hdr-mark,.hdr-links,button.a-stub', work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link', projects: '.ab-head,.ab-links,.go .pill', about: '.ab-head,.ab-links,.go .pill' }[PAGE] || '*';
   // Also nodes added inside a watched element: while the page is parsed, a header arrives before its links.
   const relevant = n => n.nodeType === 1 && (n.closest(WATCH) || n.querySelector(WATCH));
   const observer = new MutationObserver(records => {
@@ -586,6 +590,9 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
   const EASE = 'cubic-bezier(.2, .8, .2, 1)';
   const sheetCss = `
 :host { all: initial; }
+/* A page's own --g and --d reach in here (About's --g is its gutter, which turned the mark's G black in its phone menu),
+   so the mark's two colours are set again. */
+dialog { --g: #F7F6F3; --d: #C0262E; }
 dialog { box-sizing: border-box; width: min(440px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 32px; overflow: auto; overscroll-behavior: contain;
   border: 1px solid #2E2B29; border-radius: 16px; background: #151314; color: #F7F6F3;
   font: 300 16px/1.5 ${FONT}; -webkit-font-smoothing: antialiased; }
@@ -832,7 +839,7 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
     if (wide > room && room > 0) big.style.setProperty('--bf', px(parseFloat(getComputedStyle(big).fontSize) * room / wide));
   };
 
-  const PAGE_NAME = { journey: 'Journey', 'case-studies': 'Case studies', work: 'Work', about: 'About' };
+  const PAGE_NAME = { journey: 'Journey', 'case-studies': 'Case studies', work: 'Work', projects: 'Current projects', about: 'About' };
   const fromBurger = () => !!(opener && opener.classList && opener.classList.contains('stg-burger-btn'));
   const head = (withPage) => `<span class="rep-mark">${MARK}</span>${withPage ? `<span class="rep-page" aria-hidden="true">${esc(PAGE_NAME[PAGE] || '')}</span>` : ''}${fromBurger()
     ? '<button class="rep-close rep-x" type="button" data-act="close" aria-label="Close"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button>'
@@ -866,18 +873,18 @@ dialog[data-take="a"][data-view="menu"]::backdrop { background: rgba(15, 14, 14,
         const item = (page, name) => `<li><a href="${esc(to(page))}"${PAGE === page ? ' aria-current="page"' : ''}>${name}</a></li>`;
         return `<button class="x" type="button" data-act="close" aria-label="Close">${X}</button>
 <h2 id="stg-t" tabindex="-1">Menu</h2>
-<nav aria-label="Site menu"><ul class="menu">${item('journey', 'Journey')}${item('case-studies', 'Case studies')}${item('work', 'Work')}${item('about', 'About')}<li><button type="button" data-act="talk" aria-haspopup="dialog">Contact</button></li></ul></nav>`;
+<nav aria-label="Site menu"><ul class="menu">${item('journey', 'Journey')}${item('case-studies', 'Case studies')}${item('work', 'Work')}${item('projects', 'Current projects')}${item('about', 'About')}<li><button type="button" data-act="talk" aria-haspopup="dialog">Contact</button></li></ul></nav>`;
       },
       a: () => {
         const item = (page, name, i) => `<li style="--i:${i}"><a href="${esc(to(page))}"${PAGE === page ? ' aria-current="page"' : ''}>${name}</a></li>`;
         return `<div class="mhead">${head(true)}</div><h2 id="stg-t" class="sr" tabindex="-1">Menu</h2>
-<nav aria-label="Site menu"><ul class="mlist">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}${item('about', 'About', 3)}</ul></nav>
+<nav aria-label="Site menu"><ul class="mlist">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}${item('projects', 'Current projects', 3)}${item('about', 'About', 4)}</ul></nav>
 <div class="mfoot" style="--i:3"><button class="mtalk" type="button" data-act="talk" aria-haspopup="dialog">Let’s chat</button></div>`;
       },
       b: () => {
         const item = (page, name, i) => `<li><a style="--i:${i}" href="${esc(to(page))}"${PAGE === page ? ' aria-current="page"' : ''}><span class="n" aria-hidden="true">0${i + 1}</span><span class="w">${name}</span></a></li>`;
         return `<div class="ixw"><div class="mhead">${head(true)}</div><h2 id="stg-t" class="sr" tabindex="-1">Menu</h2>
-<nav aria-label="Site menu"><ol class="ix">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}${item('about', 'About', 3)}</ol></nav>
+<nav aria-label="Site menu"><ol class="ix">${item('journey', 'Journey', 0)}${item('case-studies', 'Case studies', 1)}${item('work', 'Work', 2)}${item('projects', 'Current projects', 3)}${item('about', 'About', 4)}</ol></nav>
 <div class="ct"><p class="k" id="stg-ek">Let’s chat</p>
 <div class="v"><span class="addr">${esc(EMAIL)}</span><button class="pill" type="button" data-act="copy" aria-describedby="stg-ek">Copy</button><span class="sr" role="status" aria-live="polite"></span></div>
 <div class="v outs-v">${out('link')}${esc(LINKEDIN_SHORT)}<span class="sr">, opens in a new tab</span>${UP}</a>${cv('link', 'Resume')}</div></div></div>`;
