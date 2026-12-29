@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="/staging-kit/joins.js?v=b988c1c23b" data-page="about" data-talk="a" data-menu="b"></script>
+<meta charset="utf-8"><script src="/staging-kit/joins.js?v=391200a350" data-page="about" data-talk="a" data-menu="b"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>About Danial Endrawes | Graphic Designer</title>
 <link rel="canonical" href="https://danialendrawes.com/about/">
@@ -45,9 +45,10 @@ body { font: 400 20px/1.4 Outfit, system-ui, sans-serif; -webkit-font-smoothing:
 /* The words on the left, the picture on the right. They start and end level: the label's capitals with the picture's
    frame, the button's bottom edge with the frame's. The picture takes all the width the words leave, so a wide screen has
    no empty middle; there is always room for him at 4:5. Where the words need more height than --ph, the frame grows with
-   them, by a quarter at most: that is more red above his head, and he stays the same size. */
+   them, by a quarter at most: that is more red above his head, and he stays the same size. The right side counts from the
+   window's edge, not from a scroll bar, so the frame ends where the header ends (see the header in staging-kit/joins.js). */
 main { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(calc(var(--ph) * .8), 1fr); column-gap: clamp(32px, 5vw, 96px); align-content: center;
-  min-height: 100vh; min-height: 100svh; padding: calc(var(--head) + 28px) max(var(--g), env(safe-area-inset-right, 0px)) clamp(30px, 4.7svh, 44px) max(var(--g), env(safe-area-inset-left, 0px)); }
+  min-height: 100vh; min-height: 100svh; padding: calc(var(--head) + 28px) calc(max(var(--g), env(safe-area-inset-right, 0px)) - 100vw + 100%) clamp(30px, 4.7svh, 44px) max(var(--g), env(safe-area-inset-left, 0px)); }
 main:focus { outline: none; }
 .words { display: flex; flex-direction: column; min-height: var(--ph); }
 .k { margin: -4px 0 14px; font-size: 12px; font-weight: 500; line-height: 1.3; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
@@ -142,11 +143,13 @@ html,body{height:auto!important;overflow:auto!important;background:#151314!impor
 <div class="say">
 <p>Call me Dan! I’m a graphic designer in the Toronto area, and I love seeing an idea all the way through, from first sketch to final cut, and everything in between.</p>
 <p>It all started with game design at Laurier and graphic design at Mohawk College, and it’s grown with every job since. <a href="/">My map</a> takes you through that whole journey, stop by stop. My <a href="/case-studies/">case studies</a> each follow one project from start to finish, and <a href="/work/">Work</a> has everything else.</p>
-<p>On the side, I made <a href="https://fizzlings.github.io/">Fizzlings: Chain Reaction</a>, a puzzle game that’s on the App Store, and I’m building <a href="https://choreodeck.com/">ChoreoDeck</a>, a presentation app with a real animation timeline.</p>
+<p>On the side, I made <a href="https://fizzlings.github.io/" target="_blank" rel="noopener" aria-describedby="new-tab">Fizzlings: Chain Reaction</a>, a puzzle game that’s on the App Store, and I’m building <a href="https://choreodeck.com/" target="_blank" rel="noopener" aria-describedby="new-tab">ChoreoDeck</a>, a presentation app with a real animation timeline.</p>
 <p>If you think I could be a good fit for your team, I’d love to hear from you!</p>
 </div>
 <div class="go"><button class="pill" type="button" aria-haspopup="dialog">Let’s chat<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h12M8.5 1 13 5l-4.5 4"/></svg></button>
-<a class="out" href="https://www.linkedin.com/in/danialend/" rel="me">LinkedIn<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.25 12.75 12.5 3.5M5.5 3.25h7.25v7.25" fill="none" stroke="currentColor" stroke-width="1.75"/></svg></a></div>
+<a class="out" href="https://www.linkedin.com/in/danialend/" target="_blank" rel="me noopener" aria-describedby="new-tab">LinkedIn<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.25 12.75 12.5 3.5M5.5 3.25h7.25v7.25" fill="none" stroke="currentColor" stroke-width="1.75"/></svg></a></div>
+<!-- Read after the name of each link off the site. It is not in the links, so their words stay as they are for the eye and for Google. -->
+<span id="new-tab" hidden>opens in a new tab</span>
 </div>
 <figure>
 <div class="pic"><div class="dg" aria-hidden="true"><svg viewBox="0 0 25704 7398" preserveAspectRatio="xMidYMid slice"><defs><path id="dg-1" d="M1078.2 361.1L1068.7 361.1L967.5 361.1L947.1 361.1L931.6 361.1L780.5 361.1L780.5 503.8L911.6 503.8C871.7 591.1 783.6 651.7 681.4 651.7C541.4 651.7 427.6 537.3 428.3 397.3C428.4 375.9 431.2 355 436.3 335.2C436.7 333.8 436.6 332.5 436.2 331.2C418.1 281.3 380.7 240.7 333 218.4C329.7 216.9 325.7 218.3 324.1 221.6C297.6 274.9 282.7 335 282.7 398.6C282.7 618.9 462.7 798.2 683 797.3C902.4 796.4 1080 618.3 1080 398.6C1080 386 1079.4 373.4 1078.2 361.1ZM596.1 85.3C614.4 103.7 631 123.4 645.8 144.4C647.2 146.5 649.6 147.6 652.1 147.3C661.7 146.2 671.5 145.6 681.4 145.6C771.7 145.6 851 193 895.8 264.3L1024.1 195.1C954.6 78.3 827.1 0 681.4 0C631.9 0 584.6 9 540.9 25.5C535.8 27.4 534.9 34.2 539.3 37.3C559.4 51.6 578.4 67.6 596.1 85.3ZM368 712C345.6 689.7 325.9 665.3 309 639.1C307.5 636.7 304.6 635.6 301.9 636.2C284.9 639.9 267.3 641.9 249.2 641.9L184.1 641.9L184.1 155.4L247 155.4C382 155.4 493.7 265.9 492.5 401C492.3 422.2 489.3 442.9 484 462.5C483.7 463.8 483.7 465.2 484.1 466.5C505.9 529.7 557.3 579.2 621.7 598.5C624.7 599.4 627.9 598.1 629.5 595.4C662.5 537.3 681.4 470.1 681.4 398.4C681.2 177.9 500.7 0 280.2 0L0 0L0 797.3L282.7 797.3C332.1 797.3 379.5 788.3 423.2 771.8C428.2 769.9 429.1 763.1 424.7 760C404.6 745.7 385.7 729.7 368 712Z"/><g id="dg-row"><use href="#dg-1"/><use href="#dg-1" x="1512"/><use href="#dg-1" x="3024"/><use href="#dg-1" x="4536"/><use href="#dg-1" x="6048"/><use href="#dg-1" x="7560"/><use href="#dg-1" x="9072"/><use href="#dg-1" x="10584"/><use href="#dg-1" x="12096"/><use href="#dg-1" x="13608"/><use href="#dg-1" x="15120"/><use href="#dg-1" x="16632"/><use href="#dg-1" x="18144"/><use href="#dg-1" x="19656"/><use href="#dg-1" x="21168"/><use href="#dg-1" x="22680"/><use href="#dg-1" x="24192"/></g></defs><use href="#dg-row" y="0"/><use href="#dg-row" y="2640"/><use href="#dg-row" y="5280"/></svg><svg viewBox="0 0 25704 7398" preserveAspectRatio="xMidYMid slice"><use href="#dg-row" y="1320"/><use href="#dg-row" y="3960"/><use href="#dg-row" y="6600"/></svg></div><picture><source media="(max-width: 719px)" type="image/webp" srcset="/media/danial-endrawes-cutout-720.webp 720w, /media/danial-endrawes-cutout.webp 1200w" sizes="100vw" width="1200" height="1500"><source type="image/webp" srcset="/media/danial-endrawes-cutout-wide-972.webp 972w, /media/danial-endrawes-cutout-wide.webp 1620w" sizes="(max-width: 1099px) 54vw, 80vh" width="1620" height="1500"><img src="/media/danial-endrawes.jpg" width="1200" height="1500" alt="Danial Endrawes, graphic designer, smiling with his arms crossed, in a light blue shirt on a red ground" fetchpriority="high" decoding="async"></picture></div>
@@ -256,7 +259,7 @@ html,body{height:auto!important;overflow:auto!important;background:#151314!impor
   });
 })();
 </script>
-<!-- words 776618986721a561 -->
+<!-- words d6d723403d53e304 -->
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "46d02673d4eb428598e0e028dd9e7ae0"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

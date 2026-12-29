@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="/staging-kit/joins.js?v=b988c1c23b" data-page="projects" data-talk="a" data-menu="b"></script>
+<meta charset="utf-8"><script src="/staging-kit/joins.js?v=391200a350" data-page="projects" data-talk="a" data-menu="b"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Current projects | Danial Endrawes</title>
 <link rel="canonical" href="https://danialendrawes.com/projects/">
@@ -44,8 +44,9 @@ body { font: 400 17px/1.5 Outfit, system-ui, sans-serif; -webkit-font-smoothing:
 .ab-mark .g { fill: var(--paper); } .ab-mark .d { fill: var(--mark); }
 .ab-links a { color: inherit; text-decoration: none; }
 
+/* The right side counts from the window's edge, not from a scroll bar, as the header's does (staging-kit/joins.js). */
 main { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh;
-  padding: calc(var(--head) + 28px) max(var(--g), env(safe-area-inset-right, 0px)) 44px max(var(--g), env(safe-area-inset-left, 0px)); }
+  padding: calc(var(--head) + 28px) calc(max(var(--g), env(safe-area-inset-right, 0px)) - 100vw + 100%) 44px max(var(--g), env(safe-area-inset-left, 0px)); }
 main:focus { outline: none; }
 /* The line beside the big text stands on its baseline and ends where the header and the second picture end. */
 .top { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; align-items: end; align-items: last baseline; }
@@ -300,7 +301,7 @@ html,body{height:auto!important;overflow:auto!important;background:#151314!impor
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .25 }).observe(clip);
 })();
 </script>
-<!-- words 27c9b528de73289b -->
+<!-- words cfe55ed4a8e24577 -->
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "46d02673d4eb428598e0e028dd9e7ae0"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
