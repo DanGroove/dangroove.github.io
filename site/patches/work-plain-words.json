@@ -1,0 +1,71 @@
+{
+ "why": "From Dan's ask of 2026-12-29: the live site's words in plainer sentences, as long as it doesn't hurt how the site does in search. Wording only: the same facts, names and numbers, and no title, heading, link, address or search term is lost.",
+ "until": "The Work branch (claude/project-thread-6l4oit) takes the same words into design/work/data.json; then the pin moves and this file goes.",
+ "pairs": [
+  {
+   "what": "melanoma: Melanoma Canada booklet",
+   "find": "I laid out this 56-page booklet for Melanoma Canada. The brand wasn\\u2019t mine, I followed it.",
+   "replace": "I laid out this 56-page booklet for Melanoma Canada, following their brand."
+  },
+  {
+   "what": "bosch: Bosch Rexroth 2023 calendar",
+   "find": "I did the layout and the graphics for this calendar, inside Bosch Rexroth\\u2019s brand.",
+   "replace": "I did the layout and the graphics for this calendar, following Bosch Rexroth\\u2019s brand."
+  },
+  {
+   "what": "nelson-murdock: Nelson & Murdock",
+   "find": "A practice brief for a made-up law firm. I drew the mark,",
+   "replace": "Nelson & Murdock is a made-up law firm. I drew the mark,"
+  },
+  {
+   "what": "galaxy-bites: Galaxy Bites logo and animation",
+   "find": "A school project: I designed the logo in one class, then animated it in another.",
+   "replace": "This was a school project. I designed the logo in one class, then animated it in another."
+  },
+  {
+   "what": "magdalena: Magdalena mockups and logo animation",
+   "find": "A client assigned to us in a school class. I made the mockups, the presentation and the logo animation; the logo itself isn\\u2019t mine.",
+   "replace": "Magdalena was a client assigned to us in a school class. I made the mockups, the presentation and the logo animation, but the logo itself isn\\u2019t mine."
+  },
+  {
+   "what": "imaginable: ImaginAble mockups and logo animation",
+   "find": "A client assigned to my group in a school class. They chose our group\\u2019s logo and branding, and still use them today. I made the mockups and the logo animation; the logo itself isn\\u2019t mine.",
+   "replace": "ImaginAble was a client assigned to my group in a school class. They chose our group\\u2019s logo and branding, and still use them today. I made the mockups and the logo animation, but the logo itself isn\\u2019t mine."
+  },
+  {
+   "what": "cs-hmc-website: HMC website redesign",
+   "find": "A site map, a style guide and page designs for a new HMC Connections website.",
+   "replace": "I made the site map, the style guide and the page designs for a new HMC Connections website."
+  },
+  {
+   "what": "cs-hmc-report: HMC 2020/21 Annual Report",
+   "find": "The annual report, designed and laid out for print.",
+   "replace": "I designed and laid out this annual report for print."
+  },
+  {
+   "what": "cs-oneburlington: OneBurlington logo redesign",
+   "find": "A new mark for a faith and culture festival, and the animation that turns the old logo into it.",
+   "replace": "I made a new mark for this faith and culture festival, and the animation that turns the old logo into it."
+  },
+  {
+   "what": "holding: Under construction page",
+   "find": "A chain hangs across it, its links shaped after the G in my DG mark: tug it hard enough and it comes off its hooks. Behind it the dots lean away from your pointer, and near the headline a circle around the pointer turns the letters red.",
+   "replace": "There\\u2019s a chain across it, with links shaped after the G in my DG mark, and if you tug hard enough it comes off its hooks. The dots behind it lean away from your pointer, and near the headline a circle around the pointer turns the letters red."
+  },
+  {
+   "what": "hmc-antiracism: Anti-racism movement website",
+   "find": "A website I built on Squarespace for HMC Connections\\u2019 anti-racism movement. It explains what racism is and the harm it does, and gathers a glossary,",
+   "replace": "I built this website on Squarespace for HMC Connections\\u2019 anti-racism movement. It explains what racism is and the harm it does, and it has a glossary,"
+  },
+  {
+   "what": "launch-video.words: Portfolio launch video",
+   "find": "I made this video for the launch of this site. It plays like a film\\u2019s credits, one craft after another from first sketch to final cut, and every credit goes to the same name, on the beat of the music.",
+   "replace": "I made this video for the launch of this site. It plays like a film\\u2019s credits, on the beat of the music, with my name next to every craft from first sketch to final cut."
+  },
+  {
+   "what": "launch-video.role: Portfolio launch video, My part",
+   "find": "Every credit, spark and transition is animated in code and timed to the music, and I made the final edits myself.",
+   "replace": "It\\u2019s all animated in code and timed to the music, and I made the final edits myself."
+  }
+ ]
+}

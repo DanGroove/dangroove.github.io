@@ -1,0 +1,41 @@
+{
+ "why": "From Dan's ask of 2026-12-29: the live site's words in plainer sentences, as long as it doesn't hurt how the site does in search. Wording only: the same facts, names and numbers, and no title, heading, link, address or search term is lost.",
+ "until": "The journey's branch (claude/project-thread-kwszmg) takes the same words into design/journey-map/data.mjs; then the pin moves and this file goes.",
+ "pairs": [
+  {
+   "what": "laurier.para: Map card: Wilfrid Laurier University",
+   "find": "I went to Laurier for game design. Systems, rules and play came first, before I ever chose graphic design.",
+   "replace": "I went to Laurier for game design, so I learned about systems, rules and play before I ever chose graphic design."
+  },
+  {
+   "what": "hmc1.para: Map card: HMC Connections",
+   "find": "Two summers as the student who did design, video and web at once. I designed the SafetyDrivesUs logo and built its website, plus flyers and infographics.",
+   "replace": "I spent two summers as the student who did design, video and web all at once. I designed the SafetyDrivesUs logo and built its website, plus flyers and infographics."
+  },
+  {
+   "what": "hmc1.took: Map card: HMC Connections, What I took with me",
+   "find": "One person can carry a job across print, video and web.",
+   "replace": "One person can do the print, video and web on a job."
+  },
+  {
+   "what": "hammer.fact: Map, the hammer near Laurier",
+   "find": "I love video games. A year of making them taught me I'd rather play them.",
+   "replace": "I love video games, but after a year of making them I knew I'd rather play them."
+  },
+  {
+   "what": "hammer.touch: Map, the hammer game’s help on a phone",
+   "find": "Keep throwing toggles automatic throws. Pause takes a breath.",
+   "replace": "Keep throwing toggles automatic throws. Pause stops the game."
+  },
+  {
+   "what": "longship: Map, the longship",
+   "find": "2023: A long year of job hunting. Lots of rowing, not much wind.",
+   "replace": "2023: A long year of job hunting, lots of rowing and not much wind."
+  },
+  {
+   "what": "footer.cta: Home page, the end of the journey",
+   "find": "Got an idea that needs carrying to the final cut?",
+   "replace": "Got an idea you want to see through to final cut?"
+  }
+ ]
+}

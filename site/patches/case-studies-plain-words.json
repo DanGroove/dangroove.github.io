@@ -1,0 +1,26 @@
+{
+ "why": "From Dan's ask of 2026-12-29: the live site's words in plainer sentences, as long as it doesn't hurt how the site does in search. Wording only: the same facts, names and numbers, and no title, heading, link, address or search term is lost.",
+ "until": "The case studies' branch (claude/project-thread-0s1ggn) takes the same words into design/case-studies/data.js; then the pin moves and this file goes.",
+ "pairs": [
+  {
+   "what": "hmc-website.final: HMC website redesign, under Final cut",
+   "find": "A fresh website for HMC: how it\\u2019s organised, how it looks and the pages themselves.",
+   "replace": "A fresh website for HMC, from how it\\u2019s organised to how the pages look."
+  },
+  {
+   "what": "hmc-website.styles: HMC website redesign, The style guide",
+   "find": "I set the type and buttons once, so every page plays by the same rules.",
+   "replace": "I set the type and buttons once, so every page uses the same ones."
+  },
+  {
+   "what": "hmc-report.final: HMC 2020/21 Annual Report, under Final cut",
+   "find": "A whole year of HMC\\u2019s work, told in 28 pages.",
+   "replace": "HMC\\u2019s whole year in one 28-page report."
+  },
+  {
+   "what": "oneburlington.mark: OneBurlington logo redesign, The new mark",
+   "find": "Their old logo, next to my 1B. Drag across to compare.",
+   "replace": "Here\\u2019s their old logo next to my 1B. Drag to compare."
+  }
+ ]
+}

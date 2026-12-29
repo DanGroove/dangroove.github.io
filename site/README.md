@@ -145,6 +145,9 @@ version never shows where script runs, and the page takes it out once it has dra
   `journey-hammer-edge.json`, the hammer game's pack turning only at the edge ahead. From Dan's note of 12-28 on the
   menu that moved: `case-studies-steady-header.json`, the page's right side counted from the window's edge. From Dan's
   yes of 12-29: `journey-callouts-wait.json`, the picture's callouts waiting for the picture where motion is reduced.
+  From Dan's ask of 12-29 for plainer sentences: `journey-plain-words.json`, `case-studies-plain-words.json` and
+  `work-plain-words.json`, wording only. (`seo.py` marks a Work piece Dan only took part in by a role, or by the words
+  "isn’t mine" or "worked on": keep one of them in such a piece.)
 
 ## Rules the kit keeps
 
