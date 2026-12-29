@@ -70,8 +70,9 @@ node site/tools/input-check.cjs --tree=site/dist/domain              # the same 
 `seo-check.cjs` opens every page; `input-check.cjs` tries what the code review of Dec 22, 2026 found broken, by
 fingers, keys, the wheel and the browser's Back: Look closer and Back, one picture per swipe, zoom, the browser's own
 shortcuts, pictures that didn't arrive, and the hammer game's pack. It also presses the links off the site, and holds the
-header to one place on every page with the scroll bars Windows draws, which Playwright hides unless told not to
-(`--only=back,swipe,zoom,keys,pictures,links,header,hammer`).
+header to one place on every page with the scroll bars Windows draws, which Playwright hides unless told not to, and
+watches the home page's first frames with motion reduced, where nothing of the picture may show before the picture
+(`--only=back,swipe,zoom,keys,pictures,links,header,start,hammer`).
 
 `domain.py` puts `site/` at the root, turns Work's card pictures back into files, puts the clips the preview had to
 shrink back at full size, gives the 404 page root addresses, adds `CNAME` and an empty `.nojekyll`, and refuses any
@@ -142,7 +143,8 @@ version never shows where script runs, and the page takes it out once it has dra
   never outlives its change. The byte check applies the files itself. Now, from the code review (Dan 12-22):
   `case-studies-review-fixes.json`, pictures that failed once, zoom in Look closer and its step for Back; and
   `journey-hammer-edge.json`, the hammer game's pack turning only at the edge ahead. From Dan's note of 12-28 on the
-  menu that moved: `case-studies-steady-header.json`, the page's right side counted from the window's edge.
+  menu that moved: `case-studies-steady-header.json`, the page's right side counted from the window's edge. From Dan's
+  yes of 12-29: `journey-callouts-wait.json`, the picture's callouts waiting for the picture where motion is reduced.
 
 ## Rules the kit keeps
 

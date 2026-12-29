@@ -8,6 +8,7 @@
 //   links     a link off the site opens the address it names in a new tab and leaves the page alone; Let's chat opens the card
 //   header    the header stands at the same place on every page, whether or not a scroll bar takes room from the page, and
 //             what it opens stands under it
+//   start     with motion reduced, nothing of the home page's picture shows before the picture does
 //   hammer    the game's own rules, as they stand in the page: the pack never drops row after row
 //
 //   node site/tools/input-check.cjs --tree=<dir> [--only=back,zoom] [--port=8921]
@@ -193,6 +194,23 @@ const COUNTER = "(() => { window.pages = 1; const push = history.pushState; hist
       if (sideways > 2) say(`${what}: a sideways scroll bar, ${sideways} px high`);
     }
     if (!bars) say('no page had a scroll bar, so this shows nothing');
+  });
+  // With motion reduced the home page has no loader: its words are there at once, and the picture comes when it is built. Its
+  // callouts have no place until then. Looked at right after each painted frame, from the first one on.
+  for (const size of ['desktop', 'phone']) check('start', 'home, reduced motion', size, async (v, is, say) => {
+    await v.page.emulateMedia({ reducedMotion: 'reduce' });
+    await v.page.addInitScript(() => {
+      const seen = e => { const s = getComputedStyle(e); return !!e.getClientRects().length && s.visibility === 'visible' && +s.opacity > 0; };
+      const callouts = window.callouts = () => { const box = document.querySelector('[data-callouts]'); return box && seen(box) ? [...box.querySelectorAll('span, rect')].filter(seen).map(e => [e.textContent || 'a mark', e.getBoundingClientRect().x, e.getBoundingClientRect().y]) : []; };
+      const painted = new MessageChannel(), frame = () => { painted.port2.postMessage(0); requestAnimationFrame(frame); };
+      window.early = new Set(); window.looks = 0; requestAnimationFrame(frame);
+      painted.port1.onmessage = () => { const art = document.querySelector('.hero-art'); if (art && !seen(art) && document.querySelector('[data-callouts]')) { looks++; for (const [what] of callouts()) early.add(what); } };
+    });
+    await v.open('/'); await v.page.waitForFunction(() => getComputedStyle(document.querySelector('.hero-art')).visibility === 'visible', null, { timeout: 20000 });
+    is('shown before the picture', await v.page.evaluate(() => [...early]), []);
+    if (await v.page.evaluate(() => looks) < 5) say('the picture was there at once, so this shows nothing');
+    await v.press('[data-craft]', 'video'); const places = await v.page.evaluate(() => callouts());
+    if (!places.length || places.some(([, x, y]) => x < 20 && y < 20)) say(`Video's callouts beside the picture: ${JSON.stringify(places)}`);
   });
   if (!ONLY.length || ONLY.includes('hammer')) jobs.push(async () => {
     const page = fs.readFileSync(path.join(TREE, 'index.html'), 'utf8');

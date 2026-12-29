@@ -1,0 +1,11 @@
+{
+ "why": "From Dan's yes of 2026-12-29: with motion reduced there is no loader, and the hero shows its words from the first frame. The picture's callouts were shown with them, before they had a place: a red mark stood in the page's top left corner while it loaded, and the words Flyer, YouTube, Website, Laptop and Phone ran through there while they were measured. They belong to the picture, so they wait with it.",
+ "until": "The journey's branch (claude/project-thread-kwszmg since 2026-12-23) takes the same change into design/journey-map/join.css; then the pin moves and this file goes.",
+ "pairs": [
+  {
+   "what": "join.css: with motion reduced, the picture's callouts wait for the picture",
+   "find": "html:not(.skip-loader) .hero[data-hero].is-loading:not(.is-bursting) > :not(.hero-loader, .hero-art) { visibility: visible !important; }",
+   "replace": "html:not(.skip-loader) .hero[data-hero].is-loading:not(.is-bursting) > :not(.hero-loader, .hero-art, [data-callouts]) { visibility: visible !important; } /* the callouts have no place until the picture is drawn: they wait with it */"
+  }
+ ]
+}
