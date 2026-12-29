@@ -466,7 +466,8 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
       unify(nav.closest('.ab-head'), mk, nav);
       mark(nav, 'nav');
     }
-    for (const b of root.querySelectorAll('.go .pill:not([data-stg])')) mark(b, 'talk');
+    // Only a real button is Let's chat: a pill can also be a link that leads off the site.
+    for (const b of root.querySelectorAll('.go button.pill:not([data-stg])')) mark(b, 'talk');
   };
 
   const UPGRADE = { journey: upgradeJourney, 'case-studies': upgradeCases, work: upgradeWork, projects: upgradeAbout, about: upgradeAbout }[PAGE];
@@ -516,7 +517,7 @@ html.stg-back-wait .hero > :is(.hero-art, .hero-box) { opacity: 0 !important; tr
     }, true);
   };
   const upgrade = () => { queued = false; if (UPGRADE && document.body) { UPGRADE(document); skip(); } };
-  const WATCH = { journey: 'a.hero-mark,.hero-links,button.c-btn,button.pop-link,.ft-links', 'case-studies': '.hdr,.hdr-mark,.hdr-links,button.a-stub', work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link', projects: '.ab-head,.ab-links,.go .pill', about: '.ab-head,.ab-links,.go .pill' }[PAGE] || '*';
+  const WATCH = { journey: 'a.hero-mark,.hero-links,button.c-btn,button.pop-link,.ft-links', 'case-studies': '.hdr,.hdr-mark,.hdr-links,button.a-stub', work: '.wk-header,.wk-header-links,button.wk-header-mark,button.wk-case-link', projects: '.ab-head,.ab-links,.go button.pill', about: '.ab-head,.ab-links,.go button.pill' }[PAGE] || '*';
   // Also nodes added inside a watched element: while the page is parsed, a header arrives before its links.
   const relevant = n => n.nodeType === 1 && (n.closest(WATCH) || n.querySelector(WATCH));
   const observer = new MutationObserver(records => {
