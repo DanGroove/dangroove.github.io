@@ -1572,7 +1572,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html:not(.skip-loader) .hero.is-loading .hero-loader { display: none; }
   html:not(.skip-loader) .hero.is-loading { background: var(--ink); } /* the picture's own ground (the hero's --ink), until it draws */
-  html:not(.skip-loader) .hero[data-hero].is-loading:not(.is-bursting) > :not(.hero-loader, .hero-art) { visibility: visible !important; }
+  html:not(.skip-loader) .hero[data-hero].is-loading:not(.is-bursting) > :not(.hero-loader, .hero-art, [data-callouts]) { visibility: visible !important; } /* the callouts have no place until the picture is drawn: they wait with it */
   html:not(.skip-loader) .hero.is-loading:not(.name-first) .hero-say { -webkit-mask: linear-gradient(transparent, transparent); mask: linear-gradient(transparent, transparent); }
 }
 
